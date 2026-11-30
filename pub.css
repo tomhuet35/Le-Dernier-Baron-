@@ -1,8 +1,4 @@
 /* Les vidéos récompensées (CasinoPub.tsx). */
-.pub-bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255, 214, 120, 0.7); background: linear-gradient(180deg, #2c5e3a, #163a22); color: #fff3d0; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
-.pub-bouton:disabled { opacity: 0.6; cursor: default; }
-.pub-bouton small { font-weight: 500; opacity: 0.8; font-size: 12px; }
-.pub-icone { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #ffd56b; color: #3a1a08; font-size: 11px; }
 .pub-voile { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: rgba(0, 0, 0, 0.88); }
 .pub-ecran { position: relative; width: min(92vw, 560px); padding: 18px; border-radius: 14px; background: #0d0806; border: 1px solid rgba(255, 214, 120, 0.35); color: #f3e6c8; text-align: center; }
 .pub-etiquette { position: absolute; top: 10px; left: 12px; padding: 2px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -12,3 +8,15 @@
 .pub-ecran p { margin: 0 0 8px; font-size: 14px; opacity: 0.85; }
 .pub-compte { font-size: 20px; color: #ffd56b; }
 @media (prefers-reduced-motion: reduce) { .pub-film span { animation: none; transform: scaleX(1); } }
+/* La banderole des vidéos (pub-banderole.webp, 720 × 216) : le texte dans sa partie plate, à droite de la caméra. */
+.pub-bouton { position: relative; display: block; width: min(100%, 320px); aspect-ratio: 720 / 216; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); transition: scale 0.15s; }
+.pub-bouton:hover:not(:disabled) { scale: 1.04; }
+.pub-bouton:disabled { opacity: 0.6; cursor: default; }
+.pub-bouton > img, .pub-bandeau > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pub-texte { position: absolute; left: 31%; right: 13%; top: 26%; bottom: 27%; display: grid; place-content: center; text-align: center; line-height: 1.1; color: #ffe39a; text-shadow: 0 1px 0 #3a2400, 0 2px 6px rgba(0, 0, 0, 0.8); }
+.pub-texte b { font-family: var(--titre); font-weight: 400; font-size: clamp(12px, 4.6cqw, 17px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pub-texte small { font-size: clamp(9px, 3.2cqw, 11px); opacity: 0.85; }
+.pub-bouton, .pub-bandeau { container-type: inline-size; }
+.pub-bandeau { position: relative; width: min(100%, 360px); aspect-ratio: 720 / 216; margin: -4px auto 4px; }
+.pub-bandeau .pub-texte b { font-size: clamp(13px, 5.4cqw, 20px); }
+
