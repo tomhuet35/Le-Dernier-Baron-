@@ -20,6 +20,7 @@ import { normaliserCollection, type Collection } from './ventes';
 import { normaliserPortefeuille, type Portefeuille } from './bourse';
 import { CADRES_MARCHE, normaliserMarche, type EtatMarche } from './marche';
 import { estTenue, normaliserTenues } from './tailleur';
+import { normaliserPubs, pubsVides, type EtatPubs, type TypePub } from './pubs';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Réglages
@@ -194,6 +195,8 @@ export interface EtatSalonJoueur {
   trophees: IdTrophee[];
   /** Missions permanentes : coups gagnants comptés à chaque jeu. */
   gagnes: Partial<Record<JeuCasino, number>>;
+  /** Les vidéos récompensées vues aujourd'hui (shared/pubs.ts). */
+  pubs: EtatPubs;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -249,6 +252,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     trophees: [],
     gagnes: {},
     tenue: null,
+    pubs: pubsVides(),
   };
 }
 
@@ -490,8 +494,11 @@ export interface VueContrats {
   finSemaine: number;
   album: Partial<Record<JeuCasino, number>>;
   albumComplet: boolean;
-  /** Le dépannage est-il possible maintenant ? */
+  /** Le dépannage est-il possible maintenant (solde à sec, pas encore pris aujourd'hui) ? Payable en rubis ? */
   depannage: boolean;
+  depannageRubis: boolean;
+  /** Les vidéos récompensées encore possibles aujourd'hui, par emplacement. */
+  pubs: Record<TypePub, number>;
   dollarsDepannage: number;
   /** Bureau : objets différents de la collection, et cadres spéciaux gagnés. */
   objets: number;
@@ -584,6 +591,7 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
   e.trophees = mi.trophees;
   if (b.gagnes && typeof b.gagnes === 'object')
     for (const [j, n] of Object.entries(b.gagnes as Record<string, unknown>)) if (JEUX_PERMANENTS.includes(j as JeuCasino)) e.gagnes[j as JeuCasino] = entier(n);
+  e.pubs = normaliserPubs(b.pubs);
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');
   return e;

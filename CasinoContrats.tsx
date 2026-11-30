@@ -30,6 +30,7 @@ import {
 import { JEUX_CASINO, NOMS_JEUX_CASINO, niveauCasino, type JeuCasino } from '../../shared/profilCasino';
 import { jeuOuvert, JEUX_RETIRES } from '../../shared/hotel';
 import type { Appel } from './App';
+import { BoutonPub } from './CasinoPub';
 import { dollars } from './casinoOutils';
 import { useAttente } from './RouletteDuJour';
 import { socket } from './socket';
@@ -116,12 +117,17 @@ export function Depannage({ c, appel, onVue }: { c: VueContrats; appel: Appel; o
       <img src="/cartes/rubis-coussin.webp" alt="" />
       <div>
         <strong>{tr('Un coup dur ?', 'Down on your luck?')}</strong>
-        <small>{tr(`Le Baron te dépanne : ${PRIX_DEPANNAGE} rubis contre ${dollars(c.dollarsDepannage)}, une fois par jour.`, `The Baron bails you out: ${PRIX_DEPANNAGE} rubies for ${dollars(c.dollarsDepannage)}, once a day.`)}</small>
+        <small>{tr(`Le Baron te dépanne une fois par jour : ${dollars(c.dollarsDepannage)}, contre ${PRIX_DEPANNAGE} rubis ou une vidéo.`, `The Baron bails you out once a day: ${dollars(c.dollarsDepannage)}, for ${PRIX_DEPANNAGE} rubies or a video.`)}</small>
         {erreur && <small className="cas-erreur">{erreur}</small>}
       </div>
-      <button type="button" className="principal" disabled={occupe} onClick={() => void depanner()}>
-        {tr('Échanger', 'Exchange')}
-      </button>
+      <div className="ct-depannage-choix">
+        {c.depannageRubis && (
+          <button type="button" className="principal" disabled={occupe} onClick={() => void depanner()}>
+            {tr(`${PRIX_DEPANNAGE} rubis`, `${PRIX_DEPANNAGE} rubies`)}
+          </button>
+        )}
+        <BoutonPub type="depannage" appel={appel} restantes={c.pubs?.depannage ?? 0} libelle={tr('Une vidéo', 'A video')} onVue={onVue} onResultat={() => jouerEffet('machine_pieces')} />
+      </div>
     </section>
   );
 }

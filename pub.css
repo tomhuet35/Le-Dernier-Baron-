@@ -1,0 +1,14 @@
+/* Les vidéos récompensées (CasinoPub.tsx). */
+.pub-bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255, 214, 120, 0.7); background: linear-gradient(180deg, #2c5e3a, #163a22); color: #fff3d0; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
+.pub-bouton:disabled { opacity: 0.6; cursor: default; }
+.pub-bouton small { font-weight: 500; opacity: 0.8; font-size: 12px; }
+.pub-icone { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #ffd56b; color: #3a1a08; font-size: 11px; }
+.pub-voile { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: rgba(0, 0, 0, 0.88); }
+.pub-ecran { position: relative; width: min(92vw, 560px); padding: 18px; border-radius: 14px; background: #0d0806; border: 1px solid rgba(255, 214, 120, 0.35); color: #f3e6c8; text-align: center; }
+.pub-etiquette { position: absolute; top: 10px; left: 12px; padding: 2px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.pub-film { position: relative; aspect-ratio: 16 / 9; margin: 22px 0 12px; border-radius: 8px; overflow: hidden; background: linear-gradient(135deg, #3a1410, #120806); }
+.pub-film span { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #ffd56b; transform-origin: left; animation: pub-barre 15s linear forwards; }
+@keyframes pub-barre { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.pub-ecran p { margin: 0 0 8px; font-size: 14px; opacity: 0.85; }
+.pub-compte { font-size: 20px; color: #ffd56b; }
+@media (prefers-reduced-motion: reduce) { .pub-film span { animation: none; transform: scaleX(1); } }

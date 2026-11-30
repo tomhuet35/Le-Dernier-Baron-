@@ -138,3 +138,16 @@
 .rj-zoom { position: absolute; inset: 0; transform-origin: 50% 32.5%; transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1); }
 .rj.tourne .rj-zoom { transform: translateY(21%) scale(1.42); }
 @media (prefers-reduced-motion: reduce) { .rj.tourne .rj-zoom { transform: none; } }
+
+/* Les récompenses gratuites (vidéos) et la Roue de luxe en rubis. */
+.bq-gratuit { display: grid; gap: 8px; margin: 10px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(120, 220, 150, 0.45); background: linear-gradient(180deg, rgba(16, 60, 32, 0.75), rgba(10, 24, 16, 0.85)); }
+.bq-gratuit > b { font-family: var(--titre); color: var(--or-vif); font-size: 18px; font-weight: 400; }
+.bq-gratuit > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.bq-rubis-mini { width: 16px; height: 16px; vertical-align: -3px; }
+.luxe-solde { display: block; margin-top: 6px; text-align: center; opacity: 0.8; }
+.luxe-chances { margin-top: 10px; font-size: 13px; }
+.luxe-chances summary { cursor: pointer; color: var(--or-vif); text-align: center; }
+.luxe-chances ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.luxe-chances li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); }
+.roue-pub { display: flex; margin: 10px auto 0; }
+.voile:has(.luxe-chances) { z-index: 220; }

@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import type { VueCasino } from '../../shared/casino';
 import { CADEAU_PREMIERS_PAS, CARTES_MEMBRE, carteMembre, carteSuivante, COFFRE_COMPLET, ETAGES, etageOuvert, type AnnonceHotel, type CadeauSemaine, type Etage, NIVEAUX_JEUX, NOMS_JEUX_NIVEAU, type JeuNiveau } from '../../shared/hotel';
 import type { Appel } from './App';
+import { BoutonPub } from './CasinoPub';
 import { Rubis } from './CasinoContrats';
 import { dollars } from './casinoOutils';
 import { useAttente } from './RouletteDuJour';
@@ -454,6 +455,19 @@ export function FenetreSemaine({ vue, appel, onVue, onFermer }: { vue: VueCasino
             </>
           ) : (
             <p className="discret">{tr('Le télégramme du jour est ouvert. Reviens demain !', 'Today’s telegram is open. Come back tomorrow!')}</p>
+          )}
+          {!s.cadeau && (
+            <BoutonPub
+              type="semaine"
+              appel={appel}
+              restantes={vue.contrats?.pubs?.semaine ?? 0}
+              libelle={tr('Une vidéo pour doubler le cadeau du jour', 'A video to double today’s gift')}
+              onVue={onVue}
+              onResultat={(r) => {
+                jouerEffet('machine_pieces');
+                if (r.dollars !== undefined) setRecu({ cadeau: { dollars: r.dollars, rubis: r.rubis ?? 0 }, jour: s.jour });
+              }}
+            />
           )}
           {erreur && <p className="cas-erreur">{erreur}</p>}
           <p className="discret ht-semaine-regle">
