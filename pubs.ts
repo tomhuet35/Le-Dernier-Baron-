@@ -16,11 +16,11 @@ export type TypePub = (typeof TYPES_PUB)[number];
 export const estTypePub = (x: unknown): x is TypePub => TYPES_PUB.includes(x as TypePub);
 
 /** Vidéos par jour, par emplacement. */
-export const LIMITES_PUB: Record<TypePub, number> = { roue: 1, dollars: 5, depannage: 1, semaine: 1, rubis: 3 };
+export const LIMITES_PUB: Record<TypePub, number> = { roue: 1, dollars: 3, depannage: 1, semaine: 1, rubis: 3 };
 /** Durée de la vidéo (la fausse vidéo, et le minimum exigé par le serveur, à une seconde près). */
 export const DUREE_PUB_MS = 15_000;
-/** Une vidéo « dollars gratuits » : environ 6 % de la Liasse à 0,99 € (350 M $). */
-export const DOLLARS_PUB = 20_000_000;
+/** Une vidéo « dollars gratuits » : environ 4 % de la Liasse à 0,99 € (350 M $) ; 3 par jour, 45 M $ au plus. */
+export const DOLLARS_PUB = 15_000_000;
 export const RUBIS_PUB = 1;
 
 /** Les vidéos vues aujourd'hui (remis à zéro chaque jour). */
