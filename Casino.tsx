@@ -39,6 +39,10 @@ import {
 } from '../../shared/machineASous';
 import type { VueTableBJ } from '../../shared/blackjack';
 import type { Appel } from './App';
+import { BoutonPub } from './CasinoPub';
+import { tenue as tenueDe } from '../../shared/tailleur';
+import { DOLLARS_PUB, RUBIS_PUB, type TypePub } from '../../shared/pubs';
+import { CASES_LUXE, chanceLuxe, PRIX_ROUE_LUXE } from '../../shared/roueLuxe';
 import { TableBlackjack } from './CasinoBlackjack';
 import { BandeauFolleNuit, ShowFolleNuit } from './CasinoFolleNuit';
 import { JeuFestin } from './CasinoFestin';
@@ -158,8 +162,12 @@ function FenetreRoueSalon({ vue, appel, onVue, onFermer }: { vue: VueCasino; app
     if (!disponible) return;
     const r = (await appel('casino_roue')) as { ok: boolean; roue?: { case: number; gain: number }; casino?: VueCasino };
     if (!r.ok || !r.roue || !r.casino) return;
-    const { case: i, gain } = r.roue;
-    const nouvelle = r.casino;
+    animer(r.roue.case, r.roue.gain, r.casino);
+  };
+  /** La roue tourne jusqu'à la case tirée par le serveur (tour du jour, ou tour offert par une vidéo). */
+  const animer = (i: number, gain: number, nouvelle: VueCasino) => {
+    setResultat(null);
+    setFete(false);
     const cible = angleRoue(i);
     const fin = () => {
       setTourne(false);
@@ -175,9 +183,14 @@ function FenetreRoueSalon({ vue, appel, onVue, onFermer }: { vue: VueCasino; app
       return;
     }
     jouerEffet('roulette_depart');
-    setTourne(true);
+    setTourne(false);
     setRotation(0);
-    window.requestAnimationFrame(() => window.requestAnimationFrame(() => setRotation(cible)));
+    window.requestAnimationFrame(() =>
+      window.requestAnimationFrame(() => {
+        setTourne(true);
+        setRotation(cible);
+      }),
+    );
     minuterie.current = window.setTimeout(fin, DUREE_ROUE_MS + 150);
   };
 
@@ -195,6 +208,17 @@ function FenetreRoueSalon({ vue, appel, onVue, onFermer }: { vue: VueCasino; app
         <button type="button" className="principal large bouton-tourner" disabled={!disponible} onClick={() => void tourner()}>
           {tourne ? tr('La roue tourne…', 'Spinning…') : attente ? tr(`Prochain tour dans ${attente}`, `Next spin in ${attente}`) : tr('Tourner la roue', 'Spin the wheel')}
         </button>
+      )}
+      {!tourne && (resultat || attente) && (
+        <BoutonPub
+          type="roue"
+          appel={appel}
+          restantes={vue.contrats?.pubs?.roue ?? 0}
+          libelle={tr('Regarder une vidéo pour retourner la roue', 'Watch a video to spin again')}
+          onVue={onVue}
+          onResultat={(r) => r.roue && r.casino && animer(r.roue.case, r.roue.gain, r.casino)}
+          className="roue-pub"
+        />
       )}
       {fete && resultat && (
         <Celebration
@@ -1622,24 +1646,24 @@ const JEUX_ETAGE: Record<Etage, (typeof JEUX)[number]['id'][]> = {
  * Les offres en argent réel de la Boutique : maquette, pas encore à vendre (aucun paiement branché).
  * `image` : bq-<image>.webp ; `photo` : une illustration en largeur plutôt qu'un objet détouré.
  */
-type OffreBoutique = { id: string; image: string; photo?: boolean; nom: [string, string]; contenu: [string, string][]; prix: string; ruban?: [string, string]; vedette?: boolean; avant?: string; combo?: boolean };
+type OffreBoutique = { id: string; image: string; photo?: boolean; nom: [string, string]; contenu: [string, string][]; prix: string; ruban?: [string, string]; vedette?: boolean; combo?: boolean };
 const RAYONS_OFFRES: { id: string; titre: [string, string]; offres: OffreBoutique[] }[] = [
   {
     id: 'debutant',
     titre: ['Packs débutant', 'Starter packs'],
     offres: [
-      { id: 'coffret', image: 'coffret-debutant', photo: true, nom: ['Coffret du débutant', 'Starter box'], contenu: [['100 M $', '$100M'], ['50 rubis', '50 rubies'], ['Tenue « Rayures d’or »', '“Gold stripes” outfit']], prix: '0,99 €', avant: '4,99 €', ruban: ['Une seule fois', 'Once only'], vedette: true },
-      { id: 'contrebande', image: 'contrebande', photo: true, nom: ['Caisse de contrebande', 'Smuggler’s crate'], contenu: [['500 M $', '$500M'], ['150 rubis', '150 rubies'], ['Clé du Marché noir', 'Black Market key']], prix: '4,99 €', avant: '14,99 €', ruban: ['−66 %', '−66%'] },
-      { id: 'royal', image: 'coffre-royal', photo: true, nom: ['Trésor royal', 'Royal treasure'], contenu: [['5 Md $', '$5B'], ['600 rubis', '600 rubies'], ['Cape royale + cadre Couronne', 'Royal cape + Crown frame']], prix: '19,99 €', avant: '59,99 €', ruban: ['Meilleure offre', 'Best deal'] },
+      { id: 'coffret', image: 'coffret-debutant', photo: true, nom: ['Coffret du débutant', 'Starter box'], contenu: [['1 Md $', '$1B'], ['50 rubis', '50 rubies'], ['Tenue « Rayures d’or »', '“Gold stripes” outfit']], prix: '0,99 €', ruban: ['Une seule fois', 'Once only'], vedette: true },
+      { id: 'contrebande', image: 'contrebande', photo: true, nom: ['Caisse de contrebande', 'Smuggler’s crate'], contenu: [['5 Md $', '$5B'], ['150 rubis', '150 rubies'], ['Clé du Marché noir', 'Black Market key']], prix: '4,99 €', ruban: ['Une seule fois', 'Once only'] },
+      { id: 'royal', image: 'coffre-royal', photo: true, nom: ['Trésor royal', 'Royal treasure'], contenu: [['20 Md $', '$20B'], ['600 rubis', '600 rubies'], ['Cape royale + cadre Couronne', 'Royal cape + Crown frame']], prix: '19,99 €', ruban: ['Une seule fois', 'Once only'] },
     ],
   },
   {
     id: 'combines',
     titre: ['Rubis + dollars', 'Rubies + dollars'],
     offres: [
-      { id: 'bourse', combo: true, image: 'rubis-bourse', nom: ['Bourse du joueur', 'Player’s purse'], contenu: [['30 rubis', '30 rubies'], ['50 M $', '$50M']], prix: '1,99 €' },
-      { id: 'tenues', combo: true, image: 'tenues-legendaires', photo: true, nom: ['Tenues légendaires', 'Legendary outfits'], contenu: [['2 tenues exclusives', '2 exclusive outfits'], ['200 rubis', '200 rubies'], ['300 M $', '$300M']], prix: '7,99 €', ruban: ['Exclusif', 'Exclusive'] },
-      { id: 'grand-coffre', combo: true, image: 'rubis-tresor', nom: ['Coffre du Baron', 'Baron’s chest'], contenu: [['800 rubis', '800 rubies'], ['3 Md $', '$3B']], prix: '24,99 €', ruban: ['+40 %', '+40%'] },
+      { id: 'bourse', combo: true, image: 'rubis-bourse', nom: ['Bourse du joueur', 'Player’s purse'], contenu: [['40 rubis', '40 rubies'], ['700 M $', '$700M']], prix: '1,99 €' },
+      { id: 'tenues', combo: true, image: 'tenues-legendaires', photo: true, nom: ['Tenues légendaires', 'Legendary outfits'], contenu: [['2 tenues exclusives', '2 exclusive outfits'], ['200 rubis', '200 rubies'], ['3 Md $', '$3B']], prix: '7,99 €', ruban: ['Exclusif', 'Exclusive'] },
+      { id: 'grand-coffre', combo: true, image: 'rubis-tresor', nom: ['Coffre du Baron', 'Baron’s chest'], contenu: [['800 rubis', '800 rubies'], ['15 Md $', '$15B']], prix: '24,99 €', ruban: ['+50 %', '+50%'] },
     ],
   },
   {
@@ -1647,43 +1671,120 @@ const RAYONS_OFFRES: { id: string; titre: [string, string]; offres: OffreBoutiqu
     titre: ['Rubis', 'Rubies'],
     offres: [
       { id: 'r1', image: 'rubis-poignee', nom: ['Poignée de rubis', 'Handful of rubies'], contenu: [['20 rubis', '20 rubies']], prix: '0,99 €' },
-      { id: 'r2', image: 'rubis-sac', nom: ['Sac de rubis', 'Bag of rubies'], contenu: [['60 rubis', '60 rubies']], prix: '2,49 €', ruban: ['+20 %', '+20%'] },
-      { id: 'r3', image: 'rubis-coffre', nom: ['Coffret de rubis', 'Ruby chest'], contenu: [['150 rubis', '150 rubies']], prix: '4,99 €', ruban: ['Populaire', 'Popular'], vedette: true },
-      { id: 'r4', image: 'rubis-grand-coffre', nom: ['Grand coffre', 'Great chest'], contenu: [['400 rubis', '400 rubies']], prix: '9,99 €', ruban: ['+60 %', '+60%'] },
+      { id: 'r2', image: 'rubis-sac', nom: ['Sac de rubis', 'Bag of rubies'], contenu: [['120 rubis', '120 rubies']], prix: '4,99 €', ruban: ['+20 %', '+20%'] },
+      { id: 'r3', image: 'rubis-coffre', nom: ['Coffret de rubis', 'Ruby chest'], contenu: [['260 rubis', '260 rubies']], prix: '9,99 €', ruban: ['Populaire', 'Popular'], vedette: true },
+      { id: 'r4', image: 'rubis-grand-coffre', nom: ['Grand coffre', 'Great chest'], contenu: [['560 rubis', '560 rubies']], prix: '19,99 €', ruban: ['+40 %', '+40%'] },
+      { id: 'r5', image: 'rubis-tresor', nom: ['Trésor de rubis', 'Ruby treasure'], contenu: [['1 500 rubis', '1,500 rubies']], prix: '49,99 €', ruban: ['+50 %', '+50%'] },
+      { id: 'r6', image: 'rubis-bourse', nom: ['Écrin du Baron', 'Baron’s casket'], contenu: [['3 200 rubis', '3,200 rubies']], prix: '99,99 €', ruban: ['Meilleur prix', 'Best value'] },
     ],
   },
   {
     id: 'dollars',
     titre: ['Dollars', 'Dollars'],
     offres: [
-      { id: 'd1', image: 'dollars-liasse', nom: ['Liasse', 'Bundle'], contenu: [['50 M $', '$50M']], prix: '0,99 €' },
-      { id: 'd2', image: 'dollars-mallette', nom: ['Mallette', 'Briefcase'], contenu: [['300 M $', '$300M']], prix: '2,99 €' },
-      { id: 'd3', image: 'dollars-coffre-fort', photo: true, nom: ['Coffre-fort', 'Safe'], contenu: [['1 Md $', '$1B']], prix: '4,99 €', ruban: ['Populaire', 'Popular'] },
-      { id: 'd4', image: 'dollars-fourgon', photo: true, nom: ['Fourgon blindé', 'Armored truck'], contenu: [['3 Md $', '$3B']], prix: '9,99 €', ruban: ['+50 %', '+50%'] },
-      { id: 'd5', image: 'dollars-banque', photo: true, nom: ['La Banque', 'The Bank'], contenu: [['10 Md $', '$10B']], prix: '24,99 €', ruban: ['+100 %', '+100%'] },
-      { id: 'd6', image: 'dollars-salle-forte', photo: true, nom: ['Salle forte du Baron', 'Baron’s vault'], contenu: [['25 Md $', '$25B']], prix: '49,99 €', ruban: ['Meilleur prix', 'Best value'], vedette: true },
+      { id: 'd1', image: 'dollars-liasse', nom: ['Liasse', 'Bundle'], contenu: [['350 M $', '$350M']], prix: '0,99 €' },
+      { id: 'd2', image: 'dollars-mallette', nom: ['Mallette', 'Briefcase'], contenu: [['2,1 Md $', '$2.1B']], prix: '4,99 €', ruban: ['+20 %', '+20%'] },
+      { id: 'd3', image: 'dollars-coffre-fort', photo: true, nom: ['Coffre-fort', 'Safe'], contenu: [['4,9 Md $', '$4.9B']], prix: '9,99 €', ruban: ['Populaire', 'Popular'] },
+      { id: 'd4', image: 'dollars-fourgon', photo: true, nom: ['Fourgon blindé', 'Armored truck'], contenu: [['11 Md $', '$11B']], prix: '19,99 €', ruban: ['+60 %', '+60%'] },
+      { id: 'd5', image: 'dollars-banque', photo: true, nom: ['La Banque', 'The Bank'], contenu: [['31 Md $', '$31B']], prix: '49,99 €', ruban: ['+80 %', '+80%'] },
+      { id: 'd6', image: 'dollars-salle-forte', photo: true, nom: ['Salle forte du Baron', 'Baron’s vault'], contenu: [['70 Md $', '$70B']], prix: '99,99 €', ruban: ['Meilleur prix', 'Best value'], vedette: true },
     ],
   },
   {
     id: 'pass',
     titre: ['Abonnement', 'Subscription'],
     offres: [
-      { id: 'premium', image: 'abonnement', photo: true, nom: ['Abonnement Premium', 'Premium subscription'], contenu: [['Chaque jour : 50 M $ + 5 rubis', 'Every day: $50M + 5 rubies'], ['XP +25 %, 2 tours de roue par jour', 'XP +25%, 2 wheel spins a day'], ['Cadre doré exclusif', 'Exclusive golden frame']], prix: '7,99 € / mois', vedette: true },
+      { id: 'premium', image: 'abonnement', photo: true, nom: ['Abonnement Premium', 'Premium subscription'], contenu: [['Chaque jour : 200 M $ + 5 rubis', 'Every day: $200M + 5 rubies'], ['Les récompenses des pubs sans les regarder', 'Ad rewards without watching'], ['XP +25 %, cadre doré exclusif', 'XP +25%, exclusive golden frame']], prix: '7,99 € / mois', vedette: true },
     ],
   },
 ];
 
 /** La roue de luxe (payante) : ses 8 cases, dont la case ×25 (qui multiplie par 25 le gros lot de la roue du jour). */
 const LIBELLES_LUXE: [string, string, string][] = [
-  ['×25', EN ? 'JACKPOT' : 'GROS LOT', 'couronne'],
-  ['100', EN ? 'RUBIES' : 'RUBIS', 'bq-rubis-sac'],
+  ['25', EN ? 'BILLION $' : 'MILLIARDS $', 'couronne'],
+  ['750', EN ? 'MILLION $' : 'MILLIONS $', 'bq-dollars-liasse'],
   ['1', EN ? 'BILLION $' : 'MILLIARD $', 'bq-dollars-mallette'],
-  [EN ? 'OUTFIT' : 'TENUE', EN ? 'LEGENDARY' : 'LÉGENDAIRE', 'bq-tenue'],
+  [EN ? 'OUTFIT' : 'TENUE', EN ? 'PRESTIGE' : 'PRESTIGE', 'bq-tenue'],
   ['500', EN ? 'MILLION $' : 'MILLIONS $', 'bq-dollars-liasse'],
-  ['250', EN ? 'RUBIES' : 'RUBIS', 'bq-rubis-coffre'],
-  ['×10', EN ? 'JACKPOT' : 'GROS LOT', 'bq-cle'],
-  ['2', EN ? 'BILLION $' : 'MILLIARDS $', 'machine-coffre'],
+  ['2', EN ? 'BILLION $' : 'MILLIARDS $', 'butin-lingot'],
+  ['10', EN ? 'BILLION $' : 'MILLIARDS $', 'bq-cle'],
+  ['5', EN ? 'BILLION $' : 'MILLIARDS $', 'machine-coffre'],
 ];
+
+/** La Roue de luxe (shared/roueLuxe.ts) : un tour contre des rubis, les chances de chaque case affichées. */
+function FenetreRoueLuxe({ vue, appel, onVue, onFermer }: { vue: VueCasino; appel: Appel; onVue: (v: VueCasino) => void; onFermer: () => void }) {
+  const [rotation, setRotation] = useState(0);
+  const [tourne, setTourne] = useState(false);
+  const [resultat, setResultat] = useState<{ case: number; dollars: number; tenue: number | null } | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const minuterie = useRef(0);
+  useEffect(() => () => window.clearTimeout(minuterie.current), []);
+  const rubis = vue.contrats?.rubis ?? 0;
+  const tourner = async () => {
+    if (tourne) return;
+    setErreur(null);
+    const r = (await appel('casino_roue_luxe')) as { ok: boolean; erreur?: string; case?: number; dollars?: number; tenue?: number | null; casino?: VueCasino };
+    if (!r.ok || r.case === undefined || !r.casino) {
+      if (r.casino) onVue(r.casino);
+      return setErreur(r.erreur ?? tr('La roue est indisponible.', 'The wheel is unavailable.'));
+    }
+    const res = { case: r.case, dollars: r.dollars ?? 0, tenue: r.tenue ?? null };
+    const nouvelle = r.casino;
+    const fin = () => {
+      setTourne(false);
+      setResultat(res);
+      onVue(nouvelle);
+      jouerEffet(res.dollars >= 5_000_000_000 || res.tenue ? 'roulette_gros_lot' : 'machine_pieces');
+    };
+    setResultat(null);
+    if (mouvementReduit()) {
+      setRotation(angleRoue(res.case) % 360);
+      return fin();
+    }
+    jouerEffet('roulette_depart');
+    setTourne(false);
+    setRotation(0);
+    window.requestAnimationFrame(() =>
+      window.requestAnimationFrame(() => {
+        setTourne(true);
+        setRotation(angleRoue(res.case));
+      }),
+    );
+    minuterie.current = window.setTimeout(fin, DUREE_ROUE_MS + 150);
+  };
+  const t = resultat?.tenue ? tenueDe(resultat.tenue) : null;
+  return (
+    <Fenetre titre={tr('Roue de luxe', 'Luxury wheel')} onFermer={tourne ? undefined : onFermer} large>
+      <RoueIllustree image="roue-luxe" libelles={LIBELLES_LUXE} rotation={rotation} tourne={tourne} gagnante={resultat?.case ?? null} />
+      {resultat && (
+        <div className="roulette-resultat" role="status">
+          <div>
+            {t ? <strong>{tr(`Tenue gagnée : ${t.nom[0]}`, `Outfit won: ${t.nom[1]}`)}</strong> : <GainDefilant gain={resultat.dollars} />}
+            <span>{t ? tr('Elle t’attend chez le Tailleur.', 'It’s waiting for you at the Tailor.') : tr('Ajoutés à ton solde.', 'Added to your balance.')}</span>
+          </div>
+        </div>
+      )}
+      <button type="button" className="principal large bouton-tourner" disabled={tourne || rubis < PRIX_ROUE_LUXE} onClick={() => void tourner()}>
+        {tourne ? tr('La roue tourne…', 'Spinning…') : tr(`Tourner : ${PRIX_ROUE_LUXE} rubis`, `Spin: ${PRIX_ROUE_LUXE} rubies`)}
+      </button>
+      <small className="luxe-solde">{tr(`Tu as ${rubis} rubis.`, `You have ${rubis} rubies.`)}</small>
+      {erreur && <p className="cas-erreur">{erreur}</p>}
+      <details className="luxe-chances">
+        <summary>{tr('Les chances de chaque case', 'The odds of each slot')}</summary>
+        <ul>
+          {CASES_LUXE.map((c, i) => ({ c, i }))
+            .sort((x, y) => y.c.poids - x.c.poids)
+            .map(({ c, i }) => (
+              <li key={i}>
+                <span>{c.type === 'tenue' ? tr('Une tenue de prestige (ou 2 Md $ si tu les as toutes)', 'A prestige outfit (or $2B if you have them all)') : dollars(c.dollars)}</span>
+                <b>{chanceLuxe(i).toLocaleString(EN ? 'en-US' : 'fr-FR', { maximumFractionDigits: 1 })} %</b>
+              </li>
+            ))}
+        </ul>
+      </details>
+    </Fenetre>
+  );
+}
 
 function Offre({ o }: { o: OffreBoutique }) {
   return (
@@ -1705,7 +1806,6 @@ function Offre({ o }: { o: OffreBoutique }) {
         ))}
       </ul>
       <span className="bq-prix" aria-disabled="true">
-        {o.avant && <s>{o.avant}</s>}
         {o.prix}
         <em>{tr('Bientôt', 'Soon')}</em>
       </span>
@@ -1867,7 +1967,7 @@ function Plinko({ vue, appel, onVue, onFermer }: { vue: VueCasino; appel: Appel;
   );
 }
 
-function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; multRoue?: number; onFermer: () => void; ouvrir: (f: () => void) => void; onRoue: () => void; onMarche: () => void; onTailleur: () => void; onCoffre: () => void }) {
+function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; multRoue?: number; appel: Appel; onVue: (v: VueCasino) => void; pubs?: Record<TypePub, number>; onLuxe: () => void; onFermer: () => void; ouvrir: (f: () => void) => void; onRoue: () => void; onMarche: () => void; onTailleur: () => void; onCoffre: () => void }) {
   const { attenteRoue, ouvrir } = props;
   const [rayon, setRayon] = useState(props.rayon && RAYONS_OFFRES.some((x) => x.id === props.rayon) ? props.rayon : 'debutant');
   const offres = useRef<HTMLElement>(null);
@@ -1904,24 +2004,34 @@ function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; mu
             </span>
             {!attenteRoue && <span className="pastille-nombre">1</span>}
           </button>
-          <div className="bq-roue luxe">
-            <span className="bq-ruban">{tr('×25 le gros lot', '×25 jackpot')}</span>
+          <button type="button" className="bq-roue luxe" onClick={() => ouvrir(props.onLuxe)}>
+            <span className="bq-ruban">{tr('Jusqu’à 25 Md $', 'Up to $25B')}</span>
             <RoueIllustree image="roue-luxe" libelles={LIBELLES_LUXE} rotation={rotLuxe} tourne={false} gagnante={null} petit />
             <span className="bq-roue-texte">
               <b>{tr('Roue de luxe', 'Luxury wheel')}</b>
-              <small>{tr('Jusqu’à 25 fois le gros lot, des rubis, des tenues…', 'Up to 25× the jackpot, rubies, outfits…')}</small>
-              <i className="bq-bouton prix" aria-disabled="true">
-                2,99 € <em>{tr('Bientôt', 'Soon')}</em>
+              <small>{tr('Des milliards et des tenues de prestige : chaque case vaut au moins ton tour.', 'Billions and prestige outfits: every slot is worth at least your spin.')}</small>
+              <i className="bq-bouton prix">
+                <img className="bq-rubis-mini" src="/cartes/rubis-icone.webp" alt="" /> {PRIX_ROUE_LUXE} {tr('rubis', 'rubies')}
               </i>
             </span>
-          </div>
+          </button>
         </section>
+
+        {props.pubs && (props.pubs.dollars > 0 || props.pubs.rubis > 0) && (
+          <section className="bq-gratuit">
+            <b>{tr('Récompenses gratuites', 'Free rewards')}</b>
+            <div>
+              <BoutonPub type="dollars" appel={props.appel} restantes={props.pubs.dollars} libelle={tr(`Une vidéo : ${dollarsCourt(DOLLARS_PUB)}`, `One video: ${dollarsCourt(DOLLARS_PUB)}`)} onVue={props.onVue} onResultat={() => jouerEffet('machine_pieces')} />
+              <BoutonPub type="rubis" appel={props.appel} restantes={props.pubs.rubis} libelle={tr(`Une vidéo : ${RUBIS_PUB} rubis`, `One video: ${RUBIS_PUB} ruby`)} onVue={props.onVue} onResultat={() => jouerEffet('machine_pieces')} />
+            </div>
+          </section>
+        )}
 
         <button type="button" className="bq-coffre-rubis" onClick={() => ouvrir(props.onCoffre)}>
           <img src="/cartes/rubis-icone.webp" alt="" />
           <span>
             <b>{tr('Le Plinko du Baron', 'The Baron’s Plinko')}</b>
-            <small>{tr('Lâche une bille contre des rubis : jusqu’à ×1000, 25 milliards $ !', 'Drop a ball for rubies: up to ×1000, $25 billion!')}</small>
+            <small>{tr('Lâche une bille contre des rubis : jusqu’à ×1000, 150 milliards $ !', 'Drop a ball for rubies: up to ×1000, $150 billion!')}</small>
           </span>
           <i className="bq-bouton">
             <img src="/cartes/rubis-icone.webp" alt="" />5
@@ -2167,6 +2277,7 @@ function Accueil({
   // La Boutique ouverte, et sur quel rayon (le « + » des rubis ou des dollars mène droit à leurs offres).
   const [boutique, setBoutique] = useState<string | false>(false);
   const [coffreRubis, setCoffreRubis] = useState(false);
+  const [luxe, setLuxe] = useState(false);
   useEffect(() => {
     if (!ouverture) return;
     if (ouverture.boutique) setBoutique(ouverture.boutique);
@@ -2323,6 +2434,10 @@ function Accueil({
           rayon={boutique}
           attenteRoue={attenteRoue}
           multRoue={multRoue(vue)}
+          appel={appel}
+          onVue={onVue}
+          pubs={vue.contrats?.pubs}
+          onLuxe={() => setLuxe(true)}
           onFermer={() => setBoutique(false)}
           ouvrir={(f) => {
             setBoutique(false);
@@ -2335,6 +2450,7 @@ function Accueil({
         />
       )}
       {coffreRubis && <Plinko vue={vue} appel={appel} onVue={onVue} onFermer={() => setCoffreRubis(false)} />}
+      {luxe && <FenetreRoueLuxe vue={vue} appel={appel} onVue={onVue} onFermer={() => setLuxe(false)} />}
       {riches && <FenetreRiches vue={vue} onFermer={() => setRiches(false)} onProfil={(uid) => (setRiches(false), uid ? onProfilJoueur?.(uid) : onProfil())} />}
     </div>
   );
@@ -2654,6 +2770,7 @@ export default function Casino({
   const [menuJeu, setMenuJeu] = useState(false);
   const [richesJeu, setRichesJeu] = useState(false);
   const [coffreJeu, setCoffreJeu] = useState(false);
+  const [luxeJeu, setLuxeJeu] = useState(false);
   const attenteRoueJeu = useAttente(vue?.roueProchaine);
   useEffect(() => {
     setCalque(null);
@@ -2904,6 +3021,10 @@ export default function Casino({
           rayon={boutiqueJeu}
           attenteRoue={attenteRoueJeu}
           multRoue={multRoue(vue)}
+          appel={appel}
+          onVue={setVue}
+          pubs={vue?.contrats?.pubs}
+          onLuxe={() => setLuxeJeu(true)}
           onFermer={() => setBoutiqueJeu(false)}
           ouvrir={(f) => {
             setBoutiqueJeu(false);
@@ -2916,6 +3037,7 @@ export default function Casino({
         />
       )}
       {coffreJeu && vue && <Plinko vue={vue} appel={appel} onVue={setVue} onFermer={() => setCoffreJeu(false)} />}
+      {luxeJeu && vue && <FenetreRoueLuxe vue={vue} appel={appel} onVue={setVue} onFermer={() => setLuxeJeu(false)} />}
       {fenetreTables && vue && <FenetreTables key={`${fenetreTables}-${tablesVip}`} jeu={fenetreTables} vip={tablesVip} vue={vue} appel={appel} onTable={allerTable} onVue={setVue} onFermer={() => (setFenetreTables(null), setTablesVip(false))} />}
       {info && <div className="toast">{info}</div>}
       {cadeau !== null && (

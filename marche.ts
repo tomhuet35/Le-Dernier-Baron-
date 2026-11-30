@@ -59,7 +59,7 @@ export function etal(uid: string, jour: string, relances: number, niveau: number
     { type: 'cadre', cadre: a1, prix: PRIX_CADRE },
     { type: 'cadre', cadre: a2, prix: PRIX_CADRE },
     { type: 'objet', objet, prix: Math.round(PRIX_RUBIS[OBJETS[objet].rarete] * 2.5) },
-    { type: 'mallette', dollars: 5_000_000 * echelleNiveau(niveau), prix: 8 },
+    { type: 'mallette', dollars: 25_000_000 * echelleNiveau(niveau), prix: 8 },
   ];
 }
 

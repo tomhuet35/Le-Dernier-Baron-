@@ -18,6 +18,8 @@
 import { collectionBaseFigurant, estFigurant, FIGURANTS, FIGURANTS_ACTIFS, figurantEnLigne, fusionnerCollections, niveauFigurant, plafondFigurant, profilFigurant, soldeFigurant } from './figurants';
 import { avancerMissions, avatarGagne, type MancheMission } from '../shared/missions';
 import { estMisePlinko, lacherBille, MULTI_MAX_PLINKO } from '../shared/plinko';
+import { compterPub, DOLLARS_PUB, DUREE_PUB_MS, estTypePub, pubsRestantes, RUBIS_PUB, type TypePub } from '../shared/pubs';
+import { lotLuxe, POIDS_TOTAL_LUXE, PRIX_ROUE_LUXE, tirerCaseLuxe } from '../shared/roueLuxe';
 import { randomInt } from 'node:crypto';
 import type { Server, Socket } from 'socket.io';
 import {
@@ -191,6 +193,8 @@ export interface OptionsCasino {
 
 /** Porte-monnaie d'un créateur, tenu en mémoire pendant qu'il joue. */
 interface Porte {
+  /** La vidéo récompensée en cours (shared/pubs.ts) : son emplacement et son début. */
+  pub?: { type: TypePub; debut: number };
   nom: string;
   avatar: number;
   /** Le personnage du compte (sans tenue du Tailleur). */
@@ -576,7 +580,9 @@ export function creerCasino(options: OptionsCasino) {
       finSemaine: semaineDe(t).fin,
       album: e.album,
       albumComplet: e.albumComplet,
-      depannage: p.solde < SEUIL_DEPANNAGE && e.rubis >= PRIX_DEPANNAGE && e.depannage !== jourParis(t),
+      depannage: p.solde < SEUIL_DEPANNAGE && e.depannage !== jourParis(t),
+      depannageRubis: e.rubis >= PRIX_DEPANNAGE,
+      pubs: pubsRestantes(e.pubs, jourParis(t)),
       dollarsDepannage: dollarsDepannage(niveauDe(p)),
       objets: objetsDifferents(e.collection),
       cadres: e.cadres,
@@ -1707,6 +1713,94 @@ export function creerCasino(options: OptionsCasino) {
       planifier(id.uid, p);
       if (r.multi >= MULTI_MAX_PLINKO) setTimeout(() => annoncer({ nom: p.nom, jeu: 'plinko', gain: r.gain }), 3000);
       repondre(rappel, { ok: true, chemin: r.chemin, caseFinale: r.caseFinale, multi: r.multi, gain: r.gain, casino: vue(id.uid) });
+    });
+    // La Roue de luxe : un tour contre des rubis ; des dollars ou une tenue de prestige, jamais de rubis.
+    socket.on('casino_roue_luxe', async (_data: unknown, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      if (p.occupe) return repondre(rappel, { ok: false, erreur: L('Patiente une seconde.', 'Wait a second.') });
+      const e = p.salonJ;
+      if (e.rubis < PRIX_ROUE_LUXE) return repondre(rappel, { ok: false, erreur: L(`Il te faut ${PRIX_ROUE_LUXE} rubis.`, `You need ${PRIX_ROUE_LUXE} rubies.`), casino: vue(id.uid) });
+      e.rubis -= PRIX_ROUE_LUXE;
+      const i = tirerCaseLuxe(randomInt(POIDS_TOTAL_LUXE));
+      const lot = lotLuxe(i, e.tenues, randomInt(1000));
+      if (lot.tenue !== null) e.tenues = [...e.tenues, lot.tenue];
+      if (lot.dollars > 0) mouvement(id.uid, p, lot.dollars);
+      p.salonAEcrire = true;
+      planifier(id.uid, p);
+      if (lot.dollars >= 5_000_000_000) setTimeout(() => annoncer({ nom: p.nom, jeu: 'roue', gain: lot.dollars }), 3000);
+      repondre(rappel, { ok: true, case: i, dollars: lot.dollars, tenue: lot.tenue, casino: vue(id.uid) });
+    });
+
+    // Les vidéos récompensées : le début (l'emplacement est-il possible ?), puis la fin (la récompense).
+    const pubPossible = (p: Porte, type: TypePub, t: number): string | null => {
+      const e = p.salonJ;
+      const jour = jourParis(t);
+      if (pubsRestantes(e.pubs, jour)[type] <= 0) return L('Plus de vidéo ici aujourd’hui : reviens demain.', 'No more videos here today: come back tomorrow.');
+      if (type === 'roue' && p.roue !== jour) return L('Tourne d’abord la roue du jour.', 'Spin the daily wheel first.');
+      if (type === 'depannage' && (p.solde >= SEUIL_DEPANNAGE || e.depannage === jour)) return L('Le dépannage n’est pas possible maintenant.', 'No bailout right now.');
+      if (type === 'semaine' && !e.semaineBaron.pris.includes(jourSemaineParis(t))) return L('Ouvre d’abord le télégramme du jour.', 'Open today’s telegram first.');
+      return null;
+    };
+    socket.on('casino_pub_debut', async (d: { type?: unknown } = {}, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      const type = d?.type;
+      if (!estTypePub(type)) return repondre(rappel, { ok: false, erreur: L('Vidéo inconnue.', 'Unknown video.') });
+      rafraichirSalon(id.uid, p);
+      const t = horloge();
+      const non = pubPossible(p, type, t);
+      if (non) return repondre(rappel, { ok: false, erreur: non, casino: vue(id.uid) });
+      p.pub = { type, debut: t };
+      repondre(rappel, { ok: true, duree: DUREE_PUB_MS });
+    });
+    socket.on('casino_pub_fin', async (_data: unknown, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      if (p.occupe) return repondre(rappel, { ok: false, erreur: L('Patiente une seconde.', 'Wait a second.') });
+      const t = horloge();
+      const pub = p.pub;
+      p.pub = undefined;
+      if (!pub || t - pub.debut < DUREE_PUB_MS - 1000) return repondre(rappel, { ok: false, erreur: L('La vidéo n’est pas allée jusqu’au bout.', 'The video didn’t finish.'), casino: vue(id.uid) });
+      const non = pubPossible(p, pub.type, t);
+      if (non) return repondre(rappel, { ok: false, erreur: non, casino: vue(id.uid) });
+      const e = p.salonJ;
+      const jour = jourParis(t);
+      e.pubs = compterPub(e.pubs, pub.type, jour);
+      const res: { ok: true; [cle: string]: unknown } = { ok: true, type: pub.type };
+      if (pub.type === 'roue') {
+        const tirage = tirageRoue() % CASES_ROUE_SALON.length;
+        const gain = Math.round(CASES_ROUE_SALON[tirage] * carteMembre(niveauDe(p)).roue);
+        mouvement(id.uid, p, gain);
+        if (gain >= GROS_GAIN_ROUE) annoncer({ nom: p.nom, jeu: 'roue', gain });
+        res.roue = { case: tirage, gain };
+      } else if (pub.type === 'dollars') {
+        mouvement(id.uid, p, DOLLARS_PUB);
+        res.dollars = DOLLARS_PUB;
+      } else if (pub.type === 'depannage') {
+        const montant = dollarsDepannage(niveauDe(p));
+        e.depannage = jour;
+        mouvement(id.uid, p, montant);
+        res.dollars = montant;
+      } else if (pub.type === 'semaine') {
+        const cadeau = cadeauSemaine(jourSemaineParis(t), niveauDe(p), e.semaineBaron.pris);
+        e.rubis = Math.min(RUBIS_MAX, e.rubis + cadeau.rubis);
+        mouvement(id.uid, p, cadeau.dollars);
+        res.dollars = cadeau.dollars;
+        res.rubis = cadeau.rubis;
+      } else {
+        e.rubis = Math.min(RUBIS_MAX, e.rubis + RUBIS_PUB);
+        res.rubis = RUBIS_PUB;
+      }
+      p.salonAEcrire = true;
+      planifier(id.uid, p);
+      repondre(rappel, { ...res, casino: vue(id.uid) });
     });
     socket.on('casino_tailleur_acheter', async (d: { n?: unknown } = {}, rappel?: Rappel) => {
       const id = await acces(rappel);
