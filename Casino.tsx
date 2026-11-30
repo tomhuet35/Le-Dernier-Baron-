@@ -65,7 +65,7 @@ import { EcranTailleur } from './CasinoTailleur';
 import { cadreSpecial, type VueVentes } from '../../shared/ventes';
 import { AccueilGroom, AnnoncesHotel, CadeauBienvenue, BandeauHappyHour, CarteDeMembre, EtageFerme, FenetreSemaine, JeuFerme, Penthouse, PremiersPas } from './CasinoHotel';
 import { ContexteSalon, FenetreParametres, IconeParametres, RappelPause } from './CasinoParametres';
-import { etage, etageDuJeu, etageOuvert, ETAGES, jeuOuvert, NIVEAUX_JEUX, type CadeauSemaine, type Etage, type JeuNiveau } from '../../shared/hotel';
+import { CARTES_MEMBRE, etage, etageDuJeu, etageOuvert, ETAGES, jeuOuvert, NIVEAUX_JEUX, type CadeauSemaine, type Etage, type JeuNiveau } from '../../shared/hotel';
 import { MORCEAUX_PAGE, morceauxDe } from '../../shared/contrats';
 import { Depannage, VIGNETTES_ALBUM } from './CasinoContrats';
 import './accueil.css';
@@ -135,9 +135,14 @@ export function RoueIllustree({ image, libelles, rotation, tourne, gagnante, pet
 const angleRoue = (i: number) => 360 * 6 + (360 - POSITION_CASE[i] * 45) + (Math.random() - 0.5) * 45 * 0.6;
 /** L'icône de chaque montant de la roue du jour : liasse, mallette, lingot, coffre, couronne pour le gros lot. */
 const iconeMontant = (v: number) => (v >= 10_000_000 ? 'couronne' : v >= 3_000_000 ? 'machine-coffre' : v >= 2_000_000 ? 'butin-lingot' : v >= 1_000_000 ? 'bq-dollars-mallette' : 'bq-dollars-liasse');
-const LIBELLES_JOUR: [string, string, string][] = CASES_ROUE_SALON.map((v) =>
-  v >= 1_000_000 ? [(v / 1_000_000).toLocaleString(EN ? 'en-US' : 'fr-FR'), v === 1_000_000 ? 'MILLION' : 'MILLIONS', iconeMontant(v)] : [(v / 1000).toLocaleString(EN ? 'en-US' : 'fr-FR'), EN ? 'THOUSAND $' : 'MILLE $', iconeMontant(v)],
-);
+/** Les montants affichés sur la roue du jour, multipliés par la carte de membre (comme le gain versé). */
+const libellesJour = (mult = 1): [string, string, string][] =>
+  CASES_ROUE_SALON.map((base) => {
+    const v = Math.round(base * mult);
+    return v >= 1_000_000 ? [(v / 1_000_000).toLocaleString(EN ? 'en-US' : 'fr-FR'), v === 1_000_000 ? 'MILLION' : 'MILLIONS', iconeMontant(base)] : [(v / 1000).toLocaleString(EN ? 'en-US' : 'fr-FR'), EN ? 'THOUSAND $' : 'MILLE $', iconeMontant(base)];
+  });
+/** Le multiplicateur de la roue du jour selon la carte de membre. */
+const multRoue = (vue: VueCasino | null | undefined) => CARTES_MEMBRE.find((c) => c.id === vue?.hotel?.carte)?.roue ?? 1;
 
 function FenetreRoueSalon({ vue, appel, onVue, onFermer }: { vue: VueCasino; appel: Appel; onVue: (v: VueCasino) => void; onFermer: () => void }) {
   const [rotation, setRotation] = useState(0);
@@ -178,7 +183,7 @@ function FenetreRoueSalon({ vue, appel, onVue, onFermer }: { vue: VueCasino; app
 
   return (
     <Fenetre titre={tr('Roulette du salon', 'Lounge wheel')} onFermer={tourne ? undefined : onFermer} large>
-      <RoueIllustree image="roue-jour" libelles={LIBELLES_JOUR} rotation={rotation} tourne={tourne} gagnante={resultat?.case ?? null} />
+      <RoueIllustree image="roue-jour" libelles={libellesJour(multRoue(vue))} rotation={rotation} tourne={tourne} gagnante={resultat?.case ?? null} />
       {resultat ? (
         <div className="roulette-resultat" role="status">
           <div>
@@ -1862,7 +1867,7 @@ function Plinko({ vue, appel, onVue, onFermer }: { vue: VueCasino; appel: Appel;
   );
 }
 
-function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; onFermer: () => void; ouvrir: (f: () => void) => void; onRoue: () => void; onMarche: () => void; onTailleur: () => void; onCoffre: () => void }) {
+function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; multRoue?: number; onFermer: () => void; ouvrir: (f: () => void) => void; onRoue: () => void; onMarche: () => void; onTailleur: () => void; onCoffre: () => void }) {
   const { attenteRoue, ouvrir } = props;
   const [rayon, setRayon] = useState(props.rayon && RAYONS_OFFRES.some((x) => x.id === props.rayon) ? props.rayon : 'debutant');
   const offres = useRef<HTMLElement>(null);
@@ -1891,7 +1896,7 @@ function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; on
 
         <section className="bq-roues">
           <button type="button" className="bq-roue" onClick={() => ouvrir(props.onRoue)}>
-            <RoueIllustree image="roue-jour" libelles={LIBELLES_JOUR} rotation={0} tourne={false} gagnante={null} petit />
+            <RoueIllustree image="roue-jour" libelles={libellesJour(props.multRoue)} rotation={0} tourne={false} gagnante={null} petit />
             <span className="bq-roue-texte">
               <b>{tr('Roue du jour', 'Daily wheel')}</b>
               <small>{attenteRoue ? tr(`Prochain tour dans ${attenteRoue}`, `Next spin in ${attenteRoue}`) : tr('Gratuite : un tour t’attend !', 'Free: a spin awaits you!')}</small>
@@ -2231,7 +2236,7 @@ function Accueil({
         {brille && <span className="ac-reflet" aria-hidden="true" />}
         {brille && <b className="ac-neon-badge">{!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id ? tr('XP ×2', 'XP ×2') : 'Happy Hour'}</b>}
         <Vignette jeu={j} affiche={!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id} onOuvrir={j.id === 'poker' ? undefined : o ? () => onVignette(j.id) : () => onJeuFerme(JEU_DE_VIGNETTE[j.id]!)} ruban={o ? rubanJeu(j.id, vue) : undefined} />
-        {o && j.id !== 'poker' && !carre && <img className="ac-jouer" src="/cartes/bouton-jouer.webp" alt="" aria-hidden="true" />}
+        {o && j.id !== 'poker' && j.id !== 'festin' && !carre && <img className="ac-jouer" src="/cartes/bouton-jouer.webp" alt="" aria-hidden="true" />}
         {!o && (
           <span className="ac-cadenas">
             <img src="/cartes/cadenas.webp" alt="" draggable={false} />
@@ -2317,6 +2322,7 @@ function Accueil({
         <FenetreBoutique
           rayon={boutique}
           attenteRoue={attenteRoue}
+          multRoue={multRoue(vue)}
           onFermer={() => setBoutique(false)}
           ouvrir={(f) => {
             setBoutique(false);
@@ -2897,6 +2903,7 @@ export default function Casino({
         <FenetreBoutique
           rayon={boutiqueJeu}
           attenteRoue={attenteRoueJeu}
+          multRoue={multRoue(vue)}
           onFermer={() => setBoutiqueJeu(false)}
           ouvrir={(f) => {
             setBoutiqueJeu(false);
