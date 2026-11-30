@@ -33,6 +33,12 @@ function FausseVideo({ onFin }: { onFin: () => void }) {
   return (
     <div className="pub-voile" role="dialog" aria-modal="true" aria-label={tr('Publicité', 'Advertisement')}>
       <div className="pub-ecran">
+        <div className="pub-bandeau">
+          <img src="/cartes/pub-banderole.webp" alt="" draggable={false} />
+          <span className="pub-texte">
+            <b>{tr('Vidéo récompensée', 'Rewarded video')}</b>
+          </span>
+        </div>
         <span className="pub-etiquette">{tr('Publicité', 'Advertisement')}</span>
         <div className="pub-film" aria-hidden="true">
           <span />
@@ -72,9 +78,11 @@ export function BoutonPub({ type, appel, restantes, libelle, onResultat, onVue, 
   return (
     <>
       <button type="button" className={`pub-bouton ${className ?? ''}`} disabled={occupe || video} onClick={() => void commencer()}>
-        <span className="pub-icone" aria-hidden="true">▶</span>
-        <span>{libelle}</span>
-        {restantes > 1 && <small>{tr(`${restantes} aujourd’hui`, `${restantes} today`)}</small>}
+        <img src="/cartes/pub-banderole.webp" alt="" draggable={false} />
+        <span className="pub-texte">
+          <b>{libelle}</b>
+          {restantes > 1 && <small>{tr(`${restantes} aujourd’hui`, `${restantes} today`)}</small>}
+        </span>
       </button>
       {erreur && <small className="cas-erreur">{erreur}</small>}
       {video && <FausseVideo onFin={() => void finir()} />}
