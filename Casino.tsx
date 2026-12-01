@@ -44,7 +44,7 @@ import { tenue as tenueDe } from '../../shared/tailleur';
 import { DOLLARS_PUB, RUBIS_PUB, type TypePub } from '../../shared/pubs';
 import { CASES_LUXE, chanceLuxe, PRIX_ROUE_LUXE } from '../../shared/roueLuxe';
 import { TableBlackjack } from './CasinoBlackjack';
-import { BandeauFolleNuit, ShowFolleNuit } from './CasinoFolleNuit';
+import { ShowFolleNuit } from './CasinoFolleNuit';
 import { JeuFestin } from './CasinoFestin';
 import { JeuCouronne } from './CasinoCouronne';
 import { JeuChute } from './CasinoChute';
@@ -1606,7 +1606,6 @@ const RANGEE: { id: IdVignette; grand?: true }[] = [
   { id: 'chute' },
   { id: 'couronne' },
   { id: 'balWheel', grand: true },
-  { id: 'folleNuit', grand: true },
   { id: 'course' },
   { id: 'poker' },
 ];
@@ -1629,13 +1628,13 @@ function rubriques(): { id: string; nom: [string, string]; blocs: (IdVignette | 
   return res;
 }
 /** L'ordre des jeux de même niveau dans la grille. */
-const ORDRE_JEUX: (typeof JEUX)[number]['id'][] = ['machines', 'tickets', 'festin', 'toits', 'blackjack', 'roulette', 'baronWheel', 'balWheel', 'folleNuit', 'course', 'couronne', 'chute'];
+const ORDRE_JEUX: (typeof JEUX)[number]['id'][] = ['machines', 'tickets', 'festin', 'toits', 'blackjack', 'roulette', 'baronWheel', 'balWheel', 'course', 'couronne', 'chute'];
 
 /** Les jeux de chaque étage de l'hôtel (cartes de l'accueil). La Folle Nuit a sa propre carte, sur la scène. */
 const JEUX_ETAGE: Record<Etage, (typeof JEUX)[number]['id'][]> = {
   bar: ['machines', 'machine', 'bulles', 'festin', 'tickets', 'toits'],
   tables: ['blackjack', 'roulette', 'poker'],
-  scene: ['folleNuit', 'baronWheel', 'balWheel', 'course', 'couronne', 'chute'],
+  scene: ['baronWheel', 'balWheel', 'course', 'couronne', 'chute'],
   penthouse: [],
 };
 
@@ -2317,7 +2316,7 @@ function Accueil({
   });
   if (vue.affiche) une.splice(hh?.enCours ? 1 : 0, 0, { cle: `affiche-${vue.affiche.debut}`, fond: 'affiche', logo: logoJeu(vue.affiche.jeu), contenu: <BandeauAffiche affiche={vue.affiche} onOuvrir={onAffiche} onFin={onRafraichir} /> });
   if (vue.baronWheel?.ouverture) une.push({ cle: 'ouverture-bw', fond: 'ouverture-bw', logo: logoJeu('baronWheel'), contenu: <BandeauOuvertureBW vue={vue} onOuvrir={onBaronWheel} /> });
-  if (vue.folleNuit?.enDirect && etageOuvert(niveau, 'scene')) une.push({ cle: 'folle-nuit', fond: 'folle-nuit', logo: logoJeu('folleNuit'), contenu: <BandeauFolleNuit vue={vue} onOuvrir={onFolleNuit} /> });
+  // La Folle Nuit est retirée (JEUX_RETIRES) : plus de bandeau.
 
   {
     const i = une.findIndex((x) => x.cle === 'boutique');

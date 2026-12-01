@@ -21,7 +21,7 @@ export type Etage = 'bar' | 'tables' | 'scene' | 'penthouse';
 export const ETAGES: { id: Etage; nom: [string, string]; numero: [string, string]; niveau: number; jeux: JeuCasino[]; image: string }[] = [
   { id: 'bar', nom: ['Le Bar', 'The Bar'], numero: ['Rez-de-chaussée', 'Ground floor'], niveau: 1, jeux: ['machine', 'coffres', 'tickets', 'toits'], image: '/cartes/etage-bar.webp' },
   { id: 'tables', nom: ['Les Tables', 'The Tables'], numero: ['1er étage', '1st floor'], niveau: 5, jeux: ['blackjack', 'roulette'], image: '/cartes/etage-tables.webp' },
-  { id: 'scene', nom: ['La Scène', 'The Stage'], numero: ['2e étage', '2nd floor'], niveau: 15, jeux: ['folleNuit', 'baronWheel', 'course', 'couronne', 'chute'], image: '/cartes/etage-scene.webp' },
+  { id: 'scene', nom: ['La Scène', 'The Stage'], numero: ['2e étage', '2nd floor'], niveau: 15, jeux: ['baronWheel', 'course', 'couronne', 'chute'], image: '/cartes/etage-scene.webp' },
   { id: 'penthouse', nom: ['Le Penthouse', 'The Penthouse'], numero: ['Dernier étage', 'Top floor'], niveau: 40, jeux: [], image: '/cartes/etage-penthouse.webp' },
 ];
 export const etage = (id: Etage) => ETAGES.find((e) => e.id === id)!;
@@ -30,7 +30,7 @@ export const etageOuvert = (niveau: number, id: Etage) => niveau >= etage(id).ni
 /** Les tables VIP du Penthouse : mises et jetons multipliés par 10. */
 export const FACTEUR_VIP = 10;
 /** Jeux retirés du casino (plus d'accès, plus de contrats) : les Nuits du Baron, remplacées par les Bulles du Baron. */
-export const JEUX_RETIRES: JeuCasino[] = ['nuits'];
+export const JEUX_RETIRES: JeuCasino[] = ['nuits', 'folleNuit'];
 /** Les jeux qui ont leur niveau d'ouverture : ceux du casino, et le Bal du Grand Hôtel (qui partage la caisse du Baron Express). */
 export type JeuNiveau = JeuCasino | 'bal';
 /**

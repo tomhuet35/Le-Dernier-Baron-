@@ -116,7 +116,7 @@ export function profilFigurant(f: Figurant, t: number) {
   const g = graine(f.uid);
   const n = niveauFigurant(f);
   const mise = (500 * (n - 1) * n + Math.round(g * 400 * n)) * 1_000;
-  const preferes: JeuCasino[] = (['baronWheel', 'roulette', 'blackjack', 'machine', 'folleNuit', 'couronne', 'chute', 'coffres'] as JeuCasino[]).filter((_, k) => graine(`${f.uid}-jeu-${k}`) < 0.55);
+  const preferes: JeuCasino[] = (['baronWheel', 'roulette', 'blackjack', 'machine', 'couronne', 'chute', 'coffres'] as JeuCasino[]).filter((_, k) => graine(`${f.uid}-jeu-${k}`) < 0.55);
   const jeux: Partial<Record<JeuCasino, { mise: number; gain: number }>> = {};
   const parts = preferes.map((_, k) => 1 + graine(`${f.uid}-part-${k}`) * 3);
   const somme = parts.reduce((a, b) => a + b, 0) || 1;
