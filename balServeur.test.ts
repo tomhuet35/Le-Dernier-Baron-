@@ -55,7 +55,7 @@ describe('Le Bal (serveur)', () => {
   it('un chiffre paie sa valeur fois la petite roue', async () => {
     vi.useFakeTimers();
     const i = ROUE_BAL.indexOf('b4');
-    const j = PETITE_BAL.indexOf(5);
+    const j = PETITE_BAL.indexOf(3);
     const w = monde({ case: i, cran: j });
     expect((await w.appel('casino_bal_entrer')).ok).toBe(true);
     expect((await w.appel('casino_bal_miser', { case: 'b4', montant: 1000 })).ok).toBe(true);
@@ -67,8 +67,8 @@ describe('Le Bal (serveur)', () => {
     await vi.advanceTimersByTimeAsync(8_400);
     const v = w.derniere();
     expect(v.phase).toBe('resultat');
-    expect(v.bilan).toEqual({ mise: 2000, gain: 20_000 });
-    expect(w.soldes.get('a')).toBe(1_018_000);
+    expect(v.bilan).toEqual({ mise: 2000, gain: 12_000 });
+    expect(w.soldes.get('a')).toBe(1_010_000);
   });
   it('un bonus : choix, révélation, paiement (petite roue comprise)', async () => {
     vi.useFakeTimers();

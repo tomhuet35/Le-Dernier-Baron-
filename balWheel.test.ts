@@ -3,17 +3,17 @@ import { esperanceChaises, esperanceFontaine, esperanceMinuit } from '../shared/
 import { BONUS_BAL, ECHELLE_MINUIT_BAL, CHIFFRES_BAL, ESPERANCE_PETITE_BAL, NB_CASES_BAL, NB_CRANS_BAL, ROUE_BAL, VALEUR_CHIFFRE_BAL, esperanceDonneBal, esperancePickpocketBal, recompenseBal, tirerBonusBal } from '../shared/balWheel';
 
 describe('La roue du Bal', () => {
-  it('27 cases, 30 crans, petite roue ×2,2', () => {
-    expect(NB_CASES_BAL).toBe(27);
+  it('29 cases, 30 crans, petite roue ×2,37', () => {
+    expect(NB_CASES_BAL).toBe(29);
     expect(NB_CRANS_BAL).toBe(30);
-    expect(ESPERANCE_PETITE_BAL).toBeCloseTo(2.2, 9);
+    expect(ESPERANCE_PETITE_BAL).toBeCloseTo(71 / 30, 9);
     const n = (c: string) => ROUE_BAL.filter((x) => x === c).length;
-    expect([n('b1'), n('b2'), n('b4'), n('b12')]).toEqual([12, 6, 3, 1]);
+    expect([n('b1'), n('b2'), n('b4'), n('b6'), n('b12')]).toEqual([12, 6, 3, 2, 1]);
     expect(BONUS_BAL.map(n)).toEqual([1, 1, 1, 1, 1]);
   });
   it('chaque case rend ≈ 97 %', () => {
     const rtp = (cases: number, x: number) => (cases / NB_CASES_BAL) * x * ESPERANCE_PETITE_BAL;
-    for (const c of CHIFFRES_BAL) expect(rtp(ROUE_BAL.filter((x) => x === c).length, VALEUR_CHIFFRE_BAL[c])).toBeCloseTo(0.978, 3);
+    for (const c of CHIFFRES_BAL) expect(rtp(ROUE_BAL.filter((x) => x === c).length, VALEUR_CHIFFRE_BAL[c])).toBeCloseTo(0.979, 3);
     const bonus: [number, number][] = [
       [1, esperancePickpocketBal()],
       [1, esperanceDonneBal()],
