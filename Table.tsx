@@ -1010,7 +1010,7 @@ export function Table(props: { salon: VueSalon; appel: Appel; quitter: () => voi
 
       {aAgir && <div className="lisere-tour" aria-hidden="true" />}
       {donne?.vols && (
-        <div className="donne" aria-hidden="true">
+        <div className="donne-table" aria-hidden="true">
           {donne.vols.map((c, i) => (
             <img
               key={i}
