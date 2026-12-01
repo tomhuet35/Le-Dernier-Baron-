@@ -22,8 +22,9 @@ const paris = (j: number, h: number, min = 0) => Date.UTC(2026, 10, j, h - 1, mi
 
 describe('Grand Hôtel : les étages', () => {
   it('place chaque jeu à un étage, et ouvre les étages par niveau', () => {
-    for (const j of JEUX_CASINO) if (j !== 'nuits') expect(ETAGES.some((e) => e.jeux.includes(j))).toBe(true);
+    for (const j of JEUX_CASINO) if (j !== 'nuits' && j !== 'folleNuit') expect(ETAGES.some((e) => e.jeux.includes(j))).toBe(true);
     expect(jeuOuvert(999, 'nuits')).toBe(false); // retiré
+    expect(jeuOuvert(999, 'folleNuit', true)).toBe(false); // retirée
     expect(etageDuJeu('machine')).toBe('bar');
     expect(etageDuJeu('blackjack')).toBe('tables');
     expect(etageDuJeu('baronWheel')).toBe('scene');
@@ -40,7 +41,7 @@ describe('Grand Hôtel : les étages', () => {
   });
   it('annonce les jeux débloqués en montant de niveau', () => {
     expect(jeuxDebloques(14, 15)).toEqual(['tickets', 'coffres', 'toits', 'chute', 'couronne']);
-    expect(jeuxDebloques(49, 50)).toEqual(['folleNuit', 'course', 'bal']);
+    expect(jeuxDebloques(49, 50)).toEqual(['course', 'bal']);
     expect(jeuxDebloques(1, 1)).toEqual([]);
   });
 });
