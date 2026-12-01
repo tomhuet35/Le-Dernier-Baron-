@@ -55,3 +55,9 @@
 .bal-case { min-height: 74px; padding: 9px 6px; }
 .bal-case > img { width: clamp(30px, 8vw, 46px); }
 .bal-case.minuit { box-shadow: 0 0 16px rgba(255, 120, 160, 0.45) inset; }
+/* 27 cases : des chiffres plus grands. Et la fin du tour : la caméra s'approche du pointeur. */
+.bal-scene .ch{font-size:48px;stroke-width:4px}.bal-scene .ch.gros{font-size:54px}
+.bal-scene .roue{transform-origin:50% 26%;transition:scale 1.2s cubic-bezier(.3,.7,.25,1)}
+.bal-scene .roue.zoom{scale:1.65;transition-duration:1.8s;z-index:4}
+.bal-scene .roue .eventail{transition:opacity .6s}.bal-scene .roue.zoom .eventail{opacity:0}
+.bal-scene .roue.zoom .grande,.bal-scene .roue.zoom .petite,.bal-scene .roue.zoom .anneau-or{filter:none}

@@ -157,7 +157,7 @@ function IntroMinuit({ t0, roue }: { t0: number; roue?: ReactNode }) {
 // ---------------------------------------------------------------------------------------------------------------
 // Le bonus
 
-export function BonusMinuit({ v, b, nom, ouvert, choisir, roue }: { v: VueBW; b: VueBonusBW; nom: string; ouvert: boolean; choisir: (o: number) => void; roue?: ReactNode }) {
+export function BonusMinuit({ v, b, nom, ouvert, choisir, roue, echelle: gains = 1 }: { v: VueBW; b: VueBonusBW; nom: string; ouvert: boolean; choisir: (o: number) => void; roue?: ReactNode; /** Les gains affichés (le Bal masqué paie la moitié de la Roue de Minuit). */ echelle?: number }) {
   const M = Math.max(1, b.multiplicateur);
   const choix = b.mesChoix[0];
   const salon = b.choixSalon[0] ?? [0, 0, 0];
@@ -263,7 +263,7 @@ export function BonusMinuit({ v, b, nom, ouvert, choisir, roue }: { v: VueBW; b:
 
       <div className="rm-roue" style={{ left: cx - Dw / 2, top: cy - Dw / 2, width: Dw, height: Dw }}>
         <div className="rm-tourne" style={{ transform: `rotate(${rot}deg)` }}>
-          <Cases key={mien.facteur} facteur={mien.facteur} />
+          <Cases key={mien.facteur} facteur={mien.facteur * gains} />
           <img className="rm-moyeu" src={IMG('moyeu')} alt="" draggable={false} />
         </div>
         {/* Les cases lues par les masques, quand la roue s'est posée. */}
@@ -302,7 +302,7 @@ export function BonusMinuit({ v, b, nom, ouvert, choisir, roue }: { v: VueBW; b:
                   {salon[p] ? <i className="rm-nb">{salon[p]}</i> : null}
                 </>
               ) : e.fini ? (
-                `×${e.pc.gain.toLocaleString('fr-FR')}`
+                `×${(e.pc.gain * gains).toLocaleString('fr-FR')}`
               ) : e.facteur > 1 ? (
                 `×${e.facteur} ${tr('partout', 'all')}`
               ) : (
@@ -330,7 +330,7 @@ export function BonusMinuit({ v, b, nom, ouvert, choisir, roue }: { v: VueBW; b:
         <div className="rm-resultat" role="status">
           <small>{choix !== null ? tr(`Ton masque ${NOMS_MASQUES[moi][0]} gagne`, `Your ${NOMS_MASQUES[moi][1]} mask wins`) : tr('Minuit a sonné', 'Midnight has struck')}</small>
           <strong>
-            <ValeurMultipliee x={mien.pc.gain} m={M} son />
+            <ValeurMultipliee x={mien.pc.gain * gains} m={M} son />
           </strong>
         </div>
       )}
