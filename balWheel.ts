@@ -1,15 +1,15 @@
 /**
  * LE BAL DU GRAND HÔTEL : la roue géante du bal, en direct (le même moteur que le Baron Express). Deux roues valsent :
- * la grande (27 cases, assez larges pour se lire sur un téléphone) et la petite (30 crans), qui tourne dans l'autre
+ * la grande (29 cases, assez larges pour se lire sur un téléphone) et la petite (30 crans), qui tourne dans l'autre
  * sens et s'arrête un peu après.
  *
- * - La grande roue : 22 chiffres (×1 sur 12 cases, ×2 sur 6, ×4 sur 3, ×12 sur 1) et 5 bonus, une case chacun : le
- *   Pickpocket, le Choix du Baron, la Fontaine de champagne, les Chaises musicales et le Bal masqué (la Roue de Minuit
- *   au penthouse, à demi-tarif).
- * - La petite roue multiplie le résultat, bonus compris : ×1 sur 24 crans, ×2 sur 2, ×3, ×5, ×10 et ×20 sur un chacun
- *   (×2,2 en moyenne).
+ * - La grande roue : 24 chiffres (×1 sur 12 cases, ×2 sur 6, ×4 sur 3, ×6 sur 2, ×12 sur 1) et 5 bonus, une case
+ *   chacun : le Pickpocket, le Choix du Baron, la Fontaine de champagne, les Chaises musicales et le Bal masqué (la
+ *   Roue de Minuit au penthouse, à demi-tarif).
+ * - La petite roue multiplie le résultat, bonus compris : ×1 sur 24 crans, ×2 sur 2, ×3 sur 1, ×10 sur 2 et ×20 sur 1
+ *   (≈ ×2,37 en moyenne).
  * - Une case de chiffre paie sa valeur fois la petite roue (mise comprise) ; un bonus, sa récompense fois la petite
- *   roue. Chaque case rend ≈ 97 % de ce qu'on y mise : les chiffres n × valeur = 12 sur 27 (12/27 × 2,2 ≈ 0,978), les
+ *   roue. Chaque case rend ≈ 97 % de ce qu'on y mise : les chiffres n × valeur = 12 sur 29 (12/29 × 2,37 ≈ 0,979), les
  *   mini-jeux ≈ ×12 en moyenne sur une case, le Bal masqué ≈ ×11,9 sur une.
  */
 import {
@@ -32,13 +32,13 @@ import {
 
 export { gainBW, JETONS_BW, MAX_CASE_BW, MAX_MANCHE_BW } from './baronWheel';
 
-export type ChiffreBal = 'b1' | 'b2' | 'b4' | 'b12';
+export type ChiffreBal = 'b1' | 'b2' | 'b4' | 'b6' | 'b12';
 export type BonusBal = 'pickpocket' | 'donne' | 'fontaine' | 'chaises' | 'minuit';
 export type CaseBal = ChiffreBal | BonusBal;
-export const CHIFFRES_BAL: ChiffreBal[] = ['b1', 'b2', 'b4', 'b12'];
+export const CHIFFRES_BAL: ChiffreBal[] = ['b1', 'b2', 'b4', 'b6', 'b12'];
 export const BONUS_BAL: BonusBal[] = ['pickpocket', 'donne', 'fontaine', 'chaises', 'minuit'];
 export const CASES_BAL: CaseBal[] = [...CHIFFRES_BAL, ...BONUS_BAL];
-export const VALEUR_CHIFFRE_BAL: Record<ChiffreBal, number> = { b1: 1, b2: 2, b4: 4, b12: 12 };
+export const VALEUR_CHIFFRE_BAL: Record<ChiffreBal, number> = { b1: 1, b2: 2, b4: 4, b6: 6, b12: 12 };
 export const estBonusBal = (c: CaseBal): c is BonusBal => (BONUS_BAL as string[]).includes(c);
 
 /** La grande roue, dans le sens des aiguilles d'une montre depuis le haut (case 0 : le Bal masqué). */
@@ -47,15 +47,15 @@ const G = 'donne';
 const F = 'fontaine';
 const C = 'chaises';
 export const ROUE_BAL: CaseBal[] = (
-  ['minuit', 1, 2, 1, 4, 1, P, 2, 1, 1, 2, G, 4, 1, 12, 2, 1, F, 1, 2, 1, 4, 1, C, 2, 1, 1] as (number | BonusBal)[]
+  ['minuit', 1, 2, 1, 4, 1, P, 2, 1, 6, 1, 2, G, 4, 1, 12, 2, 1, F, 1, 2, 1, 4, 1, C, 2, 1, 6, 1] as (number | BonusBal)[]
 ).map((x) => (typeof x === 'number' ? (`b${x}` as ChiffreBal) : x));
 export const NB_CASES_BAL = ROUE_BAL.length;
 export const DEGRES_CASE_BAL = 360 / NB_CASES_BAL;
 
 /** La petite roue (30 crans, depuis le haut). */
-export const PETITE_BAL = [20, 1, 1, 1, 1, 2, 1, 1, 1, 1, 5, 1, 1, 1, 1, 10, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1];
+export const PETITE_BAL = [20, 1, 1, 1, 1, 2, 1, 1, 1, 1, 10, 1, 1, 1, 1, 10, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1];
 export const NB_CRANS_BAL = PETITE_BAL.length;
-/** Le Bal masqué paie la moitié de la Roue de Minuit (×1,5 à ×100) : une case sur 27, il rend ≈ 97 %. */
+/** Le Bal masqué paie la moitié de la Roue de Minuit (×1,5 à ×100) : une case sur 29, il rend ≈ 97 %. */
 export const ECHELLE_MINUIT_BAL = 0.5;
 export const DEGRES_CRAN_BAL = 360 / NB_CRANS_BAL;
 
