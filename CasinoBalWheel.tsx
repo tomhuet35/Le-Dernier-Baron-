@@ -1,5 +1,5 @@
 /**
- * Le Bal du Grand Hôtel : la roue géante du bal, en direct. Deux roues valsent : la grande (54 cases) et la petite
+ * Le Bal du Grand Hôtel : la roue géante du bal, en direct. Deux roues valsent : la grande (27 cases) et la petite
  * (30 crans) qui tourne dans l'autre sens, s'arrête un peu après et multiplie le résultat. Ses cinq bonus ont chacun
  * leur écran : CasinoPickpocket.tsx, CasinoDonne.tsx, CasinoFontaine.tsx, CasinoChaises.tsx et CasinoMinuit.tsx.
  *
@@ -15,6 +15,7 @@ import type { VueBonusBW, VueBW } from '../../shared/baronWheel';
 import {
   CASES_BAL,
   DEGRES_CASE_BAL,
+  ECHELLE_MINUIT_BAL,
   DEGRES_CRAN_BAL,
   DUREES_BAL,
   estBonusBal,
@@ -67,7 +68,6 @@ const MATIERE: Record<CaseBal, string> = {
   b2: 'nacre',
   b4: 'nacre',
   b12: 'nacre',
-  b24: 'champagne',
   pickpocket: 'champagne',
   donne: 'champagne',
   fontaine: 'champagne',
@@ -130,6 +130,9 @@ function secteur(r0: number, r1: number, a0: number, a1: number) {
   return `M${p(r1, a0)} A${r1} ${r1} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0} ${r0} 0 0 0 ${p(r0, a0)}Z`;
 }
 
+/** La largeur d'une case au bord de la grande roue (unités SVG). */
+const LARGEUR_CASE = Math.round(2 * 362 * Math.sin((Math.PI * DEGRES_CASE_BAL) / 360)) + 2;
+
 function GrandeRoue({ refRoue }: { refRoue: MutableRefObject<SVGSVGElement | null> }) {
   const A = DEGRES_CASE_BAL;
   return (
@@ -142,9 +145,9 @@ function GrandeRoue({ refRoue }: { refRoue: MutableRefObject<SVGSVGElement | nul
         return (
           <g key={i}>
             <path d={secteur(236, 362, a - A / 2, a + A / 2)} fill={fond} />
-            <image href={`/cartes/bal-cs-${mat}.webp`} x="-23" y="-363" width="46" height="129" transform={`rotate(${a.toFixed(3)})`} preserveAspectRatio="none" />
+            <image href={`/cartes/bal-cs-${mat}.webp`} x={-LARGEUR_CASE / 2} y="-363" width={LARGEUR_CASE} height="129" transform={`rotate(${a.toFixed(3)})`} preserveAspectRatio="none" />
             {estBonusBal(c) ? (
-              <image href={SYMBOLES_BAL[c]} x="-22" y="-326" width="44" height="44" transform={`rotate(${a.toFixed(3)})`} />
+              <image href={SYMBOLES_BAL[c]} x="-34" y="-334" width="68" height="68" transform={`rotate(${a.toFixed(3)})`} />
             ) : (
               <text transform={`rotate(${a.toFixed(3)}) translate(0 -300) rotate(-90)`} className={`ch ${VALEUR_CHIFFRE_BAL[c] >= 12 ? 'gros' : ''}`} textAnchor="middle" dominantBaseline="central">
                 ×{VALEUR_CHIFFRE_BAL[c]}
@@ -190,12 +193,18 @@ function PetiteRoue({ refRoue }: { refRoue: MutableRefObject<SVGSVGElement | nul
 const freine = (u: number, k: number) => 1 - (1 - Math.min(1, Math.max(0, u))) ** k;
 
 /** La scène du bal : le décor, le lustre (qui annonce le résultat) et les deux roues. */
+/** Le zoom commence 2,2 s avant l'arrêt de la grande roue et dure jusqu'à 2,4 s après celui de la petite. */
+const ZOOM_AVANT_BAL = 2_200;
+const ZOOM_APRES_BAL = 2_400;
+
 function SceneBal({ v, fige }: { v: VueBal; fige?: boolean }) {
   const grande = useRef<SVGSVGElement | null>(null);
   const petite = useRef<SVGSVGElement | null>(null);
   const horloge = useRef<{ numero: number; debut: number | null }>({ numero: -1, debut: null });
   const [etat, setEtat] = useState<'repos' | 'tour' | 'arret'>('repos');
   const [arretP, setArretP] = useState(false);
+  /** Le zoom de la fin du tour : la caméra s'approche du pointeur pendant que les roues ralentissent. */
+  const [zoom, setZoom] = useState(false);
   const vRef = useRef(v);
   vRef.current = v;
 
@@ -216,8 +225,10 @@ function SceneBal({ v, fige }: { v: VueBal; fige?: boolean }) {
       let ap = x.angleP;
       let e: 'repos' | 'tour' | 'arret' = x.phase === 'mises' ? 'repos' : 'arret';
       let p = true;
+      let z = false;
       if (x.tour && !fige && horloge.current.debut !== null) {
         const t = performance.now() - horloge.current.debut;
+        z = t > DUREES_BAL.tourGrande - ZOOM_AVANT_BAL && t < DUREES_BAL.tourPetite + ZOOM_APRES_BAL;
         ag = x.tour.depart + (x.tour.arrivee - x.tour.depart) * freine(t / DUREES_BAL.tourGrande, 3.4);
         ap = x.tour.departP + (x.tour.arriveeP - x.tour.departP) * freine(t / DUREES_BAL.tourPetite, 3.8);
         e = t < DUREES_BAL.tourGrande ? 'tour' : 'arret';
@@ -227,6 +238,7 @@ function SceneBal({ v, fige }: { v: VueBal; fige?: boolean }) {
       if (petite.current) petite.current.style.rotate = `${ap}deg`;
       setEtat((avant) => (avant === e ? avant : e));
       setArretP((avant) => (avant === p ? avant : p));
+      setZoom((avant) => (avant === z ? avant : z));
     };
     raf = requestAnimationFrame(image);
     return () => cancelAnimationFrame(raf);
@@ -255,7 +267,7 @@ function SceneBal({ v, fige }: { v: VueBal; fige?: boolean }) {
         <span>{gauche}</span>
         <b className={total ? 'total' : undefined}>{droite}</b>
       </div>
-      <div className="roue">
+      <div className={`roue ${zoom && !mouvementReduit() ? 'zoom' : ''}`}>
         <div className="bal-disque">
           <GrandeRoue refRoue={grande} />
           <PetiteRoue refRoue={petite} />
@@ -319,7 +331,7 @@ function SceneBonusBal({ v, appel, onErreur }: { v: VueBal; appel: Appel; onErre
       {b.type === 'donne' && <BonusDonne v={vb} b={bb} nom={nom} ouvert={ouvert} choisir={choisir} />}
       {b.type === 'fontaine' && <BonusFontaine v={vb} b={bb} nom={nom} roue={roue} />}
       {b.type === 'chaises' && <BonusChaises v={vb} b={bb} nom={nom} ouvert={ouvert} choisir={choisir} roue={roue} />}
-      {b.type === 'minuit' && <BonusMinuit v={vb} b={bb} nom={nom} ouvert={ouvert} choisir={choisir} roue={roue} />}
+      {b.type === 'minuit' && <BonusMinuit v={vb} b={bb} nom={nom} ouvert={ouvert} choisir={choisir} roue={roue} echelle={ECHELLE_MINUIT_BAL} />}
       {nom !== 'intro' && (
         <div className="bw-bonus-titre">
           <img src={SYMBOLES_BAL[b.type]} alt="" />
@@ -621,8 +633,8 @@ export function JeuBalWheel({ vue, appel, onRetour }: { vue: VueCasino; appel: A
             <summary>{tr('Règles et probabilités', 'Rules and odds')}</summary>
             <p className="cas-mention">
               {tr(
-                'Deux roues valsent. La grande a 54 cases, toutes avec la même chance : ×1 (24 cases), ×2 (12), ×4 (6), ×12 (2), ×24 (1), et 9 bonus : le Pickpocket (2), le Choix du Baron (2), la Fontaine de champagne (2), les Chaises musicales (2) et le Bal masqué (1, le grand final au penthouse). La petite roue, au centre, tourne dans l’autre sens et multiplie le résultat, bonus compris : ×1 sur 24 crans, ×2 sur 2, ×3, ×5, ×10 et ×20. Une case de chiffre paie sa valeur fois la petite roue, mise comprise. Au Pickpocket, choisis l’un des trois chapeaux : l’un cache le butin (×15 à ×500), les autres ×2 à ×8. Au Choix du Baron, retourne l’une des neuf cartes (×5 à ×500). À la Fontaine de champagne, le champagne dévale la pyramide jusqu’à l’une des huit coupes (×6 à ×200) ; une coupe Double double tout et fait reverser. Aux Chaises musicales, choisis ton invité : ×2, ×6 ou ×10 selon le moment où il sort, ×30 s’il est le dernier assis. Au Bal masqué, choisis l’un des trois masques de la Roue de Minuit (×3 à ×200) ; Double et Triple multiplient tes cases et la roue repart. Jetons de 1 000 à 10 000 000 $. Chaque case rend en moyenne environ 97 % de ce qu’on y mise.',
-                'Two wheels waltz. The big one has 54 spots, all equally likely: ×1 (24 spots), ×2 (12), ×4 (6), ×12 (2), ×24 (1), and 9 bonuses: the Pickpocket (2), the Baron’s Pick (2), the Champagne Fountain (2), Musical Chairs (2) and the Masked Ball (1, the grand finale in the penthouse). The small wheel in the middle spins the other way and multiplies the result, bonuses included: ×1 on 24 notches, ×2 on 2, ×3, ×5, ×10 and ×20. A number spot pays its value times the small wheel, stake included. In the Pickpocket, pick one of three hats: one hides the loot (×15 to ×500), the others ×2 to ×8. In the Baron’s Pick, turn one of nine cards (×5 to ×500). In the Champagne Fountain, the champagne runs down the pyramid into one of eight glasses (×6 to ×200); a Double glass doubles everything and pours again. In Musical Chairs, pick your guest: ×2, ×6 or ×10 depending on when they go out, ×30 if they are the last one seated. In the Masked Ball, pick one of the three masks of the Midnight Wheel (×3 to ×200); Double and Triple multiply your spots and the wheel spins again. Chips from $1,000 to $10,000,000. Every spot returns about 97% of what is bet on it, on average.',
+                'Deux roues valsent. La grande a 27 cases, toutes avec la même chance : ×1 (12 cases), ×2 (6), ×4 (3), ×12 (1), et 5 bonus, une case chacun : le Pickpocket, le Choix du Baron, la Fontaine de champagne, les Chaises musicales et le Bal masqué (le grand final au penthouse). La petite roue, au centre, tourne dans l’autre sens et multiplie le résultat, bonus compris : ×1 sur 24 crans, ×2 sur 2, ×3, ×5, ×10 et ×20. Une case de chiffre paie sa valeur fois la petite roue, mise comprise. Au Pickpocket, choisis l’un des trois chapeaux : l’un cache le butin (×15 à ×500), les autres ×2 à ×8. Au Choix du Baron, retourne l’une des neuf cartes (×5 à ×500). À la Fontaine de champagne, le champagne dévale la pyramide jusqu’à l’une des huit coupes (×6 à ×200) ; une coupe Double double tout et fait reverser. Aux Chaises musicales, choisis ton invité : ×2, ×6 ou ×10 selon le moment où il sort, ×30 s’il est le dernier assis. Au Bal masqué, choisis l’un des trois masques de la Roue de Minuit (×1,5 à ×100) ; Double et Triple multiplient tes cases et la roue repart. Jetons de 1 000 à 10 000 000 $. Chaque case rend en moyenne environ 97 % de ce qu’on y mise.',
+                'Two wheels waltz. The big one has 27 spots, all equally likely: ×1 (12 spots), ×2 (6), ×4 (3), ×12 (1), and 5 bonuses, one spot each: the Pickpocket, the Baron’s Pick, the Champagne Fountain, Musical Chairs and the Masked Ball (the grand finale in the penthouse). The small wheel in the middle spins the other way and multiplies the result, bonuses included: ×1 on 24 notches, ×2 on 2, ×3, ×5, ×10 and ×20. A number spot pays its value times the small wheel, stake included. In the Pickpocket, pick one of three hats: one hides the loot (×15 to ×500), the others ×2 to ×8. In the Baron’s Pick, turn one of nine cards (×5 to ×500). In the Champagne Fountain, the champagne runs down the pyramid into one of eight glasses (×6 to ×200); a Double glass doubles everything and pours again. In Musical Chairs, pick your guest: ×2, ×6 or ×10 depending on when they go out, ×30 if they are the last one seated. In the Masked Ball, pick one of the three masks of the Midnight Wheel (×1.5 to ×100); Double and Triple multiply your spots and the wheel spins again. Chips from $1,000 to $10,000,000. Every spot returns about 97% of what is bet on it, on average.',
               )}
             </p>
           </details>
