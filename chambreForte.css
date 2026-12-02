@@ -1,7 +1,9 @@
 /* The Golden Heist : la Chambre forte du Baron. La salle des coffres, la machine dorée au centre, les jackpots au-dessus. */
-.cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
+.cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
 @media (min-width: 601px) { .cas-ecran.cf-ecran { min-height: calc(100dvh - 80px); } }
-.cf-ecran.en-bonus { grid-template-rows: auto auto minmax(0, 1fr); }
+.cf-ecran.en-bonus { grid-template-rows: auto auto auto minmax(0, 1fr); }
+.cf-ecran:not(:has(.cf-debutant)) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+.cf-ecran.en-bonus:not(:has(.cf-debutant)) { grid-template-rows: auto auto minmax(0, 1fr); }
 /* La salle : en portrait, l'image entière ; en paysage, l'image au centre et ses bords floutés de chaque côté. */
 .cf-ecran::before { content: ''; position: fixed; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(8, 2, 3, 0.25), rgba(8, 2, 3, 0.7)), url('/cartes/cf-fond.webp') center / cover no-repeat, #0d0405; }
 @media (min-aspect-ratio: 3 / 4) {
@@ -210,3 +212,8 @@
   .cf-cote.gauche { position: relative; display: block; }
   .cf-baron-pose { position: absolute; right: 4%; bottom: 0; height: 96%; width: auto; max-width: none; }
 }
+/* La chance du débutant : un bandeau vert et or sous les jackpots. */
+.cf-debutant { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 8px; max-width: min(100%, 560px); padding: 5px 14px; border-radius: 99px; border: 1px solid #ffd36e; background: linear-gradient(180deg, rgba(20, 90, 45, 0.92), rgba(8, 40, 20, 0.92)); box-shadow: 0 0 18px rgba(80, 230, 130, 0.35); text-align: center; line-height: 1.2; animation: cf-debutant 2.4s ease-in-out infinite; }
+.cf-debutant b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 15px; color: #ffe7a8; }
+.cf-debutant span { font-size: 12px; color: #dff5e2; }
+@keyframes cf-debutant { 50% { box-shadow: 0 0 28px rgba(80, 230, 130, 0.6); } }

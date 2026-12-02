@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOOST_DEBUTANT_CF,
   butinCF,
+  tempsDebutantCF,
   COTE_BONUS_CF,
   GAINS_CF,
   JACKPOTS_CF,
@@ -147,5 +149,26 @@ describe('Chambre forte : le retour', () => {
     const total = (voies + collecte + bonus) / N;
     expect(total).toBeGreaterThan(0.93);
     expect(total).toBeLessThan(1.0);
+  });
+});
+
+describe('Chambre forte : la chance du débutant', () => {
+  it('ouvre la Chambre forte environ 10 fois plus souvent', () => {
+    const N = 60_000;
+    const compter = (boost: number) => {
+      const h = graine(99);
+      let n = 0;
+      for (let i = 0; i < N; i++) if (jouerCF(1000, h, boost).bonus) n++;
+      return n;
+    };
+    const normal = compter(1);
+    const debutant = compter(BOOST_DEBUTANT_CF);
+    expect(debutant / normal).toBeGreaterThan(8);
+    expect(debutant / normal).toBeLessThan(12);
+  });
+  it('compte le temps de jeu de tour en tour, 30 s au plus entre deux tours', () => {
+    expect(tempsDebutantCF(4_000)).toBe(4_000);
+    expect(tempsDebutantCF(3_600_000)).toBe(30_000);
+    expect(tempsDebutantCF(-5)).toBe(0);
   });
 });

@@ -197,6 +197,8 @@ export interface EtatSalonJoueur {
   gagnes: Partial<Record<JeuCasino, number>>;
   /** Les vidéos récompensées vues aujourd'hui (shared/pubs.ts). */
   pubs: EtatPubs;
+  /** The Golden Heist : le temps de jeu déjà compté pour la chance du débutant (ms), et l'heure du dernier tour. */
+  debutantCF: { joue: number; dernier: number };
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -253,6 +255,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     gagnes: {},
     tenue: null,
     pubs: pubsVides(),
+    debutantCF: { joue: 0, dernier: 0 },
   };
 }
 
@@ -499,6 +502,8 @@ export interface VueContrats {
   depannageRubis: boolean;
   /** Les vidéos récompensées encore possibles aujourd'hui, par emplacement. */
   pubs: Record<TypePub, number>;
+  /** The Golden Heist : le temps de jeu qui reste à la chance du débutant (ms, 0 quand elle est finie). */
+  debutantCF: number;
   dollarsDepannage: number;
   /** Bureau : objets différents de la collection, et cadres spéciaux gagnés. */
   objets: number;
@@ -592,6 +597,11 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
   if (b.gagnes && typeof b.gagnes === 'object')
     for (const [j, n] of Object.entries(b.gagnes as Record<string, unknown>)) if (JEUX_PERMANENTS.includes(j as JeuCasino)) e.gagnes[j as JeuCasino] = entier(n);
   e.pubs = normaliserPubs(b.pubs);
+  {
+    const d = (b.debutantCF && typeof b.debutantCF === 'object' ? b.debutantCF : {}) as Record<string, unknown>;
+    const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : 0);
+    e.debutantCF = { joue: n(d.joue), dernier: n(d.dernier) };
+  }
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');
   return e;

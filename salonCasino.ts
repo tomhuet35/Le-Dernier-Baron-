@@ -40,7 +40,7 @@ import {
   type VueCasino,
 } from '../shared/casino';
 import { jouerBulles, MISES_BULLES } from '../shared/bulles';
-import { jouerCF, MISES_CF, type TourCF } from '../shared/chambreForte';
+import { BOOST_DEBUTANT_CF, DUREE_DEBUTANT_CF, jouerCF, MISES_CF, tempsDebutantCF, type TourCF } from '../shared/chambreForte';
 import { gainCasse, MISES_MACHINE, nouveauCasse, ouvrirCasse, ROUE_BARON, TOURS_GRATUITS_MAX, tirerMachine, type EtatCasse } from '../shared/machineASous';
 import { jourParis, lendemainParis } from '../shared/roulette';
 import {
@@ -584,6 +584,7 @@ export function creerCasino(options: OptionsCasino) {
       depannage: p.solde < SEUIL_DEPANNAGE && e.depannage !== jourParis(t),
       depannageRubis: e.rubis >= PRIX_DEPANNAGE,
       pubs: pubsRestantes(e.pubs, jourParis(t)),
+      debutantCF: Math.max(0, DUREE_DEBUTANT_CF - e.debutantCF.joue),
       dollarsDepannage: dollarsDepannage(niveauDe(p)),
       objets: objetsDifferents(e.collection),
       cadres: e.cadres,
@@ -1371,7 +1372,15 @@ export function creerCasino(options: OptionsCasino) {
       try {
         mouvement(id.uid, p, -mise);
         suivre(id.uid, 'machine', mise, 0);
-        const r: TourCF = jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000);
+        // La chance du débutant : ses 20 premières minutes de jeu sur la machine (comptées de tour en tour).
+        const d = p.salonJ.debutantCF;
+        const debutant = d.joue < DUREE_DEBUTANT_CF;
+        if (debutant) {
+          d.joue = Math.min(DUREE_DEBUTANT_CF, d.joue + (d.dernier ? tempsDebutantCF(t - d.dernier) : 0));
+          d.dernier = t;
+          p.salonAEcrire = true;
+        }
+        const r: TourCF = jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, debutant ? BOOST_DEBUTANT_CF : 1);
         if (r.gain > 0) {
           mouvement(id.uid, p, r.gain);
           p.record = Math.max(p.record, r.gain);
@@ -1386,8 +1395,9 @@ export function creerCasino(options: OptionsCasino) {
           // Annoncé après l'animation (rouleaux, puis la Chambre forte relance par relance).
           setTimeout(() => annoncer({ nom, jeu: 'machine', gain: r.gain }), 3500 + (r.bonus ? 9000 + r.bonus.etapes.length * 1300 : 0)).unref?.();
         }
+        if (debutant) planifier(id.uid, p);
         sauverSalon();
-        repondre(rappel, { ok: true, cf: { ...r, mise }, casino: vue(id.uid) });
+        repondre(rappel, { ok: true, cf: { ...r, mise, debutant }, casino: vue(id.uid) });
       } catch (e) {
         console.error('casino_cf', e);
         repondre(rappel, { ok: false, erreur: L('La machine a eu un hoquet, réessaie.', 'The machine hiccuped, try again.'), casino: vue(id.uid) });

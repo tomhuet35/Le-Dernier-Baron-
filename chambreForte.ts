@@ -27,6 +27,17 @@ export const PIECES_COMPLICES = 4;
 export const MISES_CF = [1_000, 2_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000];
 /** Plafond d'un tour, bonus compris (en multiples de la mise). */
 export const GAIN_MAX_CF = 5_000;
+/**
+ * La chance du débutant : pendant ses 20 premières minutes de jeu sur la machine, le joueur a 10 fois plus de chances
+ * d'ouvrir la Chambre forte. Le temps de jeu se compte de tour en tour (au plus 30 s entre deux tours).
+ */
+export const DUREE_DEBUTANT_CF = 20 * 60_000;
+export const BOOST_DEBUTANT_CF = 10;
+export const PAUSE_MAX_DEBUTANT_CF = 30_000;
+/** La chance d'ouvrir la Chambre forte sur un tour normal (mesurée : environ 1 tour sur 128). */
+export const CHANCE_BONUS_CF = 1 / 128;
+/** Le temps de jeu compté pour un tour, selon l'écart avec le précédent. */
+export const tempsDebutantCF = (ecart: number) => Math.max(0, Math.min(ecart, PAUSE_MAX_DEBUTANT_CF));
 
 export type SymboleCF = 'baron' | 'lingots' | 'tiare' | 'montre' | 'champagne' | 'pique' | 'coeur' | 'carreau' | 'trefle' | 'piece';
 export const PAYANTS_CF = ['lingots', 'tiare', 'montre', 'champagne', 'pique', 'coeur', 'carreau', 'trefle'] as const;
@@ -285,8 +296,23 @@ export interface TourCF {
   gain: number;
 }
 
-export function jouerCF(mise: number, h: () => number): TourCF {
-  const grille = tirerGrilleCF(h);
+const nbPieces = (g: GrilleCF) => g.reduce((n, col) => n + col.filter((c) => c.piece).length, 0);
+
+/**
+ * Un tour. `boost` multiplie la chance d'ouvrir la Chambre forte (la chance du débutant) : si la grille tirée ne
+ * l'ouvre pas, on la remplace, avec la bonne probabilité, par une grille tirée parmi celles qui l'ouvrent.
+ */
+export function jouerCF(mise: number, h: () => number, boost = 1): TourCF {
+  let grille = tirerGrilleCF(h);
+  if (boost > 1 && nbPieces(grille) < PIECES_BONUS_CF && h() < ((boost - 1) * CHANCE_BONUS_CF) / (1 - CHANCE_BONUS_CF)) {
+    for (let i = 0; i < 20_000; i++) {
+      const g = tirerGrilleCF(h);
+      if (nbPieces(g) >= PIECES_BONUS_CF) {
+        grille = g;
+        break;
+      }
+    }
+  }
   const voies = voiesCF(grille, mise);
   const pieces: string[] = [];
   let valeur = 0;
