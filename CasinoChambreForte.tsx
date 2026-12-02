@@ -14,6 +14,7 @@ import {
   PIECES_BONUS_CF,
   PIECES_COMPLICES,
   RELANCES_CF,
+  ROULEAUX_CF,
   butinCF,
   type BonusCF,
   type CaseCF,
@@ -500,6 +501,8 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const tours = useToursAuto({ pret: !occupe, gratuits: 0, lancer: () => void lancer(), delai: () => delaiAuto.current, fete: !!fete, fermerFete: () => finFete.current?.() });
 
   const enBonus = !!bonus;
+  /** La ligne du Baron sur le dernier rouleau (là où les pièces volent sur téléphone). */
+  const ligneBaron = Math.max(0, grille[ROULEAUX_CF - 1].findIndex((c) => c?.s === 'baron'));
   const nbPieces = bonus ? Object.keys(bonus.etat.pieces).length : 0;
   const butin = bonus ? Math.round(butinCF(bonus.etat) * mise) : 0;
   const enSuspense = defile && arretes < 5 && defile.suspense[arretes];
@@ -594,9 +597,11 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
                         {colonne.map((c, l) => {
                           const cleCase = `${k}-${l}`;
                           const classes = defile ? '' : ramassees && c.piece ? 'ramassee' : `${gagnantes.size ? (gagnantes.has(cleCase) ? 'gagne' : 'eteinte') : ''} ${declencheurs.has(cleCase) ? 'declenche' : ''} ${collecte && c.piece ? 'vole' : ''}`;
-                          // Une pièce ramassée vole jusqu'à la mallette du Baron (en cases depuis la sienne).
-                          const vers = { '--dx': `${(MALLETTE.x * 5 - (k + 0.5)) * 100}%`, '--dy': `${(MALLETTE.y * 5 - (l + 0.5)) * 100}%`, '--ordre': k * 5 + l } as CSSProperties;
-                          return <Case key={l} c={c} mise={mise} className={classes} style={vers} />;
+                          // Une pièce ramassée vole jusqu'à la mallette du Baron (sur grand écran) ou jusqu'au symbole Baron du
+                          // dernier rouleau (sur téléphone), en cases depuis la sienne.
+                          const vers = { '--dx': `${(MALLETTE.x * 5 - (k + 0.5)) * 100}%`, '--dy': `${(MALLETTE.y * 5 - (l + 0.5)) * 100}%`, '--dxb': `${(ROULEAUX_CF - 1 - k) * 100}%`, '--dyb': `${(ligneBaron - l) * 100}%`, '--ordre': k * 5 + l } as CSSProperties;
+                          const ramasseur = !defile && collecte !== null && k === ROULEAUX_CF - 1 && l === ligneBaron;
+                          return <Case key={l} c={c} mise={mise} className={ramasseur ? 'ramasseur' : classes} style={vers} />;
                         })}
                       </div>
                       {bande && !arrete && (
