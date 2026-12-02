@@ -30,7 +30,8 @@ import {
 } from '../../shared/chambreForte';
 import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
-import { dollars, dollarsCourt, GainDefilant, LINGOTS_PALIER, OptionsMachine, PluieLingots, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
+import { BarreMachine } from './BarreMachine';
+import { dollars, dollarsCourt, GainDefilant, LINGOTS_PALIER, PluieLingots, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
 import './chambreForte.css';
@@ -369,10 +370,11 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
         pieces += t.grille[k].filter((c) => c.piece).length;
       }
       const bandes = t.grille.map((finale, k) => {
-        const n = Math.round(durees[k] / 55);
+        const n = Math.min(40, Math.round(durees[k] / 60));
         return [...grille[k], ...Array.from({ length: n }, () => caseAuHasard(k)), ...finale];
       });
       setDefile({ bandes, durees, suspense, cle: cle.current++ });
+      setGrille(t.grille);
       setArretes(0);
       setRoule(false);
       window.requestAnimationFrame(() => window.requestAnimationFrame(() => setRoule(true)));
@@ -437,11 +439,6 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
 
   const tours = useToursAuto({ pret: !occupe, gratuits: 0, lancer: () => void lancer(), delai: () => delaiAuto.current, fete: !!fete, fermerFete: () => finFete.current?.() });
 
-  const i = MISES_CF.indexOf(mise);
-  const changerMise = (sens: number) => {
-    jouerEffet('jeton');
-    setMise(MISES_CF[Math.min(MISES_CF.length - 1, Math.max(0, i + sens))]);
-  };
   const enBonus = !!bonus;
   const nbPieces = bonus ? Object.keys(bonus.etat.pieces).length : 0;
   const butin = bonus ? Math.round(butinCF(bonus.etat) * mise) : 0;
@@ -531,24 +528,33 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
               grilleBonus
             ) : (
               <div className="cf-fenetre">
-                {(defile?.bandes ?? grille).map((bande, k) => {
-                  const n = bande.length;
-                  const tourne = !!defile;
+                {grille.map((colonne, k) => {
+                  const bande = defile?.bandes[k];
+                  const n = bande?.length ?? 5;
+                  const arrete = !defile || k < arretes;
                   return (
                     <div key={k} className={`cf-rouleau ${defile && k >= arretes && defile.suspense[k] && k === arretes ? 'attente' : ''}`}>
-                      <div
-                        key={defile?.cle ?? 0}
-                        className={`cf-bande ${tourne ? 'tourne' : ''}`}
-                        style={{ '--n': n, transitionDuration: defile ? `${defile.durees[k]}ms` : '0ms', transform: tourne && roule ? `translateY(${(-(n - 5) / n) * 100}%)` : 'none' } as CSSProperties}
-                      >
-                        {bande.map((c, l) => {
+                      {/* Les 5 cases du résultat : toujours là (leurs images se chargent pendant que la bande tourne par-dessus). */}
+                      <div className={`cf-bande fixe ${arrete ? '' : 'cachee'}`}>
+                        {colonne.map((c, l) => {
                           const cleCase = `${k}-${l}`;
-                          const classes = tourne ? '' : ramassees && c.piece ? 'ramassee' : `${gagnantes.size ? (gagnantes.has(cleCase) ? 'gagne' : 'eteinte') : ''} ${declencheurs.has(cleCase) ? 'declenche' : ''} ${collecte && c.piece ? 'vole' : ''}`;
+                          const classes = defile ? '' : ramassees && c.piece ? 'ramassee' : `${gagnantes.size ? (gagnantes.has(cleCase) ? 'gagne' : 'eteinte') : ''} ${declencheurs.has(cleCase) ? 'declenche' : ''} ${collecte && c.piece ? 'vole' : ''}`;
                           // Une pièce ramassée vole jusqu'à la mallette du Baron (en cases depuis la sienne).
                           const vers = { '--dx': `${(MALLETTE.x * 5 - (k + 0.5)) * 100}%`, '--dy': `${(MALLETTE.y * 5 - (l + 0.5)) * 100}%`, '--ordre': k * 5 + l } as CSSProperties;
                           return <Case key={l} c={c} mise={mise} className={classes} style={vers} />;
                         })}
                       </div>
+                      {bande && !arrete && (
+                        <div
+                          key={defile.cle}
+                          className="cf-bande tourne"
+                          style={{ '--n': n, transitionDuration: `${defile.durees[k]}ms`, transform: roule ? `translateY(${(-(n - 5) / n) * 100}%)` : 'none' } as CSSProperties}
+                        >
+                          {bande.map((c, l) => (
+                            <Case key={l} c={c} mise={mise} />
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -605,33 +611,27 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       {!enBonus && (
         <>
           <div className="cf-resultat" aria-live="polite">
-            {resultat ? (
-              <>
-                {resultat.gain > 0 && <strong className="cf-gain">+{dollars(resultat.gain)}</strong>}
-                {resultat.texte && <span>{resultat.texte}</span>}
-              </>
+            {resultat?.texte ? (
+              <span>{resultat.texte}</span>
             ) : occupe ? (
-              <span>{enSuspense ? tr('Encore une pièce…', 'One more coin…') : tr('Les rouleaux tournent…', 'Reels spinning…')}</span>
+              <span>{enSuspense ? tr('Encore une pièce…', 'One more coin…') : tours.auto.actif ? tr('Tours automatiques…', 'Auto spins…') : tr('Les rouleaux tournent…', 'Reels spinning…')}</span>
             ) : (
               <span>{tr('3 125 voies · 6 pièces ouvrent la Chambre forte', '3,125 ways · 6 coins open the Vault')}</span>
             )}
           </div>
-          <div className="cf-commandes">
-            <button type="button" className="cf-pas" onClick={() => changerMise(-1)} disabled={occupe || i <= 0} aria-label={tr('Baisser la mise', 'Lower the bet')}>
-              −
-            </button>
-            <div className="cf-mise">
-              <small>{tr('Mise', 'Bet')}</small>
-              <b>{dollarsCourt(mise)}</b>
-            </div>
-            <button type="button" className="cf-pas" onClick={() => changerMise(1)} disabled={occupe || i >= MISES_CF.length - 1} aria-label={tr('Monter la mise', 'Raise the bet')}>
-              +
-            </button>
-            <button type="button" className={`cf-tourner ${occupe ? 'tourne' : ''}`} onClick={() => void lancer()} disabled={occupe || mise > vue.solde} aria-label={tr('Tourner', 'Spin')}>
-              <img src={IMG('cf-bouton')} alt="" draggable={false} />
-            </button>
-            <OptionsMachine auto={tours.auto} gratuits={0} peutJouer={!occupe && mise <= vue.solde} onDemarrer={tours.demarrer} onArreter={tours.arreter} onGains={() => setTable(true)} />
-          </div>
+          <BarreMachine
+            mise={mise}
+            mises={MISES_CF}
+            setMise={setMise}
+            solde={vue.solde}
+            occupe={occupe}
+            gain={resultat?.gain ?? null}
+            auto={tours.auto}
+            onAuto={tours.demarrer}
+            onStop={tours.arreter}
+            onTourner={() => void lancer()}
+            onGains={() => setTable(true)}
+          />
         </>
       )}
       {erreur && <p className="erreur">{erreur}</p>}
