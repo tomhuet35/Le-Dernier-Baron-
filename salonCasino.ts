@@ -584,6 +584,7 @@ export function creerCasino(options: OptionsCasino) {
       depannage: p.solde < SEUIL_DEPANNAGE && e.depannage !== jourParis(t),
       depannageRubis: e.rubis >= PRIX_DEPANNAGE,
       pubs: pubsRestantes(e.pubs, jourParis(t)),
+      jaugeCF: e.jaugeCF,
       dollarsDepannage: dollarsDepannage(niveauDe(p)),
       objets: objetsDifferents(e.collection),
       cadres: e.cadres,
@@ -1379,7 +1380,12 @@ export function creerCasino(options: OptionsCasino) {
           d.dernier = t;
           p.salonAEcrire = true;
         }
-        const r: TourCF = jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, debutant ? BOOST_DEBUTANT_CF : 1);
+        const r: TourCF = jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, debutant ? BOOST_DEBUTANT_CF : 1, p.salonJ.jaugeCF);
+        // La jauge du coffre (gardée avec le salon du joueur).
+        if (r.jauge.apres !== p.salonJ.jaugeCF) {
+          p.salonJ.jaugeCF = r.jauge.apres;
+          p.salonAEcrire = true;
+        }
         if (r.gain > 0) {
           mouvement(id.uid, p, r.gain);
           p.record = Math.max(p.record, r.gain);
@@ -1394,7 +1400,7 @@ export function creerCasino(options: OptionsCasino) {
           // Annoncé après l'animation (rouleaux, puis la Chambre forte relance par relance).
           setTimeout(() => annoncer({ nom, jeu: 'machine', gain: r.gain }), 3500 + (r.bonus ? 9000 + r.bonus.etapes.length * 1300 : 0)).unref?.();
         }
-        if (debutant) planifier(id.uid, p);
+        if (p.salonAEcrire) planifier(id.uid, p);
         sauverSalon();
         repondre(rappel, { ok: true, cf: { ...r, mise }, casino: vue(id.uid) });
       } catch (e) {

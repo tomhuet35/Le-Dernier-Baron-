@@ -1,5 +1,5 @@
 /* The Golden Heist : la Chambre forte du Baron. La salle des coffres, la machine dorée au centre, les jackpots au-dessus. */
-.cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
+.cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
 @media (min-width: 601px) { .cas-ecran.cf-ecran { min-height: calc(100dvh - 80px); } }
 .cf-ecran.en-bonus { grid-template-rows: auto auto minmax(0, 1fr); }
 /* La salle : en portrait, l'image entière ; en paysage, l'image au centre et ses bords floutés de chaque côté. */
@@ -259,3 +259,24 @@
 /* Le panneau de la Chambre forte : des valeurs courtes, qui tiennent dans leur colonne. */
 .cf-panneau b { font-size: clamp(12px, 3.8vw, 20px); }
 .cf-panneau small { line-height: 1.1; min-height: 2.2em; display: grid; align-items: end; }
+/* La jauge du coffre : un tube doré qui se remplit d'or fondu, de la pièce au coffre. */
+.cf-jauge { position: relative; z-index: 6; display: flex; align-items: center; gap: 4px; width: min(100%, 460px); }
+.cf-jauge-piece { flex: none; width: 34px; height: 34px; margin-right: -14px; z-index: 1; filter: drop-shadow(0 0 6px rgba(255, 196, 90, 0.8)); }
+.cf-jauge-coffre { flex: none; width: 42px; height: auto; margin-left: -16px; z-index: 1; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7)); transition: transform 0.3s; }
+.cf-jauge-tube { position: relative; flex: 1; height: 20px; border-radius: 99px; overflow: visible; background: linear-gradient(180deg, #0a0304, #2a0c10); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 2px #e2b25a, 0 0 0 4px #5a3208, 0 3px 10px rgba(0, 0, 0, 0.7); }
+.cf-jauge-tube > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(180deg, #fff3b8, #ffcf4a 35%, #d98a12 70%, #9a5a08); box-shadow: 0 0 10px rgba(255, 190, 60, 0.75); transition: width 0.7s cubic-bezier(0.3, 1.2, 0.5, 1); overflow: hidden; }
+.cf-jauge-tube > i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.65) 45%, transparent 60%); background-size: 220% 100%; animation: cf-jauge-reflet 2.4s linear infinite; }
+@keyframes cf-jauge-reflet { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.cf-jauge-tube > span { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Limelight', var(--titre), serif; font-size: 12px; line-height: 1; color: #fff6d6; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-variant-numeric: tabular-nums; }
+.cf-jauge-plus { position: absolute; right: 8%; top: -4px; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 16px; color: #ffe08a; text-shadow: 0 0 8px rgba(255, 190, 60, 0.9), 0 1px 2px #000; pointer-events: none; animation: cf-jauge-plus 1.2s ease-out forwards; }
+@keyframes cf-jauge-plus { 0% { transform: translateY(6px) scale(0.6); opacity: 0; } 20% { transform: translateY(-6px) scale(1.15); opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+.cf-jauge.pleine .cf-jauge-tube { animation: cf-jauge-pleine 0.35s ease-in-out infinite alternate; }
+.cf-jauge.pleine .cf-jauge-coffre { transform: scale(1.25); filter: drop-shadow(0 0 14px rgba(255, 210, 110, 0.95)); }
+@keyframes cf-jauge-pleine { to { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 2px #fff0b0, 0 0 0 4px #5a3208, 0 0 24px 6px rgba(255, 200, 80, 0.9); } }
+@media (prefers-reduced-motion: reduce) { .cf-jauge-tube > i, .cf-jauge-tube > i::after, .cf-jauge.pleine .cf-jauge-tube { transition: none; animation: none; } }
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cf-cote.droite { overflow: visible; }
+  .cf-info { gap: 6px; }
+  .cf-info > img { width: min(100%, 200px); }
+  .cf-info p { font-size: 12px; }
+}

@@ -21,6 +21,7 @@ import { normaliserPortefeuille, type Portefeuille } from './bourse';
 import { CADRES_MARCHE, normaliserMarche, type EtatMarche } from './marche';
 import { estTenue, normaliserTenues } from './tailleur';
 import { normaliserPubs, pubsVides, type EtatPubs, type TypePub } from './pubs';
+import { JAUGE_MAX_CF } from './chambreForte';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Réglages
@@ -199,6 +200,8 @@ export interface EtatSalonJoueur {
   pubs: EtatPubs;
   /** The Golden Heist : le temps de jeu déjà compté pour la chance du débutant (ms), et l'heure du dernier tour. */
   debutantCF: { joue: number; dernier: number };
+  /** The Golden Heist : la jauge du coffre (pièces tombées depuis la dernière ouverture par la jauge). */
+  jaugeCF: number;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -256,6 +259,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     tenue: null,
     pubs: pubsVides(),
     debutantCF: { joue: 0, dernier: 0 },
+    jaugeCF: 0,
   };
 }
 
@@ -502,6 +506,8 @@ export interface VueContrats {
   depannageRubis: boolean;
   /** Les vidéos récompensées encore possibles aujourd'hui, par emplacement. */
   pubs: Record<TypePub, number>;
+  /** The Golden Heist : la jauge du coffre. */
+  jaugeCF: number;
   dollarsDepannage: number;
   /** Bureau : objets différents de la collection, et cadres spéciaux gagnés. */
   objets: number;
@@ -599,6 +605,7 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
     const d = (b.debutantCF && typeof b.debutantCF === 'object' ? b.debutantCF : {}) as Record<string, unknown>;
     const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : 0);
     e.debutantCF = { joue: n(d.joue), dernier: n(d.dernier) };
+    e.jaugeCF = Math.min(JAUGE_MAX_CF - 1, Math.floor(n(b.jaugeCF)));
   }
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');

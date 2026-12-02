@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  JAUGE_MAX_CF,
   BOOST_DEBUTANT_CF,
   butinCF,
   tempsDebutantCF,
@@ -122,15 +123,17 @@ describe('Chambre forte : le bonus', () => {
 });
 
 describe('Chambre forte : le retour', () => {
-  it('rend environ 97 % (voies ≈ 50 %, ramassage ≈ 13 %, bonus ≈ 33 %)', () => {
+  it('rend environ 97 % (voies ≈ 37 %, ramassage ≈ 12 %, Chambre forte ≈ 48 % dont la jauge ≈ 31 %)', () => {
     const h = graine(2026);
     const N = 400_000;
     let voies = 0;
     let collecte = 0;
     let bonus = 0;
     let nb = 0;
+    let jauge = 0;
     for (let i = 0; i < N; i++) {
-      const t = jouerCF(1000, h);
+      const t = jouerCF(1000, h, 1, jauge);
+      jauge = t.jauge.apres;
       voies += t.voies.reduce((s, v) => s + v.gain, 0) / 1000;
       collecte += (t.collecte?.gain ?? 0) / 1000;
       if (t.bonus) {
@@ -138,12 +141,12 @@ describe('Chambre forte : le retour', () => {
         bonus += t.bonus.total;
       }
     }
-    expect(voies / N).toBeGreaterThan(0.49);
-    expect(voies / N).toBeLessThan(0.53);
-    expect(collecte / N).toBeGreaterThan(0.12);
-    expect(collecte / N).toBeLessThan(0.14);
-    expect(N / nb).toBeGreaterThan(110);
-    expect(N / nb).toBeLessThan(150);
+    expect(voies / N).toBeGreaterThan(0.35);
+    expect(voies / N).toBeLessThan(0.39);
+    expect(collecte / N).toBeGreaterThan(0.10);
+    expect(collecte / N).toBeLessThan(0.13);
+    expect(N / nb).toBeGreaterThan(75);
+    expect(N / nb).toBeLessThan(95);
     const total = (voies + collecte + bonus) / N;
     expect(total).toBeGreaterThan(0.93);
     expect(total).toBeLessThan(1.0);
@@ -168,5 +171,32 @@ describe('Chambre forte : la chance du débutant', () => {
     expect(tempsDebutantCF(4_000)).toBe(4_000);
     expect(tempsDebutantCF(3_600_000)).toBe(30_000);
     expect(tempsDebutantCF(-5)).toBe(0);
+  });
+});
+
+describe('Chambre forte : la jauge du coffre', () => {
+  it('se remplit des pièces du tour, et pleine, ouvre la Chambre forte avec au moins 6 pièces', () => {
+    const h = graine(31);
+    let jauge = JAUGE_MAX_CF - 1;
+    let vus = 0;
+    for (let i = 0; i < 20000 && vus < 40; i++) {
+      const t = jouerCF(1000, h, 1, jauge);
+      const pieces = t.grille.reduce((n, c) => n + c.filter((x) => x.piece).length, 0);
+      expect(t.jauge.avant).toBe(jauge);
+      if (pieces >= 6) {
+        expect(t.jauge).toMatchObject({ ajout: 0, apres: jauge, pleine: false });
+        expect(t.bonus).not.toBeNull();
+      } else if (pieces > 0) {
+        expect(t.jauge).toMatchObject({ ajout: pieces, apres: 0, pleine: true });
+        expect(t.bonus).not.toBeNull();
+        expect(t.collecte).toBeNull();
+        expect(Object.keys(t.bonus!.depart.pieces).length).toBeGreaterThanOrEqual(6);
+        vus++;
+        jauge = JAUGE_MAX_CF - 1;
+        continue;
+      } else expect(t.jauge).toMatchObject({ ajout: 0, apres: jauge, pleine: false });
+      jauge = t.jauge.apres === 0 ? JAUGE_MAX_CF - 1 : t.jauge.apres;
+    }
+    expect(vus).toBe(40);
   });
 });
