@@ -513,7 +513,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
         <div className="cf-debutant" role="status">
           <b>{tr('Chance du débutant', 'Beginner’s luck')}</b>
           <span>
-            {tr(`Chambre forte ×${BOOST_DEBUTANT_CF} plus fréquente · encore ${Math.ceil(debutant / 60_000)} min de jeu`, `Vault ×${BOOST_DEBUTANT_CF} more often · ${Math.ceil(debutant / 60_000)} min of play left`)}
+            {tr(`Chambre forte ×${BOOST_DEBUTANT_CF} · encore ${Math.ceil(debutant / 60_000)} min`, `Vault ×${BOOST_DEBUTANT_CF} · ${Math.ceil(debutant / 60_000)} min left`)}
           </span>
         </div>
       )}
@@ -582,7 +582,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
               <div className={`cf-palier ${bonus.etat.complices ? 'ouvert' : ''}`}>
                 <img src={IMG(bonus.etat.complices ? 'cf-complices' : 'cf-verrou')} alt="" draggable={false} />
                 <small>{tr('Les Complices', 'Accomplices')}</small>
-                <b>{bonus.etat.complices ? tr(`+${PIECES_COMPLICES} pièces`, `+${PIECES_COMPLICES} coins`) : `${Math.min(nbPieces, PALIER_COMPLICES)}/${PALIER_COMPLICES}`}</b>
+                <b>{bonus.etat.complices ? `+${PIECES_COMPLICES}` : `${Math.min(nbPieces, PALIER_COMPLICES)}/${PALIER_COMPLICES}`}</b>
               </div>
               <div className={`cf-palier ${bonus.etat.grandCasse ? 'ouvert' : ''}`}>
                 <img src={IMG(bonus.etat.grandCasse ? 'cf-grand-casse' : 'cf-verrou')} alt="" draggable={false} />

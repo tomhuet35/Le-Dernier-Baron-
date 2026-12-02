@@ -258,3 +258,16 @@
 .cf-resultat span { text-shadow: 0 1px 3px #000, 0 0 8px #000, 0 0 2px #000; }
 .cf-cote.droite { position: relative; z-index: 5; }
 .cf-machine.bonus { width: min(100cqw - 24px, 100cqh * 0.7, 620px); }
+/* Le cadre ne mord plus sur le texte du dessous : la machine se pose en bas de la scène, avec la place du cadre. */
+.cf-centre { place-items: end center; }
+.cf-machine, .cf-machine.bonus { --s: min(100cqw - 24px, 100cqh * 0.8, 620px); width: var(--s); margin-bottom: calc(var(--s) * 0.255); }
+.cf-machine.bonus { --s: min(100cqw - 24px, 100cqh * 0.76, 620px); }
+/* La chance du débutant : plus discrète, au-dessus du cadre. */
+.cf-debutant { position: relative; z-index: 6; padding: 3px 12px; }
+.cf-debutant b { font-size: 13px; }
+.cf-debutant span { font-size: 11px; }
+/* Le titre des gros gains, sur le ruban de l'emblème. */
+.cf-fete-embleme strong { top: 44.5%; height: 13%; left: 17%; right: 17%; font-size: 6.4cqw; text-shadow: 0 0 10px rgba(255, 200, 90, 0.85), 0 3px 0 #3a0806, 0 0 4px #000; }
+/* Le panneau de la Chambre forte : des valeurs courtes, qui tiennent dans leur colonne. */
+.cf-panneau b { font-size: clamp(12px, 3.8vw, 20px); }
+.cf-panneau small { line-height: 1.1; min-height: 2.2em; display: grid; align-items: end; }

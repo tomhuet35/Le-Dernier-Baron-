@@ -1,24 +1,26 @@
 /* La barre du bas des machines à sous, façon casinos en ligne : les plaques (mise, gain) au-dessus, puis la console
    dorée (table des gains, mise max, gros bouton Tourner). Toutes les pièces sont peintes (bm-*.webp). */
-.bm-barre { position: relative; z-index: 5; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: 'mise gain' 'console console'; align-items: center; gap: 4px 8px; width: min(100%, 520px); }
+.bm-barre { position: relative; z-index: 5; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: 'mise gain' 'console console'; align-items: center; gap: 4px 8px; width: min(100%, 520px); }
 .bm-barre button { font: inherit; color: inherit; cursor: pointer; padding: 0; border: 0; background-color: transparent; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .bm-barre button:disabled { cursor: default; }
 .bm-barre img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .bm-barre button:active:not(:disabled) { transform: scale(0.93); }
 
-/* Les plaques de laque noire : le texte dans leur creux. */
-.bm-plaque { position: relative; display: grid; justify-items: center; align-content: center; aspect-ratio: 700 / 176; min-width: 0; padding: 0 13% 8%; background: url('/cartes/bm-plaque.webp') center / 100% 100% no-repeat; line-height: 1; text-align: center; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65)); }
-.bm-plaque small { font-size: clamp(7px, 1.9vw, 9.5px); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #d9b46a; }
-.bm-plaque b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(13px, 4vw, 19px); color: #ffe7a8; text-shadow: 0 0 8px rgba(255, 190, 80, 0.55); font-variant-numeric: tabular-nums; }
+/* Les plaques de laque noire (bm-plaque.webp, 700 × 176 : le creux va de 13 % à 58 % de la hauteur, au-dessus de
+   l'éventail) : le montant dans le creux, l'intitulé gravé au-dessus de la plaque. */
+.bm-plaque { position: relative; display: block; aspect-ratio: 700 / 176; min-width: 0; margin-top: 11px; background: url('/cartes/bm-plaque.webp') center / 100% 100% no-repeat; line-height: 1; text-align: center; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65)); container-type: inline-size; }
+.bm-plaque small { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: 1px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #e8c77e; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+.bm-plaque b { position: absolute; left: 13%; right: 13%; top: 14%; height: 44%; display: grid; place-items: center; overflow: hidden; white-space: nowrap; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 10.5cqw; color: #ffe7a8; text-shadow: 0 0 8px rgba(255, 190, 80, 0.55); font-variant-numeric: tabular-nums; }
 .bm-plaque-gain { grid-area: gain; }
 .bm-plaque-gain b.gagne { color: #fff3c0; text-shadow: 0 0 12px rgba(255, 210, 110, 0.95), 0 0 3px #ffb030; animation: bm-gain 0.5s ease-out; }
 @keyframes bm-gain { from { transform: scale(1.4); } }
 .bm-plaque-mise:not(:disabled):hover { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 8px rgba(255, 200, 90, 0.55)); }
 
 /* La mise : − [plaque] +. */
-.bm-mise { grid-area: mise; display: flex; align-items: center; gap: 2px; min-width: 0; }
+.bm-mise { grid-area: mise; display: flex; align-items: flex-end; gap: 2px; min-width: 0; }
+.bm-mise .bm-pas { margin-bottom: 1%; }
 .bm-mise .bm-plaque { flex: 1; }
-.bm-pas { flex: none; width: clamp(30px, 8.6vw, 40px); aspect-ratio: 1; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6)); }
+.bm-pas { flex: none; width: clamp(28px, 7.6vw, 38px); aspect-ratio: 1; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6)); }
 .bm-pas:disabled, .bm-max:disabled { filter: grayscale(0.7) brightness(0.6); }
 
 /* La console : la barre dorée à ses proportions, les boutons posés dessus. */
@@ -30,9 +32,9 @@
 
 /* Le gros bouton Tourner (rouge) ; STOP (vert) pendant les tours automatiques. */
 .bm-tourner-zone { position: relative; flex: none; width: 41cqw; }
-.bm-tourner { display: grid; justify-items: center; align-content: center; gap: 0.3cqw; width: 100%; aspect-ratio: 600 / 237; padding: 0 16% 1%; background: url('/cartes/bm-tourner.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 10px rgba(255, 60, 50, 0.35)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.1s, filter 0.2s; }
-.bm-tourner b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 5.6cqw; line-height: 1; text-transform: uppercase; letter-spacing: 0.03em; color: #fff3cf; text-shadow: 0 2px 0 #5a0510, 0 0 10px rgba(255, 220, 150, 0.6); }
-.bm-tourner small { font-size: 2cqw; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd9c0; opacity: 0.85; }
+.bm-tourner { display: grid; justify-items: center; align-content: center; gap: 0.5cqw; width: 100%; aspect-ratio: 600 / 237; padding: 0 20% 2%; background: url('/cartes/bm-tourner.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 10px rgba(255, 60, 50, 0.35)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.1s, filter 0.2s; }
+.bm-tourner b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 4.6cqw; line-height: 1; text-transform: uppercase; letter-spacing: 0.03em; color: #fff3cf; text-shadow: 0 2px 0 #5a0510, 0 0 10px rgba(255, 220, 150, 0.6); }
+.bm-tourner small { font-size: 1.7cqw; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd9c0; opacity: 0.85; }
 .bm-tourner.tourne { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)) brightness(0.8); }
 .bm-tourner:disabled { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)) grayscale(0.6) brightness(0.6); }
 .bm-tourner.stop { background-image: url('/cartes/bm-stop.webp'); filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 12px rgba(60, 230, 120, 0.5)); animation: bm-stop 1.6s ease-in-out infinite; }
