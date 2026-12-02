@@ -31,7 +31,8 @@ import {
 import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
 import { BarreMachine } from './BarreMachine';
-import { dollars, dollarsCourt, GainDefilant, LINGOTS_PALIER, PluieLingots, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
+import { annoncerGain, fermerAnnonceGain } from './AnnonceGain';
+import { dollars, dollarsCourt, GainDefilant, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
 import './chambreForte.css';
@@ -82,7 +83,6 @@ const TOUTES_IMAGES = [
   'cf-verrou',
   'cf-grand-casse',
   'cf-jackpots',
-  'cf-gros-gain',
   'cf-bouton',
   'cf-logo',
   'cf-volant',
@@ -222,7 +222,6 @@ interface VueBonus {
   annonce: { texte: string; cle: number; classe?: string } | null;
   fin: BonusCF | null;
 }
-type Fete = { gain: number; x: number; titre: string; niveau: 1 | 2 | 3; id: number };
 
 /** La porte du coffre (deux battants, le volant, les serrures), et à l'entrée les pièces, la salle et la lumière. */
 function Porte({ porte, onPasser }: { porte: VuePorte; onPasser: () => void }) {
@@ -301,12 +300,9 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   /** Toucher l'écran pendant l'ouverture la fait passer : `reveil` interrompt l'attente en cours. */
   const passer = useRef(false);
   const reveil = useRef<(() => void) | null>(null);
-  const [fete, setFete] = useState<Fete | null>(null);
-  const [pluie, setPluie] = useState<{ n: number; id: number } | null>(null);
   const [jackpotVu, setJackpotVu] = useState<JackpotCF | null>(null);
   const [table, setTable] = useState(false);
   const vivant = useRef(true);
-  const finFete = useRef<(() => void) | null>(null);
   const delaiAuto = useRef(400);
   const cle = useRef(1);
   useEffect(() => {
@@ -331,31 +327,8 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const soldeAffiche = useSoldeAnime(solde);
   const reduit = mouvementReduit();
 
-  /** La fête des gros gains : on attend qu'elle se ferme (toucher, ou quelques secondes). */
-  const feter = (gain: number) =>
-    new Promise<void>((ok) => {
-      const x = gain / mise;
-      if (x < 10 || !vivant.current) return ok();
-      const niveau: 1 | 2 | 3 = x >= 50 ? 3 : x >= 25 ? 2 : 1;
-      const titre = niveau === 3 ? tr('Gain légendaire', 'Legendary win') : niveau === 2 ? tr('Énorme gain', 'Huge win') : tr('Gros gain', 'Big win');
-      setFete({ gain, x: Math.round(x * 10) / 10, titre, niveau, id: cle.current++ });
-      setPluie({ n: niveau === 3 ? LINGOTS_PALIER.colossal : niveau === 2 ? LINGOTS_PALIER.enorme : LINGOTS_PALIER.gros, id: cle.current++ });
-      jouerEffet(niveau >= 2 ? 'bandit_jackpot' : 'bandit_gain');
-      window.setTimeout(() => jouerEffet('lingots_pluie'), 300);
-      let fait = false;
-      const fermer = () => {
-        if (fait) return;
-        fait = true;
-        finFete.current = null;
-        if (vivant.current) {
-          setFete(null);
-          setPluie(null);
-        }
-        ok();
-      };
-      finFete.current = fermer;
-      window.setTimeout(fermer, 3600 + niveau * 900);
-    });
+  /** Les gros gains : l'annonce commune à tous les jeux (BIG, SUPER, MASSIVE, LEGENDARY WIN), qu'on attend. */
+  const feter = (gain: number) => annoncerGain(gain, mise);
 
   const etapePorte = (etape: EtapePorte) => setPorte((p) => p && { ...p, etape });
   /** Une attente que le toucher (passer l'ouverture) écourte. */
@@ -679,7 +652,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     setOccupe(false);
   };
 
-  const tours = useToursAuto({ pret: !occupe, gratuits: 0, lancer: () => void lancer(), delai: () => delaiAuto.current, fete: !!fete, fermerFete: () => finFete.current?.() });
+  const tours = useToursAuto({ pret: !occupe, gratuits: 0, lancer: () => void lancer(), delai: () => delaiAuto.current, fete: false, fermerFete: fermerAnnonceGain });
 
   const enBonus = !!bonus;
   /** La ligne du Baron sur le dernier rouleau (là où les pièces volent sur téléphone). */
@@ -889,17 +862,6 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
 
       {porte && <Porte porte={porte} onPasser={passerPorte} />}
 
-      {fete && (
-        <div key={fete.id} className={`cf-fete n${fete.niveau}`} onClick={() => finFete.current?.()} aria-live="assertive">
-          <div className="cf-fete-embleme">
-            <img src={IMG('cf-gros-gain')} alt="" draggable={false} />
-            <strong>{fete.titre}</strong>
-          </div>
-          <GainDefilant gain={fete.gain} duree={2200} />
-          <small>{tr(`×${fete.x} la mise · touche pour continuer`, `×${fete.x} your bet · tap to continue`)}</small>
-        </div>
-      )}
-      {pluie && <PluieLingots key={pluie.id} n={pluie.n} />}
 
       {table && (
         <div className="voile" onClick={() => setTable(false)}>

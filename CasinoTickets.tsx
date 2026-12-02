@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import type { VueCasino } from '../../shared/casino';
 import { MODELES_TICKETS, montantsTicket, TICKETS, type ModeleTicket, type Ticket } from '../../shared/tickets';
 import type { Appel } from './App';
+import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { dollars, SoldeJeu } from './casinoOutils';
 import { EN, tr } from './traduction';
 import { jouerEffet } from './ui';
@@ -196,7 +197,10 @@ export function JeuTickets({ vue, appel, onVue, onRetour }: { vue: VueCasino; ap
     setDecouvert(true);
     setMasque(0);
     const t = ticketRef.current;
-    if (t && t.gain > 0) jouerEffet(t.gain >= 50 * t.prix ? 'lingots_pluie' : 'machine_pieces');
+    if (!t || t.gain <= 0) return;
+    // Dès 10 fois le prix du ticket : l'annonce commune à tous les jeux ; sinon le bruit des pièces.
+    if (palierAnnonce(t.gain, t.prix)) void annoncerGain(t.gain, t.prix);
+    else jouerEffet('machine_pieces');
   }, []);
 
   const acheter = async () => {

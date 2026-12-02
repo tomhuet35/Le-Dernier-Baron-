@@ -429,16 +429,6 @@
 @keyframes bw-ts-gagne { from { filter: drop-shadow(0 0 0.6cqw rgba(255, 215, 120, 0.6)) brightness(1); } to { filter: drop-shadow(0 0 2.6cqw rgba(255, 225, 140, 1)) drop-shadow(0 0 5cqw rgba(255, 190, 80, 0.8)) brightness(1.35); } }
 @keyframes bw-ts-gagne-x { to { transform: scale(1.12); filter: drop-shadow(0 0 1.4cqw rgba(255, 240, 180, 1)); } }
 
-/* ---------- Les paliers des gros gains ---------- */
-.bw-palier { position: fixed; inset: 0; z-index: 84; display: grid; place-content: center; justify-items: center; gap: 10px; background: radial-gradient(circle, rgba(60, 30, 4, 0.82), rgba(0, 0, 0, 0.92)); text-align: center; animation: bw-fete 5.2s ease-out both; }
-.bw-palier-plaque { position: relative; display: grid; place-items: center; width: min(92vw, 640px); animation: bw-resultat-fixe 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
-.bw-palier-plaque img { width: 100%; height: auto; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.8)); }
-.bw-palier-plaque strong { position: absolute; left: 50%; top: 52%; translate: -50% -50%; white-space: nowrap; font-family: var(--titre); font-weight: 400; font-size: clamp(24px, 6.5vw, 50px); color: #ffd774; text-shadow: 0 2px 0 #3a1a06, 0 0 16px rgba(255, 200, 100, 0.8); }
-.bw-palier.p3 .bw-palier-plaque strong { top: 66%; font-size: clamp(22px, 6vw, 46px); }
-.bw-palier.p2 .bw-palier-plaque { width: min(92vw, 660px); }
-.bw-palier.p3 .bw-palier-plaque { width: min(96vw, 720px); }
-.bw-palier > b { position: relative; font-family: var(--titre); font-weight: 400; font-size: clamp(30px, 8.5vw, 60px); color: #b8f0b4; text-shadow: 0 0 18px rgba(120, 220, 120, 0.7), 0 3px 6px #000; }
-
 /* ---------- Les événements de la gare ---------- */
 .bw-evenements { display: grid; gap: 6px; }
 .bw-evenement { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0; padding: 5px 12px 5px 6px; border-radius: 12px; border: 1px solid #ffcf6b; background: linear-gradient(100deg, rgba(103, 29, 43, 0.95), rgba(60, 34, 6, 0.95)); color: #fff1c4; box-shadow: 0 0 18px rgba(214, 168, 75, 0.35); }

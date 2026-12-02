@@ -14,6 +14,7 @@ import { MULTIPLE_GROS_GAIN, type VueCasino } from '../../shared/casino';
 import { echelleToits, MISES_TOITS, NIVEAUX_TOITS, NOMS_NIVEAUX_TOITS, RISQUE_TOITS, SAUTS_TOITS, type NiveauToits, type ObstacleToits, type VueToits } from '../../shared/toits';
 import type { Appel } from './App';
 import { dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
 import './toits.css';
@@ -523,12 +524,14 @@ export function JeuToits({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       plusTard(() => jouerEffet('cf_perdu'), 900);
       return;
     }
+    setCredit({ montant: p.gain, id: Date.now() });
+    plusTard(() => setCredit(null), 2600);
+    // Dès 10 fois la mise : l'annonce commune à tous les jeux (BIG, SUPER, MASSIVE, LEGENDARY WIN).
+    if (palierAnnonce(p.gain, p.mise)) return void annoncerGain(p.gain, p.mise);
     const gros = p.gain >= MULTIPLE_GROS_GAIN * p.mise || p.gain >= 1_000_000;
     jouerEffet(gros ? 'cf_gros' : 'cf_encaisse');
     setAnnonce({ montant: p.gain, x: p.x, gros, fourgon: p.sauts >= SAUTS_TOITS, id: Date.now() });
     plusTard(() => setAnnonce(null), gros ? 3600 : 2400);
-    setCredit({ montant: p.gain, id: Date.now() });
-    plusTard(() => setCredit(null), 2600);
     if (!mouvementReduit()) {
       const n = p.gain >= 50 * MULTIPLE_GROS_GAIN * p.mise ? LINGOTS_PALIER.colossal : gros ? LINGOTS_PALIER.enorme : p.x >= 10 ? LINGOTS_PALIER.gros : 20;
       setPluie({ n, id: Date.now() });

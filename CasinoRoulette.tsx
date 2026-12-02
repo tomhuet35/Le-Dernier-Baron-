@@ -12,7 +12,8 @@ import { colonneDe, couleurNumero, CYLINDRE, JETONS_ROULETTE, MISES_ROULETTE, ra
 import type { Appel } from './App';
 import { EN, tr } from './traduction';
 import { SoldeJeu } from './casinoOutils';
-import { Celebration, Fenetre, jouerEffet, mouvementReduit } from './ui';
+import { Fenetre, jouerEffet, mouvementReduit } from './ui';
+import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import './roulette.css';
 import './blackjack.css';
 
@@ -459,7 +460,6 @@ export function TableRoulette({ v, appel, onQuitter }: { v: VueTableRoulette; ap
   const [erreur, setErreur] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [inviter, setInviter] = useState(false);
-  const [fete, setFete] = useState<number | null>(null);
   const precedente = useRef<VueTableRoulette | null>(null);
 
   // Victor, le croupier, annonce le jeu ; pendant le lancer, la caméra plonge sur la roue.
@@ -509,8 +509,10 @@ export function TableRoulette({ v, appel, onQuitter }: { v: VueTableRoulette; ap
     precedente.current = v;
     if (!p || !moi) return;
     if (v.phase === 'resultat' && p.phase !== 'resultat' && moi.resultat !== null) {
-      if (moi.resultat >= 1_000_000) {
-        setFete(moi.resultat);
+      // Le gain brut (mises rendues comprises) face au total misé : l'annonce commune dès 10 fois la mise.
+      const brut = moi.resultat + moi.mise;
+      if (palierAnnonce(brut, moi.mise)) {
+        void annoncerGain(brut, moi.mise);
         jouerEffet('rl_gros');
       } else if (moi.resultat > 0) jouerEffet('rl_gain');
       else if (moi.resultat < 0) jouerEffet('rl_perdu');
@@ -692,15 +694,6 @@ export function TableRoulette({ v, appel, onQuitter }: { v: VueTableRoulette; ap
       </div>
 
       {inviter && <FenetreInviter appel={appel} onFermer={() => setInviter(false)} />}
-      {fete !== null && (
-        <Celebration
-          titre={tr('Gros gain !', 'Big win!')}
-          etiquette={tr(`Gain : ${dollars(fete)}`, `Win: ${dollars(fete)}`)}
-          medaillon={<strong className="celebration-xp cas-medaillon-gain">{dollars(fete)}</strong>}
-          legende={tr(`Le ${v.tirage} est sorti`, `${v.tirage} came out`)}
-          onFermer={() => setFete(null)}
-        />
-      )}
     </div>
   );
 }

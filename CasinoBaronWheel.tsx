@@ -39,6 +39,7 @@ import {
 import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
 import { BUTIN_PLUIE, CHOIX_AUTO, dollars, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { socket } from './socket';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit, musiqueDuCasino, useCompteur } from './ui';
@@ -705,33 +706,6 @@ export function Manometre({ aiguille }: { aiguille: MutableRefObject<HTMLImageEl
   );
 }
 
-/** Les paliers des gros gains (en multiples de la mise) et leur nom. */
-const PALIERS_GAIN: { x: number; nom: [string, string] }[] = [
-  { x: 50, nom: ['Grand Voyage', 'Grand Voyage'] },
-  { x: 200, nom: ['Train de Luxe', 'Luxury Train'] },
-  { x: 1000, nom: ['Orient-Express', 'Orient Express'] },
-];
-export const palierGainBW = (gain: number, mise: number) => (mise <= 0 ? 0 : PALIERS_GAIN.filter((p) => gain >= p.x * mise).length);
-
-function GainQuiDefile({ gain }: { gain: number }) {
-  const v = useCompteur(gain, 0, 500, 2600);
-  return <b>+{dollars(v)}</b>;
-}
-
-export function PalierGain({ n, gain, onFermer }: { n: number; gain: number; onFermer: () => void }) {
-  const p = PALIERS_GAIN[n - 1];
-  return (
-    <div className={`bw-palier p${n}`} role="status" onClick={onFermer}>
-      <div className="bw-fete-rayons" aria-hidden="true" />
-      <span className="bw-palier-plaque">
-        <img src={`/cartes/bw-palier-${n}.webp`} alt="" draggable={false} />
-        <strong>{tr(...p.nom)}</strong>
-      </span>
-      <GainQuiDefile gain={gain} />
-    </div>
-  );
-}
-
 const EVENEMENTS: Record<EvenementBW, { nom: [string, string]; effet: [string, string]; image: string }> = {
   pointe: { nom: ['Heure de pointe', 'Rush hour'], effet: ['Top Slot : au moins ×3 à chaque manche', 'Top Slot: at least ×3 every round'], image: '/cartes/bw-evt-pointe.webp' },
   depart: { nom: ['Grand Départ', 'Grand Departure'], effet: ['XP ×2 sur la roue', 'XP ×2 on the wheel'], image: '/cartes/bw-evt-depart.webp' },
@@ -1135,7 +1109,6 @@ export function JeuBaronWheel({ vue, appel, onRetour }: { vue: VueCasino; appel:
   useEffect(() => () => window.clearTimeout(minuterieAuto.current), []);
   const [credit, setCredit] = useState<{ montant: number; id: number } | null>(null);
   const [fete, setFete] = useState<{ jackpot: JackpotBW; gain: number; id: number } | null>(null);
-  const [palier, setPalier] = useState<{ n: number; gain: number; id: number } | null>(null);
   const aiguille = useRef<HTMLImageElement | null>(null);
   const minuteries = useRef<number[]>([]);
   const plusTard = (f: () => void, ms: number) => minuteries.current.push(window.setTimeout(f, ms));
@@ -1240,23 +1213,19 @@ export function JeuBaronWheel({ vue, appel, onRetour }: { vue: VueCasino; appel:
         setCredit({ montant: gain, id: Date.now() });
         plusTard(() => setCredit(null), 2700);
       }
-      const np = palierGainBW(gain, mise);
       if (jp) {
         jouerEffet('bw_jackpot');
         setFete({ jackpot: jp, gain, id: Date.now() });
         plusTard(() => setFete(null), 5200);
-      } else if (np > 0) {
-        jouerEffet(np >= 3 ? 'bw_jackpot' : 'bw_gros');
-        const id = Date.now();
-        // Après le poinçon du contrôleur s'il y en a un.
+      } else if (palierAnnonce(gain, mise)) {
+        // Dès 10 fois la mise : l'annonce commune à tous les jeux, après le poinçon du contrôleur s'il y en a un.
+        jouerEffet('bw_gros');
         const attente = (v.multiplicateurs?.find((b) => b.i === v.arret)?.x ?? 1) > 1 && !mouvementReduit() ? 1500 : 300;
-        plusTard(() => setPalier({ n: np, gain, id }), attente);
-        plusTard(() => setPalier((p) => (p?.id === id ? null : p)), attente + 5200);
-      } else if (gain >= 10 * mise && gain >= 500_000) jouerEffet('bw_gros');
-      else if (gain > 0) jouerEffet('bw_gain');
+        plusTard(() => void annoncerGain(gain, mise), attente);
+      } else if (gain > 0) jouerEffet('bw_gain');
       else jouerEffet('bw_perdu');
-      if ((jp || gain >= 10 * mise) && gain > 0 && !mouvementReduit()) {
-        setPluie({ n: jp || gain >= 1000 * mise ? 64 : gain >= 50 * mise ? 46 : 28, id: Date.now() });
+      if (jp && gain > 0 && !mouvementReduit()) {
+        setPluie({ n: 64, id: Date.now() });
         plusTard(() => setPluie(null), 3800);
       }
     }
@@ -1564,7 +1533,6 @@ export function JeuBaronWheel({ vue, appel, onRetour }: { vue: VueCasino; appel:
           <b>+{dollars(fete.gain)}</b>
         </div>
       )}
-      {palier && <PalierGain key={palier.id} n={palier.n} gain={palier.gain} onFermer={() => setPalier(null)} />}
       {pluie && <PluieLingots key={`pluie-${pluie.id}`} n={pluie.n} objets={BUTIN_PLUIE} />}
     </div>
   );
