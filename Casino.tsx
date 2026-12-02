@@ -40,6 +40,7 @@ import {
 import type { VueTableBJ } from '../../shared/blackjack';
 import type { Appel } from './App';
 import { BoutonPub } from './CasinoPub';
+import { AnnoncesGain } from './AnnonceGain';
 import { tenue as tenueDe } from '../../shared/tailleur';
 import { DOLLARS_PUB, RUBIS_PUB, type TypePub } from '../../shared/pubs';
 import { CASES_LUXE, chanceLuxe, PRIX_ROUE_LUXE } from '../../shared/roueLuxe';
@@ -3063,6 +3064,7 @@ export default function Casino({
       {semaineOuverte && vue && <FenetreSemaine vue={vue} appel={appel} onVue={setVue} onFermer={() => setSemaineOuverte(false)} />}
       {vue && ecran === 'salon' && <AccueilGroom />}
       <AnnoncesHotel onAnnonce={rafraichirVue} />
+      <AnnoncesGain />
       <AnnoncesVentes
         onAnnonce={rafraichirVue}
         onOuvrir={(e) => {

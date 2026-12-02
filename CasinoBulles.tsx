@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { COLONNES_BULLES, LIGNES_BULLES, MISES_BULLES, MIN_GROUPE, GAINS_BULLES, MULTIS_CASCADE, type EtapeBulles, type GrilleBulles, type ResultatBulles, type SymboleBulles } from '../../shared/bulles';
 import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
+import { annoncerGain } from './AnnonceGain';
 import { dollars, dollarsCourt, SoldeJeu } from './casinoOutils';
 import { tr } from './traduction';
 import { jouerEffet } from './ui';
@@ -49,7 +50,6 @@ export function JeuBulles({ vue, appel, onVue, onRetour }: { vue: VueCasino; app
   const [gainTour, setGainTour] = useState(0);
   const [bandeau, setBandeau] = useState<string | null>(null);
   const [gratuit, setGratuit] = useState<{ n: number; total: number } | null>(null);
-  const [fete, setFete] = useState<number | null>(null);
   const [annonceBonus, setAnnonceBonus] = useState(false);
   /** La soirée du joueur sur cette machine (depuis qu'il est entré). */
   const [soiree, setSoiree] = useState({ tours: 0, mise: 0, gain: 0, meilleur: 0, cascades: 0, bonus: 0, derniers: [] as { gain: number; x: number }[] });
@@ -142,12 +142,9 @@ export function JeuBulles({ vue, appel, onVue, onRetour }: { vue: VueCasino; app
       bonus: x.bonus + (b.gratuits.length ? 1 : 0),
       derniers: b.gain > 0 ? [{ gain: b.gain, x: Math.round((b.gain / b.mise) * 10) / 10 }, ...x.derniers].slice(0, 6) : x.derniers,
     }));
-    if (b.gain >= 20 * b.mise) {
-      setFete(b.gain);
-      jouerEffet('lingots_pluie');
-      window.setTimeout(() => vivant.current && setFete(null), 3200);
-    }
     setGratuit(null);
+    await annoncerGain(b.gain, b.mise);
+    if (!vivant.current) return;
     setOccupe(false);
   };
 
@@ -352,12 +349,6 @@ export function JeuBulles({ vue, appel, onVue, onRetour }: { vue: VueCasino; app
         <div className="bl-annonce-bonus" aria-live="assertive">
           <img src="/cartes/bl-bonus-annonce.webp" alt="" />
           <strong>{tr('10 tours gratuits !', '10 free spins!')}</strong>
-        </div>
-      )}
-      {fete !== null && (
-        <div className="bl-fete" aria-live="assertive">
-          <img src="/cartes/bl-jackpot.webp" alt="" />
-          <strong>{dollars(fete)}</strong>
         </div>
       )}
     </div>

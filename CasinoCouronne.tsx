@@ -25,6 +25,7 @@ import {
 } from '../../shared/couronne';
 import type { Appel } from './App';
 import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { socket } from './socket';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
@@ -583,12 +584,14 @@ export function JeuCouronne({ vue, appel, onVue, onRetour }: { vue: VueCasino; a
       const avant = p.mesMises[i];
       if (m?.etat !== 'recuperee' || avant?.etat === 'recuperee' || p.manche !== v.manche) return;
       const x = m.x ?? 1;
+      setCredit({ montant: m.gain, id: Date.now() + i });
+      plusTard(() => setCredit(null), 2600);
+      // Dès 10 fois la mise : l'annonce commune à tous les jeux (BIG, SUPER, MASSIVE, LEGENDARY WIN).
+      if (palierAnnonce(m.gain, m.mise)) return void annoncerGain(m.gain, m.mise);
       const gros = m.gain >= MULTIPLE_GROS_GAIN * m.mise || m.gain >= 1_000_000;
       jouerEffet(gros ? 'cv_gros' : 'cv_encaisse');
       setAnnonce({ montant: m.gain, x, gros, id: Date.now() + i });
       plusTard(() => setAnnonce(null), gros ? 3600 : 2200);
-      setCredit({ montant: m.gain, id: Date.now() + i });
-      plusTard(() => setCredit(null), 2600);
       if (x >= 3 && !mouvementReduit()) {
         setPluie({ n: gros ? LINGOTS_PALIER.enorme : x >= 10 ? LINGOTS_PALIER.gros : 16, id: Date.now() + i });
         if (gros) plusTard(() => jouerEffet('lingots_pluie'), 250);

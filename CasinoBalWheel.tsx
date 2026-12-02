@@ -30,7 +30,8 @@ import {
 } from '../../shared/balWheel';
 import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, dollars, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { dollars, useSoldeAnime } from './casinoOutils';
+import { annoncerGain } from './AnnonceGain';
 import { socket } from './socket';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
@@ -375,7 +376,6 @@ export function JeuBalWheel({ vue, appel, onRetour }: { vue: VueCasino; appel: A
       return JETONS_BW[1];
     }
   });
-  const [pluie, setPluie] = useState<{ n: number; id: number } | null>(null);
   const [credit, setCredit] = useState<{ montant: number; id: number } | null>(null);
   const minuteries = useRef<number[]>([]);
   const plusTard = (f: () => void, ms: number) => minuteries.current.push(window.setTimeout(f, ms));
@@ -446,10 +446,8 @@ export function JeuBalWheel({ vue, appel, onRetour }: { vue: VueCasino; appel: A
         plusTard(() => setCredit(null), 2700);
       }
       jouerEffet(gain >= 10 * mise ? 'bw_gros' : gain > 0 ? 'bw_gain' : 'bw_perdu');
-      if (gain >= 10 * mise && gain > 0 && !mouvementReduit()) {
-        setPluie({ n: gain >= 100 * mise ? 64 : 34, id: Date.now() });
-        plusTard(() => setPluie(null), 3800);
-      }
+      // Dès 10 fois la mise : l'annonce commune à tous les jeux (BIG, SUPER, MASSIVE, LEGENDARY WIN).
+      void annoncerGain(gain, mise);
     }
   }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -632,7 +630,6 @@ export function JeuBalWheel({ vue, appel, onRetour }: { vue: VueCasino; appel: A
           </details>
         </aside>
       </div>
-      {pluie && <PluieLingots key={`pluie-${pluie.id}`} n={pluie.n} objets={BUTIN_PLUIE} />}
       <EntreeJeu jeu="bal" />
     </div>
   );

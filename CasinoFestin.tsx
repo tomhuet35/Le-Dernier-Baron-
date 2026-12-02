@@ -12,6 +12,7 @@ import { MULTIPLE_GROS_GAIN, type VueCasino } from '../../shared/casino';
 import { BADGES_MAX, BADGES_MIN, BADGES_RAPIDES, COFFRES, echelleCoffres, MISES_COFFRES, type ContenuCoffre, type VueCoffres } from '../../shared/festin';
 import type { Appel } from './App';
 import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
 import './festin.css';
@@ -150,12 +151,14 @@ export function JeuFestin({ vue, appel, onVue, onRetour }: { vue: VueCasino; app
       plusTard(() => jouerEffet('cf_perdu'), 500);
       return;
     }
+    setCredit({ montant: c.gain, id: Date.now() });
+    plusTard(() => setCredit(null), 2600);
+    // Dès 10 fois la mise : l'annonce commune à tous les jeux (BIG, SUPER, MASSIVE, LEGENDARY WIN).
+    if (palierAnnonce(c.gain, c.mise)) return void annoncerGain(c.gain, c.mise);
     const gros = c.gain >= MULTIPLE_GROS_GAIN * c.mise || c.gain >= 1_000_000;
     jouerEffet(gros ? 'cf_gros' : 'cf_encaisse');
     setAnnonce({ montant: c.gain, x: c.x, gros, id: Date.now() });
     plusTard(() => setAnnonce(null), gros ? 3600 : 2400);
-    setCredit({ montant: c.gain, id: Date.now() });
-    plusTard(() => setCredit(null), 2600);
     // Chaque butin encaissé fait pleuvoir billets, rubis et lingots : plus le gain est gros, plus il en tombe.
     if (!mouvementReduit()) {
       const n = c.gain >= 50 * MULTIPLE_GROS_GAIN * c.mise ? LINGOTS_PALIER.colossal : gros ? LINGOTS_PALIER.enorme : c.x >= 10 ? LINGOTS_PALIER.gros : 20;

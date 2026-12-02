@@ -13,7 +13,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { VueCasino } from '../../shared/casino';
 import { estRisqueChute, MISES_CHUTE, multiplicateursChute, NOMS_RISQUES_CHUTE, RANGEES_MAX, RANGEES_MIN, RISQUES_CHUTE, type ResultatChute, type RisqueChute } from '../../shared/chute';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { annoncerGain } from './AnnonceGain';
+import { dollars, dollarsCourt, Jeton, useSoldeAnime } from './casinoOutils';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
 import './chute.css';
@@ -150,18 +151,13 @@ function teinte(x: number, max: number): { fond: string; texte: string } {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Les victoires : l'éclat d'écus qui jaillit de la case (×5 et plus), la belle chute (×10), la grande fête (×50, ×200,
-// et le trésor du Baron à ×1 000).
+// Les victoires : l'éclat d'écus qui jaillit de la case (×5 et plus), le plateau qui tremble (×10 et plus), et dès ×10
+// l'annonce commune à tous les jeux.
 
 type Palier = 'eclat' | 'belle' | 'grosse' | 'royale' | 'tresor';
 function palierDe(x: number): Palier | null {
   return x >= 1000 ? 'tresor' : x >= 200 ? 'royale' : x >= 50 ? 'grosse' : x >= 10 ? 'belle' : x >= 5 ? 'eclat' : null;
 }
-const TITRES_FETE: Record<'grosse' | 'royale' | 'tresor', [string, string]> = {
-  grosse: ['Grosse chute !', 'Big drop!'],
-  royale: ['Chute royale !', 'Royal drop!'],
-  tresor: ['Le trésor du Baron !', 'The Baron’s treasure!'],
-};
 
 /** Des écus qui jaillissent de la case et retombent (position en pixels sur le plateau). */
 function EclatEcus({ x, y, n, taille, force = 1 }: { x: number; y: number; n: number; taille: number; force?: number }) {
@@ -196,37 +192,6 @@ function EclatEcus({ x, y, n, taille, force = 1 }: { x: number; y: number; n: nu
   );
 }
 
-/** Belle chute (×10 à ×50) : le gain, en grand mais bref. */
-function AnnonceChute({ montant, x }: { montant: number; x: number }) {
-  const valeur = useCompteur(montant, Math.round(montant / 20), 0, 900);
-  return (
-    <div className="cdc-gain" aria-live="polite">
-      <span>{tr('Belle chute !', 'Nice drop!')}</span>
-      <em>{fx(x)}</em>
-      <strong>+{dollars(valeur)}</strong>
-    </div>
-  );
-}
-
-/** La grande fête (×50 et plus) : rayons d'or, l'écu géant, le multiplicateur puis la somme qui défilent. */
-function FeteChute({ palier, x, montant, onFermer }: { palier: 'grosse' | 'royale' | 'tresor'; x: number; montant: number; onFermer: () => void }) {
-  const xAffiche = useCompteur(x, 1, 150, palier === 'grosse' ? 900 : 1500);
-  const valeur = useCompteur(montant, 0, palier === 'grosse' ? 700 : 1100, palier === 'grosse' ? 1500 : 2400);
-  return (
-    <div className={`cdc-fete ${palier}`} role="dialog" aria-label={tr(...TITRES_FETE[palier])} onClick={onFermer}>
-      <span className="cdc-fete-rayons" aria-hidden="true" />
-      <div className="cdc-fete-contenu">
-        {palier !== 'grosse' && <img className="cdc-fete-couronne" src="/cartes/couronne.webp" alt="" draggable={false} />}
-        <img className="cdc-fete-ecu" src="/cartes/chute-ecu.webp" alt="" draggable={false} />
-        <h2>{tr(...TITRES_FETE[palier])}</h2>
-        <em>×{Math.round(xAffiche).toLocaleString(tr('fr-FR', 'en-US'))}</em>
-        <strong>+{dollars(valeur)}</strong>
-        <small>{tr('Touche pour continuer', 'Tap to continue')}</small>
-      </div>
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // L'écran
 
@@ -246,10 +211,7 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   /** Écus à l'écran (leurs gains ne sont pas encore montrés dans le solde). */
   const [ecus, setEcus] = useState<{ id: number; gain: number }[]>([]);
   const [historique, setHistorique] = useState<{ id: number; x: number; gain: number; mise: number }[]>([]);
-  const [annonce, setAnnonce] = useState<{ montant: number; x: number; id: number } | null>(null);
-  const [fete, setFete] = useState<{ palier: 'grosse' | 'royale' | 'tresor'; montant: number; x: number; id: number } | null>(null);
   const [eclats, setEclats] = useState<{ id: number; x: number; y: number; n: number; force: number }[]>([]);
-  const [pluie, setPluie] = useState<{ n: number; id: number } | null>(null);
   /** Ce que l'écu a vraiment fait gagner ou perdre (gain − mise), affiché sous le solde. */
   const [credit, setCredit] = useState<{ montant: number; id: number } | null>(null);
   const [auto, setAuto] = useState<{ actif: boolean; restants: number }>({ actif: false, restants: 0 });
@@ -359,24 +321,8 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
         );
       }
     }
-    if (palier === 'belle') {
-      setAnnonce({ montant: r.gain, x: r.x, id: r.id });
-      plusTard(() => setAnnonce((a) => (a?.id === r.id ? null : a)), 2200);
-      if (!reduit) {
-        setPluie({ n: LINGOTS_PALIER.joli + 6, id: r.id });
-        plusTard(() => setPluie((p) => (p?.id === r.id ? null : p)), 4400);
-      }
-    } else if (fete) {
-      // Une seule grande fête à la fois : la plus belle reste à l'écran.
-      setFete((f) => (f && f.x >= r.x ? f : { palier, montant: r.gain, x: r.x, id: r.id }));
-      plusTard(() => setFete((f) => (f?.id === r.id ? null : f)), palier === 'grosse' ? 4200 : 6000);
-      if (!reduit) {
-        setPluie({ n: palier === 'grosse' ? LINGOTS_PALIER.enorme : LINGOTS_PALIER.colossal, id: r.id });
-        plusTard(() => setPluie((p) => (p?.id === r.id ? null : p)), 5200);
-      }
-      plusTard(() => jouerEffet('lingots_pluie'), 250);
-      if (palier !== 'grosse') plusTard(() => jouerEffet('chute_gros', { vitesse: 1.12 }), 1300);
-    }
+    // Dès ×10 : l'annonce commune à tous les jeux (BIG, SUPER, MASSIVE, LEGENDARY WIN) ; la plus belle reste à l'écran.
+    if (palier !== 'eclat') void annoncerGain(r.gain, r.mise);
   }, []);
 
   const animer = useCallback(() => {
@@ -687,9 +633,6 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
         </p>
       </section>
 
-      {pluie && <PluieLingots key={`pluie-${pluie.id}`} n={pluie.n} objets={['ecu', 'ecu', 'ecu', ...BUTIN_PLUIE]} />}
-      {annonce && !fete && <AnnonceChute key={`annonce-${annonce.id}`} montant={annonce.montant} x={annonce.x} />}
-      {fete && <FeteChute key={`fete-${fete.id}`} palier={fete.palier} x={fete.x} montant={fete.montant} onFermer={() => setFete(null)} />}
     </div>
   );
 }

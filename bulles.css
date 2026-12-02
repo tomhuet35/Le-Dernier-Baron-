@@ -28,12 +28,9 @@
 .bl-table li img { width: 40px; height: 40px; object-fit: contain; }
 .bl-mini { width: 24px; height: 24px; vertical-align: middle; object-fit: contain; }
 
-.bl-fete { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; pointer-events: none; background: radial-gradient(circle, rgba(60, 10, 0, 0.55), transparent 70%); animation: bl-fete 3.2s ease-out both; }
-.bl-fete img { grid-area: 1 / 1; width: min(92vw, 720px); height: auto; animation: bl-fete-img 3.2s ease-out both; }
-.bl-fete strong { grid-area: 1 / 1; align-self: end; margin-bottom: 18dvh; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(30px, 7vw, 64px); color: #ffe7a8; text-shadow: 0 0 20px rgba(255, 200, 90, 0.9), 0 3px 6px #000; }
 @keyframes bl-fete { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes bl-fete-img { from { transform: scale(0.4) rotate(-10deg); opacity: 0; } 25% { transform: scale(1.05); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .bl-case, .bl-case > img:first-child, .bl-eclat, .bl-fete, .bl-fete img { animation-duration: 0.01s !important; } }
+@media (prefers-reduced-motion: reduce) { .bl-case, .bl-case > img:first-child, .bl-eclat { animation-duration: 0.01s !important; } }
 /* Le jeu occupe la hauteur sous la barre du haut (sans défilement) : la machine au centre, les commandes en bas. */
 .cas-ecran.bl-ecran { min-height: calc(100dvh - 60px); }
 @media (min-width: 601px) { .cas-ecran.bl-ecran { min-height: calc(100dvh - 80px); } }

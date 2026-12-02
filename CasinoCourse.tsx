@@ -27,7 +27,8 @@ import {
   type VueCourse,
 } from '../../shared/course';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, dollars, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { dollars, useSoldeAnime } from './casinoOutils';
+import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { socket } from './socket';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
@@ -332,7 +333,6 @@ export function JeuCourse({ vue, appel, onRetour }: { vue: VueCasino; appel: App
   });
   /** La tête vient de passer le poteau (numéro de la course) : on annonce le vainqueur. */
   const [arrivee, setArrivee] = useState(-1);
-  const [pluie, setPluie] = useState<{ n: number; id: number } | null>(null);
   const [credit, setCredit] = useState<{ montant: number; id: number } | null>(null);
   const minuteries = useRef<number[]>([]);
   const plusTard = (f: () => void, ms: number) => minuteries.current.push(window.setTimeout(f, ms));
@@ -428,12 +428,11 @@ export function JeuCourse({ vue, appel, onRetour }: { vue: VueCasino; appel: App
         if (v.monGain > 0) {
           setCredit({ montant: v.monGain, id: Date.now() });
           plusTard(() => setCredit(null), 2700);
-          const gros = v.monGain >= 10 * mise && v.monGain >= 500_000;
-          jouerEffet(gros ? 'course_gros' : 'course_gain');
-          if (gros && !mouvementReduit()) {
-            setPluie({ n: v.monGain >= 25 * mise ? 48 : 30, id: Date.now() });
-            plusTard(() => setPluie(null), 3800);
-          }
+          // Dès 10 fois la mise : l'annonce commune à tous les jeux (BIG, SUPER, MASSIVE, LEGENDARY WIN).
+          if (palierAnnonce(v.monGain, mise)) {
+            jouerEffet('course_gros');
+            void annoncerGain(v.monGain, mise);
+          } else jouerEffet('course_gain');
         } else jouerEffet('course_perdu');
       }
     }
@@ -643,7 +642,6 @@ export function JeuCourse({ vue, appel, onRetour }: { vue: VueCasino; appel: App
         </p>
       </aside>
 
-      {pluie && <PluieLingots key={`pluie-${pluie.id}`} n={pluie.n} objets={BUTIN_PLUIE} />}
     </div>
   );
 }
