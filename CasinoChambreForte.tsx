@@ -40,6 +40,9 @@ import './chambreForte.css';
 const CLE_MISE = 'baron-cf-mise';
 const IMG = (n: string) => `/cartes/${n}.webp`;
 const pause = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
+/** Le rythme de la Chambre forte : chaque temps du bonus dure un peu plus longtemps, pour qu'on le savoure. */
+const RYTHME_BONUS = 1.45;
+const pauseBonus = (ms: number) => pause(Math.round(ms * RYTHME_BONUS));
 
 const SYMBOLES: Record<Exclude<SymboleCF, 'piece'>, string> = {
   baron: 'cf-baron',
@@ -87,6 +90,8 @@ const TOUTES_IMAGES = [
   'cf-logo',
   'cf-volant',
   'cf-eclat',
+  'cf-cadre',
+  'cf-cadre-coffre',
   'cf-fond',
 ];
 
@@ -431,39 +436,39 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       jouerEffet('cf_butin');
       annoncer(tr(`Émeraude : +${dollarsCourt(Math.round(ev.valeur * mise))} au coffre`, `Emerald: +${dollarsCourt(Math.round(ev.valeur * mise))} to the safe`), 'emeraude');
       setBonus((b) => b && { ...b, coffreBat: cle.current++, etat: { ...b.etat, coffre: b.etat.coffre + ev.valeur } });
-      await pause(1000);
+      await pauseBonus(1000);
     } else if (ev.type === 'rubis') {
       jouerEffet('bw_multi');
       annoncer(tr('Rubis : la rangée passe ×2 !', 'Ruby: the row turns ×2!'), 'rubis');
       setBonus((b) => b && { ...b, etat: { ...b.etat, zones: b.etat.zones.includes(ev.rangee) ? b.etat.zones : [...b.etat.zones, ev.rangee] } });
-      await pause(1000);
+      await pauseBonus(1000);
     } else if (ev.type === 'saphir') {
       jouerEffet('bw_multi');
       annoncer(tr('Saphir : toutes les pièces ×2 !', 'Sapphire: every coin ×2!'), 'saphir');
       setBonus((b) => b && { ...b, eclair: true, etat: { ...b.etat, pieces: Object.fromEntries(Object.entries(b.etat.pieces).map(([k, p]) => [k, p.type === 'or' ? p : { ...p, valeur: p.valeur * 2 }])) } });
-      await pause(1100);
+      await pauseBonus(1100);
       setBonus((b) => b && { ...b, eclair: false });
     } else if (ev.type === 'jackpot' || ev.type === 'grand') {
       const j: JackpotCF = ev.type === 'grand' ? 'grand' : ev.jackpot;
       jouerEffet('bw_jackpot');
       setJackpotVu(j);
       annoncer(tr(`Jackpot ${NOMS_JACKPOT[j][0]} !`, `${NOMS_JACKPOT[j][1]} jackpot!`), `jackpot ${j}`);
-      await pause(j === 'grand' ? 2200 : 1300);
+      await pauseBonus(j === 'grand' ? 2200 : 1300);
       setJackpotVu(null);
     } else if (ev.type === 'complices') {
       jouerEffet('bw_coffre');
       annoncer(tr(`Les Complices ! +${ev.cles.length} pièces`, `The Accomplices! +${ev.cles.length} coins`), 'complices');
       setBonus((b) => b && { ...b, etat: { ...b.etat, complices: true } });
-      await pause(800);
+      await pauseBonus(800);
       const ajout = nouvelles.filter((n) => ev.cles.includes(n.cle));
       jouerEffet('cf_butin');
       setBonus((b) => b && { ...b, nouvelles: ajout.map((n) => n.cle), etat: { ...b.etat, relances: RELANCES_CF, pieces: { ...b.etat.pieces, ...Object.fromEntries(ajout.map((n) => [n.cle, n.piece])) } } });
-      await pause(1000);
+      await pauseBonus(1000);
     } else if (ev.type === 'grandCasse') {
       jouerEffet('bandit_jackpot');
       annoncer(tr('Le Grand Casse ! Tout le butin ×2', 'The Big Heist! All loot ×2'), 'grand-casse');
       setBonus((b) => b && { ...b, etat: { ...b.etat, grandCasse: true } });
-      await pause(1500);
+      await pauseBonus(1500);
     }
   };
 
@@ -474,32 +479,32 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       setDeclencheurs(new Set());
       setBonus({ etat: b.depart, nouvelles: Object.keys(b.depart.pieces), roule: false, eclair: false, coffreBat: 0, annonce: null, fin: null });
     });
-    await pause(900);
+    await pauseBonus(900);
     annoncer(tr('3 relances : chaque pièce les remet à 3 !', '3 respins: every coin resets them!'));
-    await pause(1300);
+    await pauseBonus(1300);
     for (const e of b.etapes) {
       if (!vivant.current) return;
       setBonus((x) => x && { ...x, roule: true, nouvelles: [], annonce: null });
       jouerEffet('roulette_tic');
-      await pause(reduit ? 100 : 620);
+      await pause(reduit ? 100 : 620 * RYTHME_BONUS);
       const comp = e.evenements.find((v): v is Extract<EvenementCF, { type: 'complices' }> => v.type === 'complices');
       const nv = e.nouvelles.filter((n) => !comp?.cles.includes(n.cle));
       setBonus((x) => x && { ...x, roule: false, nouvelles: nv.map((n) => n.cle), etat: { ...x.etat, relances: nv.length ? RELANCES_CF : x.etat.relances - 1, pieces: { ...x.etat.pieces, ...Object.fromEntries(nv.map((n) => [n.cle, { ...n.piece }])) } } });
       jouerEffet(nv.length ? 'cf_butin' : 'machine_arret');
-      await pause(nv.length ? 750 : 450);
+      await pauseBonus(nv.length ? 750 : 450);
       for (const ev of e.evenements) {
         if (!vivant.current) return;
         await montrer(ev, e.nouvelles);
       }
       setBonus((x) => x && { ...x, eclair: false, etat: e.etat });
-      await pause(200);
+      await pauseBonus(200);
     }
     if (!vivant.current) return;
     // L'encaissement : le Baron ramasse tout, le coffre s'ouvre.
-    await pause(500);
+    await pauseBonus(500);
     jouerEffet('cf_encaisse');
     setBonus((x) => x && { ...x, annonce: null, fin: b });
-    await pause(reduit ? 400 : 3200);
+    await pause(reduit ? 400 : 3200 * RYTHME_BONUS);
   };
 
   /** Les traînées de lumière, des pièces de la grille vers la jauge ; rend le moment où la dernière arrive (ms). */

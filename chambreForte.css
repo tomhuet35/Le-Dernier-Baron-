@@ -89,22 +89,22 @@
 .cf-grille-bonus { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); aspect-ratio: 1; gap: 3px; padding: 3px; border-radius: 12px; background: #120306; box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.95); }
 .cf-grille-bonus .cf-case { border-radius: 8px; }
 .cf-grille-bonus .cf-case.vide { background: radial-gradient(circle at 50% 40%, #1c1430, #0b0814); box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.16), inset 0 0 14px rgba(0, 0, 0, 0.8); }
-.cf-grille-bonus.roule .cf-case.vide { animation: cf-roule 0.18s linear infinite alternate; }
+.cf-grille-bonus.roule .cf-case.vide { animation: cf-roule 0.26s linear infinite alternate; }
 @keyframes cf-roule { to { background: radial-gradient(circle at 50% 40%, #3a2a10, #120b06); box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.5), inset 0 0 14px rgba(255, 190, 80, 0.25); } }
 .cf-grille-bonus .cf-case.zone { background-color: rgba(150, 10, 20, 0.55); box-shadow: inset 0 0 0 2px rgba(255, 80, 70, 0.75), inset 0 0 16px rgba(255, 40, 40, 0.6); }
 .cf-grille-bonus .cf-case.zone::before { content: '×2'; position: absolute; top: 3%; left: 6%; z-index: 2; font: 800 15cqw/1 var(--titre), serif; color: #ff9a8a; text-shadow: 0 0 6px #ff2020, 0 1px 0 #000; }
-.cf-grille-bonus .cf-case.nouvelle > img, .cf-grille-bonus .cf-case.nouvelle > b { animation: cf-tombe 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.cf-grille-bonus .cf-case.nouvelle > img, .cf-grille-bonus .cf-case.nouvelle > b { animation: cf-tombe 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 @keyframes cf-tombe { from { transform: translateY(-70%) scale(1.5); opacity: 0; } }
 .cf-grille-bonus.eclair .cf-case.piece:not(.or) > img { animation: cf-eclair 0.25s ease-in-out 4 alternate; }
 @keyframes cf-eclair { to { filter: brightness(1.8) drop-shadow(0 0 14px #5aa8ff); transform: scale(1.08); } }
 .cf-grille-bonus .cf-case.piece.saphir > img, .cf-grille-bonus .cf-case.piece.rubis > img, .cf-grille-bonus .cf-case.piece.emeraude > img, .cf-grille-bonus .cf-case.piece.or > img { animation: cf-speciale 1.6s ease-in-out infinite; }
 @keyframes cf-speciale { 50% { transform: scale(1.06); filter: drop-shadow(0 0 10px var(--lueur)) drop-shadow(0 0 24px var(--lueur)) brightness(1.15); } }
-.cf-grille-bonus.fin .cf-case.piece { animation: cf-ramasse 1.2s ease-in calc(0.04s * (var(--r) * 5 + var(--c))) forwards; }
+.cf-grille-bonus.fin .cf-case.piece { animation: cf-ramasse 1.6s ease-in calc(0.06s * (var(--r) * 5 + var(--c))) forwards; }
 @keyframes cf-ramasse { 30% { transform: scale(1.18); filter: brightness(1.6); } to { transform: translate(calc((2 - var(--c)) * 100%), calc((2 - var(--r)) * 100%)) scale(0.2); opacity: 0; } }
 @keyframes cf-ramasse-mallette { 30% { transform: scale(1.18); filter: brightness(1.6); } to { transform: translate(calc((4.5 - var(--c)) * 100%), calc((4 - var(--r)) * 60%)) scale(0.2); opacity: 0; } }
 
 /* Les annonces au-dessus de la grille. */
-.cf-annonce { position: absolute; left: 50%; top: 50%; z-index: 8; translate: -50% -50%; width: max-content; max-width: 94%; padding: 10px 22px 12px; border-radius: 14px; border: 2px solid #ffd36e; background: radial-gradient(130% 160% at 50% 0%, rgba(90, 16, 24, 0.96), rgba(16, 4, 6, 0.96)); box-shadow: 0 0 30px rgba(255, 200, 90, 0.5), 0 14px 28px rgba(0, 0, 0, 0.8); text-align: center; pointer-events: none; animation: cf-annonce 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.cf-annonce { position: absolute; left: 50%; top: 50%; z-index: 8; translate: -50% -50%; width: max-content; max-width: 94%; padding: 10px 22px 12px; border-radius: 14px; border: 2px solid #ffd36e; background: radial-gradient(130% 160% at 50% 0%, rgba(90, 16, 24, 0.96), rgba(16, 4, 6, 0.96)); box-shadow: 0 0 30px rgba(255, 200, 90, 0.5), 0 14px 28px rgba(0, 0, 0, 0.8); text-align: center; pointer-events: none; animation: cf-annonce 1.7s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 .cf-annonce span { font-family: 'Limelight', var(--titre), serif; font-size: clamp(16px, 4.6cqw, 30px); color: #ffe7a8; text-shadow: 0 0 10px rgba(255, 190, 80, 0.8), 0 2px 0 #3a0806; }
 .cf-annonce.emeraude { border-color: #5fe08a; box-shadow: 0 0 30px rgba(60, 220, 120, 0.6); }
 .cf-annonce.rubis { border-color: #ff6a5a; box-shadow: 0 0 30px rgba(255, 60, 60, 0.6); }
@@ -254,7 +254,7 @@
   .cf-cote.gauche { height: 100%; }
   .cf-baron-pose { height: 100%; max-height: 100%; }
   .cf-panneau { max-height: 100%; overflow: hidden; gap: 6px; }
-  .cf-panneau img { width: min(100%, 13dvh, 96px); }
+  .cf-panneau img { width: min(100%, 11dvh, 88px); }
   .cf-info > img { width: min(100%, 240px); }
 }
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
@@ -279,11 +279,13 @@
 .cf-resultat { min-height: 22px; }
 .cf-resultat span { font-size: 13px; }
 .cf-ecran .bm-barre { margin-top: 2px; }
-/* Le cadre peint autour de la grille (cf-cadre.webp, 900 × 887, trou de 588 × 571 à 156 × 174) : il déborde de la grille,
-   ses ampoules scintillent. La grille garde toute la place ; le cadre peut mordre sur les bords de l'écran. */
-.cf-machine, .cf-machine.bonus { width: min(100cqw - 24px, 100cqh * 0.78, 620px); padding: 0; border-radius: 10px; background: #0b0204; box-shadow: 0 0 30px rgba(0, 0, 0, 0.6); }
+.cf-machine, .cf-machine.bonus { padding: 0; border-radius: 10px; background: #0b0204; box-shadow: 0 0 30px rgba(0, 0, 0, 0.6); }
 .cf-machine::before { display: none; }
-.cf-machine::after { content: ''; position: absolute; left: -26.53%; top: -30.47%; width: 153.06%; height: 155.34%; z-index: 4; pointer-events: none; background: url('/cartes/cf-cadre.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.75)); animation: cf-cadre 2.2s ease-in-out infinite; }
+/* Les cadres peints autour de la grille : cf-cadre (le jeu, laqué noir et or, ampoules), cf-cadre-coffre (la Chambre
+   forte, acier riveté et velours). Leur fenêtre est carrée (1018 px à 100 × 154 sur 1218 × 1272 ; 978 px à 122 × 205
+   sur 1222 × 1315) ; la grille passe 8 px sous le bord intérieur. Le cadre change derrière la porte du coffre. */
+.cf-machine::after { content: ''; position: absolute; left: -8.9%; top: -14.12%; width: 117.79%; height: 123.02%; z-index: 4; pointer-events: none; background: url('/cartes/cf-cadre.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.75)); animation: cf-cadre 2.2s ease-in-out infinite; }
+.cf-machine.bonus::after { left: -11.47%; top: -19.82%; width: 122.94%; height: 132.29%; background-image: url('/cartes/cf-cadre-coffre.webp'); }
 @keyframes cf-cadre { 50% { filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.75)) brightness(1.12) saturate(1.08); } }
 .cf-machine.suspense::after { animation: cf-cadre 0.35s ease-in-out infinite; }
 .cf-fenetre, .cf-grille-bonus { border-radius: 8px; }
@@ -297,11 +299,11 @@
 @media (prefers-reduced-motion: reduce) { .cf-machine::after { animation: none; } }
 .cf-resultat span { text-shadow: 0 1px 3px #000, 0 0 8px #000, 0 0 2px #000; }
 .cf-cote.droite { position: relative; z-index: 5; }
-.cf-machine.bonus { width: min(100cqw - 24px, 100cqh * 0.7, 620px); }
-/* Le cadre ne mord plus sur le texte du dessous : la machine se pose en bas de la scène, avec la place du cadre. */
-.cf-centre { place-items: end center; }
-.cf-machine, .cf-machine.bonus { --s: min(100cqw - 24px, 100cqh * 0.8, 620px); width: var(--s); margin-bottom: calc(var(--s) * 0.255); }
-.cf-machine.bonus { --s: min(100cqw - 24px, 100cqh * 0.76, 620px); }
+/* Le cadre tient entier dans la scène (il dépasse la grille de 8,9 % sur les côtés, 14,1 % en haut et 8,9 % en bas ;
+   celui du coffre de 11,5 %, 19,8 % et 12,5 %) : la grille prend toute la place qui reste. */
+.cf-centre { place-items: center; }
+.cf-machine { --s: min((100cqw - 6px) / 1.178, 100cqh / 1.235, 620px); width: var(--s); margin: calc(var(--s) * 0.141) 0 calc(var(--s) * 0.089); }
+.cf-machine.bonus { --s: min((100cqw - 6px) / 1.23, 100cqh / 1.325, 620px); width: var(--s); margin: calc(var(--s) * 0.198) 0 calc(var(--s) * 0.125); }
 /* Le panneau de la Chambre forte : des valeurs courtes, qui tiennent dans leur colonne. */
 .cf-panneau b { font-size: clamp(12px, 3.8vw, 20px); }
 .cf-panneau small { line-height: 1.1; min-height: 2.2em; display: grid; align-items: end; }
