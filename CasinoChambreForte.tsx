@@ -31,7 +31,7 @@ import {
 import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
 import { BarreMachine } from './BarreMachine';
-import { annoncerGain, fermerAnnonceGain } from './AnnonceGain';
+import { annoncerGain, fermerAnnonceGain, palierAnnonce } from './AnnonceGain';
 import { dollars, dollarsCourt, GainDefilant, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
@@ -315,6 +315,18 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const refFenetre = useRef<HTMLDivElement>(null);
   const refTube = useRef<HTMLDivElement>(null);
   const grandEcran = useGrandEcran();
+  /**
+   * Les sirènes du décor (les deux lampes rouges) : « fort » pour un gain d'au moins 10 fois la mise, l'ouverture de la
+   * Chambre forte, ses jackpots et le Grand Casse ; « calme » tout le long du bonus. Sans son de sirène.
+   */
+  const [sirenes, setSirenes] = useState<'fort' | 'calme' | null>(null);
+  const sireneId = useRef(0);
+  const dansBonus = useRef(false);
+  const allumerSirenes = (mode: 'fort' | 'calme' | null, pendantMs?: number) => {
+    const id = ++sireneId.current;
+    setSirenes(mode);
+    if (pendantMs) window.setTimeout(() => vivant.current && sireneId.current === id && setSirenes(dansBonus.current ? 'calme' : null), pendantMs);
+  };
   const [resultat, setResultat] = useState<{ gain: number; texte: string } | null>(null);
   const [bonus, setBonus] = useState<VueBonus | null>(null);
   const [porte, setPorte] = useState<VuePorte | null>(null);
@@ -349,7 +361,14 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const reduit = mouvementReduit();
 
   /** Les gros gains : l'annonce commune à tous les jeux (BIG, SUPER, MASSIVE, LEGENDARY WIN), qu'on attend. */
-  const feter = (gain: number) => annoncerGain(gain, mise);
+  const feter = async (gain: number) => {
+    if (!palierAnnonce(gain, mise) || !vivant.current) return;
+    // Les sirènes s'allument d'abord, puis l'annonce ; elles tournent encore un peu après.
+    allumerSirenes('fort');
+    if (!reduit) await pause(1100);
+    await annoncerGain(gain, mise);
+    if (vivant.current) allumerSirenes('fort', 1600);
+  };
 
   const etapePorte = (etape: EtapePorte) => setPorte((p) => p && { ...p, etape });
   /** Une attente que le toucher (passer l'ouverture) écourte. */
@@ -469,6 +488,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       const j: JackpotCF = ev.type === 'grand' ? 'grand' : ev.jackpot;
       jouerEffet('bw_jackpot');
       setJackpotVu(j);
+      if (j !== 'mini') allumerSirenes('fort', 2800);
       annoncer(tr(`Jackpot ${NOMS_JACKPOT[j][0]} !`, `${NOMS_JACKPOT[j][1]} jackpot!`), `jackpot ${j}`);
       await pauseBonus(j === 'grand' ? 2200 : 1300);
       setJackpotVu(null);
@@ -483,6 +503,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       await pauseBonus(1000);
     } else if (ev.type === 'grandCasse') {
       jouerEffet('bandit_jackpot');
+      allumerSirenes('fort', 2800);
       annoncer(tr('Le Grand Casse ! Tout le butin ×2', 'The Big Heist! All loot ×2'), 'grand-casse');
       setBonus((b) => b && { ...b, etat: { ...b.etat, grandCasse: true } });
       await pauseBonus(1500);
@@ -495,6 +516,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       setGagnantes(new Set());
       setDeclencheurs(new Set());
       setBonus({ etat: b.depart, nouvelles: Object.keys(b.depart.pieces), roule: false, eclair: false, coffreBat: 0, annonce: null, fin: null });
+      allumerSirenes('calme');
     });
     await pauseBonus(900);
     annoncer(tr('3 relances : chaque pièce les remet à 3 !', '3 respins: every coin resets them!'));
@@ -648,6 +670,8 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       const cles: string[] = [];
       t.grille.forEach((col, k) => col.forEach((c, l) => c.piece && cles.push(`${k}-${l}`)));
       setDeclencheurs(new Set(cles));
+      dansBonus.current = true;
+      allumerSirenes('fort');
       if (t.jauge.pleine) {
         setJaugePleine(true);
         setResultat({ gain: gainVoies, texte: tr('La jauge est pleine : la Chambre forte s’ouvre !', 'The gauge is full: the Vault opens!') });
@@ -671,6 +695,8 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
         setBonus(null);
         setJaugePleine(false);
         setJauge(0);
+        dansBonus.current = false;
+        allumerSirenes(null);
       });
     if (!vivant.current) return;
     delaiAuto.current = t.gain > 0 ? 900 : 350;
@@ -758,6 +784,14 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   return (
     <div className={`cas-ecran cf-ecran ${enBonus ? 'en-bonus' : ''}`}>
       <SoldeJeu solde={solde} />
+      <div className={`cf-sirenes ${sirenes ?? ''}`} aria-hidden="true">
+        {(['g', 'd'] as const).map((c) => (
+          <span key={c} className={`cf-sirene ${c}`}>
+            <i />
+            <b />
+          </span>
+        ))}
+      </div>
 
 
       {!enBonus && !grandEcran && jaugeCoffre}

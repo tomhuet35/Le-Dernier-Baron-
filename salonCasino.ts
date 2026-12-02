@@ -1399,8 +1399,9 @@ export function creerCasino(options: OptionsCasino) {
         }
         if (r.gain >= MULTIPLE_GROS_GAIN * mise) {
           const nom = p.nom;
-          // Annoncé après l'animation (rouleaux, puis la Chambre forte relance par relance).
-          setTimeout(() => annoncer({ nom, jeu: 'machine', gain: r.gain }), 3500 + (r.bonus ? 9000 + r.bonus.etapes.length * 1300 : 0)).unref?.();
+          // Annoncé aux autres après l'animation (rouleaux, ouverture du coffre, la Chambre forte relance par relance, l'annonce
+          // du gain). Le joueur lui-même ne reçoit pas sa propre annonce.
+          setTimeout(() => annoncer({ nom, jeu: 'machine', gain: r.gain }), 9000 + (r.bonus ? 22000 + r.bonus.etapes.length * 2000 : 0)).unref?.();
         }
         if (p.salonAEcrire) planifier(id.uid, p);
         sauverSalon();
