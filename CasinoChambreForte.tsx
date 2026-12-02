@@ -739,7 +739,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     </div>
   );
 
-  /** Le bandeau des jackpots, au-dessus de la grille. */
+  /** Le bandeau des jackpots, posé sur le haut du cadre : ils ne font qu'un. */
   const bandeauJackpots = (
     <div className="cf-jackpots" aria-label={tr('Les jackpots', 'The jackpots')}>
       <img src={IMG('cf-jackpots')} alt="" draggable={false} />
@@ -759,7 +759,6 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     <div className={`cas-ecran cf-ecran ${enBonus ? 'en-bonus' : ''}`}>
       <SoldeJeu solde={solde} />
 
-      {bandeauJackpots}
 
       {!enBonus && !grandEcran && jaugeCoffre}
 
@@ -809,6 +808,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
             )}
             {collecte !== null && <img key={collecte} className="cf-collecteur" src={IMG('cf-baron-collecte')} alt="" draggable={false} />}
             {!enBonus && grandEcran && jaugeCoffre}
+            {bandeauJackpots}
           </div>
         </div>
         <aside className="cf-cote droite">
