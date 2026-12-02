@@ -53,6 +53,7 @@ import { JeuToits } from './CasinoToits';
 import { ChargementJeu } from './ChargementJeu';
 import type { JeuACharger } from './ressourcesJeux';
 import { JeuBulles } from './CasinoBulles';
+import { JeuChambreForte } from './CasinoChambreForte';
 import { JeuCourse } from './CasinoCourse';
 import { BandeauOuvertureBW, JeuBaronWheel } from './CasinoBaronWheel';
 import { JeuBalWheel } from './CasinoBalWheel';
@@ -2856,7 +2857,7 @@ export default function Casino({
   let contenu: ReactNode;
   if (!vue) contenu = <div className="chargement">{tr('Ouverture du salon…', 'Opening the lounge…')}</div>;
   else if (ecran === 'machines') contenu = <ChoixMachines vue={vue} onMachine={setEcran} onRetour={() => retourEtage('machine')} />;
-  else if (ecran === 'machine') contenu = <Machine vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('machine')} />;
+  else if (ecran === 'machine') contenu = <JeuChambreForte vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('machine')} />;
   else if (ecran === 'nuits') contenu = <MachineNuits vue={vue} appel={appel} onVue={setVue} onRetour={() => setEcran('machines')} />;
   else if (ecran === 'bulles') contenu = <JeuBulles vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('machine')} />;
   else if (ecran === 'table' && table?.jeu === 'blackjack') contenu = <TableBlackjack v={table.v} appel={appel} onQuitter={() => void quitterTable()} />;

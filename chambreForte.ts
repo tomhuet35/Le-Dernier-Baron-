@@ -1,0 +1,299 @@
+/**
+ * The Golden Heist, version « Chambre forte » : la machine vitrine du casino (5 rouleaux × 3 rangées, 243 voies).
+ *
+ * - Les symboles paient de gauche à droite sur 3, 4 ou 5 rouleaux qui se suivent (243 voies : une voie par
+ *   combinaison de cases). Le Baron (joker) remplace tous les symboles sauf la pièce ; il ne tombe pas sur le premier
+ *   rouleau.
+ * - Les pièces portent une valeur (en multiples de la mise). Un Baron sur le dernier rouleau ramasse toutes les pièces
+ *   visibles. 6 pièces ou plus ouvrent la Chambre forte.
+ * - La Chambre forte : une grille 5 × 5 et 3 relances ; les pièces tombées restent, et chaque nouvelle pièce remet les
+ *   relances à 3. Pièces spéciales : émeraude (sa valeur va aussi dans le coffre du Baron), rubis (sa rangée devient
+ *   une zone ×2), saphir (double toutes les pièces posées), or (un jackpot Mini, Mineur, Majeur ou Maxi).
+ *   Paliers : 8 pièces, les Complices (4 pièces d'un coup) ; 15 pièces, le Grand Casse (tout le butin ×2) ; 25 pièces,
+ *   le jackpot GRAND.
+ * - Le serveur tire tout le tour, bonus compris ; le client le rejoue. Retour moyen ≈ 97 % (voir chambreForte.test.ts).
+ *   Jamais de rubis à gagner : tout se paie en dollars.
+ */
+
+export const ROULEAUX_CF = 5;
+export const RANGEES_CF = 3;
+/** La grille du bonus : 5 × 5 (les 3 rangées de la machine en sont le milieu). */
+export const COTE_BONUS_CF = 5;
+export const RELANCES_CF = 3;
+export const PIECES_BONUS_CF = 6;
+export const PALIER_COMPLICES = 8;
+export const PALIER_GRAND_CASSE = 15;
+export const PIECES_COMPLICES = 4;
+export const MISES_CF = [1_000, 2_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000];
+/** Plafond d'un tour, bonus compris (en multiples de la mise). */
+export const GAIN_MAX_CF = 5_000;
+
+export type SymboleCF = 'baron' | 'lingots' | 'tiare' | 'montre' | 'champagne' | 'pique' | 'coeur' | 'carreau' | 'trefle' | 'piece';
+export const PAYANTS_CF = ['lingots', 'tiare', 'montre', 'champagne', 'pique', 'coeur', 'carreau', 'trefle'] as const;
+export type PayantCF = (typeof PAYANTS_CF)[number];
+export type TypePiece = 'bordeaux' | 'emeraude' | 'rubis' | 'saphir' | 'or';
+export type JackpotCF = 'mini' | 'mineur' | 'majeur' | 'maxi' | 'grand';
+/** Les jackpots, en multiples de la mise. */
+export const JACKPOTS_CF: Record<JackpotCF, number> = { mini: 10, mineur: 25, majeur: 100, maxi: 500, grand: 2_000 };
+export const ORDRE_JACKPOTS: JackpotCF[] = ['mini', 'mineur', 'grand', 'majeur', 'maxi'];
+
+export interface PieceCF {
+  type: TypePiece;
+  /** En multiples de la mise (le jackpot pour une pièce d'or). */
+  valeur: number;
+  jackpot?: JackpotCF;
+}
+export interface CaseCF {
+  s: SymboleCF;
+  piece?: PieceCF;
+}
+/** [rouleau][rangée], rangée 0 en haut. */
+export type GrilleCF = CaseCF[][];
+
+/** Gains d'une voie pour 3, 4 et 5 rouleaux, en multiples de la mise (multipliés par le nombre de voies). */
+export const GAINS_CF: Record<PayantCF, [number, number, number]> = {
+  lingots: [1.5, 4.5, 15],
+  tiare: [1.2, 3, 9],
+  montre: [0.9, 2.4, 6],
+  champagne: [0.75, 1.8, 4.5],
+  pique: [0.3, 0.75, 2.25],
+  coeur: [0.3, 0.75, 2.25],
+  carreau: [0.25, 0.6, 1.5],
+  trefle: [0.25, 0.6, 1.5],
+};
+
+/** Poids de chaque symbole par rouleau (le Baron est absent du premier, plus rare sur le dernier où il ramasse). */
+const BASE: Record<Exclude<SymboleCF, 'baron'>, number> = { lingots: 4, tiare: 5, montre: 6, champagne: 7, pique: 10, coeur: 10, carreau: 11, trefle: 11, piece: 9.6 };
+export const POIDS_CF: Record<SymboleCF, number>[] = [0, 2.2, 2.2, 2.2, 1.1].map((baron) => ({ ...BASE, baron }));
+
+/** Valeurs des pièces (en multiples de la mise) et leurs poids : dans le jeu normal, et dans la Chambre forte. */
+export const VALEURS_PIECE: [number, number][] = [
+  [0.5, 34],
+  [1, 26],
+  [1.5, 14],
+  [2, 11],
+  [3, 7],
+  [5, 5],
+  [10, 2.4],
+  [25, 0.6],
+];
+/** Les pièces qui tombent pendant la Chambre forte. */
+export const TYPES_BONUS: [TypePiece, number][] = [
+  ['bordeaux', 72],
+  ['emeraude', 12],
+  ['rubis', 6],
+  ['saphir', 4],
+  ['or', 6],
+];
+export const JACKPOTS_PIECE: [Exclude<JackpotCF, 'grand'>, number][] = [
+  ['mini', 70],
+  ['mineur', 24],
+  ['majeur', 5],
+  ['maxi', 1],
+];
+/** La chance qu'une case vide reçoive une pièce à chaque relance. */
+export const CHANCE_PIECE_CF = 0.03;
+
+const tirer = <T>(table: [T, number][], h: () => number): T => {
+  const total = table.reduce((s, [, p]) => s + p, 0);
+  let x = h() * total;
+  for (const [v, p] of table) {
+    if (x < p) return v;
+    x -= p;
+  }
+  return table[table.length - 1][0];
+};
+
+export function tirerPiece(h: () => number, bonus: boolean): PieceCF {
+  const type: TypePiece = bonus ? tirer(TYPES_BONUS, h) : 'bordeaux';
+  if (type === 'or') {
+    const jackpot = tirer(JACKPOTS_PIECE, h);
+    return { type, valeur: JACKPOTS_CF[jackpot], jackpot };
+  }
+  return { type, valeur: tirer(VALEURS_PIECE, h) };
+}
+
+export function tirerGrilleCF(h: () => number): GrilleCF {
+  return POIDS_CF.map((poids) =>
+    Array.from({ length: RANGEES_CF }, () => {
+      const s = tirer(Object.entries(poids) as [SymboleCF, number][], h);
+      return s === 'piece' ? { s, piece: tirerPiece(h, false) } : { s };
+    }),
+  );
+}
+
+export interface VoieCF {
+  symbole: PayantCF;
+  rouleaux: number;
+  voies: number;
+  /** En dollars. */
+  gain: number;
+  /** Les cases gagnantes : « rouleau-rangée ». */
+  cases: string[];
+}
+
+/** Les gains des voies (243) : pour chaque symbole, les rouleaux qui se suivent depuis la gauche. */
+export function voiesCF(g: GrilleCF, mise: number): VoieCF[] {
+  const out: VoieCF[] = [];
+  for (const s of PAYANTS_CF) {
+    const cases: string[] = [];
+    let voies = 1;
+    let r = 0;
+    for (; r < ROULEAUX_CF; r++) {
+      const ici = g[r].map((c, k) => (c.s === s || c.s === 'baron' ? k : -1)).filter((k) => k >= 0);
+      if (!ici.length) break;
+      voies *= ici.length;
+      for (const k of ici) cases.push(`${r}-${k}`);
+    }
+    if (r >= 3) out.push({ symbole: s, rouleaux: r, voies, gain: Math.round(GAINS_CF[s][r - 3] * voies * mise), cases });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// La Chambre forte
+
+export type EvenementCF =
+  | { type: 'emeraude'; cle: string; valeur: number }
+  | { type: 'rubis'; cle: string; rangee: number }
+  | { type: 'saphir'; cle: string }
+  | { type: 'jackpot'; cle: string; jackpot: JackpotCF }
+  | { type: 'complices'; cles: string[] }
+  | { type: 'grandCasse' }
+  | { type: 'grand' };
+
+export interface EtatBonusCF {
+  /** Les pièces posées, par case « colonne-rangée » de la grille 5 × 5. */
+  pieces: Record<string, PieceCF>;
+  /** Les rangées en zone ×2. */
+  zones: number[];
+  /** Le coffre du Baron (en multiples de la mise). */
+  coffre: number;
+  relances: number;
+  complices: boolean;
+  grandCasse: boolean;
+}
+
+export interface EtapeBonusCF {
+  /** Les pièces tombées à cette relance (dans l'ordre), avant les effets. */
+  nouvelles: { cle: string; piece: PieceCF }[];
+  evenements: EvenementCF[];
+  /** L'état après la relance. */
+  etat: EtatBonusCF;
+}
+
+export interface BonusCF {
+  depart: EtatBonusCF;
+  etapes: EtapeBonusCF[];
+  /** Le détail du butin, en multiples de la mise. */
+  pieces: number;
+  coffre: number;
+  grandCasse: boolean;
+  grand: boolean;
+  /** Le total en multiples de la mise (plafonné). */
+  total: number;
+}
+
+const cle = (c: number, r: number) => `${c}-${r}`;
+const copie = (e: EtatBonusCF): EtatBonusCF => ({ ...e, pieces: Object.fromEntries(Object.entries(e.pieces).map(([k, p]) => [k, { ...p }])), zones: [...e.zones] });
+
+/** Le butin en cours (sans le Grand Casse ni le GRAND), en multiples de la mise. */
+export function butinCF(e: EtatBonusCF): number {
+  let s = e.coffre;
+  for (const [k, p] of Object.entries(e.pieces)) {
+    const rangee = Number(k.split('-')[1]);
+    s += p.type === 'or' ? p.valeur : p.valeur * (e.zones.includes(rangee) ? 2 : 1);
+  }
+  return s;
+}
+
+function poser(e: EtatBonusCF, k: string, p: PieceCF, evts: EvenementCF[]) {
+  e.pieces[k] = p;
+  const rangee = Number(k.split('-')[1]);
+  if (p.type === 'emeraude') {
+    e.coffre += p.valeur;
+    evts.push({ type: 'emeraude', cle: k, valeur: p.valeur });
+  } else if (p.type === 'rubis') {
+    if (!e.zones.includes(rangee)) e.zones.push(rangee);
+    evts.push({ type: 'rubis', cle: k, rangee });
+  } else if (p.type === 'saphir') {
+    for (const q of Object.values(e.pieces)) if (q.type !== 'or') q.valeur *= 2;
+    evts.push({ type: 'saphir', cle: k });
+  } else if (p.type === 'or' && p.jackpot) evts.push({ type: 'jackpot', cle: k, jackpot: p.jackpot });
+}
+
+/** La Chambre forte, jouée d'un bout à l'autre à partir des pièces du tour (grille 5 × 3 au milieu du 5 × 5). */
+export function jouerChambreForte(g: GrilleCF, h: () => number): BonusCF {
+  const e: EtatBonusCF = { pieces: {}, zones: [], coffre: 0, relances: RELANCES_CF, complices: false, grandCasse: false };
+  g.forEach((col, c) => col.forEach((x, r) => x.piece && (e.pieces[cle(c, r + 1)] = { ...x.piece })));
+  const depart = copie(e);
+  const etapes: EtapeBonusCF[] = [];
+  const toutes = Array.from({ length: COTE_BONUS_CF * COTE_BONUS_CF }, (_, i) => cle(i % COTE_BONUS_CF, Math.floor(i / COTE_BONUS_CF)));
+  while (e.relances > 0 && Object.keys(e.pieces).length < toutes.length) {
+    const evenements: EvenementCF[] = [];
+    const nouvelles: { cle: string; piece: PieceCF }[] = [];
+    // Rangée par rangée, de haut en bas : chaque case vide a sa chance.
+    for (let r = 0; r < COTE_BONUS_CF; r++)
+      for (let c = 0; c < COTE_BONUS_CF; c++) {
+        const k = cle(c, r);
+        if (e.pieces[k] || h() >= CHANCE_PIECE_CF) continue;
+        const p = tirerPiece(h, true);
+        nouvelles.push({ cle: k, piece: { ...p } });
+        poser(e, k, p, evenements);
+      }
+    let n = Object.keys(e.pieces).length;
+    if (!e.complices && n >= PALIER_COMPLICES && n < toutes.length) {
+      e.complices = true;
+      const vides = toutes.filter((k) => !e.pieces[k]);
+      const cles: string[] = [];
+      for (let i = 0; i < PIECES_COMPLICES && vides.length; i++) {
+        const k = vides.splice(Math.floor(h() * vides.length), 1)[0];
+        const p: PieceCF = { type: 'bordeaux', valeur: tirer(VALEURS_PIECE, h) };
+        e.pieces[k] = p;
+        cles.push(k);
+        nouvelles.push({ cle: k, piece: { ...p } });
+      }
+      evenements.push({ type: 'complices', cles });
+      n = Object.keys(e.pieces).length;
+    }
+    if (!e.grandCasse && n >= PALIER_GRAND_CASSE) {
+      e.grandCasse = true;
+      evenements.push({ type: 'grandCasse' });
+    }
+    e.relances = nouvelles.length ? RELANCES_CF : e.relances - 1;
+    if (n >= toutes.length) evenements.push({ type: 'grand' });
+    etapes.push({ nouvelles, evenements, etat: copie(e) });
+  }
+  const grand = Object.keys(e.pieces).length >= toutes.length;
+  const pieces = butinCF(e) - e.coffre;
+  const brut = (pieces + e.coffre) * (e.grandCasse ? 2 : 1) + (grand ? JACKPOTS_CF.grand : 0);
+  return { depart, etapes, pieces, coffre: e.coffre, grandCasse: e.grandCasse, grand, total: Math.min(GAIN_MAX_CF, brut) };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Un tour
+
+export interface TourCF {
+  grille: GrilleCF;
+  voies: VoieCF[];
+  /** Le Baron du dernier rouleau ramasse les pièces visibles (sans bonus). */
+  collecte: { cases: string[]; gain: number } | null;
+  bonus: BonusCF | null;
+  /** Le gain du bonus en dollars. */
+  gainBonus: number;
+  /** Tout ce que le tour rapporte, en dollars. */
+  gain: number;
+}
+
+export function jouerCF(mise: number, h: () => number): TourCF {
+  const grille = tirerGrilleCF(h);
+  const voies = voiesCF(grille, mise);
+  const pieces: string[] = [];
+  let valeur = 0;
+  grille.forEach((col, r) => col.forEach((c, k) => c.piece && (pieces.push(`${r}-${k}`), (valeur += c.piece.valeur))));
+  const bonus = pieces.length >= PIECES_BONUS_CF ? jouerChambreForte(grille, h) : null;
+  const collecte = !bonus && pieces.length && grille[ROULEAUX_CF - 1].some((c) => c.s === 'baron') ? { cases: pieces, gain: Math.round(valeur * mise) } : null;
+  const gainBonus = bonus ? Math.round(bonus.total * mise) : 0;
+  const brut = voies.reduce((s, v) => s + v.gain, 0) + (collecte?.gain ?? 0) + gainBonus;
+  return { grille, voies, collecte, bonus, gainBonus, gain: Math.min(brut, GAIN_MAX_CF * mise) };
+}

@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import {
+  butinCF,
+  COTE_BONUS_CF,
+  GAINS_CF,
+  JACKPOTS_CF,
+  jouerCF,
+  jouerChambreForte,
+  PALIER_COMPLICES,
+  PALIER_GRAND_CASSE,
+  PIECES_BONUS_CF,
+  POIDS_CF,
+  RELANCES_CF,
+  voiesCF,
+  type CaseCF,
+  type GrilleCF,
+} from '../shared/chambreForte';
+
+/** Un hasard reproductible (xorshift). */
+const graine = (s: number) => () => {
+  s ^= s << 13;
+  s >>>= 0;
+  s ^= s >>> 17;
+  s ^= s << 5;
+  s >>>= 0;
+  return s / 4294967296;
+};
+const G = (lignes: string[][]): GrilleCF => [0, 1, 2, 3, 4].map((r) => [0, 1, 2].map((k) => ({ s: lignes[k][r] }) as CaseCF));
+
+describe('Chambre forte : le jeu normal', () => {
+  it('le Baron ne tombe jamais sur le premier rouleau', () => {
+    expect(POIDS_CF[0].baron).toBe(0);
+    const h = graine(7);
+    for (let i = 0; i < 2000; i++) expect(jouerCF(1000, h).grille[0].some((c) => c.s === 'baron')).toBe(false);
+  });
+  it('243 voies : les rouleaux qui se suivent depuis la gauche, le Baron remplace', () => {
+    const g = G([
+      ['lingots', 'baron', 'lingots', 'pique', 'coeur'],
+      ['pique', 'lingots', 'coeur', 'lingots', 'coeur'],
+      ['coeur', 'tiare', 'carreau', 'trefle', 'carreau'],
+    ]);
+    const v = voiesCF(g, 1000);
+    const l = v.find((x) => x.symbole === 'lingots')!;
+    // Rouleau 1 : 1 lingot ; rouleau 2 : Baron + lingot = 2 ; rouleau 3 : 1 ; rouleau 4 : 1 ; rouleau 5 : aucun.
+    expect(l).toMatchObject({ rouleaux: 4, voies: 2, gain: Math.round(GAINS_CF.lingots[1] * 2 * 1000) });
+    // Le pique : rouleau 1, Baron au rouleau 2, rien au rouleau 3.
+    expect(v.find((x) => x.symbole === 'pique')).toBeUndefined();
+  });
+  it('le Baron du dernier rouleau ramasse les pièces (sans bonus)', () => {
+    const h = graine(11);
+    let vus = 0;
+    for (let i = 0; i < 20000 && vus < 20; i++) {
+      const t = jouerCF(1000, h);
+      if (!t.collecte) continue;
+      vus++;
+      expect(t.bonus).toBeNull();
+      expect(t.grille[4].some((c) => c.s === 'baron')).toBe(true);
+      const somme = t.collecte.cases.reduce((s, k) => {
+        const [r, c] = k.split('-').map(Number);
+        return s + t.grille[r][c].piece!.valeur;
+      }, 0);
+      expect(t.collecte.gain).toBe(Math.round(somme * 1000));
+    }
+    expect(vus).toBe(20);
+  });
+});
+
+describe('Chambre forte : le bonus', () => {
+  it('suit ses règles : relances, paliers, butin', () => {
+    const h = graine(3);
+    let vus = 0;
+    for (let i = 0; i < 200000 && vus < 300; i++) {
+      const t = jouerCF(1000, h);
+      if (!t.bonus) continue;
+      vus++;
+      const b = t.bonus;
+      expect(Object.keys(b.depart.pieces).length).toBeGreaterThanOrEqual(PIECES_BONUS_CF);
+      let avant = Object.keys(b.depart.pieces).length;
+      let relances = RELANCES_CF;
+      for (const e of b.etapes) {
+        const n = Object.keys(e.etat.pieces).length;
+        expect(n).toBe(avant + e.nouvelles.length);
+        expect(e.etat.relances).toBe(e.nouvelles.length ? RELANCES_CF : relances - 1);
+        if (e.evenements.some((x) => x.type === 'complices')) expect(avant + e.nouvelles.length).toBeGreaterThanOrEqual(PALIER_COMPLICES);
+        avant = n;
+        relances = e.etat.relances;
+      }
+      const fin = b.etapes.length ? b.etapes[b.etapes.length - 1].etat : b.depart;
+      const plein = Object.keys(fin.pieces).length === COTE_BONUS_CF * COTE_BONUS_CF;
+      expect(fin.relances === 0 || plein).toBe(true);
+      expect(b.grand).toBe(plein);
+      expect(b.grandCasse).toBe(Object.keys(fin.pieces).length >= PALIER_GRAND_CASSE);
+      const attendu = butinCF(fin) * (b.grandCasse ? 2 : 1) + (plein ? JACKPOTS_CF.grand : 0);
+      expect(b.total).toBeCloseTo(Math.min(5000, attendu), 9);
+      expect(t.gainBonus).toBe(Math.round(b.total * 1000));
+    }
+    expect(vus).toBe(300);
+  });
+  it('zone ×2, saphir, émeraude et jackpots se comptent comme annoncé', () => {
+    const e = {
+      pieces: { '0-0': { type: 'bordeaux' as const, valeur: 2 }, '1-0': { type: 'or' as const, valeur: 10, jackpot: 'mini' as const }, '2-1': { type: 'emeraude' as const, valeur: 3 } },
+      zones: [0],
+      coffre: 3,
+      relances: 0,
+      complices: false,
+      grandCasse: false,
+    };
+    // 2 × 2 (zone) + 10 (jackpot, jamais doublé) + 3 (émeraude) + 3 (coffre).
+    expect(butinCF(e)).toBe(20);
+  });
+  it('une grille sans pièce ne lance rien ; 6 pièces suffisent', () => {
+    const g = G([
+      ['pique', 'pique', 'pique', 'pique', 'pique'],
+      ['coeur', 'coeur', 'coeur', 'coeur', 'coeur'],
+      ['trefle', 'trefle', 'trefle', 'trefle', 'trefle'],
+    ]);
+    for (let r = 0; r < 5; r++) g[r][1] = { s: 'piece', piece: { type: 'bordeaux', valeur: 1 } };
+    g[0][0] = { s: 'piece', piece: { type: 'bordeaux', valeur: 1 } };
+    const b = jouerChambreForte(g, graine(5));
+    expect(Object.keys(b.depart.pieces).sort()).toEqual(['0-1', '0-2', '1-2', '2-2', '3-2', '4-2']);
+  });
+});
+
+describe('Chambre forte : le retour', () => {
+  it('rend environ 97 % (voies ≈ 51 %, ramassage ≈ 13 %, bonus ≈ 33 %)', () => {
+    const h = graine(2026);
+    const N = 400_000;
+    let voies = 0;
+    let collecte = 0;
+    let bonus = 0;
+    let nb = 0;
+    for (let i = 0; i < N; i++) {
+      const t = jouerCF(1000, h);
+      voies += t.voies.reduce((s, v) => s + v.gain, 0) / 1000;
+      collecte += (t.collecte?.gain ?? 0) / 1000;
+      if (t.bonus) {
+        nb++;
+        bonus += t.bonus.total;
+      }
+    }
+    expect(voies / N).toBeGreaterThan(0.49);
+    expect(voies / N).toBeLessThan(0.53);
+    expect(collecte / N).toBeGreaterThan(0.12);
+    expect(collecte / N).toBeLessThan(0.14);
+    expect(N / nb).toBeGreaterThan(110);
+    expect(N / nb).toBeLessThan(150);
+    const total = (voies + collecte + bonus) / N;
+    expect(total).toBeGreaterThan(0.93);
+    expect(total).toBeLessThan(1.0);
+  });
+});

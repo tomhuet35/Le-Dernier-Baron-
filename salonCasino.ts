@@ -40,6 +40,7 @@ import {
   type VueCasino,
 } from '../shared/casino';
 import { jouerBulles, MISES_BULLES } from '../shared/bulles';
+import { jouerCF, MISES_CF, type TourCF } from '../shared/chambreForte';
 import { gainCasse, MISES_MACHINE, nouveauCasse, ouvrirCasse, ROUE_BARON, TOURS_GRATUITS_MAX, tirerMachine, type EtatCasse } from '../shared/machineASous';
 import { jourParis, lendemainParis } from '../shared/roulette';
 import {
@@ -1347,6 +1348,48 @@ export function creerCasino(options: OptionsCasino) {
       } catch (e) {
         // Jamais de tour muet : on répond toujours (et la trace aide à corriger).
         console.error('casino_bulles', e);
+        repondre(rappel, { ok: false, erreur: L('La machine a eu un hoquet, réessaie.', 'The machine hiccuped, try again.'), casino: vue(id.uid) });
+      } finally {
+        p.occupe = false;
+      }
+    });
+
+    // The Golden Heist (la Chambre forte) : un tour, bonus compris, tiré d'un coup ; le téléphone le rejoue.
+    socket.on('casino_cf', async (data: { mise?: unknown } = {}, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      const t = horloge();
+      if (p.occupe || t - p.dernierTour < ECART_TOURS_MS) return repondre(rappel, { ok: false, erreur: L('Patiente une seconde.', 'Wait a second.') });
+      const mise = Number(data?.mise);
+      if (!ouvertPour(p, 'machine')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
+      if (!MISES_CF.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
+      if (p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
+      p.occupe = true;
+      p.dernierTour = t;
+      try {
+        mouvement(id.uid, p, -mise);
+        suivre(id.uid, 'machine', mise, 0);
+        const r: TourCF = jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000);
+        if (r.gain > 0) {
+          mouvement(id.uid, p, r.gain);
+          p.record = Math.max(p.record, r.gain);
+          suivre(id.uid, 'machine', 0, r.gain);
+        }
+        if (r.bonus) {
+          evenementContrat(id.uid, 'bonusMachine');
+          if (r.bonus.grand || r.bonus.etapes.some((e) => e.evenements.some((x) => x.type === 'jackpot' && (x.jackpot === 'majeur' || x.jackpot === 'maxi')))) evenementContrat(id.uid, 'jackpot');
+        }
+        if (r.gain >= MULTIPLE_GROS_GAIN * mise) {
+          const nom = p.nom;
+          // Annoncé après l'animation (rouleaux, puis la Chambre forte relance par relance).
+          setTimeout(() => annoncer({ nom, jeu: 'machine', gain: r.gain }), 3500 + (r.bonus ? 9000 + r.bonus.etapes.length * 1300 : 0)).unref?.();
+        }
+        sauverSalon();
+        repondre(rappel, { ok: true, cf: { ...r, mise }, casino: vue(id.uid) });
+      } catch (e) {
+        console.error('casino_cf', e);
         repondre(rappel, { ok: false, erreur: L('La machine a eu un hoquet, réessaie.', 'The machine hiccuped, try again.'), casino: vue(id.uid) });
       } finally {
         p.occupe = false;
