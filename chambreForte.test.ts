@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  JAUGE_MAX_CF,
+  JAUGE_SEUIL_MAX_CF,
+  JAUGE_SEUIL_MIN_CF,
+  partJauge,
   BOOST_DEBUTANT_CF,
   butinCF,
   tempsDebutantCF,
@@ -130,10 +132,10 @@ describe('Chambre forte : le retour', () => {
     let collecte = 0;
     let bonus = 0;
     let nb = 0;
-    let jauge = 0;
+    let jauge = { n: 0, seuil: 0 };
     for (let i = 0; i < N; i++) {
       const t = jouerCF(1000, h, 1, jauge);
-      jauge = t.jauge.apres;
+      jauge = t.jauge.etat!;
       voies += t.voies.reduce((s, v) => s + v.gain, 0) / 1000;
       collecte += (t.collecte?.gain ?? 0) / 1000;
       if (t.bonus) {
@@ -175,28 +177,44 @@ describe('Chambre forte : la chance du débutant', () => {
 });
 
 describe('Chambre forte : la jauge du coffre', () => {
-  it('se remplit des pièces du tour, et pleine, ouvre la Chambre forte avec au moins 6 pièces', () => {
+  it('se remplit des pièces du tour vers un seuil secret, et pleine, ouvre la Chambre forte avec au moins 6 pièces', () => {
     const h = graine(31);
-    let jauge = JAUGE_MAX_CF - 1;
-    let vus = 0;
-    for (let i = 0; i < 20000 && vus < 40; i++) {
+    let jauge = { n: 0, seuil: 0 };
+    let pleines = 0;
+    const seuils: number[] = [];
+    let pieces = 0;
+    for (let i = 0; i < 60000; i++) {
       const t = jouerCF(1000, h, 1, jauge);
-      const pieces = t.grille.reduce((n, c) => n + c.filter((x) => x.piece).length, 0);
-      expect(t.jauge.avant).toBe(jauge);
-      if (pieces >= 6) {
-        expect(t.jauge).toMatchObject({ ajout: 0, apres: jauge, pleine: false });
-        expect(t.bonus).not.toBeNull();
-      } else if (pieces > 0) {
-        expect(t.jauge).toMatchObject({ ajout: pieces, apres: 0, pleine: true });
+      const n = t.grille.reduce((x, c) => x + c.filter((y) => y.piece).length, 0);
+      const e = t.jauge.etat!;
+      expect(e.seuil).toBeGreaterThanOrEqual(JAUGE_SEUIL_MIN_CF);
+      expect(e.seuil).toBeLessThanOrEqual(JAUGE_SEUIL_MAX_CF);
+      expect(t.jauge.avant).toBeGreaterThanOrEqual(0);
+      expect(t.jauge.avant).toBeLessThan(1);
+      if (n >= 6) expect(t.jauge.ajout).toBe(0);
+      if (t.jauge.pleine) {
+        pleines++;
+        seuils.push(jauge.seuil || e.seuil);
         expect(t.bonus).not.toBeNull();
         expect(t.collecte).toBeNull();
         expect(Object.keys(t.bonus!.depart.pieces).length).toBeGreaterThanOrEqual(6);
-        vus++;
-        jauge = JAUGE_MAX_CF - 1;
-        continue;
-      } else expect(t.jauge).toMatchObject({ ajout: 0, apres: jauge, pleine: false });
-      jauge = t.jauge.apres === 0 ? JAUGE_MAX_CF - 1 : t.jauge.apres;
+        expect(e.n).toBe(0);
+        expect(t.jauge.apres).toBe(1);
+      } else {
+        expect(t.jauge.apres).toBeLessThan(1);
+        expect(e.n).toBeGreaterThanOrEqual(jauge.n);
+        pieces += t.jauge.ajout;
+      }
+      jauge = e;
     }
-    expect(vus).toBe(40);
+    // ≈ 1,56 pièce par tour, un seuil de 200 en moyenne : une jauge pleine tous les ~130 tours, mais très irrégulière.
+    expect(60000 / pleines).toBeGreaterThan(100);
+    expect(60000 / pleines).toBeLessThan(165);
+    expect(Math.min(...seuils)).toBeLessThan(110);
+    expect(Math.max(...seuils)).toBeGreaterThan(290);
+  });
+  it('donne la part remplie, jamais le seuil', () => {
+    expect(partJauge({ n: 50, seuil: 200 })).toBe(0.25);
+    expect(partJauge({ n: 0, seuil: 0 })).toBe(0);
   });
 });

@@ -21,7 +21,7 @@ import { normaliserPortefeuille, type Portefeuille } from './bourse';
 import { CADRES_MARCHE, normaliserMarche, type EtatMarche } from './marche';
 import { estTenue, normaliserTenues } from './tailleur';
 import { normaliserPubs, pubsVides, type EtatPubs, type TypePub } from './pubs';
-import { JAUGE_MAX_CF } from './chambreForte';
+import { JAUGE_SEUIL_MAX_CF, type EtatJaugeCF } from './chambreForte';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Réglages
@@ -200,8 +200,8 @@ export interface EtatSalonJoueur {
   pubs: EtatPubs;
   /** The Golden Heist : le temps de jeu déjà compté pour la chance du débutant (ms), et l'heure du dernier tour. */
   debutantCF: { joue: number; dernier: number };
-  /** The Golden Heist : la jauge du coffre (pièces tombées depuis la dernière ouverture par la jauge). */
-  jaugeCF: number;
+  /** The Golden Heist : la jauge du coffre (ce qui est rempli, et son seuil secret). */
+  jaugeCF: EtatJaugeCF;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -259,7 +259,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     tenue: null,
     pubs: pubsVides(),
     debutantCF: { joue: 0, dernier: 0 },
-    jaugeCF: 0,
+    jaugeCF: { n: 0, seuil: 0 },
   };
 }
 
@@ -506,7 +506,7 @@ export interface VueContrats {
   depannageRubis: boolean;
   /** Les vidéos récompensées encore possibles aujourd'hui, par emplacement. */
   pubs: Record<TypePub, number>;
-  /** The Golden Heist : la jauge du coffre. */
+  /** The Golden Heist : la part remplie de la jauge du coffre (0 à 1 ; le seuil reste secret). */
   jaugeCF: number;
   dollarsDepannage: number;
   /** Bureau : objets différents de la collection, et cadres spéciaux gagnés. */
@@ -605,7 +605,14 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
     const d = (b.debutantCF && typeof b.debutantCF === 'object' ? b.debutantCF : {}) as Record<string, unknown>;
     const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : 0);
     e.debutantCF = { joue: n(d.joue), dernier: n(d.dernier) };
-    e.jaugeCF = Math.min(JAUGE_MAX_CF - 1, Math.floor(n(b.jaugeCF)));
+    // L'ancienne jauge (un nombre de pièces sur 200) garde son avance.
+    const j = b.jaugeCF;
+    if (typeof j === 'number') e.jaugeCF = { n: Math.min(199, n(j)), seuil: 200 };
+    else {
+      const o = (j && typeof j === 'object' ? j : {}) as Record<string, unknown>;
+      const seuil = Math.min(JAUGE_SEUIL_MAX_CF, Math.round(n(o.seuil)));
+      e.jaugeCF = { n: seuil ? Math.min(n(o.n), seuil - 0.01) : 0, seuil };
+    }
   }
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');
