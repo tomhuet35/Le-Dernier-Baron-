@@ -1,12 +1,12 @@
 /**
- * The Golden Heist, version « Chambre forte » : la machine vitrine du casino (5 rouleaux × 3 rangées, 243 voies).
+ * The Golden Heist, version « Chambre forte » : la machine vitrine du casino (5 rouleaux × 5 rangées, 3 125 voies).
  *
- * - Les symboles paient de gauche à droite sur 3, 4 ou 5 rouleaux qui se suivent (243 voies : une voie par
+ * - Les symboles paient de gauche à droite sur 3, 4 ou 5 rouleaux qui se suivent (3 125 voies : une voie par
  *   combinaison de cases). Le Baron (joker) remplace tous les symboles sauf la pièce ; il ne tombe pas sur le premier
  *   rouleau.
  * - Les pièces portent une valeur (en multiples de la mise). Un Baron sur le dernier rouleau ramasse toutes les pièces
  *   visibles. 6 pièces ou plus ouvrent la Chambre forte.
- * - La Chambre forte : une grille 5 × 5 et 3 relances ; les pièces tombées restent, et chaque nouvelle pièce remet les
+ * - La Chambre forte : la même grille 5 × 5 et 3 relances ; les pièces tombées restent, et chaque nouvelle pièce remet les
  *   relances à 3. Pièces spéciales : émeraude (sa valeur va aussi dans le coffre du Baron), rubis (sa rangée devient
  *   une zone ×2), saphir (double toutes les pièces posées), or (un jackpot Mini, Mineur, Majeur ou Maxi).
  *   Paliers : 8 pièces, les Complices (4 pièces d'un coup) ; 15 pièces, le Grand Casse (tout le butin ×2) ; 25 pièces,
@@ -16,8 +16,8 @@
  */
 
 export const ROULEAUX_CF = 5;
-export const RANGEES_CF = 3;
-/** La grille du bonus : 5 × 5 (les 3 rangées de la machine en sont le milieu). */
+export const RANGEES_CF = 5;
+/** La grille du bonus : 5 × 5, comme la machine (les pièces restent à leur place). */
 export const COTE_BONUS_CF = 5;
 export const RELANCES_CF = 3;
 export const PIECES_BONUS_CF = 6;
@@ -63,19 +63,19 @@ export type GrilleCF = CaseCF[][];
 
 /** Gains d'une voie pour 3, 4 et 5 rouleaux, en multiples de la mise (multipliés par le nombre de voies). */
 export const GAINS_CF: Record<PayantCF, [number, number, number]> = {
-  lingots: [1.5, 4.5, 15],
-  tiare: [1.2, 3, 9],
-  montre: [0.9, 2.4, 6],
-  champagne: [0.75, 1.8, 4.5],
-  pique: [0.3, 0.75, 2.25],
-  coeur: [0.3, 0.75, 2.25],
-  carreau: [0.25, 0.6, 1.5],
-  trefle: [0.25, 0.6, 1.5],
+  lingots: [0.18, 0.45, 1.35],
+  tiare: [0.14, 0.36, 0.9],
+  montre: [0.09, 0.27, 0.68],
+  champagne: [0.07, 0.18, 0.45],
+  pique: [0.036, 0.09, 0.22],
+  coeur: [0.036, 0.09, 0.22],
+  carreau: [0.027, 0.07, 0.18],
+  trefle: [0.027, 0.07, 0.18],
 };
 
 /** Poids de chaque symbole par rouleau (le Baron est absent du premier, plus rare sur le dernier où il ramasse). */
-const BASE: Record<Exclude<SymboleCF, 'baron'>, number> = { lingots: 4, tiare: 5, montre: 6, champagne: 7, pique: 10, coeur: 10, carreau: 11, trefle: 11, piece: 9.6 };
-export const POIDS_CF: Record<SymboleCF, number>[] = [0, 2.2, 2.2, 2.2, 1.1].map((baron) => ({ ...BASE, baron }));
+const BASE: Record<Exclude<SymboleCF, 'baron'>, number> = { lingots: 4, tiare: 5, montre: 6, champagne: 7, pique: 10, coeur: 10, carreau: 11, trefle: 11, piece: 5.1 };
+export const POIDS_CF: Record<SymboleCF, number>[] = [0, 1.4, 1.4, 1.4, 0.65].map((baron) => ({ ...BASE, baron }));
 
 /** Valeurs des pièces (en multiples de la mise) et leurs poids : dans le jeu normal, et dans la Chambre forte. */
 export const VALEURS_PIECE: [number, number][] = [
@@ -143,7 +143,7 @@ export interface VoieCF {
   cases: string[];
 }
 
-/** Les gains des voies (243) : pour chaque symbole, les rouleaux qui se suivent depuis la gauche. */
+/** Les gains des voies (3 125) : pour chaque symbole, les rouleaux qui se suivent depuis la gauche. */
 export function voiesCF(g: GrilleCF, mise: number): VoieCF[] {
   const out: VoieCF[] = [];
   for (const s of PAYANTS_CF) {
@@ -233,10 +233,10 @@ function poser(e: EtatBonusCF, k: string, p: PieceCF, evts: EvenementCF[]) {
   } else if (p.type === 'or' && p.jackpot) evts.push({ type: 'jackpot', cle: k, jackpot: p.jackpot });
 }
 
-/** La Chambre forte, jouée d'un bout à l'autre à partir des pièces du tour (grille 5 × 3 au milieu du 5 × 5). */
+/** La Chambre forte, jouée d'un bout à l'autre à partir des pièces du tour (elles restent à leur place). */
 export function jouerChambreForte(g: GrilleCF, h: () => number): BonusCF {
   const e: EtatBonusCF = { pieces: {}, zones: [], coffre: 0, relances: RELANCES_CF, complices: false, grandCasse: false };
-  g.forEach((col, c) => col.forEach((x, r) => x.piece && (e.pieces[cle(c, r + 1)] = { ...x.piece })));
+  g.forEach((col, c) => col.forEach((x, r) => x.piece && (e.pieces[cle(c, r)] = { ...x.piece })));
   const depart = copie(e);
   const etapes: EtapeBonusCF[] = [];
   const toutes = Array.from({ length: COTE_BONUS_CF * COTE_BONUS_CF }, (_, i) => cle(i % COTE_BONUS_CF, Math.floor(i / COTE_BONUS_CF)));
