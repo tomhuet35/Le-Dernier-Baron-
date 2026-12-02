@@ -230,3 +230,11 @@
 .cf-bande.tourne .cf-case.piece > img { animation: none; }
 @keyframes cf-lueur { 50% { filter: drop-shadow(0 0 8px var(--lueur)) drop-shadow(0 0 20px var(--lueur)) brightness(1.08); } }
 .cf-case.piece.gagne > img, .cf-case.piece.declenche > img { animation: cf-declenche 0.45s ease-in-out infinite alternate; }
+/* Les rouleaux : la bande fixe (le résultat) dessous, la bande qui défile par-dessus. */
+.cf-bande.fixe { position: absolute; inset: 0; height: 100%; grid-template-rows: repeat(5, minmax(0, 1fr)); }
+.cf-bande.fixe.cachee { visibility: hidden; }
+.cf-bande.tourne { position: absolute; left: 0; right: 0; top: 0; }
+/* La barre du bas prend la place des anciennes commandes ; la ligne du résultat se fait discrète. */
+.cf-resultat { min-height: 22px; }
+.cf-resultat span { font-size: 13px; }
+.cf-ecran .bm-barre { margin-top: 2px; }

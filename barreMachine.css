@@ -1,0 +1,62 @@
+/* La barre du bas des machines à sous : velours bordeaux et laque noire dans un cadre d'or. */
+.bm-barre { --or: linear-gradient(135deg, #7a4a12, #ffe39a 22%, #b7791f 45%, #fff1b8 60%, #9a5f17 80%, #ffd36e); position: relative; z-index: 5; display: grid; grid-template-areas: 'gains mise mise max' 'gain gain tourner tourner'; align-items: center; gap: 8px 8px; width: min(100%, 560px); grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr) 62px; padding: 10px 12px; border-radius: 20px; background: radial-gradient(120% 140% at 50% 0%, #4a0e18, #1a0508 70%); box-shadow: 0 0 0 2px #2a0e04, inset 0 0 0 3px #c9963a, inset 0 0 0 5px #3a1206, 0 14px 30px rgba(0, 0, 0, 0.7); }
+.bm-barre::before { content: ''; position: absolute; left: 22px; right: 22px; top: 4px; height: 0; border-top: 3px dotted #fff0b0; filter: drop-shadow(0 0 3px #ffc84a); pointer-events: none; animation: bm-ampoules 1s steps(2) infinite; }
+@keyframes bm-ampoules { 50% { border-top-color: #9a6a28; filter: none; } }
+.bm-barre button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bm-barre button:disabled { cursor: default; }
+
+/* Le bouton rond de gauche : la table des gains. */
+.bm-gains { grid-area: gains; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #3a2a1a, #0c0604 70%); box-shadow: 0 0 0 3px #d6a84b, 0 0 0 5px #4a2a08, 0 4px 10px rgba(0, 0, 0, 0.6); }
+.bm-gains span { font: italic 800 24px/1 Georgia, serif; color: #ffd774; text-shadow: 0 0 8px rgba(255, 200, 90, 0.7); }
+
+/* Les plaques : laque noire enfoncée, cadre d'or, chiffres dorés. */
+.bm-plaque { display: grid; justify-items: center; align-content: center; min-width: 0; padding: 4px 10px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #050203, #1a0a08); box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 0 2px #c9963a, 0 0 0 4px #3a1206; line-height: 1.05; text-align: center; }
+.bm-plaque small { font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #d9b46a; }
+.bm-plaque b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(16px, 4.6vw, 22px); color: #ffe7a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; text-shadow: 0 0 8px rgba(255, 190, 80, 0.55); font-variant-numeric: tabular-nums; }
+.bm-plaque-gain { grid-area: gain; min-height: 54px; }
+.bm-plaque-gain b.gagne { color: #fff1b8; text-shadow: 0 0 12px rgba(255, 210, 110, 0.95); animation: bm-gain 0.45s ease-out; }
+@keyframes bm-gain { from { transform: scale(1.35); } }
+
+/* La mise : − [plaque] +. */
+.bm-mise { grid-area: mise; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bm-plaque-mise { flex: 1; min-height: 46px; }
+.bm-plaque-mise:not(:disabled):hover { box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 0 2px #ffe08a, 0 0 0 4px #3a1206, 0 0 14px rgba(255, 200, 90, 0.45); }
+.bm-pas { flex: none; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #c8283a, #5a0a14 70%); box-shadow: 0 0 0 3px #d6a84b, 0 0 0 5px #4a2a08, 0 3px 8px rgba(0, 0, 0, 0.6); }
+.bm-pas span { font-size: 24px; font-weight: 800; line-height: 1; color: #ffe7a8; text-shadow: 0 1px 0 #3a0806; }
+.bm-pas:disabled, .bm-max:disabled { filter: grayscale(0.6) brightness(0.65); }
+.bm-pas:active:not(:disabled), .bm-max:active:not(:disabled), .bm-gains:active { transform: scale(0.92); }
+
+/* Mise max : laque noire et violette. */
+.bm-max { grid-area: max; display: grid; justify-items: center; align-content: center; width: 62px; height: 46px; padding: 0; border: 0; border-radius: 12px; background: linear-gradient(180deg, #4a1a6a, #1a0628); box-shadow: 0 0 0 2px #d6a84b, 0 0 0 4px #3a1206, inset 0 2px 0 rgba(255, 255, 255, 0.15), 0 4px 10px rgba(0, 0, 0, 0.6); line-height: 1; }
+.bm-max span { font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #ffe7a8; }
+
+/* Le gros bouton Tourner (rouge), STOP pendant les tours automatiques (vert). */
+.bm-tourner-zone { grid-area: tourner; position: relative; display: grid; }
+.bm-tourner { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 58px; padding: 4px 10px; border: 0; border-radius: 18px; background: radial-gradient(130% 120% at 50% 15%, #ff5a5a, #b3101f 45%, #5a0510); box-shadow: 0 0 0 3px #e7b95a, 0 0 0 6px #4a2a08, inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -6px 12px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.7), 0 0 22px rgba(255, 80, 60, 0.35); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.1s, filter 0.2s; }
+.bm-tourner b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(20px, 5.4vw, 26px); line-height: 1; text-transform: uppercase; letter-spacing: 0.04em; color: #fff3cf; text-shadow: 0 2px 0 #5a0510, 0 0 10px rgba(255, 220, 150, 0.6); }
+.bm-tourner small { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #ffd9c0; opacity: 0.85; }
+.bm-tourner:active:not(:disabled) { transform: scale(0.96); }
+.bm-tourner.tourne { filter: brightness(0.8); }
+.bm-tourner:disabled { filter: grayscale(0.6) brightness(0.6); }
+.bm-tourner.stop { background: radial-gradient(130% 120% at 50% 15%, #5be38a, #138a3a 45%, #05401a); box-shadow: 0 0 0 3px #e7b95a, 0 0 0 6px #4a2a08, inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -6px 12px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.7), 0 0 22px rgba(60, 220, 120, 0.45); animation: bm-stop 1.6s ease-in-out infinite; }
+.bm-tourner.stop b { text-shadow: 0 2px 0 #05401a, 0 0 10px rgba(200, 255, 200, 0.6); }
+@keyframes bm-stop { 50% { filter: brightness(1.12); } }
+
+/* Les menus : tours automatiques, choix de la mise. */
+.bm-voile { position: fixed; inset: 0; z-index: 1; }
+.bm-menu { position: absolute; z-index: 2; display: grid; gap: 6px; padding: 10px; border-radius: 14px; background: linear-gradient(180deg, #2a0a10, #0e0305); box-shadow: 0 0 0 2px #c9963a, 0 14px 30px rgba(0, 0, 0, 0.8); animation: bm-menu 0.2s ease-out; }
+@keyframes bm-menu { from { opacity: 0; transform: translateY(8px); } }
+.bm-menu > small { grid-column: 1 / -1; text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #d9b46a; }
+.bm-menu button { min-width: 0; padding: 8px 6px; border: 0; border-radius: 10px; background: linear-gradient(180deg, #4a1420, #24070c); box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.4); font-family: 'Limelight', var(--titre), serif; font-size: 16px; color: #ffe7a8; white-space: nowrap; }
+.bm-menu button:hover:not(:disabled), .bm-menu button.choisie { background: linear-gradient(180deg, #8a6418, #4a2a08); box-shadow: inset 0 0 0 1px #ffe08a; color: #fff6d6; }
+.bm-menu button:disabled { opacity: 0.35; }
+.bm-menu-auto { right: 0; bottom: calc(100% + 12px); grid-template-columns: repeat(5, minmax(40px, 1fr)); }
+.bm-menu-mises { left: 8px; right: 8px; bottom: calc(100% + 8px); grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+
+/* Paysage : une seule rangée, comme les casinos en ligne. */
+@media (min-aspect-ratio: 5 / 4) and (min-width: 760px) {
+  .bm-barre { grid-template-columns: auto minmax(200px, auto) minmax(150px, 1fr) auto minmax(150px, 190px); grid-template-areas: 'gains mise gain max tourner'; width: min(100%, 900px); gap: 12px; padding: 10px 16px; }
+  .bm-tourner { min-height: 64px; }
+  .bm-plaque-gain { min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) { .bm-barre::before, .bm-tourner.stop, .bm-menu { animation: none; } }
