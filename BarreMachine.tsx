@@ -76,77 +76,79 @@ export function BarreMachine({
 
   return (
     <div className="bm-barre" role="group" aria-label={tr('Commandes de la machine', 'Machine controls')}>
-      <button type="button" className="bm-gains" onClick={onGains} aria-label={tr('Table des gains', 'Pay table')}>
-        <span aria-hidden="true">i</span>
-      </button>
-
       <div className="bm-mise">
         <button type="button" className="bm-pas moins" onClick={() => changer(mises[Math.max(0, i - 1)])} disabled={occupe || auto.actif || i <= 0} aria-label={tr('Baisser la mise', 'Lower the bet')}>
-          <span aria-hidden="true">−</span>
+          <img src="/cartes/bm-moins.webp" alt="" draggable={false} />
         </button>
         <button type="button" className="bm-plaque bm-plaque-mise" onClick={() => setMenu((m) => (m === 'mises' ? null : 'mises'))} disabled={occupe || auto.actif} aria-label={tr(`Mise : ${dollars(mise)}. Choisir la mise`, `Bet: ${dollars(mise)}. Choose the bet`)}>
           <small>{tr('Mise', 'Bet')}</small>
           <b>{dollarsCourt(mise)}</b>
         </button>
         <button type="button" className="bm-pas plus" onClick={() => changer(mises[Math.min(mises.length - 1, i + 1)])} disabled={occupe || auto.actif || i >= mises.length - 1} aria-label={tr('Monter la mise', 'Raise the bet')}>
-          <span aria-hidden="true">+</span>
+          <img src="/cartes/bm-plus.webp" alt="" draggable={false} />
         </button>
       </div>
 
       <div className="bm-plaque bm-plaque-gain" aria-live="polite">
         <small>{info ? info.titre : tr('Gain', 'Win')}</small>
-        <b className={gain ? 'gagne' : ''}>{info ? info.valeur : gain ? `+${dollarsCourt(gain)}` : '—'}</b>
+        <b key={gain ?? 0} className={gain ? 'gagne' : ''}>{info ? info.valeur : gain ? `+${dollarsCourt(gain)}` : '—'}</b>
       </div>
 
-      <button type="button" className="bm-max" onClick={() => changer(max)} disabled={occupe || auto.actif || mise === max} aria-label={tr('Mise maximale', 'Max bet')}>
-        <span>{tr('Mise', 'Max')}</span>
-        <span>{tr('max', 'bet')}</span>
-      </button>
-
-      <div className="bm-tourner-zone">
-        <button
-          type="button"
-          className={`bm-tourner ${auto.actif ? 'stop' : ''} ${occupe && !auto.actif ? 'tourne' : ''}`}
-          onPointerDown={debutAppui}
-          onPointerUp={finAppui}
-          onPointerLeave={finAppui}
-          onContextMenu={(e) => e.preventDefault()}
-          onClick={clic}
-          disabled={!auto.actif && !peutJouer && !occupe}
-          aria-label={auto.actif ? tr('Arrêter les tours automatiques', 'Stop auto spins') : tr('Tourner (appui long : tours automatiques)', 'Spin (hold: auto spins)')}
-        >
-          {auto.actif ? (
-            <>
-              <b>STOP</b>
-              <small>{tr(`Auto (${restants})`, `Auto (${restants})`)}</small>
-            </>
-          ) : (
-            <>
-              <b>{tr('Tourner', 'Spin')}</b>
-              <small>{tr('appui long : auto', 'hold: auto')}</small>
-            </>
-          )}
+      {/* La console : la table des gains, la mise max, et le gros bouton Tourner. */}
+      <div className="bm-console">
+        <button type="button" className="bm-gains" onClick={onGains} aria-label={tr('Table des gains', 'Pay table')}>
+          <img src="/cartes/bm-gains.webp" alt="" draggable={false} />
         </button>
-        {menu === 'auto' && (
-          <div className="bm-menu bm-menu-auto" role="menu" aria-label={tr('Tours automatiques', 'Auto spins')}>
-            <small>{tr('Tours automatiques', 'Auto spins')}</small>
-            {CHOIX_AUTO.map((n) => (
-              <button
-                key={n}
-                type="button"
-                role="menuitem"
-                disabled={mise > solde}
-                onClick={() => {
-                  jouerEffet('jeton');
-                  setMenu(null);
-                  onAuto(n);
-                }}
-              >
-                {n === Infinity ? '∞' : n}
-              </button>
-            ))}
-          </div>
-        )}
+
+        <button type="button" className="bm-max" onClick={() => changer(max)} disabled={occupe || auto.actif || mise === max} aria-label={tr('Mise maximale', 'Max bet')}>
+          <span>{tr('Mise max', 'Max bet')}</span>
+        </button>
+
+        <div className="bm-tourner-zone">
+          <button
+            type="button"
+            className={`bm-tourner ${auto.actif ? 'stop' : ''} ${occupe && !auto.actif ? 'tourne' : ''}`}
+            onPointerDown={debutAppui}
+            onPointerUp={finAppui}
+            onPointerLeave={finAppui}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={clic}
+            disabled={!auto.actif && !peutJouer && !occupe}
+            aria-label={auto.actif ? tr('Arrêter les tours automatiques', 'Stop auto spins') : tr('Tourner (appui long : tours automatiques)', 'Spin (hold: auto spins)')}
+          >
+            {auto.actif ? (
+              <>
+                <b>STOP</b>
+                <small>{tr(`Auto (${restants})`, `Auto (${restants})`)}</small>
+              </>
+            ) : (
+              <>
+                <b>{tr('Tourner', 'Spin')}</b>
+                <small>{tr('appui long : auto', 'hold: auto')}</small>
+              </>
+            )}
+          </button>
+          {menu === 'auto' && (
+            <div className="bm-menu bm-menu-auto" role="menu" aria-label={tr('Tours automatiques', 'Auto spins')}>
+              <small>{tr('Tours automatiques', 'Auto spins')}</small>
+              {CHOIX_AUTO.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  role="menuitem"
+                  disabled={mise > solde}
+                  onClick={() => {
+                    jouerEffet('jeton');
+                    setMenu(null);
+                    onAuto(n);
+                  }}
+                >
+                  {n === Infinity ? '∞' : n}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {menu === 'mises' && (

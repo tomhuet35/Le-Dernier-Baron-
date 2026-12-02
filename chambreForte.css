@@ -238,3 +238,23 @@
 .cf-resultat { min-height: 22px; }
 .cf-resultat span { font-size: 13px; }
 .cf-ecran .bm-barre { margin-top: 2px; }
+/* Le cadre peint autour de la grille (cf-cadre.webp, 900 × 887, trou de 588 × 571 à 156 × 174) : il déborde de la grille,
+   ses ampoules scintillent. La grille garde toute la place ; le cadre peut mordre sur les bords de l'écran. */
+.cf-machine, .cf-machine.bonus { width: min(100cqw - 24px, 100cqh * 0.78, 620px); padding: 0; border-radius: 10px; background: #0b0204; box-shadow: 0 0 30px rgba(0, 0, 0, 0.6); }
+.cf-machine::before { display: none; }
+.cf-machine::after { content: ''; position: absolute; left: -26.53%; top: -30.47%; width: 153.06%; height: 155.34%; z-index: 4; pointer-events: none; background: url('/cartes/cf-cadre.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.75)); animation: cf-cadre 2.2s ease-in-out infinite; }
+@keyframes cf-cadre { 50% { filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.75)) brightness(1.12) saturate(1.08); } }
+.cf-machine.suspense::after { animation: cf-cadre 0.35s ease-in-out infinite; }
+.cf-fenetre, .cf-grille-bonus { border-radius: 8px; }
+.cf-scene { overflow: visible; }
+.cf-jackpots, .cf-debutant, .cf-resultat { position: relative; z-index: 5; }
+.cf-ecran .cas-barre { position: relative; z-index: 6; }
+/* Le décor en paysage. */
+@media (min-aspect-ratio: 1 / 1) {
+  .cf-ecran::before { inset: 0; filter: none; background: linear-gradient(180deg, rgba(8, 2, 3, 0.1), rgba(8, 2, 3, 0.45)), url('/cartes/cf-fond-paysage.webp') center / cover no-repeat, #0d0405; }
+  .cf-ecran::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cf-machine::after { animation: none; } }
+.cf-resultat span { text-shadow: 0 1px 3px #000, 0 0 8px #000, 0 0 2px #000; }
+.cf-cote.droite { position: relative; z-index: 5; }
+.cf-machine.bonus { width: min(100cqw - 24px, 100cqh * 0.7, 620px); }
