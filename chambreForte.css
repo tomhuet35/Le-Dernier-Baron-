@@ -1,9 +1,7 @@
 /* The Golden Heist : la Chambre forte du Baron. La salle des coffres, la machine dorée au centre, les jackpots au-dessus. */
-.cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
+.cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
 @media (min-width: 601px) { .cas-ecran.cf-ecran { min-height: calc(100dvh - 80px); } }
-.cf-ecran.en-bonus { grid-template-rows: auto auto auto minmax(0, 1fr); }
-.cf-ecran:not(:has(.cf-debutant)) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
-.cf-ecran.en-bonus:not(:has(.cf-debutant)) { grid-template-rows: auto auto minmax(0, 1fr); }
+.cf-ecran.en-bonus { grid-template-rows: auto auto minmax(0, 1fr); }
 /* La salle : en portrait, l'image entière ; en paysage, l'image au centre et ses bords floutés de chaque côté. */
 .cf-ecran::before { content: ''; position: fixed; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(8, 2, 3, 0.25), rgba(8, 2, 3, 0.7)), url('/cartes/cf-fond.webp') center / cover no-repeat, #0d0405; }
 @media (min-aspect-ratio: 3 / 4) {
@@ -215,11 +213,6 @@
   .cf-cote.gauche { position: relative; display: block; }
   .cf-baron-pose { position: absolute; right: 4%; bottom: 0; height: 96%; width: auto; max-width: none; }
 }
-/* La chance du débutant : un bandeau vert et or sous les jackpots. */
-.cf-debutant { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 8px; max-width: min(100%, 560px); padding: 5px 14px; border-radius: 99px; border: 1px solid #ffd36e; background: linear-gradient(180deg, rgba(20, 90, 45, 0.92), rgba(8, 40, 20, 0.92)); box-shadow: 0 0 18px rgba(80, 230, 130, 0.35); text-align: center; line-height: 1.2; animation: cf-debutant 2.4s ease-in-out infinite; }
-.cf-debutant b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 15px; color: #ffe7a8; }
-.cf-debutant span { font-size: 12px; color: #dff5e2; }
-@keyframes cf-debutant { 50% { box-shadow: 0 0 28px rgba(80, 230, 130, 0.6); } }
 /* La lueur des pièces : chaque couleur brille de la sienne, et respire. */
 .cf-case.piece { --lueur: rgba(255, 196, 90, 0.85); }
 .cf-case.piece.emeraude { --lueur: rgba(70, 235, 120, 0.9); }
@@ -247,7 +240,6 @@
 .cf-machine.suspense::after { animation: cf-cadre 0.35s ease-in-out infinite; }
 .cf-fenetre, .cf-grille-bonus { border-radius: 8px; }
 .cf-scene { overflow: visible; }
-.cf-jackpots, .cf-debutant, .cf-resultat { position: relative; z-index: 5; }
 .cf-ecran .cas-barre { position: relative; z-index: 6; }
 /* Le décor en paysage. */
 @media (min-aspect-ratio: 1 / 1) {
@@ -262,10 +254,6 @@
 .cf-centre { place-items: end center; }
 .cf-machine, .cf-machine.bonus { --s: min(100cqw - 24px, 100cqh * 0.8, 620px); width: var(--s); margin-bottom: calc(var(--s) * 0.255); }
 .cf-machine.bonus { --s: min(100cqw - 24px, 100cqh * 0.76, 620px); }
-/* La chance du débutant : plus discrète, au-dessus du cadre. */
-.cf-debutant { position: relative; z-index: 6; padding: 3px 12px; }
-.cf-debutant b { font-size: 13px; }
-.cf-debutant span { font-size: 11px; }
 /* Le titre des gros gains, sur le ruban de l'emblème. */
 .cf-fete-embleme strong { top: 44.5%; height: 13%; left: 17%; right: 17%; font-size: 6.4cqw; text-shadow: 0 0 10px rgba(255, 200, 90, 0.85), 0 3px 0 #3a0806, 0 0 4px #000; }
 /* Le panneau de la Chambre forte : des valeurs courtes, qui tiennent dans leur colonne. */

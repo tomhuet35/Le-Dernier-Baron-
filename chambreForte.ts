@@ -28,8 +28,8 @@ export const MISES_CF = [1_000, 2_000, 5_000, 10_000, 25_000, 50_000, 100_000, 2
 /** Plafond d'un tour, bonus compris (en multiples de la mise). */
 export const GAIN_MAX_CF = 5_000;
 /**
- * La chance du débutant : pendant ses 20 premières minutes de jeu sur la machine, le joueur a 10 fois plus de chances
- * d'ouvrir la Chambre forte. Le temps de jeu se compte de tour en tour (au plus 30 s entre deux tours).
+ * La chance du débutant (secrète : le joueur n'en est jamais averti) : pendant ses 20 premières minutes de jeu sur la
+ * machine, il a 10 fois plus de chances d'ouvrir la Chambre forte. Le temps de jeu se compte de tour en tour (au plus 30 s entre deux tours).
  */
 export const DUREE_DEBUTANT_CF = 20 * 60_000;
 export const BOOST_DEBUTANT_CF = 10;

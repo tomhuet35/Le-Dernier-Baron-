@@ -502,8 +502,6 @@ export interface VueContrats {
   depannageRubis: boolean;
   /** Les vidéos récompensées encore possibles aujourd'hui, par emplacement. */
   pubs: Record<TypePub, number>;
-  /** The Golden Heist : le temps de jeu qui reste à la chance du débutant (ms, 0 quand elle est finie). */
-  debutantCF: number;
   dollarsDepannage: number;
   /** Bureau : objets différents de la collection, et cadres spéciaux gagnés. */
   objets: number;

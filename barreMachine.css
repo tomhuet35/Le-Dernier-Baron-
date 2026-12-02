@@ -43,6 +43,8 @@
 
 /* Les menus : tours automatiques, choix de la mise. */
 .bm-voile { position: fixed; inset: 0; z-index: 1; }
+/* La console passe au-dessus du voile : sinon, au doigt, le relâché de l'appui long touche le voile et referme le menu. */
+.bm-console { z-index: 2; }
 .bm-menu { position: absolute; z-index: 2; display: grid; gap: 6px; padding: 10px; border-radius: 14px; background: linear-gradient(180deg, #2a0a10, #0e0305); box-shadow: 0 0 0 2px #c9963a, 0 14px 30px rgba(0, 0, 0, 0.8); animation: bm-menu 0.2s ease-out; }
 @keyframes bm-menu { from { opacity: 0; transform: translateY(8px); } }
 .bm-menu > small { grid-column: 1 / -1; text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #d9b46a; }

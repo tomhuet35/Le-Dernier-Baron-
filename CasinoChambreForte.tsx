@@ -5,7 +5,6 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
-  BOOST_DEBUTANT_CF,
   GAINS_CF,
   JACKPOTS_CF,
   MISES_CF,
@@ -200,7 +199,6 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   }, [mise]);
 
   const solde = vue.solde - masque;
-  const debutant = vue.contrats?.debutantCF ?? 0;
   const soldeAffiche = useSoldeAnime(solde);
   const reduit = mouvementReduit();
 
@@ -509,15 +507,6 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
         })}
       </div>
 
-      {debutant > 0 && (
-        <div className="cf-debutant" role="status">
-          <b>{tr('Chance du débutant', 'Beginner’s luck')}</b>
-          <span>
-            {tr(`Chambre forte ×${BOOST_DEBUTANT_CF} · encore ${Math.ceil(debutant / 60_000)} min`, `Vault ×${BOOST_DEBUTANT_CF} · ${Math.ceil(debutant / 60_000)} min left`)}
-          </span>
-        </div>
-      )}
-
       <section className="cf-scene">
         <div className="cf-cote gauche" aria-hidden="true">
           <img className="cf-baron-pose" src={IMG('cf-baron-pose')} alt="" draggable={false} />
@@ -694,8 +683,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
                 `${PALIER_COMPLICES} coins: the Accomplices bring ${PIECES_COMPLICES} coins. ${PALIER_GRAND_CASSE} coins: the Big Heist doubles all loot. All 25 cells: GRAND jackpot (${dollarsCourt(JACKPOTS_CF.grand * mise)}).`,
               )}
             </p>
-            <p>{tr(`Chance du débutant : pendant tes 20 premières minutes de jeu sur cette machine, la Chambre forte s'ouvre ${BOOST_DEBUTANT_CF} fois plus souvent.`, `Beginner’s luck: during your first 20 minutes of play on this machine, the Vault opens ${BOOST_DEBUTANT_CF} times more often.`)}</p>
-            <p className="discret">{tr('Retour moyen ≈ 97 % des mises (hors chance du débutant). Argent fictif, sans valeur réelle.', 'Average return ≈ 97% of bets (beginner’s luck aside). Play money, no real value.')}</p>
+            <p className="discret">{tr('Argent fictif, sans valeur réelle.', 'Play money, no real value.')}</p>
             <button type="button" className="principal" onClick={() => setTable(false)}>
               {tr('Fermer', 'Close')}
             </button>

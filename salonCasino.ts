@@ -584,7 +584,6 @@ export function creerCasino(options: OptionsCasino) {
       depannage: p.solde < SEUIL_DEPANNAGE && e.depannage !== jourParis(t),
       depannageRubis: e.rubis >= PRIX_DEPANNAGE,
       pubs: pubsRestantes(e.pubs, jourParis(t)),
-      debutantCF: Math.max(0, DUREE_DEBUTANT_CF - e.debutantCF.joue),
       dollarsDepannage: dollarsDepannage(niveauDe(p)),
       objets: objetsDifferents(e.collection),
       cadres: e.cadres,
@@ -1372,7 +1371,7 @@ export function creerCasino(options: OptionsCasino) {
       try {
         mouvement(id.uid, p, -mise);
         suivre(id.uid, 'machine', mise, 0);
-        // La chance du débutant : ses 20 premières minutes de jeu sur la machine (comptées de tour en tour).
+        // La chance du débutant (secrète : rien n'en est dit au joueur) : ses 20 premières minutes de jeu sur la machine.
         const d = p.salonJ.debutantCF;
         const debutant = d.joue < DUREE_DEBUTANT_CF;
         if (debutant) {
@@ -1397,7 +1396,7 @@ export function creerCasino(options: OptionsCasino) {
         }
         if (debutant) planifier(id.uid, p);
         sauverSalon();
-        repondre(rappel, { ok: true, cf: { ...r, mise, debutant }, casino: vue(id.uid) });
+        repondre(rappel, { ok: true, cf: { ...r, mise }, casino: vue(id.uid) });
       } catch (e) {
         console.error('casino_cf', e);
         repondre(rappel, { ok: false, erreur: L('La machine a eu un hoquet, réessaie.', 'The machine hiccuped, try again.'), casino: vue(id.uid) });
