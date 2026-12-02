@@ -1,0 +1,212 @@
+/* The Golden Heist : la Chambre forte du Baron. La salle des coffres, la machine dorée au centre, les jackpots au-dessus. */
+.cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
+@media (min-width: 601px) { .cas-ecran.cf-ecran { min-height: calc(100dvh - 80px); } }
+.cf-ecran.en-bonus { grid-template-rows: auto auto minmax(0, 1fr); }
+/* La salle : en portrait, l'image entière ; en paysage, l'image au centre et ses bords floutés de chaque côté. */
+.cf-ecran::before { content: ''; position: fixed; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(8, 2, 3, 0.25), rgba(8, 2, 3, 0.7)), url('/cartes/cf-fond.webp') center / cover no-repeat, #0d0405; }
+@media (min-aspect-ratio: 3 / 4) {
+  .cf-ecran::before { background: url('/cartes/cf-fond.webp') center / cover no-repeat, #0d0405; filter: blur(18px) brightness(0.55) saturate(1.2); inset: -40px; }
+  .cf-ecran::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8, 2, 3, 0.15), rgba(8, 2, 3, 0.55)), url('/cartes/cf-fond.webp') center / contain no-repeat; -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+}
+.cf-ecran .cas-barre { width: min(100%, 1100px); }
+.cf-titre { height: clamp(36px, 6.5dvh, 64px); width: auto; max-width: 100%; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75)); }
+
+/* Les jackpots : le bandeau doré, les montants dans ses plaques. */
+.cf-jackpots { position: relative; width: min(100%, 640px, 17dvh * 3.07); container-type: inline-size; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)); }
+.cf-jackpots > img { display: block; width: 100%; height: auto; }
+.cf-plaque { position: absolute; display: grid; place-content: center; text-align: center; line-height: 1; border-radius: 8px; }
+.cf-plaque small { font-size: 2.2cqw; font-weight: 800; letter-spacing: 0.1em; color: #ffcf7a; }
+.cf-plaque b { margin-top: 0.4cqw; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 3cqw; color: #fff1c4; text-shadow: 0 0 6px rgba(255, 190, 80, 0.8), 0 1px 0 #3a1000; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cf-plaque.grand small { font-size: 2.8cqw; color: #ffe08a; }
+.cf-plaque.grand b { font-size: 4.6cqw; }
+.cf-plaque.vu { animation: cf-plaque 0.35s ease-in-out 6 alternate; }
+@keyframes cf-plaque { to { background: rgba(255, 210, 110, 0.55); box-shadow: 0 0 22px 6px rgba(255, 200, 90, 0.9); } }
+
+/* La scène : la machine au centre ; en paysage, le Baron à gauche et le panneau à droite. */
+.cf-scene { width: min(100%, 1400px); min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+.cf-cote.gauche { display: none; }
+.cf-cote.droite { display: none; }
+.cf-ecran.en-bonus .cf-cote.droite { display: block; }
+.cf-centre { position: relative; min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; }
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cf-scene { grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .cf-cote.gauche, .cf-cote.droite { display: grid; min-height: 0; align-items: center; }
+  .cf-cote.gauche { justify-items: end; }
+  .cf-baron-pose { height: min(100%, 62dvh); width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.8)); animation: cf-respire 4.5s ease-in-out infinite; transform-origin: 50% 100%; }
+  .cf-ecran.en-bonus .cf-baron-pose { opacity: 0.35; filter: grayscale(0.5) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.8)); }
+}
+@keyframes cf-respire { 50% { transform: scale(1.012) rotate(-0.4deg); } }
+
+/* La machine : un écrin d'or, des ampoules qui clignotent, le velours noir derrière les rouleaux. */
+.cf-machine { --bord: clamp(8px, 1.5vw, 14px); position: relative; width: min(100cqw - 10px, (100cqh - 2 * var(--bord) - 10px) * 5 / 3 + 2 * var(--bord), 900px); padding: var(--bord); border-radius: 20px; background: linear-gradient(135deg, #6b3a0c, #ffe39a 18%, #b7791f 36%, #fff1b8 52%, #9a5f17 70%, #ffd36e 88%, #7a4a12); box-shadow: 0 0 0 2px #2a0e04, 0 0 34px rgba(255, 190, 80, 0.35), 0 20px 44px rgba(0, 0, 0, 0.75); }
+.cf-machine::before { content: ''; position: absolute; inset: calc(var(--bord) * 0.32); border-radius: 15px; border: 3px dotted #fff3b8; filter: drop-shadow(0 0 3px #ffcf5a) drop-shadow(0 0 6px #ffaf2a); pointer-events: none; z-index: 3; animation: cf-ampoules 0.9s steps(2) infinite; }
+@keyframes cf-ampoules { 50% { border-color: #a8742a; filter: none; } }
+.cf-machine.bonus { width: min(100cqw - 10px, 100cqh - 10px, 760px); }
+.cf-machine.suspense { animation: cf-tremble 0.12s linear infinite; box-shadow: 0 0 0 2px #2a0e04, 0 0 60px 12px rgba(255, 200, 90, 0.75), 0 20px 44px rgba(0, 0, 0, 0.75); }
+.cf-machine.suspense::before { animation-duration: 0.25s; }
+@keyframes cf-tremble { 25% { transform: translate(1px, -1px); } 75% { transform: translate(-1px, 1px); } }
+.cf-fenetre { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); aspect-ratio: 5 / 3; border-radius: 12px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #2a0a10, #0b0204 75%); box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.95), inset 0 0 0 2px rgba(90, 40, 10, 0.9); }
+.cf-rouleau { position: relative; overflow: hidden; min-width: 0; }
+.cf-rouleau + .cf-rouleau { box-shadow: inset 1px 0 0 rgba(255, 210, 120, 0.22); }
+.cf-rouleau.attente { box-shadow: inset 0 0 0 3px #ffd36e, inset 0 0 26px rgba(255, 200, 90, 0.6); }
+.cf-rouleau::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 16%, transparent 84%, rgba(0, 0, 0, 0.55)); }
+.cf-bande { display: grid; grid-template-rows: repeat(var(--n), minmax(0, 1fr)); height: calc(var(--n) / 3 * 100%); will-change: transform; transition-property: transform; transition-timing-function: cubic-bezier(0.22, 0.65, 0.26, 1.02); }
+.cf-bande.tourne .cf-case > img { filter: blur(0.6px) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+
+/* Une case : un symbole, ou une pièce avec sa valeur gravée. */
+.cf-case { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; container-type: inline-size; }
+.cf-case > img { width: 84%; height: 84%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.65)); }
+.cf-case.piece > img { width: 96%; height: 96%; }
+.cf-case.baron > img { width: 94%; height: 94%; }
+.cf-case.piece > b { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 21cqw; line-height: 1; color: #fff6d6; letter-spacing: -0.02em; text-shadow: 0 0 2px #000, 0 2px 0 #3a0806, 0 0 9px rgba(0, 0, 0, 0.85); pointer-events: none; }
+.cf-case.piece > b.jackpot { font-family: var(--titre), serif; font-size: 13cqw; font-weight: 800; letter-spacing: 0.06em; color: #4a1a00; text-shadow: 0 1px 0 #fff3c0, 0 0 6px rgba(255, 255, 220, 0.9); }
+.cf-case.piece.or > b { color: #4a1a00; text-shadow: 0 1px 0 #fff3c0, 0 0 6px rgba(255, 255, 220, 0.9); }
+.cf-case.gagne > img { animation: cf-gagne 0.7s ease-in-out infinite alternate; }
+@keyframes cf-gagne { to { transform: scale(1.1); filter: brightness(1.35) drop-shadow(0 0 10px #ffd774); } }
+.cf-case.eteinte { opacity: 0.35; filter: grayscale(0.4); transition: opacity 0.3s; }
+.cf-case.declenche > img { animation: cf-declenche 0.45s ease-in-out infinite alternate; }
+@keyframes cf-declenche { to { transform: scale(1.14) rotate(-4deg); filter: brightness(1.5) drop-shadow(0 0 14px #ffe08a); } }
+/* Le Baron ramasse : les pièces s'envolent vers sa mallette. */
+.cf-case.vole { animation: cf-vole 1.1s cubic-bezier(0.5, 0, 0.75, 0.6) 0.5s forwards; z-index: 4; }
+.cf-fenetre:has(.cf-case.vole), .cf-fenetre:has(.cf-case.vole) .cf-rouleau { overflow: visible; }
+@keyframes cf-vole { 40% { transform: scale(1.15); } to { transform: translate(calc((4.6 - var(--k)) * 100%), 40%) scale(0.25); opacity: 0; } }
+.cf-collecteur { position: absolute; right: -6%; bottom: -10%; height: 150%; width: auto; z-index: 5; pointer-events: none; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.8)); animation: cf-collecteur 1.9s ease-out both; }
+@keyframes cf-collecteur { 0% { transform: translateX(60%); opacity: 0; } 22% { transform: translateX(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(8%); opacity: 0; } }
+
+/* La Chambre forte : la grille 5 × 5. */
+.cf-grille-bonus { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); aspect-ratio: 1; gap: 3px; padding: 3px; border-radius: 12px; background: #120306; box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.95); }
+.cf-grille-bonus .cf-case { border-radius: 8px; }
+.cf-grille-bonus .cf-case.vide { background: radial-gradient(circle at 50% 40%, #1c1430, #0b0814); box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.16), inset 0 0 14px rgba(0, 0, 0, 0.8); }
+.cf-grille-bonus.roule .cf-case.vide { animation: cf-roule 0.18s linear infinite alternate; }
+@keyframes cf-roule { to { background: radial-gradient(circle at 50% 40%, #3a2a10, #120b06); box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.5), inset 0 0 14px rgba(255, 190, 80, 0.25); } }
+.cf-grille-bonus .cf-case.zone { background-color: rgba(150, 10, 20, 0.55); box-shadow: inset 0 0 0 2px rgba(255, 80, 70, 0.75), inset 0 0 16px rgba(255, 40, 40, 0.6); }
+.cf-grille-bonus .cf-case.zone::before { content: '×2'; position: absolute; top: 3%; left: 6%; z-index: 2; font: 800 15cqw/1 var(--titre), serif; color: #ff9a8a; text-shadow: 0 0 6px #ff2020, 0 1px 0 #000; }
+.cf-grille-bonus .cf-case.nouvelle > img, .cf-grille-bonus .cf-case.nouvelle > b { animation: cf-tombe 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes cf-tombe { from { transform: translateY(-70%) scale(1.5); opacity: 0; } }
+.cf-grille-bonus.eclair .cf-case.piece:not(.or) > img { animation: cf-eclair 0.25s ease-in-out 4 alternate; }
+@keyframes cf-eclair { to { filter: brightness(1.8) drop-shadow(0 0 14px #5aa8ff); transform: scale(1.08); } }
+.cf-grille-bonus .cf-case.piece.saphir > img, .cf-grille-bonus .cf-case.piece.rubis > img, .cf-grille-bonus .cf-case.piece.emeraude > img, .cf-grille-bonus .cf-case.piece.or > img { animation: cf-speciale 1.6s ease-in-out infinite; }
+@keyframes cf-speciale { 50% { transform: scale(1.05); filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 230, 160, 0.8)); } }
+.cf-grille-bonus.fin .cf-case.piece { animation: cf-ramasse 1.2s ease-in calc(0.04s * (var(--r) * 5 + var(--c))) forwards; }
+@keyframes cf-ramasse { 30% { transform: scale(1.18); filter: brightness(1.6); } to { transform: translate(calc((4.5 - var(--c)) * 100%), calc((4 - var(--r)) * 60%)) scale(0.2); opacity: 0; } }
+
+/* Les annonces au-dessus de la grille. */
+.cf-annonce { position: absolute; left: 50%; top: 50%; z-index: 8; translate: -50% -50%; width: max-content; max-width: 94%; padding: 10px 22px 12px; border-radius: 14px; border: 2px solid #ffd36e; background: radial-gradient(130% 160% at 50% 0%, rgba(90, 16, 24, 0.96), rgba(16, 4, 6, 0.96)); box-shadow: 0 0 30px rgba(255, 200, 90, 0.5), 0 14px 28px rgba(0, 0, 0, 0.8); text-align: center; pointer-events: none; animation: cf-annonce 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.cf-annonce span { font-family: 'Limelight', var(--titre), serif; font-size: clamp(16px, 4.6cqw, 30px); color: #ffe7a8; text-shadow: 0 0 10px rgba(255, 190, 80, 0.8), 0 2px 0 #3a0806; }
+.cf-annonce.emeraude { border-color: #5fe08a; box-shadow: 0 0 30px rgba(60, 220, 120, 0.6); }
+.cf-annonce.rubis { border-color: #ff6a5a; box-shadow: 0 0 30px rgba(255, 60, 60, 0.6); }
+.cf-annonce.saphir { border-color: #6ab0ff; box-shadow: 0 0 30px rgba(80, 150, 255, 0.7); }
+.cf-annonce.jackpot, .cf-annonce.grand-casse, .cf-annonce.complices { border-width: 3px; box-shadow: 0 0 50px 10px rgba(255, 200, 90, 0.7); }
+.cf-annonce.jackpot.grand span { font-size: clamp(26px, 8cqw, 54px); }
+@keyframes cf-annonce { 0% { transform: scale(0.4); opacity: 0; } 18% { transform: scale(1.08); opacity: 1; } 30% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+/* L'encaissement : le Baron et le total. */
+.cf-encaisse { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; pointer-events: none; }
+.cf-encaisse-baron { position: absolute; right: -8%; bottom: -6%; height: 92%; width: auto; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.85)); animation: cf-collecteur-fin 3s ease-out both; }
+@keyframes cf-collecteur-fin { 0% { transform: translateX(70%); opacity: 0; } 18% { transform: none; opacity: 1; } }
+.cf-encaisse-total { position: relative; display: grid; justify-items: center; gap: 4px; padding: 14px 22px; border-radius: 16px; border: 2px solid #ffd36e; background: radial-gradient(130% 160% at 50% 0%, rgba(80, 14, 22, 0.95), rgba(12, 3, 5, 0.95)); box-shadow: 0 0 44px rgba(255, 200, 90, 0.55); animation: cf-annonce-fixe 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) 0.5s both; }
+@keyframes cf-annonce-fixe { from { transform: scale(0.4); opacity: 0; } }
+.cf-encaisse-total small { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #ffcf7a; }
+.cf-encaisse-total .roulette-xp-gagne { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(26px, 7cqw, 50px); color: #ffe7a8; text-shadow: 0 0 16px rgba(255, 200, 90, 0.9), 0 2px 0 #3a0806; }
+.cf-encaisse-total ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; color: #f3e2bd; text-align: center; }
+.cf-encaisse-total li b { color: #ffd774; }
+.cf-encaisse-total li.or { color: #ffd774; font-weight: 800; }
+
+/* Le panneau de la Chambre forte : relances, coffre du Baron, paliers, butin. */
+.cf-panneau { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: end; width: min(100%, 760px); margin: 0 auto; padding: 8px; border-radius: 14px; border: 1px solid rgba(255, 210, 120, 0.4); background: linear-gradient(180deg, rgba(40, 8, 12, 0.88), rgba(10, 3, 4, 0.92)); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6); }
+.cf-panneau > div { display: grid; justify-items: center; gap: 2px; text-align: center; line-height: 1.1; min-width: 0; }
+.cf-panneau small { font-size: clamp(7.5px, 2.1vw, 10px); letter-spacing: 0; text-transform: uppercase; color: #e8cf9a; }
+.cf-panneau b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(13px, 2.2vh, 20px); color: #ffe7a8; white-space: nowrap; }
+.cf-panneau img { width: min(100%, 64px); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); }
+.cf-relances { align-self: center; }
+.cf-relances span { display: flex; gap: 5px; margin-top: 4px; }
+.cf-relances i { width: 16px; height: 16px; border-radius: 50%; background: #2a1408; box-shadow: inset 0 0 0 2px #6a4418; transition: background 0.2s, box-shadow 0.2s; }
+.cf-relances i.allume { background: radial-gradient(circle at 40% 35%, #fff6c8, #ffc83a 55%, #b76a0e); box-shadow: 0 0 10px #ffc83a, inset 0 0 0 1px #fff0b0; }
+.cf-coffre.bat img { animation: cf-bat 0.6s ease-out; }
+@keyframes cf-bat { 30% { transform: scale(1.25); filter: brightness(1.5) drop-shadow(0 0 16px #5fe08a); } }
+.cf-palier img { filter: grayscale(0.6) brightness(0.75) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); }
+.cf-palier.ouvert img { filter: drop-shadow(0 0 12px rgba(255, 200, 90, 0.9)); animation: cf-ouvre 0.8s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes cf-ouvre { from { transform: scale(0.5) rotate(-20deg); } }
+.cf-butin b { font-size: clamp(15px, 2.6vh, 24px); color: #ffd774; }
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cf-panneau { grid-template-columns: 1fr; width: min(100%, 230px); margin: 0; gap: 10px; padding: 12px; }
+  .cf-panneau img { width: min(100%, 96px); }
+  .cf-panneau small { font-size: 11px; }
+}
+
+/* En paysage, sans bonus : le logo de la Chambre forte et deux règles. */
+.cf-info { display: grid; gap: 10px; justify-items: center; text-align: center; color: #f3e2bd; font-size: 13px; line-height: 1.35; }
+.cf-info > img { width: min(100%, 260px); height: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)); animation: cf-respire 3.5s ease-in-out infinite; }
+.cf-info p { margin: 0; max-width: 230px; padding: 6px 10px; border-radius: 10px; background: rgba(12, 3, 5, 0.72); border: 1px solid rgba(255, 210, 120, 0.3); }
+.cf-info p img { width: 26px; height: 26px; vertical-align: middle; object-fit: contain; }
+
+/* Le résultat et les commandes. */
+.cf-resultat { min-height: 46px; display: grid; justify-items: center; align-content: center; text-align: center; line-height: 1.15; }
+.cf-resultat span { font-size: 13px; color: #f3e2bd; opacity: 0.9; text-shadow: 0 1px 3px #000; }
+.cf-gain { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(22px, 4dvh, 34px); color: #ffd774; text-shadow: 0 0 14px rgba(255, 200, 90, 0.7), 0 2px 0 #4a0a06; animation: cf-gain-pop 0.4s ease-out; }
+@keyframes cf-gain-pop { from { transform: scale(1.3); } }
+.cf-commandes { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; border-radius: 18px; background: linear-gradient(180deg, rgba(50, 10, 14, 0.85), rgba(14, 3, 5, 0.92)); border: 1px solid rgba(255, 210, 120, 0.45); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6); }
+.cf-pas { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #d6a84b; background: radial-gradient(circle at 40% 30%, #6a1420, #2a060a); color: #ffe7a8; font-size: 24px; line-height: 1; cursor: pointer; }
+.cf-pas:disabled { opacity: 0.4; cursor: default; }
+.cf-mise { display: grid; justify-items: center; min-width: 86px; line-height: 1.1; }
+.cf-mise small { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.cf-mise b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 20px; color: #ffd774; white-space: nowrap; }
+.cf-tourner { width: clamp(68px, 10dvh, 92px); height: clamp(68px, 10dvh, 92px); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)); transition: transform 0.12s; }
+.cf-tourner img { width: 100%; height: 100%; object-fit: contain; }
+.cf-tourner:not(:disabled):hover { transform: scale(1.05); }
+.cf-tourner:active:not(:disabled) { transform: scale(0.94); }
+.cf-tourner.tourne img { animation: cf-bouton 0.8s linear infinite; }
+@keyframes cf-bouton { to { transform: rotate(360deg); } }
+.cf-tourner:disabled:not(.tourne) { filter: grayscale(0.5) brightness(0.7); }
+.cf-commandes .cas-options { margin: 0; }
+
+/* La porte du coffre : deux battants qui se referment, le logo, puis s'ouvrent. */
+.cf-porte { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+.cf-porte i { position: absolute; top: 0; bottom: 0; width: 50.5%; background-size: cover; background-repeat: no-repeat; transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1); box-shadow: 0 0 40px rgba(0, 0, 0, 0.9); }
+.cf-porte i.g { left: 0; background-image: url('/cartes/cf-porte-g.webp'); background-position: right center; transform: translateX(-102%); }
+.cf-porte i.d { right: 0; background-image: url('/cartes/cf-porte-d.webp'); background-position: left center; transform: translateX(102%); }
+.cf-porte.fermee i { transform: none; }
+.cf-porte.fermee { pointer-events: auto; }
+.cf-porte-logo { position: absolute; left: 50%; top: 50%; z-index: 2; width: min(86vw, 640px); height: auto; translate: -50% -50%; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 30px rgba(255, 190, 80, 0.6)); animation: cf-logo 1.7s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes cf-logo { 0% { transform: scale(0.3); opacity: 0; } 25% { transform: scale(1.06); opacity: 1; } 35% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+
+/* Les gros gains : l'emblème doré, le titre sur son ruban, le montant qui défile. */
+.cf-fete { position: fixed; inset: 0; z-index: 95; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 20px; background: radial-gradient(circle, rgba(70, 14, 4, 0.75), rgba(0, 0, 0, 0.88) 70%); cursor: pointer; animation: cf-fete 0.4s ease-out both; }
+@keyframes cf-fete { from { opacity: 0; } }
+.cf-fete-embleme { position: relative; width: min(88vw, 62dvh, 620px); container-type: inline-size; animation: cf-embleme 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.cf-fete-embleme img { display: block; width: 100%; height: auto; animation: cf-embleme-vit 2.4s ease-in-out 0.9s infinite; }
+@keyframes cf-embleme { from { transform: scale(0.2) rotate(-14deg); opacity: 0; } }
+@keyframes cf-embleme-vit { 50% { transform: scale(1.03); filter: brightness(1.15); } }
+.cf-fete-embleme strong { position: absolute; left: 14%; right: 14%; top: 37%; height: 14%; display: grid; place-items: center; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 7.4cqw; color: #ffeab0; text-transform: uppercase; letter-spacing: 0.04em; text-shadow: 0 0 12px rgba(255, 200, 90, 0.9), 0 3px 0 #3a0806; white-space: nowrap; }
+.cf-fete .roulette-xp-gagne { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(32px, 7vw, 70px); color: #ffe7a8; text-shadow: 0 0 22px rgba(255, 200, 90, 0.95), 0 3px 0 #3a0806; }
+.cf-fete > small { color: #f3e2bd; opacity: 0.85; font-size: 13px; }
+.cf-fete.n3 .cf-fete-embleme { width: min(94vw, 70dvh, 700px); }
+
+/* La table des gains. */
+.cf-table ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.cf-table li { display: grid; grid-template-columns: 44px repeat(3, 1fr); align-items: center; gap: 6px; text-align: center; font-size: 14px; }
+.cf-table li img { width: 40px; height: 40px; object-fit: contain; }
+.cf-table li small { opacity: 0.65; }
+.cf-mini { width: 26px; height: 26px; vertical-align: middle; object-fit: contain; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-machine::before, .cf-baron-pose, .cf-info > img, .cf-case > img, .cf-case, .cf-annonce, .cf-fete-embleme, .cf-fete-embleme img, .cf-porte-logo { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+}
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cf-jackpots { width: min(100%, 560px, 13dvh * 3.07); }
+  .cf-ecran { gap: 4px; }
+}
+#racine:has(.cf-ecran) { max-width: none; }
+/* En paysage, tout tient dans l'écran : la scène prend ce qui reste, les côtés se serrent. */
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cas-ecran.cf-ecran { height: calc(100dvh - 80px); min-height: 0; }
+  .cf-cote { min-height: 0; overflow: hidden; }
+  .cf-cote.gauche { height: 100%; }
+  .cf-baron-pose { height: 100%; max-height: 100%; }
+  .cf-panneau { max-height: 100%; overflow: hidden; gap: 6px; }
+  .cf-panneau img { width: min(100%, 13dvh, 96px); }
+  .cf-info > img { width: min(100%, 240px); }
+}
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cf-cote.gauche { position: relative; display: block; }
+  .cf-baron-pose { position: absolute; right: 4%; bottom: 0; height: 96%; width: auto; max-width: none; }
+}
