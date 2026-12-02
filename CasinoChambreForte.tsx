@@ -707,22 +707,27 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     </div>
   );
 
+  /** Le bandeau des jackpots : en haut de l'écran (téléphone), ou en haut de la colonne de droite (ordinateur). */
+  const bandeauJackpots = (place: 'haut' | 'cote') => (
+    <div className={`cf-jackpots ${place}`} aria-label={place === 'haut' ? tr('Les jackpots', 'The jackpots') : undefined} aria-hidden={place === 'cote' || undefined}>
+      <img src={IMG('cf-jackpots')} alt="" draggable={false} />
+      {ORDRE_JACKPOTS.map((j) => {
+        const [x, y, w, h] = PLAQUES[j];
+        return (
+          <span key={j} className={`cf-plaque ${j} ${jackpotVu === j ? 'vu' : ''}`} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}>
+            <small>{tr(...NOMS_JACKPOT[j])}</small>
+            <b>{court(JACKPOTS_CF[j] * mise)}</b>
+          </span>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className={`cas-ecran cf-ecran ${enBonus ? 'en-bonus' : ''}`}>
       <SoldeJeu solde={solde} />
 
-      <div className="cf-jackpots" aria-label={tr('Les jackpots', 'The jackpots')}>
-        <img src={IMG('cf-jackpots')} alt="" draggable={false} />
-        {ORDRE_JACKPOTS.map((j) => {
-          const [x, y, w, h] = PLAQUES[j];
-          return (
-            <span key={j} className={`cf-plaque ${j} ${jackpotVu === j ? 'vu' : ''}`} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}>
-              <small>{tr(...NOMS_JACKPOT[j])}</small>
-              <b>{court(JACKPOTS_CF[j] * mise)}</b>
-            </span>
-          );
-        })}
-      </div>
+      {bandeauJackpots('haut')}
 
       {!enBonus && (
         <div className={`cf-jauge ${jaugePleine ? 'pleine' : ''}`} aria-label={tr('La jauge du coffre : pleine, elle ouvre la Chambre forte', 'The vault gauge: when full, it opens the Vault')}>
@@ -783,6 +788,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
           </div>
         </div>
         <aside className="cf-cote droite">
+          {bandeauJackpots('cote')}
           {enBonus && bonus ? (
             <div className="cf-panneau">
               <div className="cf-relances" aria-label={tr(`${bonus.etat.relances} relances`, `${bonus.etat.relances} respins`)}>

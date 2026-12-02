@@ -728,3 +728,23 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
 .ac-carte.carre .ac-cadenas img { width: 34%; }
 /* Les affiches portent leur titre peint : le nom écrit reste seulement pour les lecteurs d'écran. */
 .ac-carte .cas-vignette .cas-vignette-nom { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Ordinateur : la barre du haut des jeux sur presque toute la largeur, plus haute, ses éléments plus grands. Les jeux
+   retirent ce surplus de hauteur (--barre-sup) de la place qu'ils prennent. */
+@media (min-width: 1200px) {
+  :root { --barre-sup: 16px; }
+  .ac.ac-barre-jeu { width: min(100vw, 1880px); margin-left: calc(50% - min(50vw, 940px)); }
+  .ac-barre.en-jeu { min-height: 100px; padding-inline: clamp(96px, 7vw, 140px); border-image-width: 0 74px; }
+  .ac-barre.en-jeu .ac-salon { height: 58px; padding: 0 26px; font-size: 21px; }
+  .ac-barre.en-jeu .ac-moi .cs-avatar { --taille: 70px !important; width: 70px !important; height: 70px !important; }
+  .ac-barre.en-jeu .ac-niveau { width: 84px; }
+  .ac-barre.en-jeu .ac-niveau b { font-size: 21px; }
+  .ac-barre.en-jeu .ac-compteur { height: 64px !important; padding-right: 40px; }
+  .ac-barre.en-jeu .ac-compteur b { font-size: 31px !important; }
+  .ac-barre.en-jeu .ac-compteur > img:first-child { width: 60px !important; height: 60px !important; }
+  .ac-barre.en-jeu .ac-compteur.ac-rubis { width: clamp(180px, 13vw, 240px); }
+  .ac-barre.en-jeu .ac-compteur.ac-dollars { width: clamp(280px, 23vw, 420px); }
+  .ac-barre.en-jeu .ac-plus { width: 40px; height: 40px; }
+  .ac-barre.en-jeu .ac-boutique, .ac-barre.en-jeu .ac-boutique > img { width: 76px !important; height: 76px !important; }
+  .ac-barre.en-jeu .ac-menu, .ac-barre.en-jeu .ac-menu img { width: 68px !important; height: 68px !important; }
+}
