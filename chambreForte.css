@@ -178,23 +178,57 @@
 .cf-tourner:disabled:not(.tourne) { filter: grayscale(0.5) brightness(0.7); }
 .cf-commandes .cas-options { margin: 0; }
 
-/* La porte du coffre : deux battants qui se referment, le logo, puis s'ouvrent. */
-.cf-porte { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
-/* Les deux battants sont le même dessin en miroir ; ils se rejoignent pile au milieu (1 px de recouvrement), sans
-   ombre de l'un sur l'autre une fois fermés : la porte est parfaitement symétrique. */
-.cf-porte i { position: absolute; top: 0; bottom: 0; width: calc(50% + 1px); background-size: cover; background-repeat: no-repeat; transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1); box-shadow: 0 0 40px rgba(0, 0, 0, 0.9); }
-.cf-porte.fermee i { box-shadow: none; }
-.cf-porte i.g { left: 0; background-image: url('/cartes/cf-porte-g.webp'); background-position: right center; transform: translateX(-102%); }
-.cf-porte i.d { right: 0; background-image: url('/cartes/cf-porte-d.webp'); background-position: left center; transform: translateX(102%); }
-.cf-porte.fermee i { transform: none; }
-.cf-porte.fermee { pointer-events: auto; }
-/* En paysage, la porte (dessinée en portrait) garde toute sa hauteur au lieu d'être zoomée ; le reste est du métal sombre. */
-@media (min-aspect-ratio: 3 / 4) {
-  .cf-porte i { background-size: auto 100%; background-color: #140608; }
-  .cf-porte i.g { background-image: url('/cartes/cf-porte-g.webp'), linear-gradient(90deg, #0b0304, #2a0c10 60%, #3a1612); }
-  .cf-porte i.d { background-image: url('/cartes/cf-porte-d.webp'), linear-gradient(270deg, #0b0304, #2a0c10 60%, #3a1612); }
-}
-.cf-porte-logo { position: absolute; left: 50%; top: 50%; z-index: 2; width: min(86vw, 640px); height: auto; translate: -50% -50%; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 30px rgba(255, 190, 80, 0.6)); animation: cf-logo 1.7s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+/* La porte du coffre : deux battants (le même dessin, coupé au milieu) qui glissent ; le volant, coupé avec eux, tourne
+   au centre. À l'entrée de la Chambre forte, la salle du trésor et la lumière attendent derrière. */
+.cf-porte { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; }
+.cf-porte:not(.e-arrive, .e-repart) { pointer-events: auto; }
+.cf-porte.entree { cursor: pointer; }
+.cf-porte-battant { position: absolute; z-index: 2; top: 0; bottom: 0; overflow: hidden; transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1); }
+.cf-porte-battant.g { left: 0; width: calc(50% + 1px); transform: translateX(-101%); box-shadow: 14px 0 34px rgba(0, 0, 0, 0.85); }
+.cf-porte-battant.d { left: 50%; width: 50%; transform: translateX(101%); box-shadow: -14px 0 34px rgba(0, 0, 0, 0.85); }
+.cf-porte:is(.e-ferme, .e-pieces, .e-volant) .cf-porte-battant { transform: none; box-shadow: none; }
+.cf-porte.e-fente .cf-porte-battant { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.cf-porte.e-fente .cf-porte-battant.g { transform: translateX(-12%); box-shadow: 12px 0 40px 6px rgba(255, 222, 140, 0.85); }
+.cf-porte.e-fente .cf-porte-battant.d { transform: translateX(12%); box-shadow: -12px 0 40px 6px rgba(255, 222, 140, 0.85); }
+.cf-porte:is(.e-ouvre, .e-entre, .e-fin) .cf-porte-battant { transition: transform 1.05s cubic-bezier(0.55, 0, 0.25, 1); }
+.cf-porte:is(.e-ouvre, .e-entre, .e-fin) .cf-porte-battant.g { transform: translateX(-102%); box-shadow: 12px 0 50px 8px rgba(255, 222, 140, 0.6); }
+.cf-porte:is(.e-ouvre, .e-entre, .e-fin) .cf-porte-battant.d { transform: translateX(102%); box-shadow: -12px 0 50px 8px rgba(255, 222, 140, 0.6); }
+.cf-porte-plan { position: absolute; }
+.cf-porte.e-fente .cf-porte-plan { animation: cf-porte-secousse 0.42s ease-out; }
+@keyframes cf-porte-secousse { 20% { translate: 0 -4px; } 40% { translate: 0 3px; } 60% { translate: 0 -2px; } 80% { translate: 0 1px; } }
+.cf-porte-image { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Le volant : un tour et demi (il retombe sur ses rayons), puis le rubis s'allume. */
+.cf-porte-volant { position: absolute; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)); transition: rotate 1.45s cubic-bezier(0.5, 0, 0.2, 1.06), filter 0.4s; }
+.cf-porte:is(.e-volant, .e-fente, .e-ouvre, .e-entre, .e-fin) .cf-porte-volant { rotate: 540deg; }
+.cf-porte:is(.e-fente, .e-ouvre) .cf-porte-volant { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 18px rgba(255, 215, 120, 0.9)) brightness(1.2); }
+/* Une serrure s'illumine quand sa pièce s'y loge. */
+.cf-porte-serrure { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle, rgba(255, 220, 130, 0) 50%, rgba(255, 226, 140, 0.95) 58%, rgba(255, 190, 70, 0.5) 66%, rgba(255, 170, 40, 0) 76%); mix-blend-mode: screen; }
+.cf-porte:not(.e-arrive, .e-ferme, .e-repart) .cf-porte-serrure { animation: cf-serrure 0.5s ease-out var(--d) both; }
+@keyframes cf-serrure { 0% { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: none; } }
+/* Les pièces décollent de la grille, puis volent jusqu'à leur serrure (et partent ensuite avec leur battant). */
+.cf-porte-piece { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 0 10px rgba(255, 205, 100, 0.9)); animation: cf-porte-decolle 0.5s ease-out both; transition: transform 0.6s cubic-bezier(0.5, -0.12, 0.3, 1) var(--d), translate 0.6s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes cf-porte-decolle { 50% { scale: 1.22; filter: drop-shadow(0 0 18px rgba(255, 225, 140, 1)) brightness(1.3); } }
+.cf-porte:not(.e-arrive, .e-ferme) .cf-porte-piece { transform: translate(var(--tx), var(--ty)) scale(var(--k)); }
+.cf-porte.e-fente .cf-porte-piece { translate: calc(var(--sens) * 6vw) 0; }
+.cf-porte:is(.e-ouvre, .e-entre) .cf-porte-piece { translate: calc(var(--sens) * 51vw) 0; transition: transform 0.6s, translate 1.05s cubic-bezier(0.55, 0, 0.25, 1); }
+/* Derrière : la salle du trésor, d'abord aveuglante dans la fente, puis où l'on entre. */
+.cf-porte-salle { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: brightness(1.5) saturate(1.25); transform-origin: 50% 52%; transition: filter 1.1s ease-out, transform 0.9s cubic-bezier(0.6, 0, 0.9, 0.6); }
+.cf-porte:not(.e-arrive, .e-ferme, .e-repart) .cf-porte-salle { opacity: 1; }
+.cf-porte:is(.e-ouvre, .e-entre) .cf-porte-salle { filter: none; }
+.cf-porte.e-entre .cf-porte-salle { transform: scale(1.5); }
+/* Dans la fente : une lumière d'or blanc, qui se dissipe quand les battants s'ouvrent. */
+.cf-porte-lueur { position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 60% 75% at var(--cx) var(--cy), #fffdf2 0, #fff0b8 22%, #ffd060 48%, rgba(230, 140, 30, 0.75) 72%, rgba(120, 50, 10, 0.4)); transition: opacity 1.1s ease-out; }
+.cf-porte.e-fente .cf-porte-lueur { opacity: 1; transition-duration: 0.3s; }
+.cf-porte-eclat { position: absolute; z-index: 1; left: var(--cx); top: var(--cy); width: min(130vw, 130vh); height: auto; translate: -50% -50%; mix-blend-mode: screen; opacity: 0; scale: 0.3; pointer-events: none; transition: opacity 0.5s, scale 0.6s cubic-bezier(0.2, 0.8, 0.3, 1); animation: cf-eclat-tourne 9s linear infinite; }
+@keyframes cf-eclat-tourne { to { rotate: 360deg; } }
+.cf-porte.e-fente .cf-porte-eclat { opacity: 1; scale: 0.75; }
+.cf-porte.e-ouvre .cf-porte-eclat { opacity: 0.6; scale: 2; transition-duration: 1.1s; }
+.cf-porte.e-entre .cf-porte-eclat { opacity: 1; scale: 3.4; transition-duration: 0.8s; }
+.cf-porte-flash { position: absolute; z-index: 5; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--cx) var(--cy), #fff 0, #fff3c4 30%, #ffcf6a 65%, #c27a1c); transition: opacity 0.75s ease-in; }
+.cf-porte.e-entre .cf-porte-flash { opacity: 1; }
+.cf-porte.e-fin .cf-porte-flash { opacity: 0; transition: opacity 0.6s ease-out; }
+.cf-porte.e-fin :is(.cf-porte-salle, .cf-porte-eclat, .cf-porte-battant, .cf-porte-piece) { visibility: hidden; }
+.cf-porte-logo { position: absolute; left: 50%; top: 50%; z-index: 4; width: min(86vw, 640px); height: auto; translate: -50% -50%; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 30px rgba(255, 190, 80, 0.6)); animation: cf-logo 1.7s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 @keyframes cf-logo { 0% { transform: scale(0.3); opacity: 0; } 25% { transform: scale(1.06); opacity: 1; } 35% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
 
 /* Les gros gains : l'emblème doré, le titre sur son ruban, le montant qui défile. */

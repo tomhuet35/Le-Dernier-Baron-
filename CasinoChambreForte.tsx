@@ -85,10 +85,76 @@ const TOUTES_IMAGES = [
   'cf-gros-gain',
   'cf-bouton',
   'cf-logo',
-  'cf-porte-g',
-  'cf-porte-d',
+  'cf-volant',
+  'cf-eclat',
   'cf-fond',
 ];
+
+/**
+ * La porte du coffre (cf-porte-tel en portrait, cf-porte-pc en paysage, avec la salle du trésor derrière), en px de son
+ * image : sa taille, le centre et la taille du volant (cf-volant), la taille d'une pièce dans sa serrure, et les 6
+ * serrures (les 3 du battant gauche, puis les 3 du droit).
+ */
+interface GeoPorte {
+  img: string;
+  salle: string;
+  l: number;
+  h: number;
+  cx: number;
+  cy: number;
+  volant: number;
+  serrure: number;
+  serrures: [number, number][];
+}
+const PORTES: Record<'tel' | 'pc', GeoPorte> = {
+  tel: { img: 'cf-porte-tel', salle: 'cf-salle-tel', l: 940, h: 1672, cx: 470, cy: 771, volant: 405, serrure: 148, serrures: [[298.5, 499], [171.5, 770.5], [301.5, 1044], [641.5, 499], [768.5, 770.5], [638.5, 1044]] },
+  pc: { img: 'cf-porte-pc', salle: 'cf-salle-pc', l: 1672, h: 941, cx: 836, cy: 467, volant: 313, serrure: 114, serrures: [[706.5, 280.5], [597.5, 466.5], [707.5, 668.5], [965.5, 280.5], [1074.5, 466.5], [964.5, 668.5]] },
+};
+const geoPorte = () => PORTES[document.documentElement.clientWidth / document.documentElement.clientHeight < 1 ? 'tel' : 'pc'];
+/** La porte posée sur l'écran (elle le couvre) : l'échelle et le décalage de son image. */
+interface PlanPorte {
+  geo: GeoPorte;
+  s: number;
+  ox: number;
+  oy: number;
+  w: number;
+}
+function planPorte(): PlanPorte {
+  const w = document.documentElement.clientWidth;
+  const h = document.documentElement.clientHeight;
+  const geo = geoPorte();
+  const s = Math.max(w / geo.l, h / geo.h);
+  return { geo, s, ox: (w - geo.l * s) / 2, oy: (h - geo.h * s) / 2, w };
+}
+/**
+ * Les étapes de la porte. À l'entrée de la Chambre forte : elle se ferme, les pièces se logent dans les serrures, le
+ * volant tourne, la lumière passe par la fente, les battants s'ouvrent sur la salle du trésor, on y entre (flash), et
+ * la grille apparaît. À la sortie : elle se ferme et se rouvre sur la machine.
+ */
+type EtapePorte = 'arrive' | 'ferme' | 'pieces' | 'volant' | 'fente' | 'ouvre' | 'entre' | 'fin' | 'repart';
+/** Une pièce qui vole de la grille (ou de la jauge) jusqu'à sa serrure, en px de l'écran. */
+interface PieceVol {
+  id: number;
+  src: string;
+  x: number;
+  y: number;
+  taille: number;
+  tx: number;
+  ty: number;
+  k: number;
+  sens: -1 | 1;
+  d: number;
+  serrure: number;
+}
+interface VuePorte {
+  etape: EtapePorte;
+  plan: PlanPorte;
+  pieces: PieceVol[];
+  entree: boolean;
+}
+/** Le vol d'une pièce jusqu'à sa serrure, et l'écart entre deux pièces. */
+const VOL_PIECE = 600;
+const ECART_PIECES = 110;
 
 /** Un montant court sur une pièce : 500K, 1,5M, 2Md. */
 function court(n: number): string {
@@ -158,6 +224,48 @@ interface VueBonus {
 }
 type Fete = { gain: number; x: number; titre: string; niveau: 1 | 2 | 3; id: number };
 
+/** La porte du coffre (deux battants, le volant, les serrures), et à l'entrée les pièces, la salle et la lumière. */
+function Porte({ porte, onPasser }: { porte: VuePorte; onPasser: () => void }) {
+  const { etape, plan, pieces, entree } = porte;
+  const { geo, s, ox, oy, w } = plan;
+  const V = geo.volant * s;
+  const T = geo.serrure * s * 1.3;
+  const allumage = Object.fromEntries(pieces.map((p) => [p.serrure, p.d + VOL_PIECE]));
+  const style = { '--cx': `${ox + geo.cx * s}px`, '--cy': `${oy + geo.cy * s}px` } as CSSProperties;
+  return (
+    <div className={`cf-porte e-${etape} ${entree ? 'entree' : ''}`} style={style} onClick={entree ? onPasser : undefined} aria-hidden="true">
+      {entree && <img className="cf-porte-salle" src={IMG(geo.salle)} alt="" draggable={false} />}
+      {entree && <i className="cf-porte-lueur" />}
+      {entree && <img className="cf-porte-eclat" src={IMG('cf-eclat')} alt="" draggable={false} />}
+      {(['g', 'd'] as const).map((c) => (
+        <div key={c} className={`cf-porte-battant ${c}`}>
+          <div className="cf-porte-plan" style={{ left: ox - (c === 'd' ? w / 2 : 0), top: oy, width: geo.l * s, height: geo.h * s }}>
+            <img className="cf-porte-image" src={IMG(geo.img)} alt="" draggable={false} />
+            {geo.serrures.map(([x, y], i) =>
+              (c === 'g') === i < 3 && allumage[i] !== undefined ? (
+                <i key={i} className="cf-porte-serrure" style={{ left: x * s - T / 2, top: y * s - T / 2, width: T, height: T, '--d': `${allumage[i]}ms` } as CSSProperties} />
+              ) : null,
+            )}
+            <img className="cf-porte-volant" src={IMG('cf-volant')} alt="" draggable={false} style={{ left: geo.cx * s - V / 2, top: geo.cy * s - V / 2, width: V, height: V }} />
+          </div>
+        </div>
+      ))}
+      {pieces.map((p) => (
+        <img
+          key={p.id}
+          className="cf-porte-piece"
+          src={p.src}
+          alt=""
+          draggable={false}
+          style={{ left: p.x - p.taille / 2, top: p.y - p.taille / 2, width: p.taille, height: p.taille, '--tx': `${p.tx}px`, '--ty': `${p.ty}px`, '--k': p.k, '--sens': p.sens, '--d': `${p.d}ms` } as CSSProperties}
+        />
+      ))}
+      {(etape === 'ouvre' || etape === 'entre') && <img className="cf-porte-logo" src={IMG('cf-logo')} alt="" draggable={false} />}
+      {entree && <i className="cf-porte-flash" />}
+    </div>
+  );
+}
+
 export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel: Appel; onVue: (v: VueCasino) => void; onRetour: () => void }) {
   const [mise, setMise] = useState(() => {
     const m = Number(localStorage.getItem(CLE_MISE));
@@ -189,8 +297,10 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const refTube = useRef<HTMLDivElement>(null);
   const [resultat, setResultat] = useState<{ gain: number; texte: string } | null>(null);
   const [bonus, setBonus] = useState<VueBonus | null>(null);
-  const [porte, setPorte] = useState<'cachee' | 'ouverte' | 'fermee'>('cachee');
-  const [logoPorte, setLogoPorte] = useState(false);
+  const [porte, setPorte] = useState<VuePorte | null>(null);
+  /** Toucher l'écran pendant l'ouverture la fait passer : `reveil` interrompt l'attente en cours. */
+  const passer = useRef(false);
+  const reveil = useRef<(() => void) | null>(null);
   const [fete, setFete] = useState<Fete | null>(null);
   const [pluie, setPluie] = useState<{ n: number; id: number } | null>(null);
   const [jackpotVu, setJackpotVu] = useState<JackpotCF | null>(null);
@@ -201,7 +311,8 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const cle = useRef(1);
   useEffect(() => {
     vivant.current = true;
-    for (const n of TOUTES_IMAGES) new Image().src = IMG(n);
+    const g = geoPorte();
+    for (const n of [...TOUTES_IMAGES, g.img, g.salle]) new Image().src = IMG(n);
     return () => void (vivant.current = false);
   }, []);
   useEffect(() => {
@@ -246,27 +357,97 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       window.setTimeout(fermer, 3600 + niveau * 900);
     });
 
-  /** La porte du coffre se ferme, montre le logo, et s'ouvre sur ce que `pendant` a mis en place. */
-  const passerLaPorte = async (pendant: () => void, logo: boolean) => {
+  const etapePorte = (etape: EtapePorte) => setPorte((p) => p && { ...p, etape });
+  /** Une attente que le toucher (passer l'ouverture) écourte. */
+  const attendre = (ms: number) =>
+    passer.current
+      ? Promise.resolve()
+      : new Promise<void>((ok) => {
+          const fin = () => {
+            window.clearTimeout(t);
+            reveil.current = null;
+            ok();
+          };
+          const t = window.setTimeout(fin, ms);
+          reveil.current = fin;
+        });
+  const passerPorte = () => {
+    passer.current = true;
+    reveil.current?.();
+  };
+
+  /** La porte du coffre se ferme et se rouvre sur ce que `pendant` a mis en place (la sortie de la Chambre forte). */
+  const passerLaPorte = async (pendant: () => void) => {
     if (reduit) return pendant();
-    setPorte('ouverte');
+    setPorte({ etape: 'arrive', plan: planPorte(), pieces: [], entree: false });
     await pause(40);
-    setPorte('fermee');
+    etapePorte('ferme');
     jouerEffet('entree_portes');
     await pause(720);
     jouerEffet('wri_clang');
-    if (logo) {
-      setLogoPorte(true);
-      jouerEffet('casino_annonce');
-      await pause(1700);
-      setLogoPorte(false);
-    } else await pause(350);
+    await pause(350);
     pendant();
     await pause(120);
-    setPorte('ouverte');
+    etapePorte('repart');
     jouerEffet('coffre_ouvre');
     await pause(780);
-    setPorte('cachee');
+    if (vivant.current) setPorte(null);
+  };
+
+  /** Les pièces qui ouvrent la Chambre forte : celles de la grille (6 au plus), complétées par la jauge. */
+  const piecesVersSerrures = (plan: PlanPorte): PieceVol[] => {
+    const { geo, s, ox, oy } = plan;
+    const cases = refFenetre.current ? [...refFenetre.current.querySelectorAll<HTMLElement>('.cf-bande.fixe .cf-case.piece')] : [];
+    const sources = cases.slice(0, 6).map((c) => {
+      const r = c.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, taille: r.width * 0.92, src: c.querySelector('img')?.getAttribute('src') ?? IMG(PIECES.bordeaux) };
+    });
+    const tube = refTube.current?.getBoundingClientRect();
+    while (sources.length < 6) sources.push({ x: tube ? tube.right - 12 : plan.w / 2, y: tube ? tube.top + tube.height / 2 : 80, taille: 44, src: IMG(PIECES.bordeaux) });
+    const ordre = (a: { x: number; y: number }, b: { x: number; y: number }) => a.x - b.x || a.y - b.y;
+    sources.sort(ordre);
+    const serrures = geo.serrures.map(([x, y], i) => ({ i, x: ox + x * s, y: oy + y * s })).sort(ordre);
+    return sources.map((p, n) => {
+      const c = serrures[n];
+      return { id: cle.current++, src: p.src, x: p.x, y: p.y, taille: p.taille, tx: c.x - p.x, ty: c.y - p.y, k: (geo.serrure * s) / p.taille, sens: c.i < 3 ? -1 : 1, d: n * ECART_PIECES, serrure: c.i };
+    });
+  };
+
+  /**
+   * L'entrée dans la Chambre forte : la porte se ferme, les pièces se logent dans les serrures, le volant tourne, les
+   * battants s'entrouvrent sur une lumière aveuglante puis s'ouvrent sur la salle du trésor, on y entre et la grille
+   * apparaît dans un flash. Un toucher passe directement à la grille.
+   */
+  const ouvrirLaChambre = async (pendant: () => void) => {
+    if (reduit) return pendant();
+    const plan = planPorte();
+    const pieces = piecesVersSerrures(plan);
+    passer.current = false;
+    setPorte({ etape: 'arrive', plan, pieces, entree: true });
+    const aller = async (etape: EtapePorte, ms: number, son?: Parameters<typeof jouerEffet>[0]) => {
+      if (passer.current || !vivant.current) return;
+      etapePorte(etape);
+      if (son) jouerEffet(son);
+      await attendre(ms);
+    };
+    await pause(40);
+    await aller('ferme', 720, 'entree_portes');
+    if (!passer.current) jouerEffet('wri_clang');
+    await attendre(260);
+    if (!passer.current)
+      for (const p of pieces) window.setTimeout(() => vivant.current && !passer.current && jouerEffet('jeton'), p.d + VOL_PIECE);
+    await aller('pieces', pieces[pieces.length - 1].d + VOL_PIECE + 380);
+    if (!passer.current) for (const [k, t] of [0, 140, 270, 390, 500, 600, 690, 770, 840, 900, 960].entries()) window.setTimeout(() => vivant.current && !passer.current && jouerEffet(k === 10 ? 'wri_clang' : 'roulette_tic'), 120 + t * 1.35);
+    await aller('volant', 1550);
+    await aller('fente', 760, 'cf_ouvre');
+    await aller('ouvre', 1150, 'casino_annonce');
+    await aller('entre', 820, 'lingots_pluie');
+    pendant();
+    if (!vivant.current) return;
+    etapePorte('fin');
+    await pause(passer.current ? 300 : 650);
+    passer.current = false;
+    if (vivant.current) setPorte(null);
   };
 
   const annoncer = (texte: string, classe?: string) => setBonus((b) => b && { ...b, annonce: { texte, cle: cle.current++, classe } });
@@ -315,11 +496,11 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
 
   /** La Chambre forte, relance par relance. */
   const jouerBonus = async (b: BonusCF) => {
-    await passerLaPorte(() => {
+    await ouvrirLaChambre(() => {
       setGagnantes(new Set());
       setDeclencheurs(new Set());
       setBonus({ etat: b.depart, nouvelles: Object.keys(b.depart.pieces), roule: false, eclair: false, coffreBat: 0, annonce: null, fin: null });
-    }, true);
+    });
     await pause(900);
     annoncer(tr('3 relances : chaque pièce les remet à 3 !', '3 respins: every coin resets them!'));
     await pause(1300);
@@ -492,7 +673,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
         setBonus(null);
         setJaugePleine(false);
         setJauge(0);
-      }, false);
+      });
     if (!vivant.current) return;
     delaiAuto.current = t.gain > 0 ? 900 : 350;
     setOccupe(false);
@@ -706,13 +887,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
         </span>
       ))}
 
-      {porte !== 'cachee' && (
-        <div className={`cf-porte ${porte}`} aria-hidden="true">
-          <i className="g" />
-          <i className="d" />
-          {logoPorte && <img className="cf-porte-logo" src={IMG('cf-logo')} alt="" />}
-        </div>
-      )}
+      {porte && <Porte porte={porte} onPasser={passerPorte} />}
 
       {fete && (
         <div key={fete.id} className={`cf-fete n${fete.niveau}`} onClick={() => finFete.current?.()} aria-live="assertive">
