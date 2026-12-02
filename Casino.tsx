@@ -2534,6 +2534,10 @@ export default function Casino({
   onInvitation?: () => void;
 }) {
   const [vue, setVue] = useState<VueCasino | null>(null);
+  /** Mon pseudo, pour ne pas m'annoncer mes propres gros gains : mon jeu me les montre déjà, et l'annonce du salon
+   * (qui part après un délai fixe) arrivait parfois avant la fin de mon animation. */
+  const monNom = useRef<string | null>(null);
+  monNom.current = vue?.nom ?? null;
   const contexteSalon = useMemo(() => ({ compte, appel }), [compte, appel]);
   const [ecran, setEcran] = useState<'salon' | 'machines' | 'machine' | 'nuits' | 'bulles' | 'table' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'profil' | 'amis' | 'defis' | 'contrats' | 'album' | 'ventes' | 'bureau' | 'cercles' | 'bourse' | 'marche' | 'tailleur'>('salon');
   /** Grand Hôtel : l'étage ouvert, l'étage fermé montré par le Groom, la Semaine du Baron. */
@@ -2611,6 +2615,7 @@ export default function Casino({
   useEffect(() => {
     void entrer();
     const surAnnonce = (a: AnnonceCasino) => {
+      if (a.nom && a.nom === monNom.current && a.jeu !== 'defi') return;
       setAnnonce(a);
       jouerEffet('casino_annonce');
       window.clearTimeout(minuterieAnnonce.current);

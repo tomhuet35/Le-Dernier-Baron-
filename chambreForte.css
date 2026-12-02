@@ -377,3 +377,32 @@
    1,15 fois la grille de large, haut du bandeau à 0,365 grille au-dessus d'elle ; cadre du coffre : 1,2 et 0,398. */
 .cf-machine > .cf-jackpots { position: absolute; z-index: 5; left: 50%; top: calc(var(--s) * -0.365); width: calc(var(--s) * 1.15); max-width: none; margin: 0; translate: -50% 0; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
 .cf-machine.bonus > .cf-jackpots { top: calc(var(--s) * -0.398); width: calc(var(--s) * 1.2); }
+
+/* Les sirènes : les deux lampes rouges du décor deviennent des gyrophares (un faisceau qui tourne, un cœur qui clignote)
+   et le bord de l'écran pulse en rouge. Elles suivent le décor posé en « cover » (cf-fond 941 × 1672 en portrait, lampes
+   à 11 % et 89 % × 25 % ; cf-fond-paysage 1672 × 941 en paysage, lampes à 26,5 % × 21,3 % et 75,8 % × 20,5 %). */
+.cf-sirenes { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0s 0.5s; --hf: max(100vh, 100vw * 1672 / 941); --lf: max(100vw, 100vh * 941 / 1672); --tour: 1.1s; }
+.cf-sirenes.fort, .cf-sirenes.calme { opacity: 1; visibility: visible; transition: opacity 0.3s; }
+.cf-sirenes.calme { opacity: 0.6; --tour: 2.2s; }
+.cf-sirene { position: absolute; width: 0; height: 0; left: calc(50vw + (var(--fx) - 0.5) * var(--lf)); top: calc(50vh + (var(--fy) - 0.5) * var(--hf)); }
+.cf-sirene.g { --fx: 0.11; --fy: 0.25; }
+.cf-sirene.d { --fx: 0.89; --fy: 0.25; }
+@media (min-aspect-ratio: 3 / 4) and (max-aspect-ratio: 1 / 1) { .cf-sirenes { --hf: min(100vh, 100vw * 1672 / 941); --lf: min(100vw, 100vh * 941 / 1672); } }
+@media (min-aspect-ratio: 1 / 1) {
+  .cf-sirenes { --hf: max(100vh, 100vw * 941 / 1672); --lf: max(100vw, 100vh * 1672 / 941); }
+  .cf-sirene.g { --fx: 0.265; --fy: 0.213; }
+  .cf-sirene.d { --fx: 0.758; --fy: 0.205; }
+}
+/* Le faisceau : deux cônes de lumière rouge opposés, qui tournent (en sens contraire d'une lampe à l'autre). */
+.cf-sirene > i { position: absolute; left: 0; top: 0; width: calc(var(--hf) * 1.1); height: calc(var(--hf) * 1.1); translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; background: conic-gradient(from 0deg, rgba(255, 60, 40, 0.75) 0deg, rgba(255, 40, 30, 0.35) 14deg, transparent 34deg 180deg, rgba(255, 60, 40, 0.75) 180deg, rgba(255, 40, 30, 0.35) 194deg, transparent 214deg 360deg); -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 3%, #000 6%, rgba(0, 0, 0, 0.55) 40%, transparent 100%); mask-image: radial-gradient(circle closest-side, transparent 0 3%, #000 6%, rgba(0, 0, 0, 0.55) 40%, transparent 100%); animation: cf-sirene-tourne var(--tour) linear infinite; }
+.cf-sirene.d > i { animation-direction: reverse; animation-delay: calc(var(--tour) * -0.25); }
+@keyframes cf-sirene-tourne { to { rotate: 360deg; } }
+/* Le cœur de la lampe, qui clignote. */
+.cf-sirene > b { position: absolute; left: 0; top: 0; width: calc(var(--hf) * 0.15); height: calc(var(--hf) * 0.15); translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(circle, #fff3ee 0, rgba(255, 90, 70, 0.95) 14%, rgba(255, 30, 20, 0.55) 34%, transparent 70%); animation: cf-sirene-coeur 0.36s ease-in-out infinite alternate; }
+.cf-sirene.d > b { animation-delay: -0.18s; }
+@keyframes cf-sirene-coeur { from { opacity: 0.35; scale: 0.8; } to { opacity: 1; scale: 1.15; } }
+/* Le bord de l'écran qui pulse en rouge. */
+.cf-sirenes::before { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 calc(var(--hf) * 0.1) calc(var(--hf) * 0.02) rgba(255, 20, 10, 0.55); animation: cf-sirene-bord 0.72s ease-in-out infinite alternate; }
+.cf-sirenes.calme::before { opacity: 0.5; }
+@keyframes cf-sirene-bord { from { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .cf-sirene > i { animation: none; opacity: 0.5; } .cf-sirene > b, .cf-sirenes::before { animation: none; } }

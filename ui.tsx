@@ -762,7 +762,7 @@ const EFFETS: Record<EffetSonore, { fichier: string; volume: number; baisserMusi
   roulette_gros_lot: { fichier: '/cartes/son-roulette-gros-lot.mp3', volume: 0.8, baisserMusique: true },
   // Machine à sous du Salon privé : le levier (et les rouleaux qui démarrent), puis chaque rouleau qui s'arrête.
   machine_levier: { fichier: '/cartes/son-machine-levier.mp3', volume: 0.7, baisserMusique: true, aLaDemande: true },
-  machine_arret: { fichier: '/cartes/son-machine-arret.mp3', volume: 0.55, baisserMusique: false, aLaDemande: true },
+  machine_arret: { fichier: '/cartes/son-machine-arret.mp3', volume: 0.42, baisserMusique: false, aLaDemande: true },
   machine_pieces: { fichier: '/cartes/son-pieces.mp3', volume: 0.6, baisserMusique: false, aLaDemande: true },
   // Salon privé : la porte du coffre à l'entrée, un jeton posé (changement de mise), les annonces du salon.
   jeton: { fichier: '/cartes/son-jeton.mp3', volume: 0.45, baisserMusique: false, aLaDemande: true },
