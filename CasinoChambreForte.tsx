@@ -270,6 +270,21 @@ function Porte({ porte, onPasser }: { porte: VuePorte; onPasser: () => void }) {
   );
 }
 
+/** L'ordinateur (paysage large) : la jauge s'y dresse à côté de la grille, au lieu d'être au-dessus. */
+const MQ_GRAND_ECRAN = '(min-aspect-ratio: 5 / 4) and (min-width: 900px)';
+function useGrandEcran() {
+  const [grand, setGrand] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(MQ_GRAND_ECRAN).matches);
+  useEffect(() => {
+    const m = window.matchMedia?.(MQ_GRAND_ECRAN);
+    if (!m) return;
+    const f = () => setGrand(m.matches);
+    f();
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return grand;
+}
+
 export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel: Appel; onVue: (v: VueCasino) => void; onRetour: () => void }) {
   const [mise, setMise] = useState(() => {
     const m = Number(localStorage.getItem(CLE_MISE));
@@ -299,6 +314,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const [jaugePleine, setJaugePleine] = useState(false);
   const refFenetre = useRef<HTMLDivElement>(null);
   const refTube = useRef<HTMLDivElement>(null);
+  const grandEcran = useGrandEcran();
   const [resultat, setResultat] = useState<{ gain: number; texte: string } | null>(null);
   const [bonus, setBonus] = useState<VueBonus | null>(null);
   const [porte, setPorte] = useState<VuePorte | null>(null);
@@ -381,7 +397,8 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, taille: r.width * 0.92, src: c.querySelector('img')?.getAttribute('src') ?? IMG(PIECES.bordeaux) };
     });
     const tube = refTube.current?.getBoundingClientRect();
-    while (sources.length < 6) sources.push({ x: tube ? tube.right - 12 : plan.w / 2, y: tube ? tube.top + tube.height / 2 : 80, taille: 44, src: IMG(PIECES.bordeaux) });
+    const debout = !!tube && tube.height > tube.width;
+    while (sources.length < 6) sources.push({ x: tube ? (debout ? tube.left + tube.width / 2 : tube.right - 12) : plan.w / 2, y: tube ? (debout ? tube.top + 12 : tube.top + tube.height / 2) : 80, taille: 44, src: IMG(PIECES.bordeaux) });
     const ordre = (a: { x: number; y: number }, b: { x: number; y: number }) => a.x - b.x || a.y - b.y;
     sources.sort(ordre);
     const serrures = geo.serrures.map(([x, y], i) => ({ i, x: ox + x * s, y: oy + y * s })).sort(ordre);
@@ -512,8 +529,11 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     const tube = refTube.current?.getBoundingClientRect();
     const cases = refFenetre.current ? [...refFenetre.current.querySelectorAll('.cf-bande.fixe .cf-case.piece')] : [];
     if (!tube || !cases.length) return 0;
-    const x1 = tube.left + Math.max(0.04, Math.min(1, part)) * tube.width;
-    const y1 = tube.top + tube.height / 2;
+    // Le bout de l'or : à droite du tube couché (téléphone), en haut du tube debout (ordinateur).
+    const k = Math.max(0.04, Math.min(1, part));
+    const debout = tube.height > tube.width;
+    const x1 = debout ? tube.left + tube.width / 2 : tube.left + k * tube.width;
+    const y1 = debout ? tube.bottom - k * tube.height : tube.top + tube.height / 2;
     const nouvelles = cases.slice(0, 12).map((c, i) => {
       const r = c.getBoundingClientRect();
       const x = r.left + r.width / 2;
@@ -707,9 +727,21 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     </div>
   );
 
-  /** Le bandeau des jackpots : en haut de l'écran (téléphone), ou en haut de la colonne de droite (ordinateur). */
-  const bandeauJackpots = (place: 'haut' | 'cote') => (
-    <div className={`cf-jackpots ${place}`} aria-label={place === 'haut' ? tr('Les jackpots', 'The jackpots') : undefined} aria-hidden={place === 'cote' || undefined}>
+  /** La jauge du coffre : couchée au-dessus de la grille (téléphone), debout contre le cadre (ordinateur). */
+  const jaugeCoffre = (
+    <div className={`cf-jauge ${grandEcran ? 'debout' : ''} ${jaugePleine ? 'pleine' : ''}`} aria-label={tr('La jauge du coffre : pleine, elle ouvre la Chambre forte', 'The vault gauge: when full, it opens the Vault')}>
+      <img className="cf-jauge-piece" src={IMG('cf-piece')} alt="" draggable={false} />
+      <div className="cf-jauge-tube" ref={refTube}>
+        <i style={{ '--part': Math.min(1, Math.max(0, jauge)) } as CSSProperties}>{eclat > 0 && <em key={eclat} className="cf-jauge-eclat" />}</i>
+        {jaugePleine && <span>{tr('Pleine !', 'Full!')}</span>}
+      </div>
+      <img className="cf-jauge-coffre" src={IMG(jaugePleine ? 'cf-coffre-ouvert' : 'cf-coffre')} alt="" draggable={false} />
+    </div>
+  );
+
+  /** Le bandeau des jackpots, au-dessus de la grille. */
+  const bandeauJackpots = (
+    <div className="cf-jackpots" aria-label={tr('Les jackpots', 'The jackpots')}>
       <img src={IMG('cf-jackpots')} alt="" draggable={false} />
       {ORDRE_JACKPOTS.map((j) => {
         const [x, y, w, h] = PLAQUES[j];
@@ -727,18 +759,9 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     <div className={`cas-ecran cf-ecran ${enBonus ? 'en-bonus' : ''}`}>
       <SoldeJeu solde={solde} />
 
-      {bandeauJackpots('haut')}
+      {bandeauJackpots}
 
-      {!enBonus && (
-        <div className={`cf-jauge ${jaugePleine ? 'pleine' : ''}`} aria-label={tr('La jauge du coffre : pleine, elle ouvre la Chambre forte', 'The vault gauge: when full, it opens the Vault')}>
-          <img className="cf-jauge-piece" src={IMG('cf-piece')} alt="" draggable={false} />
-          <div className="cf-jauge-tube" ref={refTube}>
-            <i style={{ width: `${Math.min(1, Math.max(0, jauge)) * 100}%` }}>{eclat > 0 && <em key={eclat} className="cf-jauge-eclat" />}</i>
-            {jaugePleine && <span>{tr('Pleine !', 'Full!')}</span>}
-          </div>
-          <img className="cf-jauge-coffre" src={IMG(jaugePleine ? 'cf-coffre-ouvert' : 'cf-coffre')} alt="" draggable={false} />
-        </div>
-      )}
+      {!enBonus && !grandEcran && jaugeCoffre}
 
       <section className="cf-scene">
         <div className="cf-cote gauche" aria-hidden="true">
@@ -785,10 +808,10 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
               </div>
             )}
             {collecte !== null && <img key={collecte} className="cf-collecteur" src={IMG('cf-baron-collecte')} alt="" draggable={false} />}
+            {!enBonus && grandEcran && jaugeCoffre}
           </div>
         </div>
         <aside className="cf-cote droite">
-          {bandeauJackpots('cote')}
           {enBonus && bonus ? (
             <div className="cf-panneau">
               <div className="cf-relances" aria-label={tr(`${bonus.etat.relances} relances`, `${bonus.etat.relances} respins`)}>
