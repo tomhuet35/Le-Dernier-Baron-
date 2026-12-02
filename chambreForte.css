@@ -14,7 +14,6 @@
 /* Les jackpots : le bandeau doré, les montants dans ses plaques. */
 .cf-jackpots { position: relative; width: min(100%, 640px, 17dvh * 3.07); container-type: inline-size; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)); }
 .cf-jackpots > img { display: block; width: 100%; height: auto; }
-.cf-jackpots.cote { display: none; }
 .cf-plaque { position: absolute; display: grid; place-content: center; text-align: center; line-height: 1; border-radius: 8px; }
 .cf-plaque small { font-size: 2.2cqw; font-weight: 800; letter-spacing: 0.1em; color: #ffcf7a; }
 .cf-plaque b { margin-top: 0.4cqw; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 3cqw; color: #fff1c4; text-shadow: 0 0 6px rgba(255, 190, 80, 0.8), 0 1px 0 #3a1000; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -319,9 +318,10 @@
 .cf-jauge-piece { flex: none; width: 34px; height: 34px; margin-right: -14px; z-index: 1; filter: drop-shadow(0 0 6px rgba(255, 196, 90, 0.8)); }
 .cf-jauge-coffre { flex: none; width: 42px; height: auto; margin-left: -16px; z-index: 1; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7)); transition: transform 0.3s; }
 .cf-jauge-tube { position: relative; flex: 1; height: 20px; border-radius: 99px; overflow: visible; background: linear-gradient(180deg, #0a0304, #2a0c10); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 2px #e2b25a, 0 0 0 4px #5a3208, 0 3px 10px rgba(0, 0, 0, 0.7); }
-.cf-jauge-tube > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(180deg, #fff3b8, #ffcf4a 35%, #d98a12 70%, #9a5a08); box-shadow: 0 0 10px rgba(255, 190, 60, 0.75); transition: width 0.7s cubic-bezier(0.3, 1.2, 0.5, 1); overflow: hidden; }
+.cf-jauge-tube > i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--part, 0) * 100%); border-radius: 99px; background: linear-gradient(180deg, #fff3b8, #ffcf4a 35%, #d98a12 70%, #9a5a08); box-shadow: 0 0 10px rgba(255, 190, 60, 0.75); transition: width 0.7s cubic-bezier(0.3, 1.2, 0.5, 1); overflow: hidden; }
 .cf-jauge-tube > i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.65) 45%, transparent 60%); background-size: 220% 100%; animation: cf-jauge-reflet 2.4s linear infinite; }
 @keyframes cf-jauge-reflet { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes cf-jauge-reflet-debout { from { background-position: 0 -120%; } to { background-position: 0 120%; } }
 .cf-jauge-tube > span { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Limelight', var(--titre), serif; font-size: 12px; line-height: 1; color: #fff6d6; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-variant-numeric: tabular-nums; }
 .cf-jauge.pleine .cf-jauge-tube { animation: cf-jauge-pleine 0.35s ease-in-out infinite alternate; }
 .cf-jauge.pleine .cf-jauge-coffre { transform: scale(1.25); filter: drop-shadow(0 0 14px rgba(255, 210, 110, 0.95)); }
@@ -348,16 +348,23 @@
 @media (prefers-reduced-motion: reduce) { .cf-trainee { display: none; } }
 
 /* ---------- Sur ordinateur : la grille en grand ----------
-   La scène s'ouvre sur toute la largeur : le Baron à gauche (debout dans le décor), la grille au centre sur toute la
-   hauteur disponible, à droite les jackpots puis le logo (ou le panneau de la Chambre forte). La mise, la console et le
-   gain tiennent sur une seule ligne en bas. */
+   La scène s'ouvre sur toute la largeur : le Baron à gauche (debout dans le décor), au centre les jackpots, la jauge
+   puis la grille sur toute la hauteur qui reste, à droite le logo (ou le panneau de la Chambre forte). La mise, la
+   console et le gain tiennent sur une seule ligne en bas. */
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
-  .cas-ecran.cf-ecran { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: 'gauche jauge droite' 'gauche centre droite' 'gauche resultat droite' 'barre barre barre'; column-gap: 14px; row-gap: 4px; justify-items: stretch; }
-  .cf-ecran.en-bonus { grid-template-rows: minmax(0, 1fr); grid-template-areas: 'gauche centre droite'; }
+  .cas-ecran.cf-ecran { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: 'gauche jp droite' 'gauche centre droite' 'gauche resultat droite' 'barre barre barre'; column-gap: 14px; row-gap: 4px; justify-items: stretch; }
+  .cf-ecran.en-bonus { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'gauche jp droite' 'gauche centre droite'; }
   .cf-scene { display: contents; }
-  .cf-jackpots.haut { display: none; }
-  .cf-jackpots.cote { display: block; width: min(100%, 460px, 46dvh); margin: 0 auto 14px; }
-  .cf-jauge { grid-area: jauge; justify-self: center; width: min(100%, 600px); }
+  .cf-jackpots { grid-area: jp; justify-self: center; width: min(100%, 560px, 12dvh * 3.07); }
+  /* La jauge debout contre le côté gauche du cadre : elle se remplit de la pièce (en bas) au coffre (en haut). */
+  .cf-jauge.debout { position: absolute; z-index: 5; right: calc(100% + var(--s) * 0.089 + 16px); top: calc(var(--s) * -0.05); bottom: calc(var(--s) * -0.03); width: 50px; flex-direction: column-reverse; gap: 4px; }
+  .cf-jauge.debout .cf-jauge-tube { flex: 1; width: 22px; height: auto; }
+  .cf-jauge.debout .cf-jauge-piece { margin: -14px 0 0; }
+  .cf-jauge.debout .cf-jauge-coffre { width: 50px; margin: 0 0 -16px; }
+  .cf-jauge.debout .cf-jauge-tube > i { top: auto; right: 0; width: auto; height: calc(var(--part, 0) * 100%); background: linear-gradient(90deg, #fff3b8, #ffcf4a 35%, #d98a12 70%, #9a5a08); transition-property: height; }
+  .cf-jauge.debout .cf-jauge-tube > i::after { background: linear-gradient(10deg, transparent 30%, rgba(255, 255, 255, 0.65) 45%, transparent 60%); background-size: 100% 220%; animation-name: cf-jauge-reflet-debout; }
+  .cf-jauge.debout .cf-jauge-eclat { right: auto; left: 50%; top: -10px; translate: -50% 0; }
+  .cf-jauge.debout .cf-jauge-tube > span { writing-mode: vertical-rl; rotate: 180deg; }
   .cf-cote.gauche { grid-area: gauche; }
   .cf-centre { grid-area: centre; align-self: stretch; }
   .cf-cote.droite { grid-area: droite; align-self: center; display: block; max-height: 100%; }
