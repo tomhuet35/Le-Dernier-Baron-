@@ -33,7 +33,7 @@
 @media (prefers-reduced-motion: reduce) { .bl-case, .bl-case > img:first-child, .bl-eclat { animation-duration: 0.01s !important; } }
 /* Le jeu occupe la hauteur sous la barre du haut (sans défilement) : la machine au centre, les commandes en bas. */
 .cas-ecran.bl-ecran { min-height: calc(100dvh - 60px); }
-@media (min-width: 601px) { .cas-ecran.bl-ecran { min-height: calc(100dvh - 80px); } }
+@media (min-width: 601px) { .cas-ecran.bl-ecran { min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); } }
 
 /* Le socle : le bas du Bandit (velours bordeaux, cadre doré) étiré autour du résultat et des commandes. */
 .bl-resultat { min-height: 50px; display: grid; justify-items: center; align-content: center; text-align: center; line-height: 1.15; }
@@ -63,7 +63,7 @@
 .bl-fenetre { position: absolute; left: 12.4%; top: 37.4%; width: 74.8%; height: 42%; border-radius: 10px; background: radial-gradient(120% 90% at 50% 0%, rgba(120, 20, 30, 0.6), rgba(20, 3, 6, 0.92)); }
 .bl-grille { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(5, 1fr); height: 100%; padding: 2px; box-sizing: border-box; gap: 1px; overflow: hidden; }
 @media (min-aspect-ratio: 1 / 1) and (min-width: 700px) {
-  .bl-machine { width: min(100%, 860px, calc((100dvh - 190px) / 1.5)); }
+  .bl-machine { width: min(100%, 860px, calc((100dvh - 190px - var(--barre-sup, 0px)) / 1.5)); }
   .bl-cadre { display: block; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.7)); }
   .bl-cadre-tel { display: none; }
   .bl-fenetre { left: 15.6%; top: 30.7%; width: 65.8%; height: 40.5%; border-radius: 6px; }
@@ -111,7 +111,7 @@
 @media (min-aspect-ratio: 1 / 1) and (min-width: 1280px) {
   .bl-scene { grid-template-columns: minmax(250px, 1fr) auto minmax(250px, 1fr); column-gap: clamp(12px, 2vw, 32px); }
   .bl-centre { width: auto; }
-  .bl-machine { width: min(860px, calc((100dvh - 190px) / 1.5), calc(100vw - 640px)); }
+  .bl-machine { width: min(860px, calc((100dvh - 190px - var(--barre-sup, 0px)) / 1.5), calc(100vw - 640px)); }
   .bl-panneau { display: grid; align-content: start; gap: 6px; width: min(100%, 290px); max-height: 100%; box-sizing: border-box; padding: 16px 16px 18px; border-radius: 18px; border: 2px solid #e7c27a; background: linear-gradient(180deg, rgba(110, 12, 24, 0.92), rgba(40, 4, 10, 0.94)); box-shadow: 0 0 0 4px rgba(80, 8, 16, 0.85), 0 0 0 6px #b8862f, 0 18px 40px rgba(0, 0, 0, 0.6); color: #f3e2bd; }
   .bl-carte { justify-self: end; } .bl-soiree { justify-self: start; }
   .bl-panneau h2 { margin: 0; text-align: center; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 21px; color: #ffd774; text-shadow: 0 2px 0 #3a0508; }
@@ -138,11 +138,11 @@
 .bl-echelle { width: calc(var(--m) * 0.62) !important; }
 .bl-socle { width: var(--m) !important; }
 @media (min-aspect-ratio: 1 / 1) and (min-width: 700px) {
-  .bl-ecran { --m: min(860px, calc(100vw - 40px), calc((100dvh - 190px) / 1.56)); }
+  .bl-ecran { --m: min(860px, calc(100vw - 40px), calc((100dvh - 190px - var(--barre-sup, 0px)) / 1.56)); }
   .bl-socle { width: calc(var(--m) * 0.86) !important; padding: 6.5% 11% 16%; }
 }
 @media (min-aspect-ratio: 1 / 1) and (min-width: 1280px) {
-  .bl-ecran { --m: min(860px, calc(100vw - 640px), calc((100dvh - 190px) / 1.56)); }
+  .bl-ecran { --m: min(860px, calc(100vw - 640px), calc((100dvh - 190px - var(--barre-sup, 0px)) / 1.56)); }
 }
 #racine:has(.bl-ecran) { max-width: none; }
 /* Le socle se mesure sur sa propre largeur (--s) : marges et boutons proportionnés à l'image. */
@@ -164,11 +164,11 @@
 .bl-commandes .bl-tourner { width: calc(var(--s) * 0.3); height: calc(var(--s) * 0.3 * 181 / 520); }
 @media (min-aspect-ratio: 1 / 1) and (min-width: 700px) {
   .bl-socle { --s: var(--m); }
-  .bl-ecran { --m: min(860px, calc(100vw - 40px), calc((100dvh - 180px) / 1.58)); }
+  .bl-ecran { --m: min(860px, calc(100vw - 40px), calc((100dvh - 180px - var(--barre-sup, 0px)) / 1.58)); }
   .bl-echelle { width: calc(var(--m) * 0.5) !important; }
 }
 @media (min-aspect-ratio: 1 / 1) and (min-width: 1280px) {
-  .bl-ecran { --m: min(860px, calc(100vw - 640px), calc((100dvh - 180px) / 1.58)); }
+  .bl-ecran { --m: min(860px, calc(100vw - 640px), calc((100dvh - 180px - var(--barre-sup, 0px)) / 1.58)); }
 }
 /* Téléphone : le bouton TOURNER garde son texte dans son cadre, l'aide tient sur une ligne. */
 @media (max-width: 600px) {

@@ -1,6 +1,6 @@
 /* The Golden Heist : la Chambre forte du Baron. La salle des coffres, la machine dorée au centre, les jackpots au-dessus. */
 .cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
-@media (min-width: 601px) { .cas-ecran.cf-ecran { min-height: calc(100dvh - 80px); } }
+@media (min-width: 601px) { .cas-ecran.cf-ecran { min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); } }
 .cf-ecran.en-bonus { grid-template-rows: auto minmax(0, 1fr); }
 /* La salle : en portrait, l'image entière ; en paysage, l'image au centre et ses bords floutés de chaque côté. */
 .cf-ecran::before { content: ''; position: fixed; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(8, 2, 3, 0.25), rgba(8, 2, 3, 0.7)), url('/cartes/cf-fond.webp') center / cover no-repeat, #0d0405; }
@@ -14,6 +14,7 @@
 /* Les jackpots : le bandeau doré, les montants dans ses plaques. */
 .cf-jackpots { position: relative; width: min(100%, 640px, 17dvh * 3.07); container-type: inline-size; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)); }
 .cf-jackpots > img { display: block; width: 100%; height: auto; }
+.cf-jackpots.cote { display: none; }
 .cf-plaque { position: absolute; display: grid; place-content: center; text-align: center; line-height: 1; border-radius: 8px; }
 .cf-plaque small { font-size: 2.2cqw; font-weight: 800; letter-spacing: 0.1em; color: #ffcf7a; }
 .cf-plaque b { margin-top: 0.4cqw; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 3cqw; color: #fff1c4; text-shadow: 0 0 6px rgba(255, 190, 80, 0.8), 0 1px 0 #3a1000; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -249,7 +250,7 @@
 #racine:has(.cf-ecran) { max-width: none; }
 /* En paysage, tout tient dans l'écran : la scène prend ce qui reste, les côtés se serrent. */
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
-  .cas-ecran.cf-ecran { height: calc(100dvh - 80px); min-height: 0; }
+  .cas-ecran.cf-ecran { height: calc(100dvh - 80px - var(--barre-sup, 0px)); min-height: 0; }
   .cf-cote { min-height: 0; overflow: hidden; }
   .cf-cote.gauche { height: 100%; }
   .cf-baron-pose { height: 100%; max-height: 100%; }
@@ -259,7 +260,13 @@
 }
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
   .cf-cote.gauche { position: relative; display: block; }
-  .cf-baron-pose { position: absolute; right: 4%; bottom: 0; height: 96%; width: auto; max-width: none; }
+  /* Le Baron se tient dans la salle, à taille humaine, les pieds sur le sol du décor (cf-fond-paysage, 1672 × 941, posé
+     en « cover » sur tout l'écran) : devant le coffre de gauche, à 13,5 % de la largeur du décor et 91 % de sa hauteur ;
+     il mesure 62 % de cette hauteur (le coffre en fait 28 %). Une ombre douce l'ancre au sol. */
+  .cf-cote.gauche { --hf: max(100vh, 100vw * 941 / 1672); --lf: max(100vw, 100vh * 1672 / 941); --px: calc(50vw + (0.135 - 0.5) * var(--lf)); --py: calc(50vh - (0.91 - 0.5) * var(--hf)); }
+  .cf-baron-pose { position: fixed; z-index: 0; left: var(--px); right: auto; bottom: var(--py); height: calc(0.62 * var(--hf)); max-height: none; width: auto; max-width: none; translate: -50% 0; }
+  .cf-cote.gauche::after { content: ''; position: fixed; z-index: 0; left: calc(var(--px) + 0.035 * var(--hf)); bottom: var(--py); width: calc(0.2 * var(--hf)); height: calc(0.035 * var(--hf)); translate: -50% 45%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.35) 55%, transparent); }
+  .cf-ecran.en-bonus .cf-cote.gauche::after { opacity: 0.35; }
 }
 /* La lueur des pièces : chaque couleur brille de la sienne, et respire. */
 .cf-case.piece { --lueur: rgba(255, 196, 90, 0.85); }
@@ -339,3 +346,23 @@
 @keyframes cf-trainee-x { from { transform: translateX(0); } to { transform: translateX(var(--dx)); } }
 @keyframes cf-trainee-y { 0% { transform: translateY(0) scale(0.5); opacity: 0; } 10% { transform: translateY(calc(var(--dy) * 0.04)) scale(1.15); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(var(--dy)) scale(0.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cf-trainee { display: none; } }
+
+/* ---------- Sur ordinateur : la grille en grand ----------
+   La scène s'ouvre sur toute la largeur : le Baron à gauche (debout dans le décor), la grille au centre sur toute la
+   hauteur disponible, à droite les jackpots puis le logo (ou le panneau de la Chambre forte). La mise, la console et le
+   gain tiennent sur une seule ligne en bas. */
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cas-ecran.cf-ecran { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: 'gauche jauge droite' 'gauche centre droite' 'gauche resultat droite' 'barre barre barre'; column-gap: 14px; row-gap: 4px; justify-items: stretch; }
+  .cf-ecran.en-bonus { grid-template-rows: minmax(0, 1fr); grid-template-areas: 'gauche centre droite'; }
+  .cf-scene { display: contents; }
+  .cf-jackpots.haut { display: none; }
+  .cf-jackpots.cote { display: block; width: min(100%, 460px, 46dvh); margin: 0 auto 14px; }
+  .cf-jauge { grid-area: jauge; justify-self: center; width: min(100%, 600px); }
+  .cf-cote.gauche { grid-area: gauche; }
+  .cf-centre { grid-area: centre; align-self: stretch; }
+  .cf-cote.droite { grid-area: droite; align-self: center; display: block; max-height: 100%; }
+  .cf-resultat { grid-area: resultat; justify-self: center; }
+  .cf-ecran .bm-barre { grid-area: barre; justify-self: center; width: min(100%, 1060px, 150dvh); grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 0.85fr); grid-template-areas: 'mise console gain'; gap: 0 16px; }
+  .cf-machine { --s: min((100cqw - 6px) / 1.178, 100cqh / 1.235, 900px); }
+  .cf-machine.bonus { --s: min((100cqw - 6px) / 1.23, 100cqh / 1.325, 900px); }
+}

@@ -75,7 +75,7 @@
 @media (min-aspect-ratio: 1 / 1) and (min-width: 900px) {
   .cas-ecran.cdc-ecran { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); grid-template-areas: 'barre barre' 'scene commandes'; align-items: start; }
   .cdc-ecran > .cas-barre { grid-area: barre; }
-  .cdc-scene { grid-area: scene; height: max(480px, calc(100dvh - 92px)); background-image: url('/cartes/chute-fond-paysage.webp'); background-position: 50% 50%; }
+  .cdc-scene { grid-area: scene; height: max(480px, calc(100dvh - 92px - var(--barre-sup, 0px))); background-image: url('/cartes/chute-fond-paysage.webp'); background-position: 50% 50%; }
   .cdc-commandes { grid-area: commandes; }
 }
 /* Téléphone : réglages plus serrés pour garder le bouton sous le pouce. */
