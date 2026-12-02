@@ -11,7 +11,9 @@
  *   une zone ×2), saphir (double toutes les pièces posées), or (un jackpot Mini, Mineur, Majeur ou Maxi).
  *   Paliers : 8 pièces, les Complices (4 pièces d'un coup) ; 15 pièces, le Grand Casse (tout le butin ×2) ; 25 pièces,
  *   le jackpot GRAND.
- * - Le serveur tire tout le tour, bonus compris ; le client le rejoue. Retour moyen ≈ 97 % (voir chambreForte.test.ts).
+ * - La jauge du coffre : chaque pièce la remplit ; pleine (200 pièces), elle ouvre la Chambre forte.
+ * - Le serveur tire tout le tour, bonus compris ; le client le rejoue. Retour moyen ≈ 97 % (voir chambreForte.test.ts) :
+ *   voies ≈ 37 %, ramassage ≈ 12 %, Chambre forte d'elle-même ≈ 17 % (1 tour sur 250), par la jauge ≈ 31 % (1 sur 129).
  *   Jamais de rubis à gagner : tout se paie en dollars.
  */
 
@@ -34,10 +36,15 @@ export const GAIN_MAX_CF = 5_000;
 export const DUREE_DEBUTANT_CF = 20 * 60_000;
 export const BOOST_DEBUTANT_CF = 10;
 export const PAUSE_MAX_DEBUTANT_CF = 30_000;
-/** La chance d'ouvrir la Chambre forte sur un tour normal (mesurée : environ 1 tour sur 128). */
-export const CHANCE_BONUS_CF = 1 / 128;
+/** La chance que la Chambre forte s'ouvre d'elle-même sur un tour (mesurée : environ 1 tour sur 250). */
+export const CHANCE_BONUS_CF = 1 / 250;
 /** Le temps de jeu compté pour un tour, selon l'écart avec le précédent. */
 export const tempsDebutantCF = (ecart: number) => Math.max(0, Math.min(ecart, PAUSE_MAX_DEBUTANT_CF));
+/**
+ * La jauge du coffre : chaque pièce tombée sur la grille (hors Chambre forte) la remplit d'un cran. Pleine, elle ouvre
+ * la Chambre forte au tour même (le Baron complète à 6 pièces s'il en manque) et repart de zéro. Gardée par joueur.
+ */
+export const JAUGE_MAX_CF = 200;
 
 export type SymboleCF = 'baron' | 'lingots' | 'tiare' | 'montre' | 'champagne' | 'pique' | 'coeur' | 'carreau' | 'trefle' | 'piece';
 export const PAYANTS_CF = ['lingots', 'tiare', 'montre', 'champagne', 'pique', 'coeur', 'carreau', 'trefle'] as const;
@@ -63,18 +70,18 @@ export type GrilleCF = CaseCF[][];
 
 /** Gains d'une voie pour 3, 4 et 5 rouleaux, en multiples de la mise (multipliés par le nombre de voies). */
 export const GAINS_CF: Record<PayantCF, [number, number, number]> = {
-  lingots: [0.18, 0.45, 1.35],
-  tiare: [0.14, 0.36, 0.9],
-  montre: [0.09, 0.27, 0.68],
-  champagne: [0.07, 0.18, 0.45],
-  pique: [0.036, 0.09, 0.22],
-  coeur: [0.036, 0.09, 0.22],
-  carreau: [0.027, 0.07, 0.18],
-  trefle: [0.027, 0.07, 0.18],
+  lingots: [0.13, 0.32, 0.96],
+  tiare: [0.098, 0.26, 0.64],
+  montre: [0.064, 0.19, 0.48],
+  champagne: [0.05, 0.13, 0.32],
+  pique: [0.026, 0.064, 0.155],
+  coeur: [0.026, 0.064, 0.155],
+  carreau: [0.019, 0.05, 0.13],
+  trefle: [0.019, 0.05, 0.13],
 };
 
 /** Poids de chaque symbole par rouleau (le Baron est absent du premier, plus rare sur le dernier où il ramasse). */
-const BASE: Record<Exclude<SymboleCF, 'baron'>, number> = { lingots: 4, tiare: 5, montre: 6, champagne: 7, pique: 10, coeur: 10, carreau: 11, trefle: 11, piece: 5.1 };
+const BASE: Record<Exclude<SymboleCF, 'baron'>, number> = { lingots: 4, tiare: 5, montre: 6, champagne: 7, pique: 10, coeur: 10, carreau: 11, trefle: 11, piece: 4.4 };
 export const POIDS_CF: Record<SymboleCF, number>[] = [0, 1.4, 1.4, 1.4, 0.65].map((baron) => ({ ...BASE, baron }));
 
 /** Valeurs des pièces (en multiples de la mise) et leurs poids : dans le jeu normal, et dans la Chambre forte. */
@@ -237,9 +244,15 @@ function poser(e: EtatBonusCF, k: string, p: PieceCF, evts: EvenementCF[]) {
 export function jouerChambreForte(g: GrilleCF, h: () => number): BonusCF {
   const e: EtatBonusCF = { pieces: {}, zones: [], coffre: 0, relances: RELANCES_CF, complices: false, grandCasse: false };
   g.forEach((col, c) => col.forEach((x, r) => x.piece && (e.pieces[cle(c, r)] = { ...x.piece })));
+  const toutes = Array.from({ length: COTE_BONUS_CF * COTE_BONUS_CF }, (_, i) => cle(i % COTE_BONUS_CF, Math.floor(i / COTE_BONUS_CF)));
+  // Ouverte par la jauge avec moins de 6 pièces : le Baron en ajoute (des pièces ordinaires) jusqu'à 6.
+  const vides = toutes.filter((k) => !e.pieces[k]);
+  while (Object.keys(e.pieces).length < PIECES_BONUS_CF && vides.length) {
+    const k = vides.splice(Math.floor(h() * vides.length), 1)[0];
+    e.pieces[k] = { type: 'bordeaux', valeur: tirer(VALEURS_PIECE, h) };
+  }
   const depart = copie(e);
   const etapes: EtapeBonusCF[] = [];
-  const toutes = Array.from({ length: COTE_BONUS_CF * COTE_BONUS_CF }, (_, i) => cle(i % COTE_BONUS_CF, Math.floor(i / COTE_BONUS_CF)));
   while (e.relances > 0 && Object.keys(e.pieces).length < toutes.length) {
     const evenements: EvenementCF[] = [];
     const nouvelles: { cle: string; piece: PieceCF }[] = [];
@@ -294,6 +307,8 @@ export interface TourCF {
   gainBonus: number;
   /** Tout ce que le tour rapporte, en dollars. */
   gain: number;
+  /** La jauge du coffre : avant le tour, les pièces ajoutées, après ; `pleine` : c'est elle qui ouvre la Chambre forte. */
+  jauge: { avant: number; ajout: number; apres: number; pleine: boolean };
 }
 
 const nbPieces = (g: GrilleCF) => g.reduce((n, col) => n + col.filter((c) => c.piece).length, 0);
@@ -302,7 +317,7 @@ const nbPieces = (g: GrilleCF) => g.reduce((n, col) => n + col.filter((c) => c.p
  * Un tour. `boost` multiplie la chance d'ouvrir la Chambre forte (la chance du débutant) : si la grille tirée ne
  * l'ouvre pas, on la remplace, avec la bonne probabilité, par une grille tirée parmi celles qui l'ouvrent.
  */
-export function jouerCF(mise: number, h: () => number, boost = 1): TourCF {
+export function jouerCF(mise: number, h: () => number, boost = 1, jauge = 0): TourCF {
   let grille = tirerGrilleCF(h);
   if (boost > 1 && nbPieces(grille) < PIECES_BONUS_CF && h() < ((boost - 1) * CHANCE_BONUS_CF) / (1 - CHANCE_BONUS_CF)) {
     for (let i = 0; i < 20_000; i++) {
@@ -317,9 +332,14 @@ export function jouerCF(mise: number, h: () => number, boost = 1): TourCF {
   const pieces: string[] = [];
   let valeur = 0;
   grille.forEach((col, r) => col.forEach((c, k) => c.piece && (pieces.push(`${r}-${k}`), (valeur += c.piece.valeur))));
-  const bonus = pieces.length >= PIECES_BONUS_CF ? jouerChambreForte(grille, h) : null;
+  // La jauge : les pièces du tour la remplissent (sauf quand la Chambre forte s'ouvre d'elle-même).
+  const naturel = pieces.length >= PIECES_BONUS_CF;
+  const avant = Math.max(0, Math.min(JAUGE_MAX_CF - 1, Math.floor(jauge)));
+  const ajout = naturel ? 0 : pieces.length;
+  const pleine = !naturel && avant + ajout >= JAUGE_MAX_CF;
+  const bonus = naturel || pleine ? jouerChambreForte(grille, h) : null;
   const collecte = !bonus && pieces.length && grille[ROULEAUX_CF - 1].some((c) => c.s === 'baron') ? { cases: pieces, gain: Math.round(valeur * mise) } : null;
   const gainBonus = bonus ? Math.round(bonus.total * mise) : 0;
   const brut = voies.reduce((s, v) => s + v.gain, 0) + (collecte?.gain ?? 0) + gainBonus;
-  return { grille, voies, collecte, bonus, gainBonus, gain: Math.min(brut, GAIN_MAX_CF * mise) };
+  return { grille, voies, collecte, bonus, gainBonus, gain: Math.min(brut, GAIN_MAX_CF * mise), jauge: { avant, ajout, apres: pleine ? 0 : avant + ajout, pleine } };
 }

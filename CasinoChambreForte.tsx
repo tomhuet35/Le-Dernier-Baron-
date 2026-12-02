@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   GAINS_CF,
+  JAUGE_MAX_CF,
   JACKPOTS_CF,
   MISES_CF,
   ORDRE_JACKPOTS,
@@ -173,6 +174,10 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const [collecte, setCollecte] = useState<number | null>(null);
   /** Les pièces que le Baron vient de ramasser : elles restent éteintes jusqu'au tour suivant. */
   const [ramassees, setRamassees] = useState(false);
+  /** La jauge du coffre affichée (elle suit la vue quand rien ne tourne), son « +N », et le moment où elle est pleine. */
+  const [jauge, setJauge] = useState(vue.contrats?.jaugeCF ?? 0);
+  const [jaugePlus, setJaugePlus] = useState<{ n: number; cle: number } | null>(null);
+  const [jaugePleine, setJaugePleine] = useState(false);
   const [resultat, setResultat] = useState<{ gain: number; texte: string } | null>(null);
   const [bonus, setBonus] = useState<VueBonus | null>(null);
   const [porte, setPorte] = useState<'cachee' | 'ouverte' | 'fermee'>('cachee');
@@ -199,6 +204,10 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   }, [mise]);
 
   const solde = vue.solde - masque;
+  const jaugeVue = vue.contrats?.jaugeCF ?? 0;
+  useEffect(() => {
+    if (!occupe) setJauge(jaugeVue);
+  }, [jaugeVue, occupe]);
   const soldeAffiche = useSoldeAnime(solde);
   const reduit = mouvementReduit();
 
@@ -391,6 +400,13 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     setGrille(t.grille);
     setArretes(5);
 
+    // La jauge du coffre : les pièces du tour la remplissent (sans retenir le tour, sauf quand elle est pleine).
+    if (t.jauge.ajout > 0) {
+      setJauge(Math.min(JAUGE_MAX_CF, t.jauge.avant + t.jauge.ajout));
+      setJaugePlus({ n: t.jauge.ajout, cle: cle.current++ });
+      jouerEffet('jeton');
+    }
+
     // Les gains des voies.
     const gainVoies = t.voies.reduce((s, v) => s + v.gain, 0);
     if (gainVoies > 0) {
@@ -418,9 +434,16 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       const cles: string[] = [];
       t.grille.forEach((col, k) => col.forEach((c, l) => c.piece && cles.push(`${k}-${l}`)));
       setDeclencheurs(new Set(cles));
-      setResultat({ gain: gainVoies, texte: tr(`${cles.length} pièces : la Chambre forte s'ouvre !`, `${cles.length} coins: the Vault opens!`) });
-      jouerEffet('casino_annonce');
-      await pause(reduit ? 200 : 1500);
+      if (t.jauge.pleine) {
+        setJaugePleine(true);
+        setResultat({ gain: gainVoies, texte: tr('La jauge est pleine : la Chambre forte s’ouvre !', 'The gauge is full: the Vault opens!') });
+        jouerEffet('bandit_jackpot');
+        await pause(reduit ? 300 : 2200);
+      } else {
+        setResultat({ gain: gainVoies, texte: tr(`${cles.length} pièces : la Chambre forte s'ouvre !`, `${cles.length} coins: the Vault opens!`) });
+        jouerEffet('casino_annonce');
+        await pause(reduit ? 200 : 1500);
+      }
       await jouerBonus(t.bonus);
       if (!vivant.current) return;
       setResultat({ gain: t.gain, texte: tr(`Chambre forte : +${dollarsCourt(t.gainBonus)}`, `Vault: +${dollarsCourt(t.gainBonus)}`) });
@@ -429,7 +452,12 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     setMasque(0);
     if (t.gain > 0) setResultat((x) => x ?? { gain: t.gain, texte: '' });
     await feter(t.gain);
-    if (t.bonus && vivant.current) await passerLaPorte(() => setBonus(null), false);
+    if (t.bonus && vivant.current)
+      await passerLaPorte(() => {
+        setBonus(null);
+        setJaugePleine(false);
+        setJauge(t.jauge.apres);
+      }, false);
     if (!vivant.current) return;
     delaiAuto.current = t.gain > 0 ? 900 : 350;
     setOccupe(false);
@@ -506,6 +534,22 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
           );
         })}
       </div>
+
+      {!enBonus && (
+        <div className={`cf-jauge ${jaugePleine ? 'pleine' : ''}`} role="meter" aria-valuemin={0} aria-valuemax={JAUGE_MAX_CF} aria-valuenow={jauge} aria-label={tr('La jauge du coffre', 'The vault gauge')}>
+          <img className="cf-jauge-piece" src={IMG('cf-piece')} alt="" draggable={false} />
+          <div className="cf-jauge-tube">
+            <i style={{ width: `${(Math.min(jauge, JAUGE_MAX_CF) / JAUGE_MAX_CF) * 100}%` }} />
+            <span>{jaugePleine ? tr('Pleine !', 'Full!') : `${jauge} / ${JAUGE_MAX_CF}`}</span>
+            {jaugePlus && (
+              <b key={jaugePlus.cle} className="cf-jauge-plus" aria-hidden="true">
+                +{jaugePlus.n}
+              </b>
+            )}
+          </div>
+          <img className="cf-jauge-coffre" src={IMG(jaugePleine ? 'cf-coffre-ouvert' : 'cf-coffre')} alt="" draggable={false} />
+        </div>
+      )}
 
       <section className="cf-scene">
         <div className="cf-cote gauche" aria-hidden="true">
@@ -668,6 +712,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
             <p>
               <img className="cf-mini" src={IMG('cf-piece')} alt="" /> {tr(`${PIECES_BONUS_CF} pièces ou plus ouvrent la Chambre forte : grille 5 × 5, 3 relances, chaque nouvelle pièce les remet à 3.`, `${PIECES_BONUS_CF}+ coins open the Vault: a 5 × 5 grid, 3 respins, every new coin resets them to 3.`)}
             </p>
+            <p>{tr(`La jauge du coffre : chaque pièce tombée la remplit. À ${JAUGE_MAX_CF} pièces, elle ouvre la Chambre forte (le Baron complète à ${PIECES_BONUS_CF} pièces).`, `The vault gauge: every coin that lands fills it. At ${JAUGE_MAX_CF} coins, it opens the Vault (the Baron tops up to ${PIECES_BONUS_CF} coins).`)}</p>
             <p>
               <img className="cf-mini" src={IMG('cf-piece-emeraude')} alt="" /> {tr('Émeraude : sa valeur va aussi dans le coffre du Baron.', 'Emerald: its value also goes into the Baron’s safe.')}
               <br />
