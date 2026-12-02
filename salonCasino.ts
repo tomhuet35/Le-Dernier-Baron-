@@ -40,7 +40,7 @@ import {
   type VueCasino,
 } from '../shared/casino';
 import { jouerBulles, MISES_BULLES } from '../shared/bulles';
-import { BOOST_DEBUTANT_CF, DUREE_DEBUTANT_CF, jouerCF, MISES_CF, tempsDebutantCF, type TourCF } from '../shared/chambreForte';
+import { BOOST_DEBUTANT_CF, DUREE_DEBUTANT_CF, jouerCF, MISES_CF, partJauge, tempsDebutantCF, type TourCF } from '../shared/chambreForte';
 import { gainCasse, MISES_MACHINE, nouveauCasse, ouvrirCasse, ROUE_BARON, TOURS_GRATUITS_MAX, tirerMachine, type EtatCasse } from '../shared/machineASous';
 import { jourParis, lendemainParis } from '../shared/roulette';
 import {
@@ -584,7 +584,7 @@ export function creerCasino(options: OptionsCasino) {
       depannage: p.solde < SEUIL_DEPANNAGE && e.depannage !== jourParis(t),
       depannageRubis: e.rubis >= PRIX_DEPANNAGE,
       pubs: pubsRestantes(e.pubs, jourParis(t)),
-      jaugeCF: e.jaugeCF,
+      jaugeCF: partJauge(e.jaugeCF),
       dollarsDepannage: dollarsDepannage(niveauDe(p)),
       objets: objetsDifferents(e.collection),
       cadres: e.cadres,
@@ -1381,9 +1381,11 @@ export function creerCasino(options: OptionsCasino) {
           p.salonAEcrire = true;
         }
         const r: TourCF = jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, debutant ? BOOST_DEBUTANT_CF : 1, p.salonJ.jaugeCF);
-        // La jauge du coffre (gardée avec le salon du joueur).
-        if (r.jauge.apres !== p.salonJ.jaugeCF) {
-          p.salonJ.jaugeCF = r.jauge.apres;
+        // La jauge du coffre (gardée avec le salon du joueur ; son seuil ne part jamais au téléphone).
+        const etat = r.jauge.etat;
+        delete r.jauge.etat;
+        if (etat && (etat.n !== p.salonJ.jaugeCF.n || etat.seuil !== p.salonJ.jaugeCF.seuil)) {
+          p.salonJ.jaugeCF = etat;
           p.salonAEcrire = true;
         }
         if (r.gain > 0) {

@@ -1,7 +1,7 @@
 /* The Golden Heist : la Chambre forte du Baron. La salle des coffres, la machine dorée au centre, les jackpots au-dessus. */
-.cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
+.cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
 @media (min-width: 601px) { .cas-ecran.cf-ecran { min-height: calc(100dvh - 80px); } }
-.cf-ecran.en-bonus { grid-template-rows: auto auto minmax(0, 1fr); }
+.cf-ecran.en-bonus { grid-template-rows: auto minmax(0, 1fr); }
 /* La salle : en portrait, l'image entière ; en paysage, l'image au centre et ses bords floutés de chaque côté. */
 .cf-ecran::before { content: ''; position: fixed; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(8, 2, 3, 0.25), rgba(8, 2, 3, 0.7)), url('/cartes/cf-fond.webp') center / cover no-repeat, #0d0405; }
 @media (min-aspect-ratio: 3 / 4) {
@@ -268,8 +268,6 @@
 .cf-jauge-tube > i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.65) 45%, transparent 60%); background-size: 220% 100%; animation: cf-jauge-reflet 2.4s linear infinite; }
 @keyframes cf-jauge-reflet { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 .cf-jauge-tube > span { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Limelight', var(--titre), serif; font-size: 12px; line-height: 1; color: #fff6d6; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-variant-numeric: tabular-nums; }
-.cf-jauge-plus { position: absolute; right: 8%; top: -4px; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 16px; color: #ffe08a; text-shadow: 0 0 8px rgba(255, 190, 60, 0.9), 0 1px 2px #000; pointer-events: none; animation: cf-jauge-plus 1.2s ease-out forwards; }
-@keyframes cf-jauge-plus { 0% { transform: translateY(6px) scale(0.6); opacity: 0; } 20% { transform: translateY(-6px) scale(1.15); opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
 .cf-jauge.pleine .cf-jauge-tube { animation: cf-jauge-pleine 0.35s ease-in-out infinite alternate; }
 .cf-jauge.pleine .cf-jauge-coffre { transform: scale(1.25); filter: drop-shadow(0 0 14px rgba(255, 210, 110, 0.95)); }
 @keyframes cf-jauge-pleine { to { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 2px #fff0b0, 0 0 0 4px #5a3208, 0 0 24px 6px rgba(255, 200, 80, 0.9); } }
@@ -280,3 +278,16 @@
   .cf-info > img { width: min(100%, 200px); }
   .cf-info p { font-size: 12px; }
 }
+/* L'éclat de la jauge quand les traînées arrivent, au bout de l'or. */
+.cf-jauge-eclat { position: absolute; right: -10px; top: 50%; width: 34px; height: 34px; translate: 0 -50%; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(255, 230, 140, 0.9) 30%, rgba(255, 180, 40, 0) 70%); pointer-events: none; animation: cf-jauge-eclat 0.6s ease-out forwards; }
+@keyframes cf-jauge-eclat { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+.cf-jauge-tube > i { overflow: visible; }
+.cf-jauge-tube > i::after { border-radius: 99px; }
+/* Les traînées de lumière : une comète par pièce (une tête lumineuse et sept éclats qui la suivent), en arc jusqu'à la
+   jauge. */
+.cf-trainee { position: fixed; z-index: 80; width: 0; height: 0; pointer-events: none; }
+.cf-trainee > i { position: absolute; left: 0; top: 0; opacity: calc(1 - var(--k) * 0.12); animation: cf-trainee-x 0.62s linear calc(var(--d) + var(--k) * 24ms) both; }
+.cf-trainee > i > b { position: absolute; left: 0; top: 0; width: calc(26px - var(--k) * 2.6px); height: calc(26px - var(--k) * 2.6px); translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fff 0 22%, #fff3c0 38%, rgba(255, 196, 70, 0.85) 55%, rgba(255, 150, 30, 0) 72%); box-shadow: 0 0 calc(22px - var(--k) * 2px) calc(6px - var(--k) * 0.6px) rgba(255, 200, 80, 0.75); mix-blend-mode: screen; animation: cf-trainee-y 0.62s cubic-bezier(0.2, 0.75, 0.4, 1) calc(var(--d) + var(--k) * 24ms) both; }
+@keyframes cf-trainee-x { from { transform: translateX(0); } to { transform: translateX(var(--dx)); } }
+@keyframes cf-trainee-y { 0% { transform: translateY(0) scale(0.5); opacity: 0; } 10% { transform: translateY(calc(var(--dy) * 0.04)) scale(1.15); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(var(--dy)) scale(0.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cf-trainee { display: none; } }
