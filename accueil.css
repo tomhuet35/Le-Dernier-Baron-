@@ -748,3 +748,32 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-barre.en-jeu .ac-boutique, .ac-barre.en-jeu .ac-boutique > img { width: 76px !important; height: 76px !important; }
   .ac-barre.en-jeu .ac-menu, .ac-barre.en-jeu .ac-menu img { width: 68px !important; height: 68px !important; }
 }
+
+/* Ordinateur : le salon prend toute la largeur de l'écran (1880 px au plus, au lieu de 1280) ; la barre du haut et le
+   dock s'étendent d'un bord à l'autre, plus hauts, leurs éléments plus grands. */
+@media (min-width: 1200px) and (min-aspect-ratio: 1 / 1) {
+  .ac { --dock: calc(150px + env(safe-area-inset-bottom)); width: min(100vw, 1880px); margin-left: calc(50% - min(50vw, 940px)); }
+  .ac-barre:not(.en-jeu) { min-height: 104px; gap: 18px; justify-content: space-between; padding-inline: clamp(96px, 7vw, 140px); border-image-width: 0 80px; }
+  .ac-barre:not(.en-jeu) > * { margin: 0 !important; }
+  .ac-barre:not(.en-jeu) .ac-moi .cs-avatar { --taille: 72px !important; width: 72px !important; height: 72px !important; }
+  .ac-barre:not(.en-jeu) .ac-niveau { width: 86px; }
+  .ac-barre:not(.en-jeu) .ac-niveau b { font-size: 21px; }
+  .ac-barre:not(.en-jeu) .ac-compteur { height: 64px !important; padding-right: 40px; }
+  .ac-barre:not(.en-jeu) .ac-compteur b { font-size: 31px !important; }
+  .ac-barre:not(.en-jeu) .ac-compteur > img:first-child { width: 60px !important; height: 60px !important; }
+  .ac-barre:not(.en-jeu) .ac-compteur.ac-rubis { min-width: clamp(180px, 13vw, 240px); }
+  .ac-barre:not(.en-jeu) .ac-compteur.ac-dollars { min-width: clamp(280px, 23vw, 420px); }
+  .ac-barre:not(.en-jeu) .ac-plus { width: 40px; height: 40px; }
+  .ac-barre:not(.en-jeu) .ac-boutique > img { width: 74px; height: 74px; }
+  .ac-barre:not(.en-jeu) .ac-boutique > span:not(.pastille-nombre) { font-size: 14px; }
+  .ac-barre:not(.en-jeu) .ac-carte-membre .ht-carte-bouton { width: 86px; }
+  .ac-barre:not(.en-jeu) .ac-menu { width: 68px; height: 68px; }
+  .ac-dock { width: min(100%, 1880px); padding: 30px clamp(110px, 8vw, 150px) calc(14px + env(safe-area-inset-bottom)) !important; border-image-width: 26px 96px 48px !important; }
+  .ac-dock::before { width: 120px; height: 31px; }
+  .ac-dock-defile { justify-content: space-evenly; }
+  .ac-dock-bouton { flex: 0 1 110px; }
+  .ac-dock-icone { width: 72px; height: 72px; }
+  .ac-dock-info { top: 60px; font-size: 12px; }
+  .ac-dock-nom { margin-top: 6px; font-size: 14px; line-height: 1.2; }
+  .ac-dock-bouton .pastille-nombre { right: 12px; }
+}
