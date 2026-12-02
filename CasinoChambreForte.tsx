@@ -109,12 +109,15 @@ function caseAuHasard(r: number): CaseCF {
 }
 const grilleDepart = (): GrilleCF =>
   [
-    ['lingots', 'pique', 'coeur'],
-    ['tiare', 'baron', 'carreau'],
-    ['montre', 'piece', 'trefle'],
-    ['champagne', 'coeur', 'pique'],
-    ['carreau', 'lingots', 'tiare'],
+    ['lingots', 'pique', 'coeur', 'montre', 'trefle'],
+    ['tiare', 'baron', 'carreau', 'piece', 'coeur'],
+    ['montre', 'piece', 'trefle', 'lingots', 'pique'],
+    ['champagne', 'coeur', 'pique', 'tiare', 'carreau'],
+    ['carreau', 'lingots', 'tiare', 'champagne', 'baron'],
   ].map((col) => col.map((s) => (s === 'piece' ? { s: 'piece' as const, piece: { type: 'bordeaux' as const, valeur: 2 } } : { s: s as SymboleCF })));
+
+/** Le Baron qui ramasse (cf-baron-collecte) : où est sa mallette, en fractions de la machine (il occupe sa droite). */
+const MALLETTE = { x: 0.87, y: 0.25 };
 
 function Case({ c, mise, className = '', style }: { c: CaseCF | null; mise: number; className?: string; style?: CSSProperties }) {
   if (!c) return <div className={`cf-case vide ${className}`} style={style} />;
@@ -168,6 +171,8 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const [gagnantes, setGagnantes] = useState<Set<string>>(new Set());
   const [declencheurs, setDeclencheurs] = useState<Set<string>>(new Set());
   const [collecte, setCollecte] = useState<number | null>(null);
+  /** Les pièces que le Baron vient de ramasser : elles restent éteintes jusqu'au tour suivant. */
+  const [ramassees, setRamassees] = useState(false);
   const [resultat, setResultat] = useState<{ gain: number; texte: string } | null>(null);
   const [bonus, setBonus] = useState<VueBonus | null>(null);
   const [porte, setPorte] = useState<'cachee' | 'ouverte' | 'fermee'>('cachee');
@@ -335,6 +340,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     setGagnantes(new Set());
     setDeclencheurs(new Set());
     setCollecte(null);
+    setRamassees(false);
     jouerEffet('machine_levier');
     const r = (await appel('casino_cf', { mise })) as { ok: boolean; erreur?: string; cf?: TourCF & { mise: number }; casino?: VueCasino };
     if (!vivant.current) return;
@@ -355,7 +361,8 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       let fin = 820;
       let pieces = 0;
       for (let k = 0; k < 5; k++) {
-        const sus = k >= 2 && pieces >= 3 && pieces + 3 * (5 - k) >= PIECES_BONUS_CF;
+        // Suspense : il ne manque pas plus d'une pièce par rouleau restant pour ouvrir la Chambre forte.
+        const sus = k >= 2 && pieces < PIECES_BONUS_CF && pieces >= PIECES_BONUS_CF - (5 - k);
         if (k) fin += sus ? 1350 : 240;
         durees.push(fin);
         suspense.push(sus);
@@ -399,7 +406,10 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       setResultat({ gain: gainVoies, texte: tr('Le Baron ramasse les pièces !', 'The Baron grabs the coins!') });
       setCollecte(cle.current++);
       jouerEffet('cf_encaisse');
-      await pause(reduit ? 200 : 1900);
+      window.setTimeout(() => vivant.current && jouerEffet('machine_pieces'), 1300);
+      await pause(reduit ? 200 : 2300);
+      setRamassees(true);
+      setGagnantes(new Set());
       setResultat({ gain: gainVoies + t.collecte.gain, texte: tr(`Le Baron ramasse ${t.collecte.cases.length} pièce${t.collecte.cases.length > 1 ? 's' : ''} : +${dollarsCourt(t.collecte.gain)}`, `The Baron grabs ${t.collecte.cases.length} coin${t.collecte.cases.length > 1 ? 's' : ''}: +${dollarsCourt(t.collecte.gain)}`) });
       setCollecte(null);
     }
@@ -529,12 +539,14 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
                       <div
                         key={defile?.cle ?? 0}
                         className={`cf-bande ${tourne ? 'tourne' : ''}`}
-                        style={{ '--n': n, transitionDuration: defile ? `${defile.durees[k]}ms` : '0ms', transform: tourne && roule ? `translateY(${(-(n - 3) / n) * 100}%)` : 'none' } as CSSProperties}
+                        style={{ '--n': n, transitionDuration: defile ? `${defile.durees[k]}ms` : '0ms', transform: tourne && roule ? `translateY(${(-(n - 5) / n) * 100}%)` : 'none' } as CSSProperties}
                       >
                         {bande.map((c, l) => {
                           const cleCase = `${k}-${l}`;
-                          const classes = tourne ? '' : `${gagnantes.size ? (gagnantes.has(cleCase) ? 'gagne' : 'eteinte') : ''} ${declencheurs.has(cleCase) ? 'declenche' : ''} ${collecte && c.piece ? 'vole' : ''}`;
-                          return <Case key={l} c={c} mise={mise} className={classes} style={{ '--k': k } as CSSProperties} />;
+                          const classes = tourne ? '' : ramassees && c.piece ? 'ramassee' : `${gagnantes.size ? (gagnantes.has(cleCase) ? 'gagne' : 'eteinte') : ''} ${declencheurs.has(cleCase) ? 'declenche' : ''} ${collecte && c.piece ? 'vole' : ''}`;
+                          // Une pièce ramassée vole jusqu'à la mallette du Baron (en cases depuis la sienne).
+                          const vers = { '--dx': `${(MALLETTE.x * 5 - (k + 0.5)) * 100}%`, '--dy': `${(MALLETTE.y * 5 - (l + 0.5)) * 100}%`, '--ordre': k * 5 + l } as CSSProperties;
+                          return <Case key={l} c={c} mise={mise} className={classes} style={vers} />;
                         })}
                       </div>
                     </div>
@@ -601,7 +613,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
             ) : occupe ? (
               <span>{enSuspense ? tr('Encore une pièce…', 'One more coin…') : tr('Les rouleaux tournent…', 'Reels spinning…')}</span>
             ) : (
-              <span>{tr('243 voies · 6 pièces ouvrent la Chambre forte', '243 ways · 6 coins open the Vault')}</span>
+              <span>{tr('3 125 voies · 6 pièces ouvrent la Chambre forte', '3,125 ways · 6 coins open the Vault')}</span>
             )}
           </div>
           <div className="cf-commandes">
@@ -648,7 +660,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
         <div className="voile" onClick={() => setTable(false)}>
           <div className="fenetre cf-table" onClick={(e) => e.stopPropagation()}>
             <h2>{tr('Table des gains', 'Pay table')}</h2>
-            <p>{tr(`243 voies : 3, 4 ou 5 rouleaux qui se suivent depuis la gauche, à ta mise de ${dollarsCourt(mise)} (par voie) :`, `243 ways: 3, 4 or 5 adjacent reels from the left, at your ${dollarsCourt(mise)} bet (per way):`)}</p>
+            <p>{tr(`3 125 voies : 3, 4 ou 5 rouleaux qui se suivent depuis la gauche, à ta mise de ${dollarsCourt(mise)} (par voie) :`, `3,125 ways: 3, 4 or 5 adjacent reels from the left, at your ${dollarsCourt(mise)} bet (per way):`)}</p>
             <ul>
               {(Object.keys(GAINS_CF) as PayantCF[]).map((s) => (
                 <li key={s}>

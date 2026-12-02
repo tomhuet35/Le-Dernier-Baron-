@@ -40,20 +40,20 @@
 @keyframes cf-respire { 50% { transform: scale(1.012) rotate(-0.4deg); } }
 
 /* La machine : un écrin d'or, des ampoules qui clignotent, le velours noir derrière les rouleaux. */
-.cf-machine { --bord: clamp(8px, 1.5vw, 14px); position: relative; width: min(100cqw - 10px, (100cqh - 2 * var(--bord) - 10px) * 5 / 3 + 2 * var(--bord), 900px); padding: var(--bord); border-radius: 20px; background: linear-gradient(135deg, #6b3a0c, #ffe39a 18%, #b7791f 36%, #fff1b8 52%, #9a5f17 70%, #ffd36e 88%, #7a4a12); box-shadow: 0 0 0 2px #2a0e04, 0 0 34px rgba(255, 190, 80, 0.35), 0 20px 44px rgba(0, 0, 0, 0.75); }
+.cf-machine { --bord: clamp(8px, 1.5vw, 14px); position: relative; width: min(100cqw - 10px, 100cqh - 10px, 760px); padding: var(--bord); border-radius: 20px; background: linear-gradient(135deg, #6b3a0c, #ffe39a 18%, #b7791f 36%, #fff1b8 52%, #9a5f17 70%, #ffd36e 88%, #7a4a12); box-shadow: 0 0 0 2px #2a0e04, 0 0 34px rgba(255, 190, 80, 0.35), 0 20px 44px rgba(0, 0, 0, 0.75); }
 .cf-machine::before { content: ''; position: absolute; inset: calc(var(--bord) * 0.32); border-radius: 15px; border: 3px dotted #fff3b8; filter: drop-shadow(0 0 3px #ffcf5a) drop-shadow(0 0 6px #ffaf2a); pointer-events: none; z-index: 3; animation: cf-ampoules 0.9s steps(2) infinite; }
 @keyframes cf-ampoules { 50% { border-color: #a8742a; filter: none; } }
 .cf-machine.bonus { width: min(100cqw - 10px, 100cqh - 10px, 760px); }
 .cf-machine.suspense { animation: cf-tremble 0.12s linear infinite; box-shadow: 0 0 0 2px #2a0e04, 0 0 60px 12px rgba(255, 200, 90, 0.75), 0 20px 44px rgba(0, 0, 0, 0.75); }
 .cf-machine.suspense::before { animation-duration: 0.25s; }
 @keyframes cf-tremble { 25% { transform: translate(1px, -1px); } 75% { transform: translate(-1px, 1px); } }
-.cf-fenetre { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); aspect-ratio: 5 / 3; border-radius: 12px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #2a0a10, #0b0204 75%); box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.95), inset 0 0 0 2px rgba(90, 40, 10, 0.9); }
-.cf-rouleau { position: relative; overflow: hidden; min-width: 0; }
+.cf-fenetre { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #2a0a10, #0b0204 75%); box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.95), inset 0 0 0 2px rgba(90, 40, 10, 0.9); }
+.cf-rouleau { position: relative; overflow: hidden; min-width: 0; min-height: 0; }
 .cf-rouleau + .cf-rouleau { box-shadow: inset 1px 0 0 rgba(255, 210, 120, 0.22); }
 .cf-rouleau.attente { box-shadow: inset 0 0 0 3px #ffd36e, inset 0 0 26px rgba(255, 200, 90, 0.6); }
 .cf-rouleau::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 16%, transparent 84%, rgba(0, 0, 0, 0.55)); }
-.cf-bande { display: grid; grid-template-rows: repeat(var(--n), minmax(0, 1fr)); height: calc(var(--n) / 3 * 100%); will-change: transform; transition-property: transform; transition-timing-function: cubic-bezier(0.22, 0.65, 0.26, 1.02); }
-.cf-bande.tourne .cf-case > img { filter: blur(0.6px) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.cf-bande { display: grid; grid-template-rows: repeat(var(--n), minmax(0, 1fr)); height: calc(var(--n) / 5 * 100%); transition-property: transform; transition-timing-function: cubic-bezier(0.22, 0.65, 0.26, 1.02); }
+.cf-bande.tourne { will-change: transform; }
 
 /* Une case : un symbole, ou une pièce avec sa valeur gravée. */
 .cf-case { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; container-type: inline-size; }
@@ -69,11 +69,14 @@
 .cf-case.declenche > img { animation: cf-declenche 0.45s ease-in-out infinite alternate; }
 @keyframes cf-declenche { to { transform: scale(1.14) rotate(-4deg); filter: brightness(1.5) drop-shadow(0 0 14px #ffe08a); } }
 /* Le Baron ramasse : les pièces s'envolent vers sa mallette. */
-.cf-case.vole { animation: cf-vole 1.1s cubic-bezier(0.5, 0, 0.75, 0.6) 0.5s forwards; z-index: 4; }
+.cf-case.vole { z-index: 7; animation: cf-vole 0.8s cubic-bezier(0.55, 0, 0.8, 0.5) calc(0.6s + var(--ordre) * 0.012s) forwards; }
+.cf-case.ramassee { opacity: 0; }
 .cf-fenetre:has(.cf-case.vole), .cf-fenetre:has(.cf-case.vole) .cf-rouleau { overflow: visible; }
-@keyframes cf-vole { 40% { transform: scale(1.15); } to { transform: translate(calc((4.6 - var(--k)) * 100%), 40%) scale(0.25); opacity: 0; } }
-.cf-collecteur { position: absolute; right: -6%; bottom: -10%; height: 150%; width: auto; z-index: 5; pointer-events: none; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.8)); animation: cf-collecteur 1.9s ease-out both; }
-@keyframes cf-collecteur { 0% { transform: translateX(60%); opacity: 0; } 22% { transform: translateX(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(8%); opacity: 0; } }
+@keyframes cf-vole { 25% { transform: scale(1.25); filter: brightness(1.6); } 90% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.25); opacity: 0; } }
+/* Le Baron entre par la droite, ouvre sa mallette, les pièces y plongent, il repart. */
+.cf-collecteur { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; z-index: 6; pointer-events: none; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85)); animation: cf-collecteur 2.3s ease-out both; }
+@keyframes cf-collecteur { 0% { transform: translateX(70%); opacity: 0; } 18% { transform: none; opacity: 1; } 55% { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85)); } 70% { filter: drop-shadow(0 0 26px rgba(255, 210, 110, 0.95)) brightness(1.15); } 85% { transform: none; opacity: 1; } 100% { transform: translateX(40%); opacity: 0; } }
+.cf-machine:has(.cf-collecteur) .cf-case:not(.vole) { opacity: 0.45; transition: opacity 0.3s; }
 
 /* La Chambre forte : la grille 5 × 5. */
 .cf-grille-bonus { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); aspect-ratio: 1; gap: 3px; padding: 3px; border-radius: 12px; background: #120306; box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.95); }
@@ -88,7 +91,7 @@
 .cf-grille-bonus.eclair .cf-case.piece:not(.or) > img { animation: cf-eclair 0.25s ease-in-out 4 alternate; }
 @keyframes cf-eclair { to { filter: brightness(1.8) drop-shadow(0 0 14px #5aa8ff); transform: scale(1.08); } }
 .cf-grille-bonus .cf-case.piece.saphir > img, .cf-grille-bonus .cf-case.piece.rubis > img, .cf-grille-bonus .cf-case.piece.emeraude > img, .cf-grille-bonus .cf-case.piece.or > img { animation: cf-speciale 1.6s ease-in-out infinite; }
-@keyframes cf-speciale { 50% { transform: scale(1.05); filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 230, 160, 0.8)); } }
+@keyframes cf-speciale { 50% { transform: scale(1.06); filter: drop-shadow(0 0 10px var(--lueur)) drop-shadow(0 0 24px var(--lueur)) brightness(1.15); } }
 .cf-grille-bonus.fin .cf-case.piece { animation: cf-ramasse 1.2s ease-in calc(0.04s * (var(--r) * 5 + var(--c))) forwards; }
 @keyframes cf-ramasse { 30% { transform: scale(1.18); filter: brightness(1.6); } to { transform: translate(calc((4.5 - var(--c)) * 100%), calc((4 - var(--r)) * 60%)) scale(0.2); opacity: 0; } }
 
@@ -217,3 +220,13 @@
 .cf-debutant b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 15px; color: #ffe7a8; }
 .cf-debutant span { font-size: 12px; color: #dff5e2; }
 @keyframes cf-debutant { 50% { box-shadow: 0 0 28px rgba(80, 230, 130, 0.6); } }
+/* La lueur des pièces : chaque couleur brille de la sienne, et respire. */
+.cf-case.piece { --lueur: rgba(255, 196, 90, 0.85); }
+.cf-case.piece.emeraude { --lueur: rgba(70, 235, 120, 0.9); }
+.cf-case.piece.rubis { --lueur: rgba(255, 70, 60, 0.9); }
+.cf-case.piece.saphir { --lueur: rgba(80, 160, 255, 0.95); }
+.cf-case.piece.or { --lueur: rgba(255, 230, 120, 1); }
+.cf-case.piece > img { filter: drop-shadow(0 0 5px var(--lueur)) drop-shadow(0 0 12px var(--lueur)); animation: cf-lueur 1.8s ease-in-out infinite; }
+.cf-bande.tourne .cf-case.piece > img { animation: none; }
+@keyframes cf-lueur { 50% { filter: drop-shadow(0 0 8px var(--lueur)) drop-shadow(0 0 20px var(--lueur)) brightness(1.08); } }
+.cf-case.piece.gagne > img, .cf-case.piece.declenche > img { animation: cf-declenche 0.45s ease-in-out infinite alternate; }

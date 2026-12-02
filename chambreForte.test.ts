@@ -27,7 +27,7 @@ const graine = (s: number) => () => {
   s >>>= 0;
   return s / 4294967296;
 };
-const G = (lignes: string[][]): GrilleCF => [0, 1, 2, 3, 4].map((r) => [0, 1, 2].map((k) => ({ s: lignes[k][r] }) as CaseCF));
+const G = (lignes: string[][]): GrilleCF => [0, 1, 2, 3, 4].map((r) => lignes.map((l) => ({ s: l[r] }) as CaseCF));
 
 describe('Chambre forte : le jeu normal', () => {
   it('le Baron ne tombe jamais sur le premier rouleau', () => {
@@ -35,11 +35,13 @@ describe('Chambre forte : le jeu normal', () => {
     const h = graine(7);
     for (let i = 0; i < 2000; i++) expect(jouerCF(1000, h).grille[0].some((c) => c.s === 'baron')).toBe(false);
   });
-  it('243 voies : les rouleaux qui se suivent depuis la gauche, le Baron remplace', () => {
+  it('3 125 voies : les rouleaux qui se suivent depuis la gauche, le Baron remplace', () => {
     const g = G([
       ['lingots', 'baron', 'lingots', 'pique', 'coeur'],
       ['pique', 'lingots', 'coeur', 'lingots', 'coeur'],
       ['coeur', 'tiare', 'carreau', 'trefle', 'carreau'],
+      ['carreau', 'montre', 'trefle', 'carreau', 'trefle'],
+      ['trefle', 'champagne', 'montre', 'montre', 'champagne'],
     ]);
     const v = voiesCF(g, 1000);
     const l = v.find((x) => x.symbole === 'lingots')!;
@@ -110,21 +112,17 @@ describe('Chambre forte : le bonus', () => {
     // 2 × 2 (zone) + 10 (jackpot, jamais doublé) + 3 (émeraude) + 3 (coffre).
     expect(butinCF(e)).toBe(20);
   });
-  it('une grille sans pièce ne lance rien ; 6 pièces suffisent', () => {
-    const g = G([
-      ['pique', 'pique', 'pique', 'pique', 'pique'],
-      ['coeur', 'coeur', 'coeur', 'coeur', 'coeur'],
-      ['trefle', 'trefle', 'trefle', 'trefle', 'trefle'],
-    ]);
+  it('les pièces du tour restent à leur place dans la Chambre forte', () => {
+    const g = G(Array.from({ length: 5 }, () => ['pique', 'coeur', 'trefle', 'carreau', 'pique']));
     for (let r = 0; r < 5; r++) g[r][1] = { s: 'piece', piece: { type: 'bordeaux', valeur: 1 } };
-    g[0][0] = { s: 'piece', piece: { type: 'bordeaux', valeur: 1 } };
+    g[0][4] = { s: 'piece', piece: { type: 'bordeaux', valeur: 1 } };
     const b = jouerChambreForte(g, graine(5));
-    expect(Object.keys(b.depart.pieces).sort()).toEqual(['0-1', '0-2', '1-2', '2-2', '3-2', '4-2']);
+    expect(Object.keys(b.depart.pieces).sort()).toEqual(['0-1', '0-4', '1-1', '2-1', '3-1', '4-1']);
   });
 });
 
 describe('Chambre forte : le retour', () => {
-  it('rend environ 97 % (voies ≈ 51 %, ramassage ≈ 13 %, bonus ≈ 33 %)', () => {
+  it('rend environ 97 % (voies ≈ 50 %, ramassage ≈ 13 %, bonus ≈ 33 %)', () => {
     const h = graine(2026);
     const N = 400_000;
     let voies = 0;
