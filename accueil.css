@@ -732,7 +732,7 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
 /* Ordinateur : la barre du haut des jeux sur presque toute la largeur, plus haute, ses éléments plus grands. Les jeux
    retirent ce surplus de hauteur (--barre-sup) de la place qu'ils prennent. */
 @media (min-width: 1200px) {
-  :root { --barre-sup: 16px; }
+  :root { --barre-sup: 31px; }
   .ac.ac-barre-jeu { width: 100vw; margin-left: calc(50% - 50vw); }
   .ac-barre.en-jeu { min-height: 100px; padding-inline: clamp(40px, 3vw, 64px); border-image-width: 0; }
   .ac-barre.en-jeu .ac-salon { height: 58px; padding: 0 26px; font-size: 21px; }
@@ -783,4 +783,32 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
 @media (min-width: 1200px) and (min-aspect-ratio: 1 / 1) {
   .ac-barre:not(.en-jeu) { width: 100vw; margin-left: calc(50% - 50vw); padding-inline: clamp(40px, 3vw, 64px); border-image-width: 0; }
   .ac-dock { width: 100vw !important; border-image-width: 26px 0 48px !important; }
+}
+
+/* Ordinateur : la barre du haut (barre-pc-*, 106 px de haut à l'origine, posée à 100 px) et le dock du salon (la même,
+   retournée, à 130 px) : deux bouts carrés, le velours répété d'un bord à l'autre, trois éventails dorés qui dépassent
+   du rail, à 19 %, 50 % et 81 % de la largeur. Rien ne se déforme, quelle que soit la largeur de l'écran. */
+@media (min-width: 1200px) and (min-aspect-ratio: 1 / 1) {
+  .ac-barre, .ac-barre.en-jeu, .ac-barre:not(.en-jeu) {
+    border-image: none !important; border: 0; min-height: 111px; padding-top: 0; padding-bottom: 11px;
+    background:
+      url('/cartes/barre-pc-eventail.webp') 19% 100% / 71px 54px no-repeat,
+      url('/cartes/barre-pc-eventail.webp') 50% 100% / 71px 54px no-repeat,
+      url('/cartes/barre-pc-eventail.webp') 81% 100% / 71px 54px no-repeat,
+      url('/cartes/barre-pc-g.webp') left top / auto 100px no-repeat,
+      url('/cartes/barre-pc-d.webp') right top / auto 100px no-repeat,
+      url('/cartes/barre-pc-milieu.webp') left top / auto 100px repeat-x;
+  }
+  .ac-dock {
+    border-image: none !important; border: 0 !important; height: calc(146px + env(safe-area-inset-bottom)); padding-top: 28px !important;
+    background:
+      url('/cartes/barre-pc-bas-eventail.webp') 19% 0 / 92px 70px no-repeat,
+      url('/cartes/barre-pc-bas-eventail.webp') 50% 0 / 92px 70px no-repeat,
+      url('/cartes/barre-pc-bas-eventail.webp') 81% 0 / 92px 70px no-repeat,
+      url('/cartes/barre-pc-bas-g.webp') left 0 top 16px / auto 130px no-repeat,
+      url('/cartes/barre-pc-bas-d.webp') right 0 top 16px / auto 130px no-repeat,
+      url('/cartes/barre-pc-bas-milieu.webp') left 0 top 16px / auto 130px repeat-x !important;
+  }
+  .ac { --dock: calc(146px + env(safe-area-inset-bottom)); }
+  .ac-dock::before { display: none; }
 }
