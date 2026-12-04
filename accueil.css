@@ -812,3 +812,36 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac { --dock: calc(146px + env(safe-area-inset-bottom)); }
   .ac-dock::before { display: none; }
 }
+
+/* Écran bas (téléphone en paysage, dont l'appli voit 600 px de haut ; ordinateur portable à la fenêtre basse) : la
+   barre du haut et le dock s'affinent d'un quart, pour laisser la place aux jeux. */
+@media (min-width: 1200px) and (min-aspect-ratio: 1 / 1) and (max-height: 700px) {
+  :root { --barre-sup: 0px; }
+  .ac-barre, .ac-barre.en-jeu, .ac-barre:not(.en-jeu) {
+    min-height: 80px; padding-bottom: 8px;
+    background:
+      url('/cartes/barre-pc-eventail.webp') 19% 100% / 51px 39px no-repeat,
+      url('/cartes/barre-pc-eventail.webp') 50% 100% / 51px 39px no-repeat,
+      url('/cartes/barre-pc-eventail.webp') 81% 100% / 51px 39px no-repeat,
+      url('/cartes/barre-pc-g.webp') left top / auto 72px no-repeat,
+      url('/cartes/barre-pc-d.webp') right top / auto 72px no-repeat,
+      url('/cartes/barre-pc-milieu.webp') left top / auto 72px repeat-x;
+  }
+  .ac-barre > * { zoom: 0.74; }
+  .ac { --dock: calc(106px + env(safe-area-inset-bottom)); }
+  .ac-dock {
+    height: calc(106px + env(safe-area-inset-bottom)); padding-top: 18px !important;
+    background:
+      url('/cartes/barre-pc-bas-eventail.webp') 19% 0 / 66px 50px no-repeat,
+      url('/cartes/barre-pc-bas-eventail.webp') 50% 0 / 66px 50px no-repeat,
+      url('/cartes/barre-pc-bas-eventail.webp') 81% 0 / 66px 50px no-repeat,
+      url('/cartes/barre-pc-bas-g.webp') left 0 top 12px / auto 94px no-repeat,
+      url('/cartes/barre-pc-bas-d.webp') right 0 top 12px / auto 94px no-repeat,
+      url('/cartes/barre-pc-bas-milieu.webp') left 0 top 12px / auto 94px repeat-x !important;
+  }
+  .ac-dock > * { zoom: 0.74; }
+  /* La carte « À l'affiche » : sans son petit logo (il couvrirait le titre), le texte resserré. */
+  .ac-une-carte .ac-une-logo { display: none !important; }
+  .ac-une-carte .ac-une-contenu.illustre > *:not(.ac-une-logo) { padding-left: 8px !important; }
+  .ac-une-carte .ac-une-contenu { zoom: 0.86; }
+}
