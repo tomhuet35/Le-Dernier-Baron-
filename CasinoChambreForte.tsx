@@ -882,24 +882,13 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     </p>
   </div>
   );
-  /**
-   * Sur ordinateur, la carte du panneau : la clé et la règle, la jauge en cinq rubis qui s'allument à mesure qu'elle
-   * monte (sans chiffre), et le Baron qui ramasse.
-   */
+  /** Sur ordinateur, la carte du panneau : la clé et la règle, et le Baron qui ramasse. */
   const infoCoffre = (
     <div className="cf-tableau-info">
       <p className="cf-tableau-cle">
         <img src={IMG('cf-cle')} alt="" draggable={false} />
         <span>{tr(`${PIECES_BONUS_CF} pièces ouvrent la Chambre forte`, `${PIECES_BONUS_CF} coins open the Vault`)}</span>
       </p>
-      <div className={`cf-rubis-jauge ${jaugePleine ? 'pleine' : ''}`} ref={refTube} aria-label={tr('La jauge du coffre : pleine, elle ouvre la Chambre forte', 'The vault gauge: when full, it opens the Vault')}>
-        {Array.from({ length: 5 }, (_, n) => (
-          <span key={n} style={{ '--allume': jaugePleine ? 1 : Math.min(1, Math.max(0, jauge * 5 - n)) } as CSSProperties}>
-            <img src={IMG('cf-rubis')} alt="" draggable={false} />
-            {eclat > 0 && n === Math.min(4, Math.floor(jauge * 5)) && <em key={eclat} className="cf-jauge-eclat" />}
-          </span>
-        ))}
-      </div>
       <i className="cf-tableau-sep" />
       <p>{tr('Sur le dernier rouleau, le Baron ramasse les pièces.', 'On the last reel, the Baron grabs the coins.')}</p>
     </div>
@@ -993,6 +982,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
               </div>
             )}
             {collecte !== null && <img key={collecte} className="cf-collecteur" src={IMG('cf-baron-collecte')} alt="" draggable={false} />}
+            {!enBonus && grandEcran && jaugeCoffre}
             {bandeauJackpots}
           </div>
         </div>
