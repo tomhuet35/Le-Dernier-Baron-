@@ -733,8 +733,8 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
    retirent ce surplus de hauteur (--barre-sup) de la place qu'ils prennent. */
 @media (min-width: 1200px) {
   :root { --barre-sup: 16px; }
-  .ac.ac-barre-jeu { width: min(100vw, 1880px); margin-left: calc(50% - min(50vw, 940px)); }
-  .ac-barre.en-jeu { min-height: 100px; padding-inline: clamp(96px, 7vw, 140px); border-image-width: 0 74px; }
+  .ac.ac-barre-jeu { width: 100vw; margin-left: calc(50% - 50vw); }
+  .ac-barre.en-jeu { min-height: 100px; padding-inline: clamp(40px, 3vw, 64px); border-image-width: 0; }
   .ac-barre.en-jeu .ac-salon { height: 58px; padding: 0 26px; font-size: 21px; }
   .ac-barre.en-jeu .ac-moi .cs-avatar { --taille: 70px !important; width: 70px !important; height: 70px !important; }
   .ac-barre.en-jeu .ac-niveau { width: 84px; }
@@ -776,4 +776,11 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-dock-info { top: 60px; font-size: 12px; }
   .ac-dock-nom { margin-top: 6px; font-size: 14px; line-height: 1.2; }
   .ac-dock-bouton .pastille-nombre { right: 12px; }
+}
+
+/* Ordinateur : les barres du haut et le dock du salon d'un bord à l'autre de l'écran, à angles droits (sans leurs
+   extrémités arrondies). */
+@media (min-width: 1200px) and (min-aspect-ratio: 1 / 1) {
+  .ac-barre:not(.en-jeu) { width: 100vw; margin-left: calc(50% - 50vw); padding-inline: clamp(40px, 3vw, 64px); border-image-width: 0; }
+  .ac-dock { width: 100vw !important; border-image-width: 26px 0 48px !important; }
 }
