@@ -1,7 +1,7 @@
 /* The Golden Heist : la Chambre forte du Baron. La salle des coffres, la machine dorée au centre, les jackpots au-dessus. */
 .cas-ecran.cf-ecran { position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); isolation: isolate; overflow: hidden; }
 @media (min-width: 601px) { .cas-ecran.cf-ecran { min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); } }
-.cf-ecran.en-bonus { grid-template-rows: minmax(0, 1fr); }
+.cf-ecran.en-bonus { grid-template-rows: minmax(0, 1fr) auto; }
 /* La salle : en portrait, l'image entière ; en paysage, l'image au centre et ses bords floutés de chaque côté. */
 .cf-ecran::before { content: ''; position: fixed; inset: 0; z-index: -2; background: linear-gradient(180deg, rgba(8, 2, 3, 0.25), rgba(8, 2, 3, 0.7)), url('/cartes/cf-fond.webp') center / cover no-repeat, #0d0405; }
 @media (min-aspect-ratio: 3 / 4) {
@@ -352,7 +352,8 @@
    console et le gain tiennent sur une seule ligne en bas. */
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
   .cas-ecran.cf-ecran { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: 'gauche centre droite' 'gauche resultat droite' 'barre barre barre'; column-gap: 14px; row-gap: 4px; justify-items: stretch; }
-  .cf-ecran.en-bonus { grid-template-rows: minmax(0, 1fr); grid-template-areas: 'gauche centre droite'; }
+  .cf-ecran.en-bonus { grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'gauche centre droite' 'gauche relance droite'; }
+  .cf-relancer { grid-area: relance; width: min(100%, 400px); }
   .cf-scene { display: contents; }
   /* La jauge debout contre le côté gauche du cadre : elle se remplit de la pièce (en bas) au coffre (en haut). */
   .cf-jauge.debout { position: absolute; z-index: 5; right: calc(100% + var(--s) * 0.089 + 16px); top: calc(var(--s) * -0.05); bottom: calc(var(--s) * -0.03); width: 50px; flex-direction: column-reverse; gap: 4px; }
@@ -406,3 +407,16 @@
 .cf-sirenes.calme::before { opacity: 0.5; }
 @keyframes cf-sirene-bord { from { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .cf-sirene > i { animation: none; opacity: 0.5; } .cf-sirene > b, .cf-sirenes::before { animation: none; } }
+
+/* Le bonus au doigt du joueur : TOURNER lance chaque relance (il brille quand il attend), AUTO enchaîne la suite. */
+.cf-relancer { display: flex; align-items: center; justify-content: center; gap: 10px; width: min(100%, 360px); justify-self: center; padding: 2px 0 calc(8px + env(safe-area-inset-bottom)); container-type: inline-size; }
+.cf-relancer-bouton { flex: 0 1 70%; display: grid; justify-items: center; align-content: center; gap: 0.6cqw; aspect-ratio: 600 / 237; padding: 0 16% 2%; border: 0; cursor: pointer; background: url('/cartes/bm-tourner.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)) grayscale(0.55) brightness(0.6); transition: filter 0.25s, transform 0.15s; -webkit-tap-highlight-color: transparent; }
+.cf-relancer-bouton b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 7.4cqw; line-height: 1; text-transform: uppercase; letter-spacing: 0.03em; color: #fff3cf; text-shadow: 0 2px 0 #5a0510, 0 0 10px rgba(255, 220, 150, 0.6); }
+.cf-relancer-bouton small { font-size: 3cqw; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd9c0; opacity: 0.9; }
+.cf-relancer-bouton.pret { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 14px rgba(255, 200, 90, 0.75)); animation: cf-relancer 1.3s ease-in-out infinite; }
+.cf-relancer-bouton.pret:active { transform: scale(0.95); }
+@keyframes cf-relancer { 50% { transform: scale(1.05); filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 22px rgba(255, 220, 120, 1)) brightness(1.12); } }
+.cf-relancer-auto { flex: none; width: 19cqw; aspect-ratio: 1; border-radius: 50%; cursor: pointer; font-family: 'Limelight', var(--titre), serif; font-size: 4.2cqw; text-transform: uppercase; color: #ffe7b0; background: radial-gradient(circle at 50% 35%, #6a1420, #2a0509 70%); border: 2px solid #d9a441; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.6); -webkit-tap-highlight-color: transparent; }
+.cf-relancer-auto.actif { color: #eaffe9; background: radial-gradient(circle at 50% 35%, #1f8a45, #07401c 70%); border-color: #9cf5b8; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.4), 0 0 14px rgba(80, 230, 130, 0.65); }
+.cf-grille-bonus.attend { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .cf-relancer-bouton.pret { animation: none; } }
