@@ -2173,6 +2173,7 @@ function BarreHaut({ vue, onProfil, onBoutique, onMenu, enJeu, onSalon }: { vue:
         {vue.profil && <BarreXp xp={vue.profil.xp} xpNiveau={vue.profil.xpNiveau} xpSuivant={vue.profil.xpSuivant} fine />}
       </span>
     </button>
+    <i className="ac-eventail" aria-hidden="true" />
     <span className="ac-compteur ac-rubis">
       <img src="/cartes/rubis-icone.webp" alt={tr('Rubis', 'Rubies')} />
       <b>{(c?.rubis ?? 0).toLocaleString(tr('fr-FR', 'en-US'))}</b>
@@ -2180,6 +2181,7 @@ function BarreHaut({ vue, onProfil, onBoutique, onMenu, enJeu, onSalon }: { vue:
         <img src="/cartes/bouton-plus.webp" alt="" />
       </button>
     </span>
+    <i className="ac-eventail" aria-hidden="true" />
     <span className="ac-compteur ac-dollars">
       <img src="/cartes/dollars-icone.webp" alt="$" />
       <b title={dollars(solde)}>{dollarsCourt(solde)}</b>
@@ -2187,6 +2189,7 @@ function BarreHaut({ vue, onProfil, onBoutique, onMenu, enJeu, onSalon }: { vue:
         <img src="/cartes/bouton-plus.webp" alt="" />
       </button>
     </span>
+    <i className="ac-eventail" aria-hidden="true" />
     <button type="button" className="ac-boutique" onClick={() => onBoutique('debutant')} aria-label={tr('La boutique', 'The shop')}>
       <img src="/cartes/icone-boutique.webp" alt="" />
       <span>{tr('Boutique', 'Shop')}</span>
