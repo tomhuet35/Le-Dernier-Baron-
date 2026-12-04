@@ -304,6 +304,7 @@
   padding: 30px 72px calc(14px + env(safe-area-inset-bottom)) !important; gap: 4px; filter: drop-shadow(0 -6px 14px rgba(0, 0, 0, 0.65));
   overflow: visible;
 }
+.ac-eventail { display: none; }
 .ac-dock::before { content: ''; position: absolute; top: 0; left: 50%; translate: -50% 0; width: 96px; height: 25px; background: url('/cartes/barre-bas-eventail.webp') center / 100% 100% no-repeat; pointer-events: none; }
 .ac-dock-defile { display: flex; gap: 4px; width: 100%; overflow-x: auto; scrollbar-width: none; }
 .ac-dock-defile::-webkit-scrollbar { display: none; }
@@ -786,15 +787,14 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
 }
 
 /* Ordinateur : la barre du haut (barre-pc-*, 106 px de haut à l'origine, posée à 100 px) et le dock du salon (la même,
-   retournée, à 130 px) : deux bouts carrés, le velours répété d'un bord à l'autre, trois éventails dorés qui dépassent
-   du rail, à 19 %, 50 % et 81 % de la largeur. Rien ne se déforme, quelle que soit la largeur de l'écran. */
+   retournée, à 130 px) : deux bouts carrés, le velours répété d'un bord à l'autre, des éventails dorés qui dépassent
+   du rail. Rien ne se déforme, quelle que soit la largeur de l'écran. Dans la barre du haut, les éventails sont des
+   éléments sans largeur entre le profil, les rubis, les dollars et la boutique : ils tombent toujours au milieu d'un
+   espace vide. */
 @media (min-width: 1200px) and (min-aspect-ratio: 1 / 1) {
   .ac-barre, .ac-barre.en-jeu, .ac-barre:not(.en-jeu) {
     border-image: none !important; border: 0; min-height: 111px; padding-top: 0; padding-bottom: 11px;
     background:
-      url('/cartes/barre-pc-eventail.webp') 19% 100% / 71px 54px no-repeat,
-      url('/cartes/barre-pc-eventail.webp') 50% 100% / 71px 54px no-repeat,
-      url('/cartes/barre-pc-eventail.webp') 81% 100% / 71px 54px no-repeat,
       url('/cartes/barre-pc-g.webp') left top / auto 100px no-repeat,
       url('/cartes/barre-pc-d.webp') right top / auto 100px no-repeat,
       url('/cartes/barre-pc-milieu.webp') left top / auto 100px repeat-x;
@@ -811,6 +811,8 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   }
   .ac { --dock: calc(146px + env(safe-area-inset-bottom)); }
   .ac-dock::before { display: none; }
+  .ac-eventail { display: block; position: relative; flex: 0 0 0; align-self: stretch; width: 0; pointer-events: none; }
+  .ac-eventail::after { content: ''; position: absolute; left: 50%; bottom: -11px; width: 71px; height: 54px; translate: -50% 0; background: url('/cartes/barre-pc-eventail.webp') center / 100% 100% no-repeat; }
 }
 
 /* Écran bas (téléphone en paysage, dont l'appli voit 600 px de haut ; ordinateur portable à la fenêtre basse) : la
@@ -820,9 +822,6 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-barre, .ac-barre.en-jeu, .ac-barre:not(.en-jeu) {
     min-height: 80px; padding-bottom: 8px;
     background:
-      url('/cartes/barre-pc-eventail.webp') 19% 100% / 51px 39px no-repeat,
-      url('/cartes/barre-pc-eventail.webp') 50% 100% / 51px 39px no-repeat,
-      url('/cartes/barre-pc-eventail.webp') 81% 100% / 51px 39px no-repeat,
       url('/cartes/barre-pc-g.webp') left top / auto 72px no-repeat,
       url('/cartes/barre-pc-d.webp') right top / auto 72px no-repeat,
       url('/cartes/barre-pc-milieu.webp') left top / auto 72px repeat-x;
