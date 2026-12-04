@@ -25,6 +25,11 @@ export function BarreMachine({
   onTourner,
   onGains,
   info,
+  large = false,
+  son = true,
+  onSon,
+  turbo = false,
+  onTurbo,
 }: {
   mise: number;
   mises: number[];
@@ -40,6 +45,13 @@ export function BarreMachine({
   onGains: () => void;
   /** Une plaque de plus (relances, tours gratuits…). */
   info?: { titre: string; valeur: string } | null;
+  /** Ordinateur : la console d'un bord à l'autre de l'écran (règles, son, turbo, mise, MISE MAX, le gros bouton rond,
+   * AUTO, gain, table des gains). */
+  large?: boolean;
+  son?: boolean;
+  onSon?: () => void;
+  turbo?: boolean;
+  onTurbo?: () => void;
 }) {
   const [menu, setMenu] = useState<'auto' | 'mises' | null>(null);
   const appui = useRef<number | null>(null);
@@ -74,6 +86,111 @@ export function BarreMachine({
     if (peutJouer) onTourner();
   };
 
+  const menuAuto = menu === 'auto' && (
+    <div className="bm-menu bm-menu-auto" role="menu" aria-label={tr('Tours automatiques', 'Auto spins')}>
+      <small>{tr('Tours automatiques', 'Auto spins')}</small>
+      {CHOIX_AUTO.map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="menuitem"
+          disabled={mise > solde}
+          onClick={() => {
+            jouerEffet('jeton');
+            setMenu(null);
+            onAuto(n);
+          }}
+        >
+          {n === Infinity ? '∞' : n}
+        </button>
+      ))}
+    </div>
+  );
+  const menuMises = menu === 'mises' && (
+    <div className="bm-menu bm-menu-mises" role="menu" aria-label={tr('Choisir la mise', 'Choose the bet')}>
+      {mises.map((m) => (
+        <button
+          key={m}
+          type="button"
+          role="menuitem"
+          className={m === mise ? 'choisie' : ''}
+          disabled={m > solde}
+          onClick={() => {
+            changer(m);
+            setMenu(null);
+          }}
+        >
+          {dollarsCourt(m)}
+        </button>
+      ))}
+    </div>
+  );
+  const voile = menu && <div className="bm-voile" onClick={() => setMenu(null)} aria-hidden="true" />;
+  const gainAffiche = info ? info.valeur : gain ? `+${dollarsCourt(gain)}` : '—';
+
+  if (large)
+    return (
+      <div className="bm-large" role="group" aria-label={tr('Commandes de la machine', 'Machine controls')}>
+        <div className="bm-l-cote">
+          <button type="button" className="bm-rond" onClick={onGains} aria-label={tr('Règles et table des gains', 'Rules and pay table')}>
+            <IconeRonde nom="info" />
+          </button>
+          <button type="button" className={`bm-rond ${son ? '' : 'eteint'}`} onClick={onSon} aria-pressed={!son} aria-label={son ? tr('Couper le son', 'Mute') : tr('Remettre le son', 'Unmute')}>
+            <IconeRonde nom={son ? 'son' : 'muet'} />
+          </button>
+          <button type="button" className={`bm-rond ${turbo ? 'actif' : ''}`} onClick={onTurbo} aria-pressed={turbo} aria-label={tr('Turbo : rouleaux plus rapides', 'Turbo: faster reels')}>
+            <IconeRonde nom="turbo" />
+          </button>
+        </div>
+        <div className="bm-l-mise">
+          <button type="button" className="bm-l-pas" onClick={() => changer(mises[Math.max(0, i - 1)])} disabled={occupe || auto.actif || i <= 0} aria-label={tr('Baisser la mise', 'Lower the bet')}>
+            <img src="/cartes/bm-moins.webp" alt="" draggable={false} />
+          </button>
+          <button type="button" className="bm-l-plaque" onClick={() => setMenu((m) => (m === 'mises' ? null : 'mises'))} disabled={occupe || auto.actif} aria-label={tr(`Mise : ${dollars(mise)}. Choisir la mise`, `Bet: ${dollars(mise)}. Choose the bet`)}>
+            <small>{tr('Mise', 'Bet')}</small>
+            <b>{dollarsCourt(mise)}</b>
+          </button>
+          <button type="button" className="bm-l-pas" onClick={() => changer(mises[Math.min(mises.length - 1, i + 1)])} disabled={occupe || auto.actif || i >= mises.length - 1} aria-label={tr('Monter la mise', 'Raise the bet')}>
+            <img src="/cartes/bm-plus.webp" alt="" draggable={false} />
+          </button>
+        </div>
+        <div className="bm-l-centre">
+          <button type="button" className="bm-l-pilule" onClick={() => changer(max)} disabled={occupe || auto.actif || mise === max}>
+            {tr('Mise max', 'Max bet')}
+          </button>
+          <button
+            type="button"
+            className={`bm-l-tourner ${auto.actif ? 'stop' : ''} ${occupe && !auto.actif ? 'tourne' : ''}`}
+            onPointerDown={debutAppui}
+            onPointerUp={finAppui}
+            onPointerLeave={finAppui}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={clic}
+            disabled={!auto.actif && !peutJouer && !occupe}
+            aria-label={auto.actif ? tr('Arrêter les tours automatiques', 'Stop auto spins') : tr('Tourner', 'Spin')}
+          >
+            <img src={auto.actif ? '/cartes/cf-bouton-stop.webp' : '/cartes/cf-bouton-tourner.webp'} alt="" draggable={false} />
+            {auto.actif && <small>{restants}</small>}
+          </button>
+          <button type="button" className={`bm-l-pilule ${auto.actif ? 'actif' : ''}`} onClick={() => (auto.actif ? onStop() : setMenu((m) => (m === 'auto' ? null : 'auto')))} disabled={!auto.actif && mise > solde}>
+            {auto.actif ? tr('Stop', 'Stop') : tr('Auto', 'Auto')}
+          </button>
+          {menuAuto}
+        </div>
+        <div className="bm-l-plaque gain" aria-live="polite">
+          <small>{info ? info.titre : tr('Gain', 'Win')}</small>
+          <b key={gain ?? 0} className={gain ? 'gagne' : ''}>{gainAffiche}</b>
+        </div>
+        <div className="bm-l-cote droite">
+          <button type="button" className="bm-rond" onClick={onGains} aria-label={tr('Table des gains', 'Pay table')}>
+            <IconeRonde nom="pieces" />
+          </button>
+        </div>
+        {menuMises}
+        {voile}
+      </div>
+    );
+
   return (
     <div className="bm-barre" role="group" aria-label={tr('Commandes de la machine', 'Machine controls')}>
       <div className="bm-mise">
@@ -91,7 +208,7 @@ export function BarreMachine({
 
       <div className="bm-plaque bm-plaque-gain" aria-live="polite">
         <small>{info ? info.titre : tr('Gain', 'Win')}</small>
-        <b key={gain ?? 0} className={gain ? 'gagne' : ''}>{info ? info.valeur : gain ? `+${dollarsCourt(gain)}` : '—'}</b>
+        <b key={gain ?? 0} className={gain ? 'gagne' : ''}>{gainAffiche}</b>
       </div>
 
       {/* La console : la table des gains, la mise max, et le gros bouton Tourner. */}
@@ -128,49 +245,40 @@ export function BarreMachine({
               </>
             )}
           </button>
-          {menu === 'auto' && (
-            <div className="bm-menu bm-menu-auto" role="menu" aria-label={tr('Tours automatiques', 'Auto spins')}>
-              <small>{tr('Tours automatiques', 'Auto spins')}</small>
-              {CHOIX_AUTO.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  role="menuitem"
-                  disabled={mise > solde}
-                  onClick={() => {
-                    jouerEffet('jeton');
-                    setMenu(null);
-                    onAuto(n);
-                  }}
-                >
-                  {n === Infinity ? '∞' : n}
-                </button>
-              ))}
-            </div>
-          )}
+          {menuAuto}
         </div>
       </div>
 
-      {menu === 'mises' && (
-        <div className="bm-menu bm-menu-mises" role="menu" aria-label={tr('Choisir la mise', 'Choose the bet')}>
-          {mises.map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="menuitem"
-              className={m === mise ? 'choisie' : ''}
-              disabled={m > solde}
-              onClick={() => {
-                changer(m);
-                setMenu(null);
-              }}
-            >
-              {dollarsCourt(m)}
-            </button>
-          ))}
-        </div>
-      )}
-      {menu && <div className="bm-voile" onClick={() => setMenu(null)} aria-hidden="true" />}
+      {menuMises}
+      {voile}
     </div>
+  );
+}
+
+/** Les pictogrammes des boutons ronds de la console (or sur bordeaux). */
+function IconeRonde({ nom }: { nom: 'info' | 'son' | 'muet' | 'turbo' | 'pieces' }) {
+  const traits = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      {nom === 'info' && (
+        <>
+          <circle cx="16" cy="9" r="2.4" fill="currentColor" />
+          <path d="M13 14h4v10M12.5 24h8" {...traits} strokeWidth={3} />
+        </>
+      )}
+      {(nom === 'son' || nom === 'muet') && (
+        <>
+          <path d="M6 13h5l7-6v18l-7-6H6z" fill="currentColor" />
+          {nom === 'son' ? <path d="M22 11.5a6 6 0 0 1 0 9M25 8a11 11 0 0 1 0 16" {...traits} /> : <path d="M22 12l7 8M29 12l-7 8" {...traits} />}
+        </>
+      )}
+      {nom === 'turbo' && <path d="M18 3L7 18h8l-2 11 12-16h-8z" fill="currentColor" />}
+      {nom === 'pieces' && (
+        <>
+          <ellipse cx="16" cy="9" rx="9" ry="3.4" fill="currentColor" />
+          <path d="M7 9v4c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4V9M7 15v4c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4v-4M7 21v3.5c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4V21" {...traits} strokeWidth={2} />
+        </>
+      )}
+    </svg>
   );
 }

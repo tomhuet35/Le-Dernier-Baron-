@@ -59,3 +59,54 @@
   .bm-barre { width: min(100%, 500px, 62dvh); }
 }
 @media (prefers-reduced-motion: reduce) { .bm-tourner.stop, .bm-menu { animation: none; } }
+
+/* ---------- Ordinateur : la console d'un bord à l'autre de l'écran ----------
+   Le marbre noir et or (cf-console-g, -c, -d : le berceau du gros bouton au milieu, les côtés étirés jusqu'aux bords,
+   sans arrondi) ; à gauche règles, son, turbo ; la mise ; MISE MAX, le gros bouton rond, AUTO ; le gain ; à droite la
+   table des gains. Le marbre fait --hc de haut, sa barre occupe le bas (son milieu à 60 %). */
+.bm-large { --hc: clamp(100px, min(17dvh, 8.6vw), 170px); position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--hc); background: url('/cartes/cf-console-c.webp') center bottom / auto 100% no-repeat, url('/cartes/cf-console-g.webp') left bottom / calc(50% - var(--hc) * 1.2 + 2px) 100% no-repeat, url('/cartes/cf-console-d.webp') right bottom / calc(50% - var(--hc) * 1.2 + 2px) 100% no-repeat; filter: drop-shadow(0 -6px 14px rgba(0, 0, 0, 0.55)); }
+.bm-large button { border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bm-large button:disabled { cursor: default; }
+.bm-l-cote { position: absolute; left: 2.2vw; top: 60%; translate: 0 -50%; display: flex; gap: calc(var(--hc) * 0.1); }
+.bm-l-cote.droite { left: auto; right: 2.2vw; }
+.bm-rond { display: grid; place-items: center; width: calc(var(--hc) * 0.42); aspect-ratio: 1; border-radius: 50%; color: #ffd76e; background: radial-gradient(circle at 50% 35%, #7a1622, #2a0509 72%) !important; box-shadow: inset 0 0 0 calc(var(--hc) * 0.022) #e0ad4c, inset 0 0 0 calc(var(--hc) * 0.034) #6a3a0c, 0 4px 10px rgba(0, 0, 0, 0.6); transition: transform 0.15s, filter 0.2s; }
+.bm-rond svg { width: 56%; height: 56%; filter: drop-shadow(0 1px 0 #3a1a00); }
+.bm-rond:hover { filter: brightness(1.15); }
+.bm-rond:active { transform: scale(0.93); }
+.bm-rond.eteint { color: #a08a6a; }
+.bm-rond.actif { color: #fff4b0; box-shadow: inset 0 0 0 calc(var(--hc) * 0.022) #ffe39a, inset 0 0 0 calc(var(--hc) * 0.034) #6a3a0c, 0 0 14px rgba(255, 210, 90, 0.8); }
+/* Les plaques de la mise et du gain (cf-plaque-valeur, 900 × 241 : l'onglet en haut au milieu, le champ dessous). */
+.bm-l-mise, .bm-l-plaque.gain { position: absolute; top: 60%; translate: 0 -50%; width: calc(var(--hc) * 2.1); }
+.bm-l-mise { right: calc(50% + var(--hc) * 1.6); }
+.bm-l-plaque.gain { left: calc(50% + var(--hc) * 1.6); }
+.bm-l-plaque { position: relative; display: block; width: 100%; aspect-ratio: 900 / 241; background: url('/cartes/cf-plaque-valeur.webp') center / 100% 100% no-repeat !important; color: #fff4dc; text-align: center; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
+.bm-l-plaque small { position: absolute; left: 34%; right: 34%; top: 2%; height: 26%; display: grid; place-items: center; font-family: var(--titre), serif; font-size: calc(var(--hc) * 0.085); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #ffd98a; }
+.bm-l-plaque b { position: absolute; left: 14%; right: 14%; top: 34%; bottom: 8%; display: grid; place-items: center; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--hc) * 0.17); line-height: 1; white-space: nowrap; color: #fff2cc; text-shadow: 0 2px 0 #000, 0 0 8px rgba(255, 210, 120, 0.4); }
+.bm-l-plaque.gain b.gagne { color: #ffe16a; animation: bm-gain 0.6s ease-out; }
+.bm-l-mise .bm-l-pas { position: absolute; z-index: 1; top: 64%; translate: 0 -50%; width: calc(var(--hc) * 0.3); aspect-ratio: 1; }
+.bm-l-mise .bm-l-pas:first-child { left: 2.5%; }
+.bm-l-mise .bm-l-pas:last-child { right: 2.5%; }
+.bm-l-pas img { width: 100%; height: 100%; display: block; }
+.bm-l-pas:disabled { filter: saturate(0.5) brightness(0.7); }
+/* Le centre : MISE MAX et AUTO sur les ailes, le gros bouton dans le berceau. */
+.bm-l-centre { position: absolute; inset: 0; pointer-events: none; }
+.bm-l-centre > * { pointer-events: auto; }
+.bm-l-tourner { position: absolute; left: 50%; top: 50.5%; width: calc(var(--hc) * 0.86); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); transition: transform 0.12s, filter 0.2s; }
+.bm-l-tourner img { width: 100%; height: 100%; display: block; transition: rotate 0.5s; }
+.bm-l-tourner:hover:not(:disabled) { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) brightness(1.12); }
+.bm-l-tourner:active:not(:disabled) { transform: scale(0.94); }
+.bm-l-tourner.tourne img { animation: bm-l-tourne 0.9s linear infinite; }
+@keyframes bm-l-tourne { to { rotate: 360deg; } }
+.bm-l-tourner:disabled { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) grayscale(0.6) brightness(0.6); }
+.bm-l-tourner.stop { animation: bm-stop 1.6s ease-in-out infinite; }
+.bm-l-tourner small { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; font-family: 'Limelight', var(--titre), serif; font-size: calc(var(--hc) * 0.1); color: #fff; text-shadow: 0 1px 0 #000; }
+.bm-l-pilule { position: absolute; top: 60%; translate: -50% -50%; width: calc(var(--hc) * 0.95); aspect-ratio: 900 / 239; background: url('/cartes/cf-pilule.webp') center / 100% 100% no-repeat !important; font-family: 'Limelight', var(--titre), serif; font-size: calc(var(--hc) * 0.1); text-transform: uppercase; color: #fff0c8; text-shadow: 0 2px 0 #3a0508; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); transition: transform 0.12s, filter 0.2s; }
+.bm-l-pilule:first-child { left: calc(50% - var(--hc) * 0.98); }
+.bm-l-pilule:not(:first-child) { left: calc(50% + var(--hc) * 0.98); }
+.bm-l-pilule:hover:not(:disabled) { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)) brightness(1.15); }
+.bm-l-pilule:active:not(:disabled) { transform: scale(0.95); }
+.bm-l-pilule:disabled { filter: saturate(0.6) brightness(0.75); }
+.bm-l-pilule.actif { color: #c8ffd6; filter: hue-rotate(110deg) saturate(1.2) drop-shadow(0 0 10px rgba(80, 230, 130, 0.6)); }
+.bm-large .bm-menu-auto { left: calc(50% + var(--hc) * 0.98); right: auto; width: max-content; bottom: calc(100% + 6px); top: auto; translate: -50% 0; }
+.bm-large .bm-menu-mises { left: auto; right: calc(50% + var(--hc) * 1.6); width: max-content; max-width: 40vw; bottom: calc(100% + 6px); top: auto; }
+@media (prefers-reduced-motion: reduce) { .bm-l-tourner.tourne img, .bm-l-tourner.stop { animation: none; } }

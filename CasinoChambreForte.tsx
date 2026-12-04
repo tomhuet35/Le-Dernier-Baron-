@@ -32,12 +32,15 @@ import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
 import { BarreMachine } from './BarreMachine';
 import { annoncerGain, fermerAnnonceGain, palierAnnonce } from './AnnonceGain';
+import { abonnerReglages, changerReglages, lireReglages } from './reglages';
 import { dollars, dollarsCourt, GainDefilant, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
 import './chambreForte.css';
 
 const CLE_MISE = 'baron-cf-mise';
+const CLE_TURBO = 'baron-cf-turbo';
+const CLE_SON = 'baron-son-avant';
 const IMG = (n: string) => `/cartes/${n}.webp`;
 const pause = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
 /** Le rythme de la Chambre forte : chaque temps du bonus dure un peu plus longtemps, pour qu'on le savoure. */
@@ -315,6 +318,38 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const refFenetre = useRef<HTMLDivElement>(null);
   const refTube = useRef<HTMLDivElement>(null);
   const grandEcran = useGrandEcran();
+  /** Turbo : les rouleaux s'arrêtent deux fois plus vite (le bonus garde son rythme). */
+  const [turbo, setTurbo] = useState(() => localStorage.getItem(CLE_TURBO) === '1');
+  const basculerTurbo = () =>
+    setTurbo((t) => {
+      try {
+        localStorage.setItem(CLE_TURBO, t ? '0' : '1');
+      } catch {
+        /* le réglage vaut pour cette visite */
+      }
+      return !t;
+    });
+  const [sonActif, setSonActif] = useState(() => lireReglages().effets > 0 || lireReglages().musique > 0);
+  useEffect(() => abonnerReglages((r) => setSonActif(r.effets > 0 || r.musique > 0)), []);
+  const basculerSon = () => {
+    const r = lireReglages();
+    if (r.effets > 0 || r.musique > 0) {
+      try {
+        localStorage.setItem(CLE_SON, JSON.stringify({ effets: r.effets, musique: r.musique }));
+      } catch {
+        /* rien */
+      }
+      changerReglages({ effets: 0, musique: 0 });
+    } else {
+      let avant = { effets: 100, musique: 100 };
+      try {
+        avant = { ...avant, ...JSON.parse(localStorage.getItem(CLE_SON) ?? '{}') };
+      } catch {
+        /* les valeurs par défaut */
+      }
+      changerReglages({ effets: avant.effets || 100, musique: avant.musique || 100 });
+    }
+  };
   /**
    * Les sirènes du décor (les deux lampes rouges) : « fort » pour un gain d'au moins 10 fois la mise, l'ouverture de la
    * Chambre forte, ses jackpots et le Grand Casse ; « calme » tout le long du bonus. Sans son de sirène.
@@ -633,12 +668,12 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     if (!reduit) {
       const durees: number[] = [];
       const suspense: boolean[] = [];
-      let fin = 820;
+      let fin = turbo ? 380 : 820;
       let pieces = 0;
       for (let k = 0; k < 5; k++) {
         // Suspense : il ne manque pas plus d'une pièce par rouleau restant pour ouvrir la Chambre forte.
         const sus = k >= 2 && pieces < PIECES_BONUS_CF && pieces >= PIECES_BONUS_CF - (5 - k);
-        if (k) fin += sus ? 1350 : 240;
+        if (k) fin += sus ? (turbo ? 800 : 1350) : turbo ? 100 : 240;
         durees.push(fin);
         suspense.push(sus);
         pieces += t.grille[k].filter((c) => c.piece).length;
@@ -737,7 +772,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
         allumerSirenes(null);
       });
     if (!vivant.current) return;
-    delaiAuto.current = t.gain > 0 ? 900 : 350;
+    delaiAuto.current = turbo ? (t.gain > 0 ? 450 : 120) : t.gain > 0 ? 900 : 350;
     setOccupe(false);
   };
 
@@ -803,6 +838,73 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     </div>
   );
 
+  /** Le panneau du bonus (relances, coffre, Complices, Grand Casse, butin). */
+  const panneauBonus = bonus && (
+  <div className="cf-panneau">
+    <div className="cf-relances" aria-label={tr(`${bonus.etat.relances} relances`, `${bonus.etat.relances} respins`)}>
+      <small>{tr('Relances', 'Respins')}</small>
+      <span>
+        {Array.from({ length: RELANCES_CF }, (_, n) => (
+          <i key={n} className={n < bonus.etat.relances ? 'allume' : ''} />
+        ))}
+      </span>
+    </div>
+    <div key={bonus.coffreBat} className={`cf-coffre ${bonus.coffreBat ? 'bat' : ''}`}>
+      <img src={IMG(bonus.fin ? 'cf-coffre-ouvert' : 'cf-coffre')} alt="" draggable={false} />
+      <small>{tr('Coffre du Baron', 'Baron’s safe')}</small>
+      <b>{dollarsCourt(Math.round(bonus.etat.coffre * mise))}</b>
+    </div>
+    <div className={`cf-palier ${bonus.etat.complices ? 'ouvert' : ''}`}>
+      <img src={IMG(bonus.etat.complices ? 'cf-complices' : 'cf-verrou')} alt="" draggable={false} />
+      <small>{tr('Les Complices', 'Accomplices')}</small>
+      <b>{bonus.etat.complices ? `+${PIECES_COMPLICES}` : `${Math.min(nbPieces, PALIER_COMPLICES)}/${PALIER_COMPLICES}`}</b>
+    </div>
+    <div className={`cf-palier ${bonus.etat.grandCasse ? 'ouvert' : ''}`}>
+      <img src={IMG(bonus.etat.grandCasse ? 'cf-grand-casse' : 'cf-verrou')} alt="" draggable={false} />
+      <small>{tr('Le Grand Casse', 'The Big Heist')}</small>
+      <b>{bonus.etat.grandCasse ? '×2' : `${Math.min(nbPieces, PALIER_GRAND_CASSE)}/${PALIER_GRAND_CASSE}`}</b>
+    </div>
+    <div className="cf-butin">
+      <small>{tr('Butin', 'Loot')}</small>
+      <b>{dollarsCourt(bonus.etat.grandCasse ? butin * 2 : butin)}</b>
+    </div>
+  </div>
+  );
+  /** Sur téléphone : le logo et les deux règles. */
+  const infoTelephone = (
+  <div className="cf-info">
+    <img src={IMG('cf-logo')} alt={tr('La Chambre forte', 'The Vault')} draggable={false} />
+    <p>
+      <img src={IMG('cf-piece')} alt="" /> {tr(`${PIECES_BONUS_CF} pièces ouvrent la Chambre forte`, `${PIECES_BONUS_CF} coins open the Vault`)}
+    </p>
+    <p>
+      <img src={IMG('cf-baron')} alt="" /> {tr('sur le dernier rouleau, le Baron ramasse les pièces', 'on the last reel, the Baron grabs the coins')}
+    </p>
+  </div>
+  );
+  /**
+   * Sur ordinateur, la carte du panneau : la clé et la règle, la jauge en cinq rubis qui s'allument à mesure qu'elle
+   * monte (sans chiffre), et le Baron qui ramasse.
+   */
+  const infoCoffre = (
+    <div className="cf-tableau-info">
+      <p className="cf-tableau-cle">
+        <img src={IMG('cf-cle')} alt="" draggable={false} />
+        <span>{tr(`${PIECES_BONUS_CF} pièces ouvrent la Chambre forte`, `${PIECES_BONUS_CF} coins open the Vault`)}</span>
+      </p>
+      <div className={`cf-rubis-jauge ${jaugePleine ? 'pleine' : ''}`} ref={refTube} aria-label={tr('La jauge du coffre : pleine, elle ouvre la Chambre forte', 'The vault gauge: when full, it opens the Vault')}>
+        {Array.from({ length: 5 }, (_, n) => (
+          <span key={n} style={{ '--allume': jaugePleine ? 1 : Math.min(1, Math.max(0, jauge * 5 - n)) } as CSSProperties}>
+            <img src={IMG('cf-rubis')} alt="" draggable={false} />
+            {eclat > 0 && n === Math.min(4, Math.floor(jauge * 5)) && <em key={eclat} className="cf-jauge-eclat" />}
+          </span>
+        ))}
+      </div>
+      <i className="cf-tableau-sep" />
+      <p>{tr('Sur le dernier rouleau, le Baron ramasse les pièces.', 'On the last reel, the Baron grabs the coins.')}</p>
+    </div>
+  );
+
   /** La jauge du coffre : couchée au-dessus de la grille (téléphone), debout contre le cadre (ordinateur). */
   const jaugeCoffre = (
     <div className={`cf-jauge ${grandEcran ? 'debout' : ''} ${jaugePleine ? 'pleine' : ''}`} aria-label={tr('La jauge du coffre : pleine, elle ouvre la Chambre forte', 'The vault gauge: when full, it opens the Vault')}>
@@ -848,7 +950,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
 
       <section className="cf-scene">
         <div className="cf-cote gauche" aria-hidden="true">
-          <img className="cf-baron-pose" src={IMG('cf-baron-pose')} alt="" draggable={false} />
+          {grandEcran ? <img className="cf-baron-assis" src={IMG('cf-baron-assis')} alt="" draggable={false} /> : <img className="cf-baron-pose" src={IMG('cf-baron-pose')} alt="" draggable={false} />}
         </div>
         <div className="cf-centre">
           <div className={`cf-machine ${enBonus ? 'bonus' : ''} ${enSuspense ? 'suspense' : ''}`}>
@@ -891,58 +993,30 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
               </div>
             )}
             {collecte !== null && <img key={collecte} className="cf-collecteur" src={IMG('cf-baron-collecte')} alt="" draggable={false} />}
-            {!enBonus && grandEcran && jaugeCoffre}
             {bandeauJackpots}
           </div>
         </div>
         <aside className="cf-cote droite">
-          {enBonus && bonus ? (
-            <div className="cf-panneau">
-              <div className="cf-relances" aria-label={tr(`${bonus.etat.relances} relances`, `${bonus.etat.relances} respins`)}>
-                <small>{tr('Relances', 'Respins')}</small>
-                <span>
-                  {Array.from({ length: RELANCES_CF }, (_, n) => (
-                    <i key={n} className={n < bonus.etat.relances ? 'allume' : ''} />
-                  ))}
-                </span>
+          {grandEcran ? (
+            <div className={`cf-tableau ${enBonus ? 'bonus' : ''}`}>
+              <div className="cf-tableau-titre">
+                <b>
+                  <small>{tr('La', 'The')}</small> {tr('Chambre forte', 'Vault')}
+                </b>
               </div>
-              <div key={bonus.coffreBat} className={`cf-coffre ${bonus.coffreBat ? 'bat' : ''}`}>
-                <img src={IMG(bonus.fin ? 'cf-coffre-ouvert' : 'cf-coffre')} alt="" draggable={false} />
-                <small>{tr('Coffre du Baron', 'Baron’s safe')}</small>
-                <b>{dollarsCourt(Math.round(bonus.etat.coffre * mise))}</b>
-              </div>
-              <div className={`cf-palier ${bonus.etat.complices ? 'ouvert' : ''}`}>
-                <img src={IMG(bonus.etat.complices ? 'cf-complices' : 'cf-verrou')} alt="" draggable={false} />
-                <small>{tr('Les Complices', 'Accomplices')}</small>
-                <b>{bonus.etat.complices ? `+${PIECES_COMPLICES}` : `${Math.min(nbPieces, PALIER_COMPLICES)}/${PALIER_COMPLICES}`}</b>
-              </div>
-              <div className={`cf-palier ${bonus.etat.grandCasse ? 'ouvert' : ''}`}>
-                <img src={IMG(bonus.etat.grandCasse ? 'cf-grand-casse' : 'cf-verrou')} alt="" draggable={false} />
-                <small>{tr('Le Grand Casse', 'The Big Heist')}</small>
-                <b>{bonus.etat.grandCasse ? '×2' : `${Math.min(nbPieces, PALIER_GRAND_CASSE)}/${PALIER_GRAND_CASSE}`}</b>
-              </div>
-              <div className="cf-butin">
-                <small>{tr('Butin', 'Loot')}</small>
-                <b>{dollarsCourt(bonus.etat.grandCasse ? butin * 2 : butin)}</b>
-              </div>
+              <div className="cf-tableau-carte">{enBonus && bonus ? panneauBonus : infoCoffre}</div>
             </div>
+          ) : enBonus && bonus ? (
+            panneauBonus
           ) : (
-            <div className="cf-info">
-              <img src={IMG('cf-logo')} alt={tr('La Chambre forte', 'The Vault')} draggable={false} />
-              <p>
-                <img src={IMG('cf-piece')} alt="" /> {tr(`${PIECES_BONUS_CF} pièces ouvrent la Chambre forte`, `${PIECES_BONUS_CF} coins open the Vault`)}
-              </p>
-              <p>
-                <img src={IMG('cf-baron')} alt="" /> {tr('sur le dernier rouleau, le Baron ramasse les pièces', 'on the last reel, the Baron grabs the coins')}
-              </p>
-            </div>
+            infoTelephone
           )}
         </aside>
       </section>
 
       {!enBonus && (
         <>
-          <div className="cf-resultat" aria-live="polite">
+          <div className={`cf-resultat ${!resultat?.texte && !occupe ? 'repos' : ''}`} aria-live="polite">
             {resultat?.texte ? (
               <span>{resultat.texte}</span>
             ) : occupe ? (
@@ -963,6 +1037,11 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
             onStop={tours.arreter}
             onTourner={() => void lancer()}
             onGains={() => setTable(true)}
+            large={grandEcran}
+            son={sonActif}
+            onSon={basculerSon}
+            turbo={turbo}
+            onTurbo={basculerTurbo}
           />
         </>
       )}
