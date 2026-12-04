@@ -321,6 +321,37 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
    */
   const [sirenes, setSirenes] = useState<'fort' | 'calme' | null>(null);
   const sireneId = useRef(0);
+  /**
+   * Les relances de la Chambre forte, au doigt du joueur : chacune attend qu'il touche TOURNER (ou la grille, ou Espace).
+   * AUTO enchaîne la suite ; pendant les tours automatiques du jeu, le bonus s'enchaîne seul.
+   */
+  const [attenteTour, setAttenteTour] = useState(false);
+  const [autoBonus, setAutoBonus] = useState(false);
+  const autoBonusRef = useRef(false);
+  const autoTours = useRef(false);
+  const reveilTour = useRef<(() => void) | null>(null);
+  const attendreTour = () =>
+    autoBonusRef.current || autoTours.current || !vivant.current
+      ? Promise.resolve()
+      : new Promise<void>((ok) => {
+          setAttenteTour(true);
+          reveilTour.current = () => {
+            reveilTour.current = null;
+            if (vivant.current) setAttenteTour(false);
+            ok();
+          };
+        });
+  const tournerBonus = () => {
+    if (!reveilTour.current) return;
+    jouerEffet('machine_levier');
+    reveilTour.current();
+  };
+  const basculerAutoBonus = () => {
+    const v = !(autoBonusRef.current || autoTours.current);
+    autoBonusRef.current = v;
+    setAutoBonus(v);
+    if (v) reveilTour.current?.();
+  };
   const dansBonus = useRef(false);
   const allumerSirenes = (mode: 'fort' | 'calme' | null, pendantMs?: number) => {
     const id = ++sireneId.current;
@@ -342,7 +373,10 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     vivant.current = true;
     const g = geoPorte();
     for (const n of [...TOUTES_IMAGES, g.img, g.salle]) new Image().src = IMG(n);
-    return () => void (vivant.current = false);
+    return () => {
+      vivant.current = false;
+      reveilTour.current?.();
+    };
   }, []);
   useEffect(() => {
     try {
@@ -518,10 +552,14 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
       setBonus({ etat: b.depart, nouvelles: Object.keys(b.depart.pieces), roule: false, eclair: false, coffreBat: 0, annonce: null, fin: null });
       allumerSirenes('calme');
     });
+    autoBonusRef.current = false;
+    setAutoBonus(false);
     await pauseBonus(900);
     annoncer(tr('3 relances : chaque pièce les remet à 3 !', '3 respins: every coin resets them!'));
     await pauseBonus(1300);
     for (const e of b.etapes) {
+      if (!vivant.current) return;
+      await attendreTour();
       if (!vivant.current) return;
       setBonus((x) => x && { ...x, roule: true, nouvelles: [], annonce: null });
       jouerEffet('roulette_tic');
@@ -704,6 +742,18 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   };
 
   const tours = useToursAuto({ pret: !occupe, gratuits: 0, lancer: () => void lancer(), delai: () => delaiAuto.current, fete: false, fermerFete: fermerAnnonceGain });
+  autoTours.current = tours.auto.actif;
+  // Espace ou Entrée lance la relance qui attend (ordinateur).
+  useEffect(() => {
+    if (!attenteTour) return;
+    const f = (ev: KeyboardEvent) => {
+      if (ev.key !== ' ' && ev.key !== 'Enter') return;
+      ev.preventDefault();
+      tournerBonus();
+    };
+    window.addEventListener('keydown', f);
+    return () => window.removeEventListener('keydown', f);
+  }, [attenteTour]);
 
   const enBonus = !!bonus;
   /** La ligne du Baron sur le dernier rouleau (là où les pièces volent sur téléphone). */
@@ -714,7 +764,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
 
   // Les cases de la grille 5 × 5.
   const grilleBonus = bonus && (
-    <div className={`cf-grille-bonus ${bonus.roule ? 'roule' : ''} ${bonus.eclair ? 'eclair' : ''} ${bonus.fin ? 'fin' : ''}`}>
+    <div className={`cf-grille-bonus ${bonus.roule ? 'roule' : ''} ${bonus.eclair ? 'eclair' : ''} ${bonus.fin ? 'fin' : ''} ${attenteTour ? 'attend' : ''}`} onClick={attenteTour ? tournerBonus : undefined}>
       {Array.from({ length: 25 }, (_, n) => {
         const c = n % 5;
         const r = Math.floor(n / 5);
@@ -915,6 +965,17 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
             onGains={() => setTable(true)}
           />
         </>
+      )}
+      {enBonus && bonus && !bonus.fin && (
+        <div className="cf-relancer">
+          <button type="button" className={`cf-relancer-bouton ${attenteTour ? 'pret' : ''}`} disabled={!attenteTour} onClick={tournerBonus}>
+            <b>{tr('Tourner', 'Spin')}</b>
+            <small>{tr(`${bonus.etat.relances} relance${bonus.etat.relances > 1 ? 's' : ''}`, `${bonus.etat.relances} respin${bonus.etat.relances > 1 ? 's' : ''}`)}</small>
+          </button>
+          <button type="button" className={`cf-relancer-auto ${autoBonus || tours.auto.actif ? 'actif' : ''}`} aria-pressed={autoBonus || tours.auto.actif} onClick={basculerAutoBonus}>
+            {tr('Auto', 'Auto')}
+          </button>
+        </div>
       )}
       {erreur && <p className="erreur">{erreur}</p>}
 
