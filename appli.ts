@@ -89,33 +89,14 @@ let invite: InviteInstallation | null = null;
 let installeIci = false;
 const abonnesInstallation = new Set<() => void>();
 const prevenirInstallation = () => abonnesInstallation.forEach((f) => f());
-/**
- * La fenêtre de la page : le casino joue en paysage sur téléphone dans un cadre (paysage.tsx), mais l'invitation à
- * installer l'appli n'arrive qu'à la page ; la page la garde (window.inviteInstallation) et le cadre l'y retrouve.
- */
-type FenetreInvite = Window & { inviteInstallation?: InviteInstallation | null };
-function fenetreHaut(): FenetreInvite {
-  try {
-    return (window.top ?? window) as FenetreInvite;
-  } catch {
-    return window as FenetreInvite;
-  }
-}
 if (typeof window !== 'undefined') {
-  const haut = fenetreHaut();
-  if (haut === window)
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault(); // le jeu propose lui-même l'installation, au bon endroit
-      (window as FenetreInvite).inviteInstallation = e as InviteInstallation;
-    });
-  invite = haut.inviteInstallation ?? null;
-  haut.addEventListener('beforeinstallprompt', (e) => {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); // le jeu propose lui-même l'installation, au bon endroit
     invite = e as InviteInstallation;
     prevenirInstallation();
   });
-  haut.addEventListener('appinstalled', () => {
+  window.addEventListener('appinstalled', () => {
     invite = null;
-    haut.inviteInstallation = null;
     installeIci = true;
     prevenirInstallation();
   });
@@ -124,10 +105,9 @@ if (typeof window !== 'undefined') {
 /** Jeu lancé depuis l'icône de l'écran d'accueil (et non dans un onglet du navigateur). */
 export function estInstalle(): boolean {
   if (typeof window === 'undefined') return false;
-  const haut = fenetreHaut();
   return (
-    haut.matchMedia?.('(display-mode: standalone)').matches ||
-    haut.matchMedia?.('(display-mode: fullscreen)').matches ||
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.matchMedia?.('(display-mode: fullscreen)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
 }
@@ -165,7 +145,6 @@ export function useInstallation(): { etat: EtatInstallation; installer: () => Pr
     await i.prompt();
     const choix = await i.userChoice.catch(() => ({ outcome: 'dismissed' as const }));
     invite = null; // l'invitation du navigateur ne sert qu'une fois
-    fenetreHaut().inviteInstallation = null;
     if (choix.outcome === 'accepted') installeIci = true;
     prevenirInstallation();
   }, []);
