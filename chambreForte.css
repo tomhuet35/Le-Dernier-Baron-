@@ -554,3 +554,70 @@
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) and (max-height: 700px) {
   .cf-ecran { --hc: clamp(76px, min(15dvh, 8.6vw), 170px); }
 }
+
+/* ---------- Ordinateur et tablette en paysage : les proportions exactes de la maquette ----------
+   Mesurées sur la maquette (1821 × 864), en part de l'écran : la fenêtre de la grille de 25,2 % à 78,7 % de la hauteur
+   (1,708 fois plus large que haute, soit 91,4 % de la hauteur), centrée ; le bandeau des jackpots posé sur le cadre ;
+   le Baron, le haut du chapeau à 22,6 %, haut de 96 % (le bas caché par la console), le bord de son chapeau centré à
+   25 % de la hauteur du bord gauche ; le panneau de 21,6 % de la hauteur, 13,2 % de la largeur, à 2,6 % du bord droit ;
+   la console, le marbre à partir de 84,3 % (--hcf, 20,8 % de la hauteur, dont le marbre fait les trois quarts).
+   La scène (.cf-centre) couvre tout l'écran, comme le Baron : chaque pièce se place par rapport à l'écran.
+   Sur un écran moins large que la maquette (tablette), la grille garde 15 % de la largeur à gauche pour le visage du
+   Baron et la place de la jauge et du panneau à droite (--R) : elle rapetisse, se décale vers la gauche et se centre
+   dans la hauteur libre. */
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cf-ecran {
+    --hcf: clamp(76px, min(20.8vh, 9.9vw), 320px);
+    --hc: var(--hcf);
+    --P: min(clamp(170px, 13.2vw, 300px), (78.4vh - var(--hcf) * 0.754 - 20px) * 0.574);
+    --R: calc(var(--P) + 2.6vw + 75px);
+    --L: 15vw;
+    --wt0: max(25.2vh, 82px + 7.8vw);
+    --bas: calc(100vh - var(--hcf) * 0.754 - 40px);
+    --gs: min(91.4vh, (var(--bas) - var(--wt0)) * 1.708, (100vw - var(--R) - var(--L)) / 1.0957, 1300px);
+    --gh: calc(var(--gs) / 1.708);
+    --gt: calc(var(--wt0) + (var(--bas) - var(--wt0) - var(--gh)) / 2);
+    --gF: calc(var(--gs) * 1.0957);
+    --cx: max(var(--L) + var(--gF) / 2, min(50vw, 100vw - var(--R) - var(--gF) / 2));
+  }
+  .cf-ecran .bm-large { --hc: var(--hcf); }
+  .cas-ecran.cf-ecran { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: 'centre'; }
+  .cf-cote.gauche { display: contents; }
+  .cf-centre { position: fixed; inset: 0; z-index: 2; pointer-events: none; place-items: start; }
+  .cf-centre > * { pointer-events: auto; }
+  .cf-machine:not(.bonus) { --s: var(--gs); --h: var(--gh); width: var(--s); margin: var(--gt) 0 0 calc(var(--cx) - var(--gs) / 2); translate: none; }
+  /* Le bonus : la grille carrée et son cadre (1,23 fois sa largeur ; 1,523 fois en hauteur avec le bandeau) au milieu
+     de la hauteur libre entre la barre du haut et la console, au même endroit que la grille de base. */
+  .cf-machine.bonus {
+    --hb-libre: calc(100vh - var(--hcf) * 0.754 - 90px);
+    --s: min(var(--hb-libre) / 1.523, (100vw - var(--R) - var(--L)) / 1.23, 900px);
+    place-self: start; width: var(--s);
+    margin: calc(82px + var(--s) * 0.398 + (var(--hb-libre) - var(--s) * 1.523) / 2) 0 0 calc(clamp(var(--L) + var(--s) * 0.615, var(--cx), 100vw - var(--R) - var(--s) * 0.615) - var(--s) / 2);
+  }
+  /* Le bandeau des jackpots : ses plaques (le bas à 76 % de sa hauteur) posées sur le haut du cadre, sa couronne sous
+     la barre du haut (à 82 px), au plus large 40,6 % de l'écran comme sur la maquette. */
+  .cf-machine:not(.bonus) > .cf-jackpots { --bw: min(40.6vw, var(--gF) * 0.83, (var(--gt) - var(--gh) * 0.02 - 82px) / 0.2408); width: var(--bw); top: calc(var(--gh) * -0.02 - var(--bw) * 0.248); }
+  /* Le Baron : la taille de la maquette, tant que son visage (jusqu'à 47 % de sa largeur) reste à gauche du cadre. */
+  .cf-baron-assis { --gauche: calc(var(--cx) - var(--gF) / 2 - 8px); --hb: min(96vh, var(--gauche) / 0.219); height: var(--hb); top: calc(22.6vh - var(--hb) * 0.005); bottom: auto; left: min(25vh - var(--hb) * 0.311, var(--gauche) - var(--hb) * 0.381); translate: none; }
+  /* Le panneau, à droite. */
+  .cf-cote.droite { position: fixed; z-index: 2; right: 2.6vw; top: 21.6vh; margin: 0; max-height: none; }
+  .cf-tableau { width: var(--P); }
+  /* Le résultat du tour, sur la barre du bas du cadre. */
+  .cf-resultat { left: var(--cx); top: calc(var(--gt) + var(--gh) * 1.038 - 11px); bottom: auto; }
+  .cf-ecran > .erreur { left: var(--cx); top: calc(var(--gt) + var(--gh) * 1.038 - 50px); bottom: auto; }
+  /* Les symboles remplissent leur case comme sur la maquette (ils se touchent presque d'une ligne à l'autre), les
+     pièces débordent un peu, leur valeur en grand. */
+  .cf-machine:not(.bonus) .cf-case > img { width: 100%; height: 100%; }
+  .cf-machine:not(.bonus) .cf-case.piece > img { width: 114%; height: 114%; }
+  .cf-machine:not(.bonus) .cf-case.piece > b { font-size: 28cqmin; }
+  .cf-machine:not(.bonus) .cf-case.piece > b.jackpot { font-size: 17cqmin; }
+  /* La console de la maquette : les boutons ronds plus petits et plus écartés, les pilules MISE MAX et AUTO posées sur
+     les ailes du berceau, le bouton des gains rentré vers le centre. */
+  .cf-ecran .bm-large .bm-l-cote { left: 2.7vw; gap: calc(var(--hc) * 0.13); }
+  .cf-ecran .bm-large .bm-l-cote.droite { left: auto; right: 6.6vw; }
+  .cf-ecran .bm-large .bm-rond { width: calc(var(--hc) * 0.34); }
+  .cf-ecran .bm-large .bm-l-pilule { width: calc(var(--hc) * 0.82); }
+  .cf-ecran .bm-large .bm-l-pilule:first-child { left: calc(50% - var(--hc) * 0.86); }
+  .cf-ecran .bm-large .bm-l-pilule:not(:first-child) { left: calc(50% + var(--hc) * 0.86); }
+  .cf-ecran .bm-large .bm-menu-auto { left: calc(50% + var(--hc) * 0.86); }
+}
