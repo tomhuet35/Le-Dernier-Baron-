@@ -68,6 +68,8 @@ export interface StatsCompte {
   recompenseSemaine?: string;
   /** Salon privé du casino (comptes Créateur) : argent fictif, sans valeur réelle. */
   casino?: CasinoCompte;
+  /** Saison du compte (voir SAISON) : un compte d'une saison précédente repart de zéro à sa première lecture. */
+  saison?: number;
 }
 
 export interface CasinoCompte {
@@ -369,6 +371,7 @@ export function statsVides(nom: string, date: number): StatsCompte {
     push: [],
     abandons: 0,
     langue: 'fr',
+    saison: SAISON,
   };
 }
 
@@ -430,6 +433,91 @@ export function normaliserStats(brut: unknown): StatsCompte | null {
     ...(typeof d.roulette === 'string' ? { roulette: d.roulette } : {}),
     ...(typeof d.recompenseSemaine === 'string' ? { recompenseSemaine: d.recompenseSemaine } : {}),
     ...(normaliserCasino(d.casino) ? { casino: normaliserCasino(d.casino)! } : {}),
+    ...(typeof d.saison === 'number' ? { saison: d.saison } : {}),
+  };
+}
+
+/**
+ * Saison du jeu. La saison 2 (7 décembre 2026, avant la sortie du jeu) remet à zéro tout ce qui se gagne, au casino
+ * comme au jeu de cartes : niveaux, XP, dollars, rubis, objets, personnages, trophées, missions, contrats, parties,
+ * victoires et historique ; les réglages de jeu du serveur (gros lot, plus riches, Salle des ventes, collections, défis,
+ * cercles, bourse) et les classements de la semaine repartent aussi de zéro.
+ * Chacun garde son compte : nom, code ami, amis et demandes, badge Créateur, langue et notifications.
+ * Au premier démarrage de la saison, les anciens documents sont copiés dans « comptes_saison1 » et
+ * « parametres_saison1 » (rien n'est effacé) ; chaque compte est ensuite remis à zéro à sa première lecture. Un compte
+ * réécrit par un serveur d'avant la saison (pendant la mise à jour) perd sa marque et repart donc aussi de zéro.
+ */
+export const SAISON = 2;
+/** Les réglages du serveur qui suivent les saisons (les clés des notifications, « vapid », restent). */
+export const PARAMETRES_SAISON = ['casino', 'cercles', 'bourse'];
+
+/** Le compte au début de la saison : seule l'identité reste (nom, code ami, amis, Créateur, langue, notifications). */
+export function nouvelleSaison(s: StatsCompte, date: number): StatsCompte {
+  const amisCasino = s.casino
+    ? {
+        ...(s.casino.amis?.length ? { amis: s.casino.amis } : {}),
+        ...(s.casino.demandesRecues?.length ? { demandesRecues: s.casino.demandesRecues } : {}),
+        ...(s.casino.demandesEnvoyees?.length ? { demandesEnvoyees: s.casino.demandesEnvoyees } : {}),
+      }
+    : null;
+  return {
+    ...statsVides(s.nom, s.creeLe || date),
+    majLe: date,
+    codeAmi: s.codeAmi,
+    amis: s.amis,
+    demandesRecues: s.demandesRecues,
+    demandesEnvoyees: s.demandesEnvoyees,
+    push: s.push,
+    langue: s.langue,
+    ...(s.createur ? { createur: true } : {}),
+    // Le casino rouvre comme au premier passage (10 000 000 $), avec les amis du salon.
+    ...(amisCasino ? { casino: { solde: SOLDE_DEPART, depuis: date, ...amisCasino } } : {}),
+    saison: SAISON,
+  };
+}
+
+/** Le stockage vu depuis la saison en cours : comptes d'avant remis à zéro, anciens réglages et scores ignorés. */
+export function stockageSaison(st: Stockage, debut: number): Stockage {
+  const aJour = (s: StatsCompte | null) => (s && s.saison !== SAISON ? nouvelleSaison(s, Date.now()) : s);
+  const marquer = (s: StatsCompte): StatsCompte => ({ ...s, saison: SAISON });
+  const suitSaison = (cle: string) => PARAMETRES_SAISON.includes(cle);
+  const lireParametre = st.lireParametre?.bind(st);
+  const ecrireParametre = st.ecrireParametre?.bind(st);
+  return {
+    ...st,
+    lire: async (uid) => aJour(await st.lire(uid)),
+    modifier: (uid, changement) => st.modifier(uid, (avant) => marquer(changement(aJour(avant)))),
+    lirePlusieurs: async (uids) => Object.fromEntries(Object.entries(await st.lirePlusieurs(uids)).map(([u, s]) => [u, aJour(s)])),
+    modifierPlusieurs: (uids, changement) =>
+      st.modifierPlusieurs(uids, (avant) => {
+        const apres = changement(Object.fromEntries(Object.entries(avant).map(([u, s]) => [u, aJour(s)])));
+        return Object.fromEntries(Object.entries(apres).map(([u, s]) => [u, marquer(s)]));
+      }),
+    ...(lireParametre
+      ? {
+          lireParametre: async (cle: string) => {
+            const v = await lireParametre(cle);
+            if (!suitSaison(cle)) return v;
+            if (!v || typeof v !== 'object' || (v as { saison?: unknown }).saison !== SAISON) return null;
+            const { saison: _saison, ...reste } = v as Record<string, unknown>;
+            return reste;
+          },
+        }
+      : {}),
+    ...(ecrireParametre
+      ? { ecrireParametre: (cle: string, valeur: Record<string, unknown>) => ecrireParametre(cle, suitSaison(cle) ? { ...valeur, saison: SAISON } : valeur) }
+      : {}),
+    ...(st.classements
+      ? {
+          classements: {
+            ...st.classements,
+            lireClassement: async (cle: string) => {
+              const scores = await st.classements!.lireClassement(cle);
+              return scores && Object.fromEntries(Object.entries(scores).filter(([, e]) => e.date >= debut));
+            },
+          },
+        }
+      : {}),
   };
 }
 
@@ -490,8 +578,11 @@ export function creerServiceComptes(parties: {
   emulateurAuth?: string | null;
   authentification: Authentification;
   stockage: Stockage;
+  /** Début de la saison en cours (stockage Firestore) : les comptes d'avant repartent de zéro (voir SAISON). */
+  saison?: { debut: number };
 }): ServiceComptes {
-  const { authentification, stockage } = parties;
+  const { authentification } = parties;
+  const stockage = parties.saison ? stockageSaison(parties.stockage, parties.saison.debut) : parties.stockage;
   const parametresMemoire = new Map<string, unknown>();
   const signalementsMemoire: Signalement[] = [];
   return {
@@ -923,6 +1014,49 @@ export function lireCompteService(env: NodeJS.ProcessEnv, dossiers = ['/etc/secr
   return null;
 }
 
+/**
+ * Début de la saison en cours (voir SAISON), lu dans parametres/saison. Au premier démarrage d'une saison, les documents
+ * d'avant sont d'abord copiés à part (comptes_saison1, parametres_saison1, classements_saison1) : rien n'est effacé.
+ * Si la copie échoue, le changement de saison attend le prochain démarrage (null : les comptes restent tels quels).
+ */
+async function preparerSaison(app: unknown): Promise<{ debut: number } | null> {
+  const { getFirestore } = await import('firebase-admin/firestore');
+  const db = getFirestore(app as never);
+  const suffixe = `_saison${SAISON - 1}`;
+  for (let essai = 1; essai <= 3; essai++) {
+    try {
+      const marque = db.collection('parametres').doc('saison');
+      const lu = (await marque.get()).data() as { numero?: unknown; debut?: unknown } | undefined;
+      if (typeof lu?.numero === 'number' && lu.numero >= SAISON && typeof lu.debut === 'number') return { debut: lu.debut };
+      let lot = db.batch();
+      let enCours = 0;
+      let total = 0;
+      const copier = async (collection: string, id: string, donnees: Record<string, unknown> | undefined) => {
+        if (!donnees || donnees.saison === SAISON) return;
+        lot.set(db.collection(collection + suffixe).doc(id), donnees);
+        total++;
+        if (++enCours >= 400) {
+          await lot.commit();
+          lot = db.batch();
+          enCours = 0;
+        }
+      };
+      for (const d of (await db.collection('comptes').get()).docs) await copier('comptes', d.id, d.data());
+      for (const cle of PARAMETRES_SAISON) await copier('parametres', cle, (await db.collection('parametres').doc(cle).get()).data());
+      for (const d of (await db.collection('classements').get()).docs) await copier('classements', d.id, d.data());
+      if (enCours) await lot.commit();
+      const debut = Date.now();
+      await marque.set({ numero: SAISON, debut, sauvegardes: total });
+      console.log(`Saison ${SAISON} : ${total} documents d'avant copiés (…${suffixe}) ; tout ce qui se gagne repart de zéro.`);
+      return { debut };
+    } catch (e) {
+      console.error(`Saison ${SAISON} : sauvegarde impossible (essai ${essai}/3) :`, e);
+      await new Promise((r) => setTimeout(r, 2000 * essai));
+    }
+  }
+  return null;
+}
+
 /** Construit le service de comptes à partir des variables d'environnement, ou renvoie null (comptes désactivés). */
 export async function comptesDepuisEnvironnement(env: NodeJS.ProcessEnv = process.env): Promise<ServiceComptes | null> {
   const configWeb = lireConfigWeb(env.FIREBASE_CONFIG);
@@ -1059,7 +1193,8 @@ export async function comptesDepuisEnvironnement(env: NodeJS.ProcessEnv = proces
       };
     }
     console.log(`Comptes joueurs activés (projet Firebase « ${configWeb.projectId} »).`);
-    return creerServiceComptes({ configWeb, emulateurAuth, authentification, stockage });
+    const saison = env.COMPTES_STOCKAGE === 'memoire' ? undefined : await preparerSaison(app);
+    return creerServiceComptes({ configWeb, emulateurAuth, authentification, stockage, ...(saison ? { saison } : {}) });
   } catch (e) {
     console.log('Comptes joueurs désactivés : Firebase n’a pas pu démarrer.', e);
     return null;
