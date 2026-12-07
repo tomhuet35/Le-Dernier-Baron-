@@ -102,7 +102,6 @@
 .bw-aiguille { position: absolute; left: 47.3%; top: -6%; width: 5.4%; height: auto; max-width: none; z-index: 7; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7)); transform-origin: 50% 8%; }
 .bw-roue.tour .bw-aiguille { animation: bw-aiguille 0.09s ease-in-out infinite alternate; }
 @keyframes bw-aiguille { to { transform: rotate(-3deg); } }
-@media (max-width: 699px) { .bw-plateau { background-image: url('/cartes/bw-rl-decor-portrait.webp'); } }
 
 /* Le statut, le bilan de la manche */
 .bw-statut { display: grid; justify-items: center; gap: 5px; min-height: 30px; text-align: center; }
@@ -254,7 +253,7 @@
 
 /* Mise en page : sur téléphone, une colonne (les deux colonnes s'effacent, l'ordre est donné ici) ; sur grand écran,
    la roue à gauche, les jackpots et les mises à droite. */
-.bw-gauche, .bw-droite { display: contents; }
+.bw-gauche, .bw-droite, .bw-panneau { display: contents; }
 .bw-ecran > .cas-barre { order: 0; }
 .bw-ouverture { order: 1; }
 .bw-jackpots { order: 2; }
@@ -265,19 +264,26 @@
 .bw-bilan { order: 6; }
 .bw-commandes { order: 7; }
 .bw-joueurs { order: 8; }
+/* Grand écran (la maquette) : la scène de la gare à gauche, collée sous la barre du haut et haute comme l'écran ; le
+   panneau des départs, des mises et de la manche à droite, qui défile. L'en-tête du jeu laisse la place à la barre du
+   haut : la scène porte le logo, le direct, le statut et le « +gain ». */
 @media (min-aspect-ratio: 1 / 1) and (min-width: 900px) {
-  .cas-ecran.bw-ecran { grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); grid-auto-flow: row dense; align-items: start; }
-  .bw-droite { order: 2; }
-  .bw-gauche { order: 4; }
-  .bw-droite.bas { order: 7; }
-  .bw-ecran > .cas-barre, .bw-ouverture, .bw-evenements { grid-column: 1 / -1; }
-  .bw-gauche, .bw-droite { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; min-width: 0; }
-  .bw-gauche > *, .bw-droite > * { min-width: 0; }
-  .bw-gauche { grid-column: 1; grid-row: span 2; }
-  .bw-droite { grid-column: 2; }
-  .bw-jackpots { flex-wrap: wrap; }
-  .bw-jackpot { flex: 1 0 40%; }
-  .bw-roue { width: min(100%, 620px, calc(100vh - 280px)); }
+  #racine:has(.bw-ecran) { max-width: none; }
+  .cas-ecran.bw-ecran { max-width: none; grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px); align-items: start; column-gap: 14px; }
+  .bw-ecran > .cas-barre { display: none; }
+  .bw-gauche { display: block; position: sticky; top: 86px; grid-column: 1; grid-row: 1; min-width: 0; height: calc(100vh - 96px); height: calc(100dvh - 96px); }
+  .bw-gauche > .bw-plateau { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
+  .bw-panneau, .bw-droite { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; min-width: 0; }
+  .bw-panneau { grid-column: 2; grid-row: 1; }
+  .bw-panneau > *, .bw-droite > * { min-width: 0; }
+  .bw-plateau > .bw-logo-scene { display: block; position: absolute; z-index: 6; left: 14px; top: 10px; width: calc(var(--D, 300px) * 0.3); height: auto; max-width: none; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75)); }
+  .bw-plateau > .bw-credit-scene { display: block; left: calc(22px + var(--D, 300px) * 0.3); right: auto; top: 18px; z-index: 30; }
+  .bw-plateau > .bw-direct { left: 14px; top: calc(16px + var(--D, 300px) * 0.1224); }
+  .bw-gauche > .bw-statut { position: absolute; z-index: 6; left: 14px; top: calc(46px + var(--D, 300px) * 0.1224); width: max-content; max-width: var(--Ls, 220px); min-height: 0; justify-items: start; text-align: left; padding: 6px 12px 8px; border-radius: 12px; border: 1px solid rgba(214, 168, 75, 0.45); background: rgba(10, 6, 4, 0.72); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55); }
+  .bw-gauche > .bw-statut:empty { display: none; }
+  .bw-gauche > .bw-statut strong { font-size: 18px; }
+  .bw-gauche > .bw-statut .bw-barre { width: 100%; }
+  .bw-gauche > .bw-statut .bw-statut-resultat { justify-content: flex-start; }
 }
 /* Téléphone : les bonus en hauteur, les personnages plus petits, derrière le jeu. */
 @media (max-width: 640px) {
@@ -470,3 +476,60 @@
 .bw-regles > summary:hover { background: rgba(214, 168, 75, 0.12); }
 .bw-regles[open] > .cas-mention { animation: bw-regles-deroule 0.35s ease-out both; }
 @keyframes bw-regles-deroule { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- La gare (maquette) : le décor, la roue sur son socle, la console du Top Slot ----------
+   La scène est un conteneur : son décor se prend en hauteur quand elle est presque carrée (5/4 au plus), en largeur
+   sinon (les lanternes de LampesDecor suivent la même règle). Le diamètre de la roue (--D) et son haut (--wt) sont
+   calculés en pixels d'après la taille de la scène (useScene) : la roue, le socle (1,12 D, son plateau sous la roue)
+   et la console (0,75 D, devant le socle) tiennent ensemble au milieu. */
+.bw-plateau { container-type: size; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; max-height: 78vh; min-height: 0; padding: 0; background: #090909; }
+.bw-decor { position: absolute; inset: 0; z-index: -1; background: #090909 url('/cartes/bw-rl-decor-paysage.webp') 50% 50% / cover; }
+@container (max-aspect-ratio: 5 / 4) {
+  .bw-decor { background-image: url('/cartes/bw-rl-decor-portrait.webp'); background-position: 50% 58%; }
+}
+.bw-plateau > .bw-roue { position: absolute; left: calc(50% - var(--D, 300px) / 2); top: var(--wt, 20px); width: var(--D, 300px); min-width: 0; margin: 0; }
+.bw-plateau .bw-rl-rails { display: none; }
+.bw-socle { position: absolute; z-index: 0; left: calc(50% - var(--socle-l, 336px) / 2); top: var(--socle-y, 186px); width: var(--socle-l, 336px); height: auto; max-width: none; pointer-events: none; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7)); }
+.bw-plateau > .bw-topslot { position: absolute; z-index: 3; left: calc(50% - var(--D, 300px) * 0.375); top: calc(var(--wt, 20px) + var(--D, 300px) * 1.05); width: calc(var(--D, 300px) * 0.75); margin: 0; aspect-ratio: 1200 / 378; }
+.bw-plateau > .bw-bonus { width: var(--Wb, 100%); }
+.bw-logo-scene, .bw-credit-scene { display: none; }
+/* Le pointeur : la crête Art déco et son rubis, la pointe posée sur les cases. */
+.bw-aiguille { left: 41.5%; top: -5%; width: 17%; transform-origin: 50% 12%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75)); }
+/* La console du Top Slot : la plaque en haut, la fenêtre verte des cases, la fenêtre noire du multiplicateur. */
+.bw-ts-plaque { left: 40.5%; top: 22.5%; width: 19%; height: 13%; font-size: 2.3cqw; }
+.bw-ts-fenetre { top: 45.6%; height: 33.4%; border-radius: 1cqw; }
+.bw-ts-fenetre.gauche { left: 9.8%; width: 48.6%; }
+.bw-ts-fenetre.droite { left: 65.7%; width: 24.7%; }
+.bw-ts-attente { color: #ffd774; text-shadow: 0 0 1cqw rgba(255, 200, 100, 0.6); font-size: 4.6cqw; }
+
+/* Le cadre des départs : la locomotive file à droite, dans la fumée. */
+.bw-tableau { min-height: 92px; align-content: space-between; background: linear-gradient(90deg, #0b0806 0%, rgba(11, 8, 6, 0.92) 32%, rgba(11, 8, 6, 0.25) 66%, rgba(11, 8, 6, 0.05)), url('/cartes/bw-departs-loco.webp') 100% 40% / auto 150% no-repeat, #0b0806; }
+
+/* Les panneaux du jeu, cerclés d'or. */
+.bw-commandes, .bw-joueurs { border: 2px solid #c8963e; border-radius: 14px; background: linear-gradient(180deg, #1a120d, #0d0907); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 0 0 3px rgba(214, 168, 75, 0.22), 0 8px 18px rgba(0, 0, 0, 0.6); }
+
+/* Les cases bonus : du velours rouge dans un cadre d'or. */
+.bw-case.controleur, .bw-case.course, .bw-case.chaudiere, .bw-case.restaurant { padding: 13% 8% 11%; border-radius: 12%; background: url('/cartes/bw-case-velours.webp') center / 100% 100% no-repeat; color: #ffd774; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55); }
+.bw-case.controleur::after, .bw-case.course::after, .bw-case.chaudiere::after, .bw-case.restaurant::after { display: none; }
+.bw-case.controleur .bw-case-nom, .bw-case.course .bw-case-nom, .bw-case.chaudiere .bw-case-nom, .bw-case.restaurant .bw-case-nom { text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.8); }
+
+/* Le Rapide de Minuit : le bandeau d'émeraude et ses lauriers, la locomotive dans son médaillon. */
+.bw-case.express { display: block; aspect-ratio: 1000 / 308; min-height: 0; padding: 0; border-radius: 0; background: url('/cartes/bw-bandeau-express.webp') center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
+.bw-case.express::before, .bw-case.express::after { display: none; }
+.bw-case.express > img { position: absolute; left: 11%; top: 27%; width: 15%; height: auto; }
+.bw-case.express .bw-case-nom { position: absolute; left: 30%; right: 9%; top: 30%; justify-self: auto; text-align: center; font-size: 6cqw; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); }
+.bw-case.express .bw-case-sous { position: absolute; left: 30%; right: 9%; top: 53%; text-align: center; font-size: 3.3cqw; text-shadow: 0 1px 2px #000; }
+.bw-case.express.misee, .bw-case.express.multipliee, .bw-case.express.gagnante { box-shadow: none; filter: drop-shadow(0 0 10px rgba(255, 215, 120, 0.9)); }
+.bw-case.express .bw-case-multi { left: 30%; top: 2%; }
+
+/* Les boutons des mises : des pilules d'or (Répéter en rubis, Auto en émeraude) ; les bouts gardent leurs proportions. */
+.bw-commandes .bj-boutons:not(.bw-auto-choix) { justify-content: center; gap: 6px; }
+.bw-commandes .bj-boutons:not(.bw-auto-choix) > button { flex: 1 1 22%; min-width: 0; height: 40px; min-height: 0; padding: 0 4px; border-style: solid; border-width: 0; border-radius: 0; border-image: url('/cartes/bw-pilule-sombre.webp') 0 75 fill / 0 19px stretch; background: none; box-shadow: none; color: #f3e7cf; font-size: 13px; font-weight: 800; letter-spacing: 0; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+.bw-commandes .bj-boutons:not(.bw-auto-choix) > button.bj-principal { border-image-source: url('/cartes/bw-pilule-rouge.webp'); background: none !important; color: #fff1e6; }
+.bw-commandes .bj-boutons:not(.bw-auto-choix) > button.bw-auto { flex: 0 1 46%; border-image: url('/cartes/bw-pilule-verte.webp') 0 89 fill / 0 25px stretch; color: #fff1c4; }
+.bw-commandes .bj-boutons:not(.bw-auto-choix) > button:disabled { opacity: 0.5; }
+/* Pendant un bonus, la scène du mini-jeu prend la place : le logo s'efface, le direct remonte dans le coin. */
+@media (min-aspect-ratio: 1 / 1) and (min-width: 900px) {
+  .bw-ecran.en-bonus .bw-plateau > .bw-logo-scene { display: none; }
+  .bw-ecran.en-bonus .bw-plateau > .bw-direct { top: 10px; }
+}
