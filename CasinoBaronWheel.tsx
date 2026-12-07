@@ -12,7 +12,7 @@
  */
 import { EntreeJeu } from './EntreeJeu';
 import { PanneauMissions } from './CasinoMissions';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import {
   BONUS_BW,
   CASES_BW,
@@ -473,19 +473,21 @@ function Roue({ v, horloges, lampes, aiguille }: { v: VueBW; horloges: MutableRe
           draggable={false}
         />
       ))}
-      <img className="bw-aiguille" src="/cartes/bw-rl-sifflet.webp" alt="" draggable={false} />
+      <img className="bw-aiguille" src="/cartes/bw-pointeur.webp" alt="" draggable={false} />
     </div>
   );
 }
 
 /**
- * Les lanternes des piliers du décor (position dans l'image du décor, et rayon du halo) : celles du bas des piliers, et
- * celles des chapiteaux des arches ; on n'allume que celles qui sont visibles dans le plateau.
+ * Les lanternes du décor de la gare (position dans l'image du décor, et rayon du halo) : les lanternes suspendues sous
+ * les arches. La scène prend le décor en hauteur quand elle est presque carrée (5/4 au plus), en largeur sinon (comme
+ * le décor de baronWheel.css) ; on n'allume que les lanternes visibles.
  */
 const LANTERNES = {
-  paysage: { w: 1600, h: 900, pos: 0.7, lampes: [[137, 345, 110], [1472, 345, 110], [316, 236, 80], [1279, 236, 80]] },
-  portrait: { w: 1000, h: 1250, pos: 0.7, lampes: [[73, 488, 85], [926, 488, 85], [180, 312, 70], [821, 312, 70]] },
+  paysage: { w: 2172, h: 724, posX: 0.5, posY: 0.5, lampes: [[493, 180, 95], [1677, 180, 95], [650, 300, 60], [1522, 300, 60]] },
+  portrait: { w: 1122, h: 1402, posX: 0.5, posY: 0.58, lampes: [[95, 515, 75], [1027, 515, 75], [230, 535, 65], [893, 535, 65], [315, 625, 48], [807, 625, 48]] },
 };
+const NB_LANTERNES = 6;
 export function LampesDecor({ lampes }: { lampes: MutableRefObject<(HTMLDivElement | null)[]> }) {
   const boite = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -494,20 +496,27 @@ export function LampesDecor({ lampes }: { lampes: MutableRefObject<(HTMLDivEleme
     const placer = () => {
       const W = el.clientWidth;
       const H = el.clientHeight;
-      const d = window.matchMedia('(max-width: 699px)').matches ? LANTERNES.portrait : LANTERNES.paysage;
+      if (!W || !H) return;
+      const d = W / H <= 1.25 ? LANTERNES.portrait : LANTERNES.paysage;
       const sc = Math.max(W / d.w, H / d.h);
-      const ox = (W - d.w * sc) * 0.5;
-      const oy = (H - d.h * sc) * d.pos;
-      d.lampes.forEach(([x, y, rr], k) => {
+      const ox = (W - d.w * sc) * d.posX;
+      const oy = (H - d.h * sc) * d.posY;
+      for (let k = 0; k < NB_LANTERNES; k++) {
         const l = lampes.current[k];
-        if (!l) return;
+        if (!l) continue;
+        const lampe = d.lampes[k];
+        if (!lampe) {
+          l.style.display = 'none';
+          continue;
+        }
+        const [x, y, rr] = lampe;
         const r = rr * sc;
         const cx = ox + x * sc;
         const cy = oy + y * sc;
         l.style.width = l.style.height = `${2 * r}px`;
         l.style.transform = `translate3d(${cx - r}px, ${cy - r}px, 0)`;
         l.style.display = cx < 4 || cx > W - 4 || cy < 4 || cy > H - 4 ? 'none' : '';
-      });
+      }
     };
     placer();
     const ro = new ResizeObserver(placer);
@@ -516,7 +525,7 @@ export function LampesDecor({ lampes }: { lampes: MutableRefObject<(HTMLDivEleme
   }, [lampes]);
   return (
     <div className="bw-lampes" ref={boite} aria-hidden="true">
-      {[0, 1, 2, 3].map((k) => (
+      {Array.from({ length: NB_LANTERNES }, (_, k) => (
         <div
           key={k}
           className="bw-lampe"
@@ -527,6 +536,42 @@ export function LampesDecor({ lampes }: { lampes: MutableRefObject<(HTMLDivEleme
       ))}
     </div>
   );
+}
+
+/**
+ * La scène de la roue, en pixels d'après sa taille : le diamètre de la roue (--D), le haut de la roue (--wt), la largeur
+ * et le haut du socle (--socle-l, --socle-y), pour que la roue, son socle et la console du Top Slot (jusqu'à 0,786 D
+ * sous le centre) tiennent
+ * ensemble au milieu de la scène ; la largeur d'une scène de bonus (--Wb, en 16/10 au plus). Posés sur le parent de la
+ * scène (la colonne de gauche), pour le statut qui flotte dessus.
+ */
+function useScene(scene: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = scene.current;
+    const hote = el?.parentElement;
+    if (!el || !hote) return;
+    const placer = () => {
+      const W = el.clientWidth;
+      const H = el.clientHeight;
+      if (!W || !H) return;
+      // Le socle fait 1,12 D (1,02 D sur une scène étroite, pour une roue plus grande) ; son plateau (à 68 % de sa
+      // hauteur, l'image fait 1,669 fois sa hauteur en largeur) passe juste sous la roue.
+      const k = W / H < 0.9 ? 1.02 : 1.12;
+      const D = Math.max(160, Math.min(0.72 * H, (0.96 * W) / k));
+      const wt = (H - 1.316 * D) / 2 + 0.03 * D;
+      hote.style.setProperty('--D', `${Math.round(D)}px`);
+      hote.style.setProperty('--wt', `${Math.round(wt)}px`);
+      hote.style.setProperty('--socle-l', `${Math.round(k * D)}px`);
+      hote.style.setProperty('--socle-y', `${Math.round(wt + D * (1.01 - (0.68 * k) / 1.669))}px`);
+      hote.style.setProperty('--Wb', `${Math.round(Math.min(W, 1.6 * H))}px`);
+      // La place libre à gauche de la roue, en haut de la scène (le statut y flotte sur grand écran).
+      hote.style.setProperty('--Ls', `${Math.round(Math.max(150, Math.min(300, W / 2 - 0.36 * D)))}px`);
+    };
+    placer();
+    const ro = new ResizeObserver(placer);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [scene]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -682,7 +727,7 @@ export function TopSlot({ v }: { v: VueBW }) {
   }
   return (
     <section className={`bw-topslot ${t ? 'tire' : ''} ${double && etape >= 1 ? 'double' : ''}`} aria-label={tr('Top Slot', 'Top Slot')} aria-live="polite">
-      <img className="bw-ts-cadre" src="/cartes/bw-topslot.webp" alt="" draggable={false} />
+      <img className="bw-ts-cadre" src="/cartes/bw-ts-console.webp" alt="" draggable={false} />
       <span className="bw-ts-plaque">{plaque}</span>
       <span className="bw-ts-fenetre gauche">{gauche}</span>
       <span className="bw-ts-fenetre droite">{droite}</span>
@@ -1116,6 +1161,8 @@ export function JeuBaronWheel({ vue, appel, onRetour }: { vue: VueCasino; appel:
   const solde = useSoldeAnime(v?.solde ?? vue.solde);
   const horloges = useRef<HorlogesRoue>({ v: null, debut: null, numero: -1 });
   const lampes = useRef<(HTMLDivElement | null)[]>([]);
+  const scene = useRef<HTMLDivElement>(null);
+  useScene(scene);
 
   const [finPhase, setFinPhase] = useState<number | null>(null);
   const clePhase = useRef('');
@@ -1328,6 +1375,36 @@ export function JeuBaronWheel({ vue, appel, onRetour }: { vue: VueCasino; appel:
         </span>
       </header>
 
+      <div className="bw-gauche">
+        <div className="bw-plateau" ref={scene}>
+          <div className="bw-decor" aria-hidden="true" />
+          {v && !enBonus && <LampesDecor lampes={lampes} />}
+          {v && !enBonus && <img className="bw-socle" src="/cartes/bw-socle.webp" alt="" draggable={false} />}
+          {v && (enBonus ? <SceneBonus v={v} appel={appel} onErreur={setErreur} /> : <Roue v={v} horloges={horloges} lampes={lampes} aiguille={aiguille} />)}
+          {v && !enBonus && <Manometre aiguille={aiguille} />}
+          {/* Le Top Slot, devant le socle de la roue. */}
+          {v && !enBonus && <TopSlot v={v} />}
+          {!v && <div className="chargement">{erreur ?? tr('La roue arrive…', 'The wheel is coming…')}</div>}
+          {/* Sur grand écran, la scène a son logo (l'en-tête du jeu laisse la place à la barre du haut) et son « +gain ». */}
+          <img className="bw-logo-scene" src="/cartes/bw-logo.webp" alt="" draggable={false} />
+          {credit && (
+            <b key={`s${credit.id}`} className="bw-credit bw-credit-scene">
+              +{dollars(credit.montant)}
+            </b>
+          )}
+          <span className="bw-direct">
+            {tr('En direct', 'Live')}
+            {v ? ` · ${v.spectateurs}` : ''}
+          </span>
+        </div>
+
+        <div className="bw-statut" role="status">
+          {statut}
+          {v?.phase === 'mises' && <Barre v={v} cle={`m${v.numero}`} />}
+        </div>
+      </div>
+
+      <div className="bw-panneau">
       {v && <BandeauEvenements v={v} />}
       {v?.ouverture ? (
         <p className="bw-ouverture" role="status">
@@ -1337,54 +1414,31 @@ export function JeuBaronWheel({ vue, appel, onRetour }: { vue: VueCasino; appel:
       ) : null}
 
       <div className="bw-droite">
+        <TableauDeparts historique={v?.historique ?? []} onJournal={() => setJournal(true)} />
+        {v && <Compteurs v={v} />}
+        {v && v.phase === 'resultat' && v.bonus && <Podium v={v} />}
 
-      <TableauDeparts historique={v?.historique ?? []} onJournal={() => setJournal(true)} />
-      {v && <Compteurs v={v} />}
-      </div>
-
-      <div className="bw-gauche">
-      <div className="bw-plateau">
-        {v && !enBonus && <LampesDecor lampes={lampes} />}
-        {v && (enBonus ? <SceneBonus v={v} appel={appel} onErreur={setErreur} /> : <Roue v={v} horloges={horloges} lampes={lampes} aiguille={aiguille} />)}
-        {v && !enBonus && <Manometre aiguille={aiguille} />}
-        {/* Le Top Slot, sous la roue, dans son cadre : posé sur le quai, devant les rails. */}
-        {v && !enBonus && <TopSlot v={v} />}
-        {!v && <div className="chargement">{erreur ?? tr('La roue arrive…', 'The wheel is coming…')}</div>}
-        <span className="bw-direct">
-          {tr('En direct', 'Live')}
-          {v ? ` · ${v.spectateurs}` : ''}
-        </span>
-      </div>
-
-      <div className="bw-statut" role="status">
-        {statut}
-        {v?.phase === 'mises' && <Barre v={v} cle={`m${v.numero}`} />}
-      </div>
-
-      {v && v.phase === 'resultat' && v.bonus && <Podium v={v} />}
-
-      {v?.bilan && v.bilan.mise > 0 && (
-        <div className={`bw-bilan ${v.bilan.gain > v.bilan.mise ? 'gagne' : v.bilan.gain > 0 ? 'rendu' : 'perdu'}`}>
-          <span>
-            <small>{tr('Mises', 'Bets')}</small>
-            {dollars(v.bilan.mise)}
-          </span>
-          <span>
-            <small>{tr('Gains', 'Winnings')}</small>
-            {dollars(v.bilan.gain)}
-          </span>
-          <span>
-            <small>{tr('Résultat', 'Net')}</small>
-            {v.bilan.gain - v.bilan.mise >= 0 ? '+' : '−'}
-            {dollars(Math.abs(v.bilan.gain - v.bilan.mise))}
-          </span>
-          <span>
-            <small>{tr('Solde', 'Balance')}</small>
-            {dollars(v.solde)}
-          </span>
-        </div>
-      )}
-
+        {v?.bilan && v.bilan.mise > 0 && (
+          <div className={`bw-bilan ${v.bilan.gain > v.bilan.mise ? 'gagne' : v.bilan.gain > 0 ? 'rendu' : 'perdu'}`}>
+            <span>
+              <small>{tr('Mises', 'Bets')}</small>
+              {dollars(v.bilan.mise)}
+            </span>
+            <span>
+              <small>{tr('Gains', 'Winnings')}</small>
+              {dollars(v.bilan.gain)}
+            </span>
+            <span>
+              <small>{tr('Résultat', 'Net')}</small>
+              {v.bilan.gain - v.bilan.mise >= 0 ? '+' : '−'}
+              {dollars(Math.abs(v.bilan.gain - v.bilan.mise))}
+            </span>
+            <span>
+              <small>{tr('Solde', 'Balance')}</small>
+              {dollars(v.solde)}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="bw-droite bas">
@@ -1519,6 +1573,7 @@ export function JeuBaronWheel({ vue, appel, onRetour }: { vue: VueCasino; appel:
           </p>
         </details>
       </aside>
+      </div>
       </div>
 
       {journal && <Journal appel={appel} onFermer={() => setJournal(false)} />}
