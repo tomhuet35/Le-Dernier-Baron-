@@ -566,6 +566,9 @@
    Baron et la place de la jauge et du panneau à droite (--R) : elle rapetisse, se décale vers la gauche et se centre
    dans la hauteur libre. */
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  /* Toutes les mesures se calculent sur .cf-ecran. Le jeu les recalcule aussi en pixels à chaque changement de taille
+     de la fenêtre (miseEnPageCF, dans CasinoChambreForte.tsx) et les pose sur l'élément : Safari sur iPad calcule mal
+     ces longues chaînes de min()/max() en unités d'écran. Les formules ci-dessous ne servent qu'avant ce calcul. */
   .cf-ecran {
     --hcf: clamp(76px, min(20.8vh, 9.9vw), 320px);
     --hc: var(--hcf);
@@ -579,32 +582,37 @@
     --gt: calc(var(--wt0) + (var(--bas) - var(--wt0) - var(--gh)) / 2);
     --gF: calc(var(--gs) * 1.0957);
     --cx: max(var(--L) + var(--gF) / 2, min(50vw, 100vw - var(--R) - var(--gF) / 2));
+    --gml: calc(var(--cx) - var(--gs) / 2);
+    --rt: calc(var(--gt) + var(--gh) * 1.038);
+    --bw: min(40.6vw, var(--gF) * 0.83, (var(--gt) - var(--gh) * 0.02 - 82px) / 0.2408);
+    --bh: min(96vh, (var(--cx) - var(--gF) / 2 - 8px) / 0.219);
+    --btop: calc(22.6vh - var(--bh) * 0.005);
+    --bleft: min(25vh - var(--bh) * 0.311, var(--cx) - var(--gF) / 2 - 8px - var(--bh) * 0.381);
+    --sb: min((100vh - var(--hcf) * 0.754 - 90px) / 1.523, (100vw - var(--R) - var(--L)) / 1.23, 900px);
+    --bmt: calc(82px + var(--sb) * 0.398 + (100vh - var(--hcf) * 0.754 - 90px - var(--sb) * 1.523) / 2);
+    --bml: calc(clamp(var(--L) + var(--sb) * 0.615, var(--cx), 100vw - var(--R) - var(--sb) * 0.615) - var(--sb) / 2);
   }
   .cf-ecran .bm-large { --hc: var(--hcf); }
   .cas-ecran.cf-ecran { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: 'centre'; }
   .cf-cote.gauche { display: contents; }
   .cf-centre { position: fixed; inset: 0; z-index: 2; pointer-events: none; place-items: start; }
   .cf-centre > * { pointer-events: auto; }
-  .cf-machine:not(.bonus) { --s: var(--gs); --h: var(--gh); width: var(--s); margin: var(--gt) 0 0 calc(var(--cx) - var(--gs) / 2); translate: none; }
+  /* La grille de base : la fenêtre (--gs × --gh) en haut à --gt, centrée sur --cx. */
+  .cf-machine:not(.bonus) { --s: var(--gs); --h: var(--gh); width: var(--gs); margin: var(--gt) 0 0 var(--gml); translate: none; }
   /* Le bonus : la grille carrée et son cadre (1,23 fois sa largeur ; 1,523 fois en hauteur avec le bandeau) au milieu
      de la hauteur libre entre la barre du haut et la console, au même endroit que la grille de base. */
-  .cf-machine.bonus {
-    --hb-libre: calc(100vh - var(--hcf) * 0.754 - 90px);
-    --s: min(var(--hb-libre) / 1.523, (100vw - var(--R) - var(--L)) / 1.23, 900px);
-    place-self: start; width: var(--s);
-    margin: calc(82px + var(--s) * 0.398 + (var(--hb-libre) - var(--s) * 1.523) / 2) 0 0 calc(clamp(var(--L) + var(--s) * 0.615, var(--cx), 100vw - var(--R) - var(--s) * 0.615) - var(--s) / 2);
-  }
+  .cf-machine.bonus { --s: var(--sb); place-self: start; width: var(--sb); margin: var(--bmt) 0 0 var(--bml); }
   /* Le bandeau des jackpots : ses plaques (le bas à 76 % de sa hauteur) posées sur le haut du cadre, sa couronne sous
      la barre du haut (à 82 px), au plus large 40,6 % de l'écran comme sur la maquette. */
-  .cf-machine:not(.bonus) > .cf-jackpots { --bw: min(40.6vw, var(--gF) * 0.83, (var(--gt) - var(--gh) * 0.02 - 82px) / 0.2408); width: var(--bw); top: calc(var(--gh) * -0.02 - var(--bw) * 0.248); }
+  .cf-machine:not(.bonus) > .cf-jackpots { width: var(--bw); top: calc(var(--gh) * -0.02 - var(--bw) * 0.248); }
   /* Le Baron : la taille de la maquette, tant que son visage (jusqu'à 47 % de sa largeur) reste à gauche du cadre. */
-  .cf-baron-assis { --gauche: calc(var(--cx) - var(--gF) / 2 - 8px); --hb: min(96vh, var(--gauche) / 0.219); height: var(--hb); top: calc(22.6vh - var(--hb) * 0.005); bottom: auto; left: min(25vh - var(--hb) * 0.311, var(--gauche) - var(--hb) * 0.381); translate: none; }
+  .cf-baron-assis { height: var(--bh); top: var(--btop); bottom: auto; left: var(--bleft); translate: none; }
   /* Le panneau, à droite. */
   .cf-cote.droite { position: fixed; z-index: 2; right: 2.6vw; top: 21.6vh; margin: 0; max-height: none; }
   .cf-tableau { width: var(--P); }
   /* Le résultat du tour, sur la barre du bas du cadre. */
-  .cf-resultat { left: var(--cx); top: calc(var(--gt) + var(--gh) * 1.038 - 11px); bottom: auto; }
-  .cf-ecran > .erreur { left: var(--cx); top: calc(var(--gt) + var(--gh) * 1.038 - 50px); bottom: auto; }
+  .cf-resultat { left: var(--cx); top: calc(var(--rt) - 11px); bottom: auto; }
+  .cf-ecran > .erreur { left: var(--cx); top: calc(var(--rt) - 50px); bottom: auto; }
   /* Les symboles remplissent leur case comme sur la maquette (ils se touchent presque d'une ligne à l'autre), les
      pièces débordent un peu, leur valeur en grand. */
   .cf-machine:not(.bonus) .cf-case > img { width: 100%; height: 100%; }

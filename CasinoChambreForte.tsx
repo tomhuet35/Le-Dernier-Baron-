@@ -288,6 +288,82 @@ function useGrandEcran() {
   return grand;
 }
 
+/**
+ * Ordinateur et tablette en paysage : la mise en page de la maquette (1821 × 864), en pixels d'après la taille de la
+ * fenêtre. Les mêmes formules sont dans chambreForte.css, mais Safari sur iPad calcule mal ces longues chaînes de
+ * min()/max() en unités d'écran : le jeu pose donc ces valeurs sur .cf-ecran, recalculées à chaque changement de taille.
+ * hcf : la console ; P : le panneau ; gs × gh : la fenêtre de la grille, en haut à gt, centrée sur cx ; gF : le cadre ;
+ * bw : le bandeau des jackpots ; bh, btop, bleft : le Baron ; sb, bmt, bml : la grille du bonus ; rt : le bas du cadre.
+ */
+export function miseEnPageCF(W: number, H: number): Record<string, string> {
+  const borne = (bas: number, v: number, haut: number) => Math.max(bas, Math.min(v, haut));
+  const hcf = borne(76, Math.min(0.208 * H, 0.099 * W), 320);
+  const P = Math.min(borne(170, 0.132 * W, 300), (0.784 * H - 0.754 * hcf - 20) * 0.574);
+  const R = P + 0.026 * W + 75;
+  const L = 0.15 * W;
+  const wt0 = Math.max(0.252 * H, 82 + 0.078 * W);
+  const bas = H - 0.754 * hcf - 40;
+  const gs = Math.max(160, Math.min(0.914 * H, (bas - wt0) * 1.708, (W - R - L) / 1.0957, 1300));
+  const gh = gs / 1.708;
+  const gt = wt0 + (bas - wt0 - gh) / 2;
+  const gF = gs * 1.0957;
+  const cx = Math.max(L + gF / 2, Math.min(W / 2, W - R - gF / 2));
+  const gauche = cx - gF / 2 - 8;
+  const bh = Math.max(0, Math.min(0.96 * H, gauche / 0.219));
+  const libre = H - 0.754 * hcf - 90;
+  const sb = Math.max(160, Math.min(libre / 1.523, (W - R - L) / 1.23, 900));
+  const px = (n: number) => `${Math.round(n * 10) / 10}px`;
+  return {
+    '--hcf': px(hcf),
+    '--P': px(P),
+    '--R': px(R),
+    '--L': px(L),
+    '--gs': px(gs),
+    '--gh': px(gh),
+    '--gt': px(gt),
+    '--gF': px(gF),
+    '--cx': px(cx),
+    '--gml': px(cx - gs / 2),
+    '--rt': px(gt + gh * 1.038),
+    '--bw': px(Math.max(0, Math.min(0.406 * W, 0.83 * gF, (gt - 0.02 * gh - 82) / 0.2408))),
+    '--bh': px(bh),
+    '--btop': px(0.226 * H - 0.005 * bh),
+    '--bleft': px(Math.min(0.25 * H - 0.311 * bh, gauche - 0.381 * bh)),
+    '--sb': px(sb),
+    '--bmt': px(82 + 0.398 * sb + (libre - 1.523 * sb) / 2),
+    '--bml': px(borne(L + 0.615 * sb, cx, W - R - 0.615 * sb) - sb / 2),
+  };
+}
+function useMiseEnPageCF(actif: boolean) {
+  const lire = () => miseEnPageCF(window.innerWidth, window.innerHeight);
+  const [vars, setVars] = useState<Record<string, string> | undefined>(() => (actif && typeof window !== 'undefined' ? lire() : undefined));
+  useEffect(() => {
+    if (!actif) {
+      setVars(undefined);
+      return;
+    }
+    const f = () => setVars(lire());
+    // Sur iPad, la taille de la fenêtre n'est pas toujours à jour au moment où l'écran pivote : on relit un peu après.
+    let minuteur = 0;
+    const pivote = () => {
+      f();
+      window.clearTimeout(minuteur);
+      minuteur = window.setTimeout(f, 350);
+    };
+    f();
+    window.addEventListener('resize', pivote);
+    window.addEventListener('orientationchange', pivote);
+    window.visualViewport?.addEventListener('resize', pivote);
+    return () => {
+      window.clearTimeout(minuteur);
+      window.removeEventListener('resize', pivote);
+      window.removeEventListener('orientationchange', pivote);
+      window.visualViewport?.removeEventListener('resize', pivote);
+    };
+  }, [actif]);
+  return vars as CSSProperties | undefined;
+}
+
 export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel: Appel; onVue: (v: VueCasino) => void; onRetour: () => void }) {
   const [mise, setMise] = useState(() => {
     const m = Number(localStorage.getItem(CLE_MISE));
@@ -318,6 +394,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   const refFenetre = useRef<HTMLDivElement>(null);
   const refTube = useRef<HTMLDivElement>(null);
   const grandEcran = useGrandEcran();
+  const miseEnPage = useMiseEnPageCF(grandEcran);
   /** Turbo : les rouleaux s'arrêtent deux fois plus vite (le bonus garde son rythme). */
   const [turbo, setTurbo] = useState(() => localStorage.getItem(CLE_TURBO) === '1');
   const basculerTurbo = () =>
@@ -923,7 +1000,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   );
 
   return (
-    <div className={`cas-ecran cf-ecran ${enBonus ? 'en-bonus' : ''}`}>
+    <div className={`cas-ecran cf-ecran ${enBonus ? 'en-bonus' : ''}`} style={miseEnPage}>
       <SoldeJeu solde={solde} />
       <div className={`cf-sirenes ${sirenes ?? ''}`} aria-hidden="true">
         {(['g', 'd'] as const).map((c) => (
