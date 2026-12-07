@@ -182,10 +182,11 @@ function useCase(scene: RefObject<HTMLDivElement | null>, grand: boolean, enBonu
       const W = el.clientWidth;
       const H = el.clientHeight;
       if (!W || !H) return;
-      // Les cases sont un peu plus larges que hautes (--cw), pour remplir l'ouverture des cadres : 1,15 u pour les
-      // rouleaux (cadre 6,61 u × 4,29 u), 1,12 u pour le bonus (cadre 6,8 u × 7,04 u).
-      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : grand ? Math.min(W / 9.5, H / 6) : Math.min(W / 6.75, H / 6.5);
-      el.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
+      // Les cases sont plus larges que hautes (--cw), pour remplir l'ouverture des cadres sans les étirer : 1,225 u pour
+      // les rouleaux (cadre 7,04 u × 4,29 u, ses proportions), 1,12 u pour le bonus (cadre 6,8 u × 7,04 u).
+      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : grand ? Math.min(W / 9.75, H / 5.8) : Math.min(W / 7.2, H / 6.45);
+      // Posée aussi sur l'écran du jeu : le logo (hors de la scène) suit la même mesure.
+      for (const x of [el, el.parentElement]) x?.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
     };
     placer();
     const ro = new ResizeObserver(placer);

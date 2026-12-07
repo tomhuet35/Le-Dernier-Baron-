@@ -17,26 +17,30 @@
 .wg-scene { --u: 60px; width: 100%; min-height: 0; display: grid; place-items: center; }
 
 /* ---------- La machine : les jackpots, les trois wagons, le cadre des rouleaux ---------- */
-.wg-machine { --cw: calc(var(--u) * 1.15); display: grid; grid-template-columns: calc(var(--u) * 6.61); grid-template-areas: 'jackpots' 'wagons' 'cadre'; row-gap: calc(var(--u) * 0.06); }
-.wg-ecran.grand .wg-machine { grid-template-columns: calc(var(--u) * 6.61) calc(var(--u) * 2.4); grid-template-areas: 'wagons .' 'cadre jackpots'; column-gap: calc(var(--u) * 0.3); }
+.wg-machine { --cw: calc(var(--u) * 1.225); display: grid; grid-template-columns: calc(var(--u) * 7.04); grid-template-areas: 'jackpots' 'wagons' 'cadre'; row-gap: calc(var(--u) * 0.06); }
+.wg-ecran.grand .wg-machine { grid-template-columns: calc(var(--u) * 7.04) calc(var(--u) * 2.44); grid-template-areas: 'wagons wagons' 'cadre jackpots'; column-gap: calc(var(--u) * 0.2); }
 
 .wg-jackpots { grid-area: jackpots; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 0.06); }
-.wg-ecran.grand .wg-jackpots { grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(var(--u) * 0.14); }
+.wg-ecran.grand .wg-jackpots { grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(var(--u) * 0.06); }
 .wg-jackpot { position: relative; display: grid; place-items: center; container-type: inline-size; line-height: 1; }
 .wg-jackpot img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
 .wg-jackpot small, .wg-jackpot b { position: absolute; top: 50%; translate: 0 -50%; line-height: 1; white-space: nowrap; }
-.wg-jackpot small { left: 19%; font-size: 7.4cqw; font-weight: 900; letter-spacing: 0.08em; color: #ffcf7a; }
-.wg-jackpot b { right: 19%; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 9.6cqw; color: #fff1c4; text-shadow: 0 0 6px rgba(255, 190, 80, 0.8), 0 1px 0 #3a1000; font-variant-numeric: tabular-nums; }
+.wg-jackpot small { left: 18%; font-family: 'Limelight', var(--titre), serif; font-size: 8.6cqw; font-weight: 400; letter-spacing: 0.02em; color: #ffe2a0; text-shadow: 0 1px 0 #3a1000, 0 0 6px rgba(0, 0, 0, 0.6); }
+.wg-jackpot b { right: 18%; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 10.4cqw; color: #fff1c4; text-shadow: 0 0 6px rgba(255, 190, 80, 0.8), 0 1px 0 #3a1000; font-variant-numeric: tabular-nums; }
+.wg-jackpot small, .wg-jackpot b { -webkit-text-stroke: 0.35cqw currentColor; paint-order: stroke fill; }
+.wg-jackpot b { font-size: 11cqw; color: #fff6dc; text-shadow: 0 0.6cqw 0 #3a1000, 0 0 3cqw rgba(255, 190, 80, 0.75); }
 .wg-jackpot.grand b { color: #fff6dc; text-shadow: 0 0 10px rgba(255, 90, 90, 0.9), 0 1px 0 #3a1000; }
 
 /* Les wagons : rubis au-dessus du 1er rouleau, or au milieu, émeraude au-dessus du 5e ; une lueur de leur couleur. */
-.wg-wagons { grid-area: wagons; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; height: calc(var(--u) * 1.5); padding: 0 calc(var(--u) * 0.25); margin-bottom: calc(var(--u) * -0.12); }
-.wg-wagon { --lueur: 255, 205, 110; position: relative; display: grid; justify-items: center; align-content: end; height: 100%; }
+.wg-wagons { grid-area: wagons; position: relative; display: grid; grid-template-columns: repeat(3, calc(var(--u) * 1.82)); justify-content: center; align-items: end; height: calc(var(--u) * 1.45); margin-bottom: calc(var(--u) * -0.06); }
+/* Le rail doré qui relie les trois wagons, à hauteur de leurs étiquettes. */
+.wg-wagons::after { content: ''; position: absolute; z-index: 0; left: calc(50% - var(--u) * 3.05); right: calc(50% - var(--u) * 3.05); bottom: calc(var(--u) * 0.1); height: calc(var(--u) * 0.035); border-radius: 99px; background: linear-gradient(90deg, transparent, #b07a2a 7%, #ffe08a 50%, #b07a2a 93%, transparent); box-shadow: 0 0 calc(var(--u) * 0.06) rgba(255, 200, 100, 0.6); }
+.wg-wagon { --lueur: 255, 205, 110; position: relative; z-index: 1; display: grid; justify-items: center; align-content: end; height: 100%; }
 .wg-wagon.rubis { --lueur: 255, 70, 90; }
 .wg-wagon.emeraude { --lueur: 70, 230, 140; }
 .wg-wagon::before { content: ''; position: absolute; left: 10%; right: 10%; bottom: 4%; height: 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--lueur), 0.45), transparent); filter: blur(4px); }
-.wg-wagon img { position: relative; height: calc(var(--u) * 1.28); width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)); transform-origin: 50% 100%; }
-.wg-wagon small { position: relative; margin-top: calc(var(--u) * -0.12); padding: 1px calc(var(--u) * 0.1); border-radius: 99px; background: rgba(12, 6, 4, 0.85); border: 1px solid rgba(var(--lueur), 0.7); font-size: calc(var(--u) * 0.15); font-weight: 800; color: #fff1d6; white-space: nowrap; }
+.wg-wagon img { position: relative; width: calc(var(--u) * 1.6); height: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)); transform-origin: 50% 100%; }
+.wg-wagon small { position: relative; margin-top: calc(var(--u) * -0.06); padding: calc(var(--u) * 0.03) calc(var(--u) * 0.18); border-radius: 99px; background: linear-gradient(180deg, #2a1410, #0d0605); border: 2px solid #c8963e; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.6); font-size: max(11px, var(--u) * 0.13); font-weight: 800; color: #fff1d6; white-space: nowrap; }
 .wg-wagon.actif img { animation: wg-wagon 0.5s ease-in-out infinite alternate; filter: drop-shadow(0 0 calc(var(--u) * 0.2) rgba(var(--lueur), 1)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)) brightness(1.2); }
 .wg-wagon.actif::before { background: radial-gradient(closest-side, rgba(var(--lueur), 0.95), transparent); height: 70%; }
 .wg-wagon.or.actif img { animation-duration: 0.3s; }
@@ -45,17 +49,17 @@
 @keyframes wg-pop { from { opacity: 0; transform: scale(0.3); } }
 
 /* Le cadre des rouleaux (5 × 3). */
-.wg-cadre { grid-area: cadre; position: relative; padding: calc(var(--u) * 0.723) calc(var(--u) * 0.432) calc(var(--u) * 0.569) calc(var(--u) * 0.427); background: var(--wg-cadre) center / 100% 100% no-repeat; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); }
-.wg-fenetre { display: grid; grid-template-columns: repeat(5, var(--cw)); height: calc(var(--u) * 3); overflow: hidden; border-radius: calc(var(--u) * 0.08); background: radial-gradient(120% 100% at 50% 40%, #2a1418, #0a0507); box-shadow: inset 0 0 calc(var(--u) * 0.3) rgba(0, 0, 0, 0.9); }
+.wg-cadre { grid-area: cadre; position: relative; padding: calc(var(--u) * 0.723) calc(var(--u) * 0.46) calc(var(--u) * 0.569) calc(var(--u) * 0.455); background: var(--wg-cadre) center / 100% 100% no-repeat; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); }
+.wg-fenetre { display: grid; grid-template-columns: repeat(5, var(--cw)); height: calc(var(--u) * 3); overflow: hidden; border-radius: calc(var(--u) * 0.08); background: radial-gradient(120% 110% at 50% 45%, #6e1019, #42070e 60%, #24030a); box-shadow: inset 0 0 calc(var(--u) * 0.35) rgba(0, 0, 0, 0.85); }
 .wg-rouleau { position: relative; height: 100%; overflow: hidden; }
-.wg-rouleau + .wg-rouleau { border-left: 1px solid rgba(214, 168, 75, 0.18); }
+.wg-rouleau + .wg-rouleau { border-left: 1px solid rgba(20, 2, 4, 0.6); box-shadow: inset 1px 0 0 rgba(214, 168, 75, 0.22); }
 .wg-bande { display: grid; grid-auto-rows: var(--u); }
 .wg-bande.cachee { visibility: hidden; }
 .wg-bande.tourne { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--n) * var(--u)); transition-property: transform; transition-timing-function: cubic-bezier(0.15, 0.6, 0.25, 1.04); will-change: transform; }
 
 /* Une case : le symbole, ou une pièce et sa valeur. */
 .wg-case { position: relative; display: grid; place-items: center; width: var(--cw, var(--u)); height: var(--u); }
-.wg-case > img { width: min(92%, var(--u) * 0.92); height: calc(var(--u) * 0.86); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+.wg-case > img { width: min(94%, var(--u) * 1.05); height: calc(var(--u) * 0.9); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
 .wg-case.piece > img { height: calc(var(--u) * 0.9); }
 .wg-case > b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.22); color: #4a0f08; text-shadow: 0 1px 0 rgba(255, 236, 180, 0.8); white-space: nowrap; pointer-events: none; }
 .wg-case.gagne > img { animation: wg-gagne 0.55s ease-in-out infinite alternate; }
@@ -69,7 +73,7 @@
 .wg-fenetre:has(.wg-case.vole) .wg-rouleau { overflow: visible; }
 
 /* Le résultat du tour, au-dessus de la console. */
-.wg-resultat { min-height: 30px; display: grid; place-items: center; padding: 4px 16px; border-radius: 99px; background: rgba(10, 6, 4, 0.78); border: 1px solid rgba(214, 168, 75, 0.5); color: #fff1d6; font-weight: 700; font-size: clamp(12.5px, 3.4vw, 15px); text-align: center; }
+.wg-resultat { min-height: 32px; display: grid; place-items: center; padding: 5px 22px; border-radius: 99px; background: linear-gradient(180deg, rgba(42, 20, 16, 0.94), rgba(10, 5, 4, 0.94)); border: 2px solid #c8963e; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 6px 14px rgba(0, 0, 0, 0.55); color: #fff1d6; font-weight: 800; font-size: clamp(12.5px, 3.4vw, 17px); text-align: center; }
 .wg-resultat.repos { color: var(--creme-doux, #d9c6a1); font-weight: 600; }
 
 /* ---------- Le bonus du Contrôleur ---------- */
@@ -160,7 +164,7 @@
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
   .cas-ecran.wg-ecran { grid-template-rows: minmax(0, 1fr) auto; padding-bottom: calc(var(--hc) + 6px); }
   .wg-ecran.en-bonus { grid-template-rows: minmax(0, 1fr); }
-  .wg-logo { position: absolute; left: 18px; top: 8px; z-index: 4; height: clamp(54px, 11dvh, 120px); }
+  .wg-logo { position: absolute; left: 28px; top: 6px; z-index: 4; width: min(21vw, var(--u, 100px) * 1.9); height: auto; max-width: none; }
   .wg-scene { grid-row: 1; }
   .wg-ecran.en-bonus .wg-logo { opacity: 0.85; }
 }
