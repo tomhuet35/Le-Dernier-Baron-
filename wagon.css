@@ -18,19 +18,14 @@
 
 /* ---------- La machine : les jackpots, les trois wagons, le cadre des rouleaux ---------- */
 .wg-machine { --fw: calc(var(--u) * var(--fk, 7.04)); --cw: calc(var(--fw) * 0.1740); display: grid; grid-template-columns: var(--fw); grid-template-areas: 'jackpots' 'wagons' 'cadre'; row-gap: calc(var(--u) * 0.06); }
-.wg-ecran.grand .wg-machine { grid-template-columns: calc(var(--u) * var(--lc, 3)) var(--fw) calc(var(--u) * 2.44); grid-template-areas: 'logo wagons wagons' 'ctl cadre jackpots'; column-gap: 0; }
-.wg-ecran.grand .wg-machine > .wg-jackpots { margin-left: calc(var(--u) * 0.2); }
-/* Grand écran : le logo au-dessus du Contrôleur, le Contrôleur debout à gauche du cadre, sa main ouverte devant son bord. */
-.wg-logo-machine { grid-area: logo; align-self: end; justify-self: end; position: relative; z-index: 4; width: calc(var(--u) * var(--lgk, 2.6)); height: auto; max-width: none; margin-bottom: calc(var(--u) * -0.15); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75)); pointer-events: none; }
-.wg-ctl-place { grid-area: ctl; position: relative; z-index: 3; pointer-events: none; }
-.wg-ctl-debout { position: absolute; right: calc(var(--u) * var(--kh, 4) * -0.145); bottom: calc(var(--u) * -0.75 - var(--bas, 0px)); width: calc(var(--u) * var(--kh, 4) * 0.725); height: auto; max-width: none; transform-origin: 40% 100%; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); animation: wg-respire 4.5s ease-in-out infinite; }
+.wg-logo-machine, .wg-ctl-place { display: none; }
+.wg-ctl-debout { transform-origin: 40% 100%; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); animation: wg-respire 4.5s ease-in-out infinite; pointer-events: none; }
 .wg-ctl-debout.presente { animation: wg-presente 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 @keyframes wg-respire { 50% { transform: scale(1.012) rotate(-0.4deg); } }
 @keyframes wg-presente { 40% { transform: rotate(-1.5deg) scale(1.04); } }
 .wg-ecran.grand:not(.en-bonus) > .wg-logo { display: none; }
 
 .wg-jackpots { grid-area: jackpots; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 0.06); }
-.wg-ecran.grand .wg-jackpots { grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(var(--u) * 0.1); }
 .wg-jackpot { position: relative; display: grid; justify-items: center; container-type: inline-size; line-height: 1; }
 .wg-jackpot img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
 .wg-jackpot.grand img { width: 112%; max-width: none; margin: 0 -6%; }
@@ -41,7 +36,7 @@
 /* Les wagons : rubis au-dessus du 1er rouleau, or au milieu, émeraude au-dessus du 5e ; une lueur de leur couleur. */
 .wg-wagons { grid-area: wagons; position: relative; display: grid; grid-template-columns: repeat(3, calc(var(--u) * 1.82)); justify-content: center; align-items: end; height: calc(var(--u) * 1.45); margin-bottom: calc(var(--u) * -0.06); }
 /* Le rail doré qui relie les trois wagons, à hauteur de leurs étiquettes. */
-.wg-wagons::after { content: ''; position: absolute; z-index: 0; left: calc(50% - var(--u) * 3.05); right: calc(50% - var(--u) * 3.05); bottom: calc(var(--u) * 0.1); height: calc(var(--u) * 0.035); border-radius: 99px; background: linear-gradient(90deg, transparent, #b07a2a 7%, #ffe08a 50%, #b07a2a 93%, transparent); box-shadow: 0 0 calc(var(--u) * 0.06) rgba(255, 200, 100, 0.6); }
+.wg-rail { position: absolute; z-index: 0; left: calc(50% - var(--u) * 3.05); right: calc(50% - var(--u) * 3.05); bottom: calc(var(--u) * 0.1); height: calc(var(--u) * 0.035); border-radius: 99px; background: linear-gradient(90deg, transparent, #b07a2a 7%, #ffe08a 50%, #b07a2a 93%, transparent); box-shadow: 0 0 calc(var(--u) * 0.06) rgba(255, 200, 100, 0.6); }
 .wg-wagon { --lueur: 255, 205, 110; position: relative; z-index: 1; display: grid; justify-items: center; align-content: end; height: 100%; }
 .wg-wagon.rubis { --lueur: 255, 70, 90; }
 .wg-wagon.emeraude { --lueur: 70, 230, 140; }
@@ -175,6 +170,28 @@
   .wg-logo { position: absolute; left: 28px; top: 6px; z-index: 4; width: min(21vw, var(--u, 100px) * 1.9); height: auto; max-width: none; }
   .wg-scene { grid-row: 1; }
   .wg-ecran.en-bonus .wg-logo { opacity: 0.85; }
+
+  /* Hors du bonus : la maquette, au pixel près (miseEnPageWG, dans CasinoWagon.tsx). La scène couvre toute la largeur et
+     va jusqu'au haut du marbre de la console ; chaque pièce y est posée à ses coordonnées (--xx-x, --xx-y) et à sa
+     taille (--xx-w), et le résultat du tour sur l'écran du jeu. */
+  .cas-ecran.wg-ecran:not(.en-bonus) { grid-template-rows: minmax(0, 1fr); padding: 0 0 calc(var(--hc) * 0.754); }
+  .wg-ecran:not(.en-bonus) .wg-scene { position: relative; display: block; height: 100%; min-height: 0; }
+  .wg-ecran.grand:not(.en-bonus) .wg-machine { --fw: var(--fwg); position: absolute; inset: 0; display: block; }
+  .wg-ecran.grand:not(.en-bonus) .wg-machine > * { position: absolute; margin: 0; }
+  .wg-ecran.grand:not(.en-bonus) .wg-logo-machine { display: block; z-index: 4; left: var(--lg-x); top: var(--lg-y); width: var(--lg-w); height: auto; max-width: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75)); pointer-events: none; }
+  .wg-ecran.grand:not(.en-bonus) .wg-ctl-place { display: contents; }
+  .wg-ecran.grand:not(.en-bonus) .wg-ctl-debout { position: absolute; z-index: 3; left: var(--ct-x); top: var(--ct-y); width: var(--ct-w); height: auto; max-width: none; }
+  .wg-ecran.grand:not(.en-bonus) .wg-wagons { left: var(--wa-x); top: var(--wa-y); width: var(--wa-w); height: var(--wa-h); grid-template-columns: repeat(3, var(--wa-p)); align-items: stretch; }
+  .wg-ecran.grand:not(.en-bonus) .wg-wagon { align-content: start; }
+  .wg-ecran.grand:not(.en-bonus) .wg-wagon img { width: var(--wa-i); }
+  .wg-ecran.grand:not(.en-bonus) .wg-wagon::before { bottom: 20%; }
+  .wg-ecran.grand:not(.en-bonus) .wg-wagon small { position: absolute; left: 50%; bottom: 0; translate: -50% 0; margin: 0; padding: calc(var(--wa-t) * 0.25) calc(var(--wa-t) * 1.1); font-size: var(--wa-t); }
+  .wg-ecran.grand:not(.en-bonus) .wg-rail { left: 0; right: 0; bottom: calc(var(--wa-t) * 0.85); height: max(2px, calc(var(--wa-t) * 0.16)); }
+  .wg-ecran.grand:not(.en-bonus) .wg-cadre { left: var(--ca-x); top: var(--ca-y); }
+  .wg-ecran.grand:not(.en-bonus) .wg-jackpots { left: var(--jp-x); top: var(--jp-y); width: var(--jp-w); height: var(--jp-h); grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 0; }
+  .wg-ecran.grand:not(.en-bonus) .wg-jackpot { width: var(--jp-i); }
+  .wg-ecran.grand:not(.en-bonus) > .wg-resultat { position: absolute; z-index: 4; left: var(--re-x); top: var(--re-y); translate: -50% 0; width: max-content; min-width: var(--re-w); max-width: calc(var(--re-w) * 2); min-height: 0; height: var(--re-h); padding: 0 calc(var(--re-t) * 0.9); font-size: var(--re-t); }
+  .wg-ecran.grand:not(.en-bonus) > .wg-resultat > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 }
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) and (max-height: 700px) {
   .wg-ecran { --hc: clamp(76px, min(15dvh, 8.6vw), 170px); }

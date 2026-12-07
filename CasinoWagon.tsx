@@ -171,59 +171,150 @@ function useGrandEcran() {
 }
 
 /**
- * La taille d'une case (--u), en pixels d'après la place de la scène : la machine (les wagons, le cadre 5 × 3, les
- * jackpots à droite sur grand écran, au-dessus sur téléphone) ou le bonus (la grille 5 × 5 et l'échelle) y tiennent.
- * Calculée ici plutôt qu'en CSS (Safari calcule mal les longues formules en unités d'écran).
+ * Grand écran : la mise en page de la maquette (1672 × 941), en pixels. La zone de jeu va du bas de la barre du haut au
+ * haut du marbre de la console ; sur la maquette, elle fait 1672 × 750 (le repère, en « px de maquette ») :
+ * - le logo en (cL − 200, 5), 323 de large ; le Contrôleur debout, 442 × 610, sa main ouverte sur le bord gauche du
+ *   cadre (cL + 75), le bas derrière la console ;
+ * - les trois wagons (235 de large, tous les 265), centrés 78 à droite du milieu du cadre, en haut à 10 ; leur rail et
+ *   leurs étiquettes à 156 ;
+ * - le cadre des rouleaux en (cL, 160), cw × ch (930 × 517) ; la colonne des jackpots à 21 à sa droite, jw de large
+ *   (336), de 8,7 % à 93,2 % de sa hauteur ; une marge mr (90) à droite ;
+ * - le résultat du tour sous le cadre, centré 65 à droite de son milieu, 320 × 43 (plus large si son texte l'est).
+ * L'échelle s suit la hauteur de la zone. Sur un écran plus large que la maquette, le cadre s'élargit un peu (jusqu'à
+ * 960) et le tout reste centré. Sur un écran moins large, on serre dans l'ordre la marge de droite (12), le cadre (jusqu'à
+ * 838 : ses proportions), sa place à gauche (280) et les jackpots (300) ; puis l'échelle suit la largeur, et la hauteur
+ * qui reste agrandit le cadre (jusqu'à des cases carrées) avant d'être partagée en haut et en bas.
+ */
+export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
+  const sh = Hz / 750;
+  const Wr = Wz / sh;
+  let cL = 295;
+  let cw = 930;
+  let jw = 336;
+  let mr = 90;
+  let s = sh;
+  if (Wr >= 1672) cw += Math.min(30, (Wr - 1672) * 0.3);
+  else {
+    let manque = 1672 - Wr;
+    const serrer = (v: number, min: number) => {
+      const d = Math.min(manque, v - min);
+      manque -= d;
+      return v - d;
+    };
+    mr = serrer(mr, 12);
+    cw = serrer(cw, 838);
+    cL = serrer(cL, 280);
+    jw = serrer(jw, 300);
+    if (manque > 0) s = Wz / (cL + cw + 21 + jw + mr);
+  }
+  const Wc = cL + cw + 21 + jw + mr;
+  // La hauteur qui reste agrandit le cadre (des cases au plus carrées : 0,87 cw / 5 = 0,7 ch / 3).
+  const reste = Math.max(0, Hz / s - 750);
+  const dh = Math.min(reste * 0.7, Math.max(0, (0.87 * cw * 3) / (5 * 0.699) - 517));
+  const ch = 517 + dh;
+  const ox = (Wz - Wc * s) / 2;
+  const oy = Math.max(0, (Hz - (750 + dh) * s) / 2);
+  const X = (x: number) => `${Math.round(ox + x * s)}px`;
+  const Y = (y: number) => `${Math.round(oy + y * s)}px`;
+  const L = (l: number) => `${Math.round(l * s * 10) / 10}px`;
+  const logoX = Math.max(8 / s, cL - 200);
+  const logoW = 323;
+  const xw = Math.max(cL + cw / 2 + 78, logoX + logoW + 382 + 10);
+  // Le Contrôleur : 610 de haut, le bas juste sous le haut du marbre (il descend quand le cadre s'agrandit).
+  const ctH = 610;
+  const jy = 160 + 0.087 * ch;
+  const jh = 0.845 * ch;
+  return {
+    '--u': `${Math.max(20, Math.floor(((0.699 * ch) / 3) * s))}px`,
+    '--fwg': L(cw),
+    '--ca-x': X(cL),
+    '--ca-y': Y(160),
+    '--lg-x': X(logoX),
+    '--lg-y': Y(5),
+    '--lg-w': L(logoW),
+    '--ct-x': X(cL + 75 - ctH * 0.725),
+    '--ct-y': Y(750 + dh + 10 - ctH),
+    '--ct-w': L(ctH * 0.725),
+    '--wa-x': X(xw - 397.5),
+    '--wa-y': Y(10),
+    '--wa-w': L(795),
+    '--wa-h': L(175),
+    '--wa-p': L(265),
+    '--wa-i': L(235),
+    '--wa-t': L(20),
+    '--jp-x': X(cL + cw + 21),
+    '--jp-y': Y(jy),
+    '--jp-w': L(jw),
+    '--jp-h': L(jh),
+    '--jp-i': L(Math.min(jw * 0.88, (jh / 4) * 2.55)),
+    '--re-x': X(cL + cw / 2 + 65),
+    '--re-y': Y(160 + ch),
+    '--re-w': L(320),
+    '--re-h': L(43),
+    '--re-t': L(22),
+  };
+}
+
+/**
+ * La taille d'une case (--u), en pixels d'après la place de la scène : la machine (les wagons, le cadre 5 × 3 et les
+ * jackpots au-dessus, sur téléphone) ou le bonus (la grille 5 × 5 et l'échelle) y tiennent ; sur grand écran hors du
+ * bonus, toute la mise en page de la maquette (miseEnPageWG). Calculée ici plutôt qu'en CSS (Safari calcule mal les
+ * longues formules en unités d'écran).
  */
 function useCase(scene: RefObject<HTMLDivElement | null>, grand: boolean, enBonus: boolean) {
   useEffect(() => {
     const el = scene.current;
     if (!el) return;
+    const ecran = el.parentElement;
+    const poses: string[] = [];
     const placer = () => {
       const W = el.clientWidth;
       const H = el.clientHeight;
       if (!W || !H) return;
-      // Les cases sont plus larges que hautes (--cw) et remplissent l'ouverture des cadres (87 % de leur largeur) : aux
-      // rouleaux, le cadre fait --fk cases de large (7,04 : ses proportions ; plus large sur grand écran) ; au bonus, 1,12 u.
-      // Sur grand écran : le Contrôleur debout à gauche (la colonne qu'il occupe, --lc cases), le cadre des rouleaux
-      // (--fk cases de large pour 4,29 de haut : 8,58 comme sur la maquette, jusqu'à 7,04, ses proportions) et les
-      // jackpots (2,7 cases). La machine fait 5,8 cases de haut : on cherche la plus grande case qui tient, en rétrécissant
-      // d'abord le cadre, puis la colonne du Contrôleur, quand l'écran est moins large (iPad).
-      const r = W / H;
-      let fk = 7.04;
-      let lc = 0;
-      let kh = 0;
-      let u: number;
-      if (enBonus) u = grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9);
-      else if (!grand) u = Math.min(W / (fk + 0.16), H / 6.45);
-      else {
-        const uh = H / 5.8;
-        const place = W / uh;
-        let kc = r >= 1.75 ? 4.6 : 4.2;
-        fk = Math.max(7.04, Math.min(r >= 1.75 ? 8.58 : 7.8, place - 0.58 * kc - 2.7));
-        if (0.58 * kc + fk + 2.7 > place) kc = Math.max(3.4, Math.min(kc, (place - fk - 2.7) / 0.58));
-        lc = 0.58 * kc;
-        u = Math.min(W / (lc + fk + 2.7), uh);
-        // La place qui reste de chaque côté (la machine est centrée), et la marge de l'écran (22 px).
-        const marge = (W - (lc + fk + 2.7) * u) / 2 + 22;
-        // Le Contrôleur (--kh cases de haut) peut déborder à gauche, jusqu'à perdre 15 % de sa largeur hors de l'écran.
-        kh = Math.max(kc, Math.min(4.6, (lc * u + marge) / (0.471 * u)));
-        el.style.setProperty('--lgk', Math.min(2.8, lc + (marge - 12) / u).toFixed(3));
-        // Ce qui reste sous la machine : le Contrôleur descend jusque derrière la console.
-        el.style.setProperty('--bas', `${Math.max(0, Math.round((H - 5.74 * u) / 2))}px`);
+      for (const k of poses.splice(0)) {
+        el.style.removeProperty(k);
+        ecran?.style.removeProperty(k);
       }
-      for (const x of [el, el.parentElement]) {
+      if (grand && !enBonus) {
+        // La zone de jeu : du haut de la scène au haut du marbre de la console (les trois quarts du bas de la console).
+        const console = ecran?.querySelector('.bm-large');
+        const hc = console ? console.getBoundingClientRect().height : 120;
+        const Hz = window.innerHeight - 0.754 * hc - el.getBoundingClientRect().top;
+        if (Hz < 100) return;
+        const vars = miseEnPageWG(W, Hz);
+        for (const [k, v] of Object.entries(vars)) {
+          el.style.setProperty(k, v);
+          poses.push(k);
+        }
+        // Le résultat du tour est hors de la scène : ses coordonnées passent sur l'écran du jeu, décalées de la scène.
+        if (ecran) {
+          const px = (v: string) => Number(v.replace('px', ''));
+          ecran.style.setProperty('--re-x', `${px(vars['--re-x']) + el.offsetLeft}px`);
+          ecran.style.setProperty('--re-y', `${px(vars['--re-y']) + el.offsetTop}px`);
+          for (const k of ['--re-w', '--re-h', '--re-t', '--u']) ecran.style.setProperty(k, vars[k]);
+        }
+        return;
+      }
+      // Les cases sont plus larges que hautes (--cw) et remplissent l'ouverture des cadres (87 % de leur largeur) : aux
+      // rouleaux, le cadre fait 7,04 cases de large (ses proportions) ; au bonus, 1,12 u.
+      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : Math.min(W / 7.2, H / 6.45);
+      for (const x of [el, ecran]) {
         // Posée aussi sur l'écran du jeu : le logo (hors de la scène) suit la même mesure.
         x?.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
-        x?.style.setProperty('--kh', kh.toFixed(3));
-        x?.style.setProperty('--lc', lc.toFixed(3));
-        x?.style.setProperty('--fk', fk.toFixed(3));
       }
     };
     placer();
+    // La scène, la page (la barre du haut peut changer de hauteur) et la fenêtre ; une relecture après la mise en place.
     const ro = new ResizeObserver(placer);
     ro.observe(el);
-    return () => ro.disconnect();
+    ro.observe(document.body);
+    window.addEventListener('resize', placer);
+    const t = window.setTimeout(placer, 400);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(t);
+      window.removeEventListener('resize', placer);
+    };
   }, [scene, grand, enBonus]);
 }
 
@@ -593,6 +684,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   /** Les trois wagons au-dessus des rouleaux. */
   const wagons = (
     <div className="wg-wagons">
+      <i className="wg-rail" aria-hidden="true" />
       {(['rubis', 'or', 'emeraude'] as WagonWG[]).map((w) => {
         const actif = wagon?.type === w;
         return (
