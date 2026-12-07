@@ -185,20 +185,39 @@ function useCase(scene: RefObject<HTMLDivElement | null>, grand: boolean, enBonu
       if (!W || !H) return;
       // Les cases sont plus larges que hautes (--cw) et remplissent l'ouverture des cadres (87 % de leur largeur) : aux
       // rouleaux, le cadre fait --fk cases de large (7,04 : ses proportions ; plus large sur grand écran) ; au bonus, 1,12 u.
-      // Sur grand écran, le Contrôleur debout à gauche du cadre : sa hauteur (--kc cases ; moins grand sur un écran
-      // moins large) et la colonne qu'il occupe (--lc cases : son corps, sa main ouverte passe devant le bord du cadre).
-      // Le cadre des rouleaux s'élargit avec l'écran (--fk cases de large pour 4,29 de haut), comme sur la maquette.
+      // Sur grand écran : le Contrôleur debout à gauche (la colonne qu'il occupe, --lc cases), le cadre des rouleaux
+      // (--fk cases de large pour 4,29 de haut : 8,58 comme sur la maquette, jusqu'à 7,04, ses proportions) et les
+      // jackpots (2,7 cases). La machine fait 5,8 cases de haut : on cherche la plus grande case qui tient, en rétrécissant
+      // d'abord le cadre, puis la colonne du Contrôleur, quand l'écran est moins large (iPad).
       const r = W / H;
-      const kc = r >= 1.75 ? 4.6 : r >= 1.45 ? 4.2 : 3.8;
-      const lc = 0.8 * 0.725 * kc;
-      const fk = grand ? (r >= 1.75 ? 8.58 : r >= 1.45 ? 7.8 : 7.3) : 7.04;
-      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : grand ? Math.min(W / (lc + fk + 2.7), H / 5.8) : Math.min(W / (fk + 0.16), H / 6.45);
-      // Posée aussi sur l'écran du jeu : le logo (hors de la scène) suit la même mesure.
+      let fk = 7.04;
+      let lc = 0;
+      let kh = 0;
+      let u: number;
+      if (enBonus) u = grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9);
+      else if (!grand) u = Math.min(W / (fk + 0.16), H / 6.45);
+      else {
+        const uh = H / 5.8;
+        const place = W / uh;
+        let kc = r >= 1.75 ? 4.6 : 4.2;
+        fk = Math.max(7.04, Math.min(r >= 1.75 ? 8.58 : 7.8, place - 0.58 * kc - 2.7));
+        if (0.58 * kc + fk + 2.7 > place) kc = Math.max(3.4, Math.min(kc, (place - fk - 2.7) / 0.58));
+        lc = 0.58 * kc;
+        u = Math.min(W / (lc + fk + 2.7), uh);
+        // La place qui reste de chaque côté (la machine est centrée), et la marge de l'écran (22 px).
+        const marge = (W - (lc + fk + 2.7) * u) / 2 + 22;
+        // Le Contrôleur (--kh cases de haut) peut déborder à gauche, jusqu'à perdre 15 % de sa largeur hors de l'écran.
+        kh = Math.max(kc, Math.min(4.6, (lc * u + marge) / (0.471 * u)));
+        el.style.setProperty('--lgk', Math.min(2.8, lc + (marge - 12) / u).toFixed(3));
+        // Ce qui reste sous la machine : le Contrôleur descend jusque derrière la console.
+        el.style.setProperty('--bas', `${Math.max(0, Math.round((H - 5.74 * u) / 2))}px`);
+      }
       for (const x of [el, el.parentElement]) {
+        // Posée aussi sur l'écran du jeu : le logo (hors de la scène) suit la même mesure.
         x?.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
-        x?.style.setProperty('--kc', String(kc));
+        x?.style.setProperty('--kh', kh.toFixed(3));
         x?.style.setProperty('--lc', lc.toFixed(3));
-        x?.style.setProperty('--fk', String(fk));
+        x?.style.setProperty('--fk', fk.toFixed(3));
       }
     };
     placer();

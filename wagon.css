@@ -1,7 +1,7 @@
 /* The Conductor's Gold : la gare du Baron Express, les trois wagons, les rouleaux 5 × 3 et le bonus du Contrôleur.
    Les mesures suivent --u, la taille d'une case, calculée en pixels par le jeu (useCase) d'après la place de la scène.
    Les images de décor et de cadre arrivent par des variables (--wg-fond…), posées par le jeu. */
-.cas-ecran.wg-ecran { --hc: clamp(100px, min(17dvh, 8.6vw), 170px); position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); }
+.cas-ecran.wg-ecran { overflow-x: clip; --hc: clamp(100px, min(17dvh, 8.6vw), 170px); position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); }
 #racine:has(.wg-ecran) { max-width: none; }
 @media (min-width: 601px) { .cas-ecran.wg-ecran { min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); } }
 .wg-ecran.en-bonus { grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -21,9 +21,9 @@
 .wg-ecran.grand .wg-machine { grid-template-columns: calc(var(--u) * var(--lc, 3)) var(--fw) calc(var(--u) * 2.44); grid-template-areas: 'logo wagons wagons' 'ctl cadre jackpots'; column-gap: 0; }
 .wg-ecran.grand .wg-machine > .wg-jackpots { margin-left: calc(var(--u) * 0.2); }
 /* Grand écran : le logo au-dessus du Contrôleur, le Contrôleur debout à gauche du cadre, sa main ouverte devant son bord. */
-.wg-logo-machine { grid-area: logo; align-self: end; justify-self: center; position: relative; z-index: 4; width: min(100%, var(--u) * 2.9); height: auto; max-width: none; margin-bottom: calc(var(--u) * -0.15); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75)); pointer-events: none; }
+.wg-logo-machine { grid-area: logo; align-self: end; justify-self: end; position: relative; z-index: 4; width: calc(var(--u) * var(--lgk, 2.6)); height: auto; max-width: none; margin-bottom: calc(var(--u) * -0.15); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75)); pointer-events: none; }
 .wg-ctl-place { grid-area: ctl; position: relative; z-index: 3; pointer-events: none; }
-.wg-ctl-debout { position: absolute; right: calc(var(--u) * var(--kc, 4) * -0.145); bottom: calc(var(--u) * -0.75); width: calc(var(--u) * var(--kc, 5) * 0.725); height: auto; max-width: none; transform-origin: 40% 100%; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); animation: wg-respire 4.5s ease-in-out infinite; }
+.wg-ctl-debout { position: absolute; right: calc(var(--u) * var(--kh, 4) * -0.145); bottom: calc(var(--u) * -0.75 - var(--bas, 0px)); width: calc(var(--u) * var(--kh, 4) * 0.725); height: auto; max-width: none; transform-origin: 40% 100%; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); animation: wg-respire 4.5s ease-in-out infinite; }
 .wg-ctl-debout.presente { animation: wg-presente 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 @keyframes wg-respire { 50% { transform: scale(1.012) rotate(-0.4deg); } }
 @keyframes wg-presente { 40% { transform: rotate(-1.5deg) scale(1.04); } }
