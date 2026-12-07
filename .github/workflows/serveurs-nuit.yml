@@ -1,0 +1,86 @@
+# Les serveurs ferment la nuit : de minuit à 8 h (heure de Paris), les services Render du jeu sont suspendus, puis
+# relancés. Au moment de la suspension, Render arrête le serveur proprement (SIGTERM) : les soldes du casino et les
+# mises en cours sont écrits avant (voir index.ts).
+#
+# À régler une fois dans GitHub (Settings → Secrets and variables → Actions) :
+# - le secret RENDER_API_KEY : une clé API Render (Render → Account Settings → API Keys) ;
+# - facultatif, la variable RENDER_SERVICES : les noms des services Render, séparés par des virgules
+#   (par défaut « barons-fortune,le-dernier-baron »).
+# Sans la clé, le workflow ne fait rien.
+#
+# GitHub ne compte qu'en heure UTC et peut retarder une tâche programmée : le workflow passe à plusieurs heures UTC et
+# décide d'après l'heure de Paris (heure d'été comprise). Suspendre ou relancer deux fois ne change rien.
+name: Serveurs fermés la nuit
+
+on:
+  schedule:
+    - cron: '17 22,23 * * *' # vers minuit et quart à Paris (22 h UTC en été, 23 h UTC en hiver)
+    - cron: '17,47 6,7,8 * * *' # à partir de 8 h à Paris, plusieurs essais
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Suspendre ou relancer les serveurs tout de suite
+        type: choice
+        options: [suspendre, relancer]
+
+permissions: {}
+
+concurrency:
+  group: serveurs-nuit
+  cancel-in-progress: false
+
+jobs:
+  nuit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Suspendre ou relancer les services Render
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICES: ${{ vars.RENDER_SERVICES || 'barons-fortune,le-dernier-baron' }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RENDER_API_KEY:-}" ]; then
+            echo "::warning::Le secret RENDER_API_KEY n'est pas réglé : les serveurs ne sont ni suspendus ni relancés."
+            exit 0
+          fi
+          heure=$(TZ=Europe/Paris date +%-H)
+          if [ -z "${ACTION:-}" ]; then
+            if [ "$heure" -lt 8 ]; then ACTION=suspendre
+            elif [ "$heure" -lt 12 ]; then ACTION=relancer
+            else
+              echo "Il est ${heure} h à Paris : rien à faire."
+              exit 0
+            fi
+          fi
+          [ "$ACTION" = suspendre ] && verbe=suspend || verbe=resume
+          echo "Il est ${heure} h à Paris : ${ACTION}."
+
+          api() { curl -sS --retry 3 --retry-all-errors --max-time 30 -H "Authorization: Bearer ${RENDER_API_KEY}" -H 'Accept: application/json' "$@"; }
+          liste=$(api 'https://api.render.com/v1/services?limit=100')
+          echoue=0
+          IFS=',' read -ra noms <<< "$SERVICES"
+          for nom in "${noms[@]}"; do
+            nom=$(echo "$nom" | xargs)
+            [ -z "$nom" ] && continue
+            id=$(echo "$liste" | jq -r --arg n "$nom" '.[] | .service | select(.name == $n) | .id' | head -n1)
+            if [ -z "$id" ]; then
+              echo "::error::Service Render introuvable : « ${nom} ». Services du compte : $(echo "$liste" | jq -r '[.[].service.name] | join(", ")')"
+              echoue=1
+              continue
+            fi
+            etat=$(echo "$liste" | jq -r --arg n "$nom" '.[] | .service | select(.name == $n) | .suspended' | head -n1)
+            if { [ "$verbe" = suspend ] && [ "$etat" = suspended ]; } || { [ "$verbe" = resume ] && [ "$etat" = not_suspended ]; }; then
+              echo "${nom} (${id}) : déjà fait (${etat})."
+              continue
+            fi
+            code=$(api -o /tmp/reponse -w '%{http_code}' -X POST "https://api.render.com/v1/services/${id}/${verbe}")
+            if [ "${code:0:1}" = 2 ]; then
+              echo "${nom} (${id}) : ${ACTION} demandé (HTTP ${code})."
+            else
+              echo "::error::${nom} (${id}) : ${ACTION} refusé (HTTP ${code}) : $(head -c 300 /tmp/reponse)"
+              echoue=1
+            fi
+          done
+          exit "$echoue"
