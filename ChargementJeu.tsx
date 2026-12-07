@@ -33,7 +33,7 @@ const NOM_DU_JEU: Record<JeuACharger, JeuCasino> = {
 
 /** Les jeux qui ont un logo dessiné : il remplace la vignette et le nom pendant le chargement. */
 const LOGOS: Partial<Record<JeuACharger, [string, string]>> = {
-  wagon: ['/cartes/ct-logo.webp', 'The Conductor’s Gold'],
+  wagon: ['/cartes/wg-logo.webp', 'The Conductor’s Gold'],
   folleNuit: ['/cartes/fn-logo.webp', 'La Folle Nuit'],
   baronWheel: ['/cartes/bw-logo.webp', 'Le Baron Express'],
   balWheel: ['/cartes/bal-logo.webp', 'Le Bal du Grand Hôtel'],
@@ -123,7 +123,7 @@ export function ChargementJeu({ jeu, children }: { jeu: JeuACharger; children: R
   const logo = LOGOS[jeu];
   const part = liste.length ? Math.round((faits / liste.length) * 100) : 100;
   return (
-    <div className="chj" role="status" aria-live="polite" style={wagon ? { background: "linear-gradient(180deg, rgba(10,2,4,.4), rgba(10,2,4,.85)), url('/cartes/bw-rl-decor-portrait.webp') center / cover no-repeat" } : undefined}>
+    <div className="chj" role="status" aria-live="polite" style={wagon ? { background: "linear-gradient(180deg, rgba(10,2,4,.4), rgba(10,2,4,.85)), url('/cartes/wg-fond-portrait.webp') center / cover no-repeat" } : undefined}>
       <div className="chj-rayons" aria-hidden="true" />
       {logo ? (
         <h1 className="chj-titre">

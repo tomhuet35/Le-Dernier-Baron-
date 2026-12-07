@@ -42,36 +42,34 @@ const CLE_TURBO = 'baron-wg-turbo';
 const CLE_SON = 'baron-son-avant';
 const pause = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
 
-/**
- * Les images du jeu. Celles qui manquent encore empruntent une image d'un autre jeu (à remplacer par les vraies wg-*).
- */
+/** Les images du jeu (wg-*.webp). La dame (Q) emprunte encore une image de la Chambre forte. */
 export const IMAGES_WG = {
-  logo: 'ct-logo',
-  fond: 'bw-rl-decor-paysage',
-  fondPortrait: 'bw-rl-decor-portrait',
-  fondBonus: 'cf-salle-pc',
-  fondBonusPortrait: 'cf-salle-tel',
-  cadre: 'cf-cadre',
-  cadreBonus: 'cf-cadre-coffre',
-  wagonRubis: 'bw-ex-coffre',
-  wagonOr: 'bw-ex-coffre-ouvert',
-  wagonEmeraude: 'bw-ex-coffre',
-  piece: 'cf-piece',
-  sacoche: 'cf-piece-or',
-  billet: 'bw-billet-1re',
-  joker: 'cf-baron',
-  ctlFier: 'cti-controleur',
-  ctlAttrape: 'cti-controleur',
-  ctlSifflet: 'cti-controleur',
-  entree: 'bw-ex2-tunnel',
-  casquette: 'bw-sym-controleur',
-  lanterne: 'cf-tiare',
-  montre: 'cf-montre',
-  valise: 'cf-lingots',
-  a: 'cf-coeur',
-  k: 'cf-trefle',
+  logo: 'wg-logo',
+  fond: 'wg-fond-paysage',
+  fondPortrait: 'wg-fond-portrait',
+  fondBonus: 'wg-fond-bonus-paysage',
+  fondBonusPortrait: 'wg-fond-bonus-portrait',
+  cadre: 'wg-cadre',
+  cadreBonus: 'wg-cadre-bonus',
+  wagonRubis: 'wg-wagon-rubis',
+  wagonOr: 'wg-wagon-or',
+  wagonEmeraude: 'wg-wagon-emeraude',
+  piece: 'wg-piece',
+  sacoche: 'wg-sacoche',
+  billet: 'wg-billet',
+  joker: 'wg-joker',
+  ctlFier: 'wg-ctl-fier',
+  ctlAttrape: 'wg-ctl-attrape',
+  ctlSifflet: 'wg-ctl-sifflet',
+  entree: 'wg-entree',
+  casquette: 'wg-casquette',
+  lanterne: 'wg-lanterne',
+  montre: 'wg-montre',
+  valise: 'wg-valise',
+  a: 'wg-a',
+  k: 'wg-k',
   q: 'cf-carreau',
-  j: 'cf-pique',
+  j: 'wg-j',
 };
 const IMG = (n: keyof typeof IMAGES_WG | string) => `/cartes/${(IMAGES_WG as Record<string, string>)[n] ?? n}.webp`;
 /** Les images à charger avant le jeu (liste de ressourcesJeux.ts). */
@@ -130,8 +128,7 @@ function Case({ c, mise, className = '', style }: { c: CaseWG; mise: number; cla
     );
   return (
     <div className={`wg-case ${c.s} ${className}`} style={style}>
-      <img src={IMG(c.s)} alt="" draggable={false} />
-      {c.s === 'joker' && <b className="wg-joker">WILD</b>}
+      <img src={IMG(c.s)} alt={c.s === 'joker' ? 'WILD' : ''} draggable={false} />
     </div>
   );
 }
@@ -185,7 +182,9 @@ function useCase(scene: RefObject<HTMLDivElement | null>, grand: boolean, enBonu
       const W = el.clientWidth;
       const H = el.clientHeight;
       if (!W || !H) return;
-      const u = enBonus ? (grand ? Math.min(W / 8, H / 6.7) : Math.min(W / 5.9, H / 7.6)) : grand ? Math.min(W / 9.2, H / 5.6) : Math.min(W / 5.9, H / 5.9);
+      // Les cases sont un peu plus larges que hautes (--cw), pour remplir l'ouverture des cadres : 1,15 u pour les
+      // rouleaux (cadre 6,61 u × 4,29 u), 1,12 u pour le bonus (cadre 6,8 u × 7,04 u).
+      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : grand ? Math.min(W / 9.5, H / 6) : Math.min(W / 6.75, H / 6.5);
       el.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
     };
     placer();
@@ -486,6 +485,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       const w = t.wagon;
       setGagnantes(new Set(t.pieces.cles));
       setWagon({ type: w.type, multi: w.multi, etape: 'allume', cle: cle.current++ });
+      if (w.type !== 'or') setResultat({ gain: gainVoies, texte: tr(`Le ${NOMS_WAGONS[w.type][0].toLowerCase()} s’ouvre !`, `The ${NOMS_WAGONS[w.type][1].toLowerCase()} opens!`) });
       jouerEffet(w.type === 'or' ? 'bw_jackpot' : 'bw_vapeur');
       await pause(reduit ? 200 : 1100);
       if (w.type === 'emeraude') {
