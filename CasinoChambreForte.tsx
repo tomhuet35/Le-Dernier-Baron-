@@ -1027,7 +1027,8 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
             onStop={tours.arreter}
             onTourner={() => void lancer()}
             onGains={() => setTable(true)}
-            large={grandEcran}
+            large
+            portrait={!grandEcran}
             son={sonActif}
             onSon={basculerSon}
             turbo={turbo}

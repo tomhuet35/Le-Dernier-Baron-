@@ -26,6 +26,7 @@ export function BarreMachine({
   onGains,
   info,
   large = false,
+  portrait = false,
   son = true,
   onSon,
   turbo = false,
@@ -48,6 +49,8 @@ export function BarreMachine({
   /** Ordinateur : la console d'un bord à l'autre de l'écran (règles, son, turbo, mise, MISE MAX, le gros bouton rond,
    * AUTO, gain, table des gains). */
   large?: boolean;
+  /** La même console sur deux rangs, pour le téléphone en portrait. */
+  portrait?: boolean;
   son?: boolean;
   onSon?: () => void;
   turbo?: boolean;
@@ -130,15 +133,15 @@ export function BarreMachine({
 
   if (large)
     return (
-      <div className="bm-large" role="group" aria-label={tr('Commandes de la machine', 'Machine controls')}>
+      <div className={`bm-large ${portrait ? 'portrait' : ''}`} role="group" aria-label={tr('Commandes de la machine', 'Machine controls')}>
         <div className="bm-l-cote">
-          <button type="button" className="bm-rond" onClick={onGains} aria-label={tr('Règles et table des gains', 'Rules and pay table')}>
+          <button type="button" className="bm-rond info" onClick={onGains} aria-label={tr('Règles et table des gains', 'Rules and pay table')}>
             <IconeRonde nom="info" />
           </button>
-          <button type="button" className={`bm-rond ${son ? '' : 'eteint'}`} onClick={onSon} aria-pressed={!son} aria-label={son ? tr('Couper le son', 'Mute') : tr('Remettre le son', 'Unmute')}>
+          <button type="button" className={`bm-rond son ${son ? '' : 'eteint'}`} onClick={onSon} aria-pressed={!son} aria-label={son ? tr('Couper le son', 'Mute') : tr('Remettre le son', 'Unmute')}>
             <IconeRonde nom={son ? 'son' : 'muet'} />
           </button>
-          <button type="button" className={`bm-rond ${turbo ? 'actif' : ''}`} onClick={onTurbo} aria-pressed={turbo} aria-label={tr('Turbo : rouleaux plus rapides', 'Turbo: faster reels')}>
+          <button type="button" className={`bm-rond turbo ${turbo ? 'actif' : ''}`} onClick={onTurbo} aria-pressed={turbo} aria-label={tr('Turbo : rouleaux plus rapides', 'Turbo: faster reels')}>
             <IconeRonde nom="turbo" />
           </button>
         </div>
@@ -182,7 +185,7 @@ export function BarreMachine({
           <b key={gain ?? 0} className={gain ? 'gagne' : ''}>{gainAffiche}</b>
         </div>
         <div className="bm-l-cote droite">
-          <button type="button" className="bm-rond" onClick={onGains} aria-label={tr('Table des gains', 'Pay table')}>
+          <button type="button" className="bm-rond pieces" onClick={onGains} aria-label={tr('Table des gains', 'Pay table')}>
             <IconeRonde nom="pieces" />
           </button>
         </div>
