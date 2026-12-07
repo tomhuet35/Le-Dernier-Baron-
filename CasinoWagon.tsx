@@ -42,7 +42,7 @@ const CLE_TURBO = 'baron-wg-turbo';
 const CLE_SON = 'baron-son-avant';
 const pause = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
 
-/** Les images du jeu (wg-*.webp). La dame (Q) emprunte encore une image de la Chambre forte. */
+/** Les images du jeu (wg-*.webp). */
 export const IMAGES_WG = {
   logo: 'wg-logo',
   fond: 'wg-fond-paysage',
@@ -62,18 +62,19 @@ export const IMAGES_WG = {
   ctlAttrape: 'wg-ctl-attrape',
   ctlSifflet: 'wg-ctl-sifflet',
   entree: 'wg-entree',
+  ctlDebout: 'wg-ctl-debout',
   casquette: 'wg-casquette',
   lanterne: 'wg-lanterne',
   montre: 'wg-montre',
   valise: 'wg-valise',
   a: 'wg-a',
   k: 'wg-k',
-  q: 'cf-carreau',
+  q: 'wg-q',
   j: 'wg-j',
 };
 const IMG = (n: keyof typeof IMAGES_WG | string) => `/cartes/${(IMAGES_WG as Record<string, string>)[n] ?? n}.webp`;
 /** Les images à charger avant le jeu (liste de ressourcesJeux.ts). */
-export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), 'bw-plaque-mini', 'bw-plaque-minor', 'bw-plaque-major', 'bw-plaque-grand'];
+export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), 'wg-jp-mini', 'wg-jp-minor', 'wg-jp-major', 'wg-jp-grand'];
 
 /** Les décors et les cadres, passés au CSS. */
 const DECORS = {
@@ -182,11 +183,23 @@ function useCase(scene: RefObject<HTMLDivElement | null>, grand: boolean, enBonu
       const W = el.clientWidth;
       const H = el.clientHeight;
       if (!W || !H) return;
-      // Les cases sont plus larges que hautes (--cw), pour remplir l'ouverture des cadres sans les étirer : 1,225 u pour
-      // les rouleaux (cadre 7,04 u × 4,29 u, ses proportions), 1,12 u pour le bonus (cadre 6,8 u × 7,04 u).
-      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : grand ? Math.min(W / 9.75, H / 5.8) : Math.min(W / 7.2, H / 6.45);
+      // Les cases sont plus larges que hautes (--cw) et remplissent l'ouverture des cadres (87 % de leur largeur) : aux
+      // rouleaux, le cadre fait --fk cases de large (7,04 : ses proportions ; plus large sur grand écran) ; au bonus, 1,12 u.
+      // Sur grand écran, le Contrôleur debout à gauche du cadre : sa hauteur (--kc cases ; moins grand sur un écran
+      // moins large) et la colonne qu'il occupe (--lc cases : son corps, sa main ouverte passe devant le bord du cadre).
+      // Le cadre des rouleaux s'élargit avec l'écran (--fk cases de large pour 4,29 de haut), comme sur la maquette.
+      const r = W / H;
+      const kc = r >= 1.75 ? 4.6 : r >= 1.45 ? 4.2 : 3.8;
+      const lc = 0.8 * 0.725 * kc;
+      const fk = grand ? (r >= 1.75 ? 8.58 : r >= 1.45 ? 7.8 : 7.3) : 7.04;
+      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : grand ? Math.min(W / (lc + fk + 2.7), H / 5.8) : Math.min(W / (fk + 0.16), H / 6.45);
       // Posée aussi sur l'écran du jeu : le logo (hors de la scène) suit la même mesure.
-      for (const x of [el, el.parentElement]) x?.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
+      for (const x of [el, el.parentElement]) {
+        x?.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
+        x?.style.setProperty('--kc', String(kc));
+        x?.style.setProperty('--lc', lc.toFixed(3));
+        x?.style.setProperty('--fk', String(fk));
+      }
     };
     placer();
     const ro = new ResizeObserver(placer);
@@ -212,7 +225,7 @@ interface VueBonus {
   tours: number;
   cumul: number;
   gainTour: { valeur: number; cle: number } | null;
-  annonce: { texte: string; sous?: string; cle: number; classe?: string } | null;
+  annonce: { texte: string; sous?: string; cle: number; classe?: string; plaque?: JackpotWG } | null;
   roule: boolean;
   tetes: 'fier' | 'attrape' | 'sifflet';
   fin: number | null;
@@ -394,7 +407,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
         jouerEffet(valeur >= 10 ? 'bandit_gain' : 'cf_encaisse');
         await p(900);
         for (const j of e.encaisse.jackpots) {
-          majBonus(() => ({ annonce: { texte: `JACKPOT ${NOMS_JACKPOTS[j]}`, sous: `+${dollarsCourt(Math.round(JACKPOTS_WG[j] * m))}`, cle: cle.current++, classe: 'jackpot' } }));
+          majBonus(() => ({ annonce: { texte: 'JACKPOT', sous: `+${dollarsCourt(Math.round(JACKPOTS_WG[j] * m))}`, cle: cle.current++, classe: 'jackpot', plaque: j } }));
           jouerEffet('bw_jackpot');
           await p(1800);
         }
@@ -551,8 +564,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     <div className="wg-jackpots" aria-label={tr('Les jackpots', 'The jackpots')}>
       {ORDRE_JACKPOTS_WG.map((j) => (
         <span key={j} className={`wg-jackpot ${j}`}>
-          <img src={`/cartes/bw-plaque-${j}.webp`} alt="" draggable={false} />
-          <small>{NOMS_JACKPOTS[j]}</small>
+          <img src={`/cartes/wg-jp-${j}.webp`} alt={NOMS_JACKPOTS[j]} draggable={false} />
           <b>{court(JACKPOTS_WG[j] * mise)}</b>
         </span>
       ))}
@@ -580,6 +592,14 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
 
   const machine = (
     <div className="wg-machine">
+      {grandEcran && (
+        <>
+          <img className="wg-logo-machine" src={IMG('logo')} alt="The Conductor’s Gold" draggable={false} />
+          <div className="wg-ctl-place" aria-hidden="true">
+            <img className={`wg-ctl-debout ${wagon ? 'presente' : ''}`} src={IMG('ctlDebout')} alt="" draggable={false} />
+          </div>
+        </>
+      )}
       {wagons}
       <div className="wg-cadre">
         <div className="wg-fenetre">
@@ -687,6 +707,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
           {bonus.annonce && (
             <div key={bonus.annonce.cle} className={`wg-annonce ${bonus.annonce.classe ?? ''}`} aria-live="assertive">
               <span>{bonus.annonce.texte}</span>
+              {bonus.annonce.plaque && <img src={`/cartes/wg-jp-${bonus.annonce.plaque}.webp`} alt={NOMS_JACKPOTS[bonus.annonce.plaque]} draggable={false} />}
               {bonus.annonce.sous && <small>{bonus.annonce.sous}</small>}
             </div>
           )}

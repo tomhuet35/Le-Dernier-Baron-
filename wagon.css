@@ -17,19 +17,26 @@
 .wg-scene { --u: 60px; width: 100%; min-height: 0; display: grid; place-items: center; }
 
 /* ---------- La machine : les jackpots, les trois wagons, le cadre des rouleaux ---------- */
-.wg-machine { --cw: calc(var(--u) * 1.225); display: grid; grid-template-columns: calc(var(--u) * 7.04); grid-template-areas: 'jackpots' 'wagons' 'cadre'; row-gap: calc(var(--u) * 0.06); }
-.wg-ecran.grand .wg-machine { grid-template-columns: calc(var(--u) * 7.04) calc(var(--u) * 2.44); grid-template-areas: 'wagons wagons' 'cadre jackpots'; column-gap: calc(var(--u) * 0.2); }
+.wg-machine { --fw: calc(var(--u) * var(--fk, 7.04)); --cw: calc(var(--fw) * 0.1740); display: grid; grid-template-columns: var(--fw); grid-template-areas: 'jackpots' 'wagons' 'cadre'; row-gap: calc(var(--u) * 0.06); }
+.wg-ecran.grand .wg-machine { grid-template-columns: calc(var(--u) * var(--lc, 3)) var(--fw) calc(var(--u) * 2.44); grid-template-areas: 'logo wagons wagons' 'ctl cadre jackpots'; column-gap: 0; }
+.wg-ecran.grand .wg-machine > .wg-jackpots { margin-left: calc(var(--u) * 0.2); }
+/* Grand écran : le logo au-dessus du Contrôleur, le Contrôleur debout à gauche du cadre, sa main ouverte devant son bord. */
+.wg-logo-machine { grid-area: logo; align-self: end; justify-self: center; position: relative; z-index: 4; width: min(100%, var(--u) * 2.9); height: auto; max-width: none; margin-bottom: calc(var(--u) * -0.15); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75)); pointer-events: none; }
+.wg-ctl-place { grid-area: ctl; position: relative; z-index: 3; pointer-events: none; }
+.wg-ctl-debout { position: absolute; right: calc(var(--u) * var(--kc, 4) * -0.145); bottom: calc(var(--u) * -0.75); width: calc(var(--u) * var(--kc, 5) * 0.725); height: auto; max-width: none; transform-origin: 40% 100%; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); animation: wg-respire 4.5s ease-in-out infinite; }
+.wg-ctl-debout.presente { animation: wg-presente 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes wg-respire { 50% { transform: scale(1.012) rotate(-0.4deg); } }
+@keyframes wg-presente { 40% { transform: rotate(-1.5deg) scale(1.04); } }
+.wg-ecran.grand:not(.en-bonus) > .wg-logo { display: none; }
 
 .wg-jackpots { grid-area: jackpots; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 0.06); }
-.wg-ecran.grand .wg-jackpots { grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(var(--u) * 0.06); }
-.wg-jackpot { position: relative; display: grid; place-items: center; container-type: inline-size; line-height: 1; }
+.wg-ecran.grand .wg-jackpots { grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(var(--u) * 0.1); }
+.wg-jackpot { position: relative; display: grid; justify-items: center; container-type: inline-size; line-height: 1; }
 .wg-jackpot img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
-.wg-jackpot small, .wg-jackpot b { position: absolute; top: 50%; translate: 0 -50%; line-height: 1; white-space: nowrap; }
-.wg-jackpot small { left: 18%; font-family: 'Limelight', var(--titre), serif; font-size: 8.6cqw; font-weight: 400; letter-spacing: 0.02em; color: #ffe2a0; text-shadow: 0 1px 0 #3a1000, 0 0 6px rgba(0, 0, 0, 0.6); }
-.wg-jackpot b { right: 18%; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 10.4cqw; color: #fff1c4; text-shadow: 0 0 6px rgba(255, 190, 80, 0.8), 0 1px 0 #3a1000; font-variant-numeric: tabular-nums; }
-.wg-jackpot small, .wg-jackpot b { -webkit-text-stroke: 0.35cqw currentColor; paint-order: stroke fill; }
-.wg-jackpot b { font-size: 11cqw; color: #fff6dc; text-shadow: 0 0.6cqw 0 #3a1000, 0 0 3cqw rgba(255, 190, 80, 0.75); }
-.wg-jackpot.grand b { color: #fff6dc; text-shadow: 0 0 10px rgba(255, 90, 90, 0.9), 0 1px 0 #3a1000; }
+.wg-jackpot.grand img { width: 112%; max-width: none; margin: 0 -6%; }
+/* Le montant, dans une pilule posée sous la plaque. */
+.wg-jackpot b { position: relative; z-index: 1; margin-top: -9cqw; padding: 1.6cqw 7cqw 2cqw; border-radius: 99px; background: linear-gradient(180deg, #2a1410, #0d0605); border: max(1.5px, 0.8cqw) solid #c8963e; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.6); font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 11cqw; color: #fff6dc; text-shadow: 0 0 2cqw rgba(255, 190, 80, 0.75); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wg-jackpot.grand b { font-size: 12.5cqw; color: #ffe9a8; }
 
 /* Les wagons : rubis au-dessus du 1er rouleau, or au milieu, émeraude au-dessus du 5e ; une lueur de leur couleur. */
 .wg-wagons { grid-area: wagons; position: relative; display: grid; grid-template-columns: repeat(3, calc(var(--u) * 1.82)); justify-content: center; align-items: end; height: calc(var(--u) * 1.45); margin-bottom: calc(var(--u) * -0.06); }
@@ -49,7 +56,7 @@
 @keyframes wg-pop { from { opacity: 0; transform: scale(0.3); } }
 
 /* Le cadre des rouleaux (5 × 3). */
-.wg-cadre { grid-area: cadre; position: relative; padding: calc(var(--u) * 0.723) calc(var(--u) * 0.46) calc(var(--u) * 0.569) calc(var(--u) * 0.455); background: var(--wg-cadre) center / 100% 100% no-repeat; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); }
+.wg-cadre { grid-area: cadre; position: relative; padding: calc(var(--u) * 0.723) calc(var(--fw) * 0.0653) calc(var(--u) * 0.569) calc(var(--fw) * 0.0646); background: var(--wg-cadre) center / 100% 100% no-repeat; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); }
 .wg-fenetre { display: grid; grid-template-columns: repeat(5, var(--cw)); height: calc(var(--u) * 3); overflow: hidden; border-radius: calc(var(--u) * 0.08); background: radial-gradient(120% 110% at 50% 45%, #6e1019, #42070e 60%, #24030a); box-shadow: inset 0 0 calc(var(--u) * 0.35) rgba(0, 0, 0, 0.85); }
 .wg-rouleau { position: relative; height: 100%; overflow: hidden; }
 .wg-rouleau + .wg-rouleau { border-left: 1px solid rgba(20, 2, 4, 0.6); box-shadow: inset 1px 0 0 rgba(214, 168, 75, 0.22); }
@@ -59,7 +66,7 @@
 
 /* Une case : le symbole, ou une pièce et sa valeur. */
 .wg-case { position: relative; display: grid; place-items: center; width: var(--cw, var(--u)); height: var(--u); }
-.wg-case > img { width: min(94%, var(--u) * 1.05); height: calc(var(--u) * 0.9); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+.wg-case > img { width: min(94%, var(--u) * 1.15); height: calc(var(--u) * 0.94); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
 .wg-case.piece > img { height: calc(var(--u) * 0.9); }
 .wg-case > b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.22); color: #4a0f08; text-shadow: 0 1px 0 rgba(255, 236, 180, 0.8); white-space: nowrap; pointer-events: none; }
 .wg-case.gagne > img { animation: wg-gagne 0.55s ease-in-out infinite alternate; }
@@ -117,6 +124,7 @@
 .wg-annonce span { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.42); line-height: 1.05; color: #ffd774; text-shadow: 0 0 14px rgba(255, 200, 100, 0.7); }
 .wg-annonce small { font-size: calc(var(--u) * 0.18); font-weight: 800; color: #fff1d6; }
 .wg-annonce.or span, .wg-annonce.jackpot span { color: #fff1c4; font-size: calc(var(--u) * 0.56); }
+.wg-annonce img { width: calc(var(--u) * 3.2); height: auto; max-width: none; margin: calc(var(--u) * 0.05) 0; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
 .wg-annonce.jackpot { border-color: #fff1c4; background: radial-gradient(120% 140% at 50% 0%, rgba(140, 100, 20, 0.97), rgba(40, 20, 4, 0.97)); }
 .wg-annonce.grandit { border-color: #9cf5b8; }
 .wg-annonce.grandit small { color: #b8f0b4; font-size: calc(var(--u) * 0.24); }
