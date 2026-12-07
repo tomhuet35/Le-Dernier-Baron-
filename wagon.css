@@ -1,0 +1,170 @@
+/* The Conductor's Gold : la gare du Baron Express, les trois wagons, les rouleaux 5 × 3 et le bonus du Contrôleur.
+   Les mesures suivent --u, la taille d'une case, calculée en pixels par le jeu (useCase) d'après la place de la scène.
+   Les images de décor et de cadre arrivent par des variables (--wg-fond…), posées par le jeu. */
+.cas-ecran.wg-ecran { --hc: clamp(100px, min(17dvh, 8.6vw), 170px); position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 6px; padding: 6px 10px max(10px, env(safe-area-inset-bottom)); }
+#racine:has(.wg-ecran) { max-width: none; }
+@media (min-width: 601px) { .cas-ecran.wg-ecran { min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); } }
+.wg-ecran.en-bonus { grid-template-rows: auto minmax(0, 1fr) auto; }
+.wg-decor { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(6, 4, 10, 0.25), rgba(6, 4, 10, 0.6)), var(--wg-fond-p) 50% 58% / cover no-repeat, #0a0608; transition: background-image 0.4s; }
+.wg-ecran.en-bonus .wg-decor { background: linear-gradient(180deg, rgba(10, 4, 2, 0.35), rgba(10, 4, 2, 0.7)), var(--wg-fond-bp) center / cover no-repeat, #0a0608; }
+@media (min-aspect-ratio: 5 / 4) {
+  .wg-decor { background: linear-gradient(180deg, rgba(6, 4, 10, 0.2), rgba(6, 4, 10, 0.5)), var(--wg-fond) center / cover no-repeat, #0a0608; }
+  .wg-ecran.en-bonus .wg-decor { background: linear-gradient(180deg, rgba(10, 4, 2, 0.3), rgba(10, 4, 2, 0.6)), var(--wg-fond-b) center / cover no-repeat, #0a0608; }
+}
+.wg-logo { height: clamp(40px, 8dvh, 84px); width: auto; max-width: 92%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.75)); pointer-events: none; }
+
+/* La scène : la place entre le logo et la console ; la machine ou le bonus au milieu. */
+.wg-scene { --u: 60px; width: 100%; min-height: 0; display: grid; place-items: center; }
+
+/* ---------- La machine : les jackpots, les trois wagons, le cadre des rouleaux ---------- */
+.wg-machine { display: grid; grid-template-columns: calc(var(--u) * 5.7); grid-template-areas: 'jackpots' 'wagons' 'cadre'; row-gap: calc(var(--u) * 0.06); }
+.wg-ecran.grand .wg-machine { grid-template-columns: calc(var(--u) * 5.7) calc(var(--u) * 2.4); grid-template-areas: 'wagons .' 'cadre jackpots'; column-gap: calc(var(--u) * 0.3); }
+
+.wg-jackpots { grid-area: jackpots; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 0.06); }
+.wg-ecran.grand .wg-jackpots { grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(var(--u) * 0.14); }
+.wg-jackpot { position: relative; display: grid; place-items: center; container-type: inline-size; line-height: 1; }
+.wg-jackpot img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
+.wg-jackpot small, .wg-jackpot b { position: absolute; top: 50%; translate: 0 -50%; line-height: 1; white-space: nowrap; }
+.wg-jackpot small { left: 19%; font-size: 7.4cqw; font-weight: 900; letter-spacing: 0.08em; color: #ffcf7a; }
+.wg-jackpot b { right: 19%; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 9.6cqw; color: #fff1c4; text-shadow: 0 0 6px rgba(255, 190, 80, 0.8), 0 1px 0 #3a1000; font-variant-numeric: tabular-nums; }
+.wg-jackpot.grand b { color: #fff6dc; text-shadow: 0 0 10px rgba(255, 90, 90, 0.9), 0 1px 0 #3a1000; }
+
+/* Les wagons : rubis au-dessus du 1er rouleau, or au milieu, émeraude au-dessus du 5e ; une lueur de leur couleur. */
+.wg-wagons { grid-area: wagons; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; height: calc(var(--u) * 1.3); padding: 0 calc(var(--u) * 0.2); }
+.wg-wagon { --lueur: 255, 205, 110; position: relative; display: grid; justify-items: center; align-content: end; height: 100%; }
+.wg-wagon.rubis { --lueur: 255, 70, 90; }
+.wg-wagon.emeraude { --lueur: 70, 230, 140; }
+.wg-wagon::before { content: ''; position: absolute; left: 10%; right: 10%; bottom: 4%; height: 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--lueur), 0.45), transparent); filter: blur(4px); }
+.wg-wagon img { position: relative; height: calc(var(--u) * 1.05); width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)); transform-origin: 50% 100%; }
+.wg-wagon small { position: relative; margin-top: calc(var(--u) * -0.12); padding: 1px calc(var(--u) * 0.1); border-radius: 99px; background: rgba(12, 6, 4, 0.85); border: 1px solid rgba(var(--lueur), 0.7); font-size: calc(var(--u) * 0.15); font-weight: 800; color: #fff1d6; white-space: nowrap; }
+.wg-wagon.actif img { animation: wg-wagon 0.5s ease-in-out infinite alternate; filter: drop-shadow(0 0 calc(var(--u) * 0.2) rgba(var(--lueur), 1)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)) brightness(1.2); }
+.wg-wagon.actif::before { background: radial-gradient(closest-side, rgba(var(--lueur), 0.95), transparent); height: 70%; }
+.wg-wagon.or.actif img { animation-duration: 0.3s; }
+@keyframes wg-wagon { from { transform: scale(1) rotate(-1.5deg); } to { transform: scale(1.12) rotate(1.5deg); } }
+.wg-wagon-multi { position: absolute; top: -18%; z-index: 2; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.6); color: #dfffe9; text-shadow: 0 0 calc(var(--u) * 0.15) rgba(70, 230, 140, 1), 0 2px 0 #053018; animation: wg-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes wg-pop { from { opacity: 0; transform: scale(0.3); } }
+
+/* Le cadre des rouleaux (5 × 3). */
+.wg-cadre { grid-area: cadre; position: relative; padding: calc(var(--u) * 0.35); background: var(--wg-cadre) center / 100% 100% no-repeat; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.7)); }
+.wg-fenetre { display: grid; grid-template-columns: repeat(5, var(--u)); height: calc(var(--u) * 3); overflow: hidden; border-radius: calc(var(--u) * 0.08); background: radial-gradient(120% 100% at 50% 40%, #2a1418, #0a0507); box-shadow: inset 0 0 calc(var(--u) * 0.3) rgba(0, 0, 0, 0.9); }
+.wg-rouleau { position: relative; height: 100%; overflow: hidden; }
+.wg-rouleau + .wg-rouleau { border-left: 1px solid rgba(214, 168, 75, 0.18); }
+.wg-bande { display: grid; grid-auto-rows: var(--u); }
+.wg-bande.cachee { visibility: hidden; }
+.wg-bande.tourne { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--n) * var(--u)); transition-property: transform; transition-timing-function: cubic-bezier(0.15, 0.6, 0.25, 1.04); will-change: transform; }
+
+/* Une case : le symbole, ou une pièce et sa valeur. */
+.wg-case { position: relative; display: grid; place-items: center; width: var(--u); height: var(--u); }
+.wg-case > img { width: 86%; height: 86%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+.wg-case.piece > img { width: 92%; height: 92%; }
+.wg-case > b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.21); color: #fff6dc; text-shadow: 0 1px 0 #3a1000, 0 0 4px #000, 0 0 2px #000; white-space: nowrap; pointer-events: none; }
+.wg-case > b.wg-joker { top: 78%; font-size: calc(var(--u) * 0.17); letter-spacing: 0.08em; color: #dfffe9; text-shadow: 0 0 6px rgba(40, 200, 110, 0.9), 0 1px 0 #053018; }
+.wg-case.gagne > img { animation: wg-gagne 0.55s ease-in-out infinite alternate; }
+@keyframes wg-gagne { to { transform: scale(1.1); filter: drop-shadow(0 0 calc(var(--u) * 0.12) rgba(255, 220, 130, 1)) brightness(1.2); } }
+.wg-case.eteinte { opacity: 0.35; filter: grayscale(0.6); }
+.wg-case.multipliee > b { color: #dfffe9; animation: wg-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; text-shadow: 0 0 calc(var(--u) * 0.1) rgba(70, 230, 140, 1), 0 1px 0 #053018; }
+/* Les pièces ramassées volent jusqu'au wagon. */
+.wg-case.vole { z-index: 5; animation: wg-vole 1.1s cubic-bezier(0.5, 0, 0.75, 0.4) calc(var(--ordre, 0) * 45ms) forwards; }
+@keyframes wg-vole { 20% { transform: scale(1.15); } to { transform: translate(var(--dx), var(--dy)) scale(0.35); opacity: 0; } }
+.wg-fenetre:has(.wg-case.vole) { overflow: visible; }
+.wg-fenetre:has(.wg-case.vole) .wg-rouleau { overflow: visible; }
+
+/* Le résultat du tour, au-dessus de la console. */
+.wg-resultat { min-height: 30px; display: grid; place-items: center; padding: 4px 16px; border-radius: 99px; background: rgba(10, 6, 4, 0.78); border: 1px solid rgba(214, 168, 75, 0.5); color: #fff1d6; font-weight: 700; font-size: clamp(12.5px, 3.4vw, 15px); text-align: center; }
+.wg-resultat.repos { color: var(--creme-doux, #d9c6a1); font-weight: 600; }
+
+/* ---------- Le bonus du Contrôleur ---------- */
+.wg-bonus { display: grid; justify-items: center; gap: calc(var(--u) * 0.1); }
+.wg-bonus-haut { display: flex; gap: calc(var(--u) * 0.2); }
+.wg-compteur, .wg-cumul { display: grid; justify-items: center; padding: calc(var(--u) * 0.05) calc(var(--u) * 0.3); border-radius: calc(var(--u) * 0.14); border: 2px solid #c8963e; background: linear-gradient(180deg, #2a0d12, #0d0607); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.8), 0 6px 14px rgba(0, 0, 0, 0.6); line-height: 1.1; }
+.wg-compteur small, .wg-cumul small { font-size: calc(var(--u) * 0.15); font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: #ffcf7a; }
+.wg-compteur b, .wg-cumul b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.34); color: #fff1c4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wg-bonus-corps { display: grid; grid-template-areas: 'echelle' 'grille'; justify-items: center; gap: calc(var(--u) * 0.12); }
+.wg-ecran.grand .wg-bonus-corps { grid-template-areas: 'grille echelle'; align-items: center; gap: calc(var(--u) * 0.25); }
+.wg-cadre-bonus { grid-area: grille; position: relative; padding: calc(var(--u) * 0.35); background: var(--wg-cadre-b) center / 100% 100% no-repeat; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.75)); }
+.wg-cadre-bonus.attend { cursor: pointer; }
+.wg-grille-bonus { position: relative; display: grid; grid-template-columns: repeat(5, var(--u)); grid-template-rows: repeat(5, var(--u)); border-radius: calc(var(--u) * 0.08); background: radial-gradient(120% 100% at 50% 40%, rgba(60, 26, 12, 0.92), rgba(12, 6, 4, 0.96)); box-shadow: inset 0 0 calc(var(--u) * 0.3) rgba(0, 0, 0, 0.9); }
+.wg-grille-bonus.roule .wg-objet.piece { animation: wg-tremble 0.15s linear infinite alternate; }
+@keyframes wg-tremble { to { transform: translateY(calc(var(--u) * 0.04)); } }
+.wg-cellule { position: relative; display: grid; place-items: center; border: 1px solid rgba(214, 168, 75, 0.14); }
+.wg-objet { position: relative; z-index: 2; display: grid; place-items: center; width: 100%; height: 100%; pointer-events: none; }
+.wg-objet img { width: 82%; height: 82%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+.wg-objet b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.2); color: #fff6dc; text-shadow: 0 1px 0 #3a1000, 0 0 4px #000; white-space: nowrap; }
+.wg-objet.grosse b { font-size: calc(var(--u) * 0.24); color: #ffe08a; }
+.wg-objet.sacoche b { top: 68%; font-family: system-ui, sans-serif; font-weight: 900; font-size: calc(var(--u) * 0.15); letter-spacing: 0.06em; padding: 0 calc(var(--u) * 0.06); border-radius: 4px; background: rgba(40, 6, 10, 0.85); color: #ffcf7a; text-shadow: none; }
+.wg-objet.nouvelle { animation: wg-tombe 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes wg-tombe { from { opacity: 0; transform: translateY(calc(var(--u) * -0.6)) scale(0.6); } }
+.wg-cellule.encaisse .wg-objet { animation: wg-encaisse 0.45s ease-in-out 3 alternate; }
+@keyframes wg-encaisse { to { transform: scale(1.18); filter: drop-shadow(0 0 calc(var(--u) * 0.15) rgba(255, 220, 130, 1)) brightness(1.25); } }
+/* Les billets montent dans l'échelle (à droite sur grand écran, au-dessus sur téléphone). */
+.wg-objet.billet.monte { position: absolute; inset: 0; z-index: 6; animation: wg-billet 1s cubic-bezier(0.5, 0, 0.6, 1) both; }
+@keyframes wg-billet { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: translate(calc((2 - var(--c)) * var(--u)), calc((-1.2 - var(--r)) * var(--u))) scale(0.5); } }
+.wg-ecran.grand .wg-objet.billet.monte { animation-name: wg-billet-pc; }
+@keyframes wg-billet-pc { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: translate(calc((5.6 - var(--c)) * var(--u)), calc((2 - var(--r)) * var(--u))) scale(0.5); } }
+
+/* Le Contrôleur : son portrait couvre --t × --t cases, sa case en haut à gauche en (--c, --r). Les pièces restent visibles par-dessus. */
+.wg-controleur { position: absolute; z-index: 1; left: calc(var(--c) * var(--u)); top: calc(var(--r) * var(--u)); width: calc(var(--t) * var(--u)); height: calc(var(--t) * var(--u)); border-radius: calc(var(--u) * 0.1); overflow: visible; animation: wg-pose 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.wg-controleur img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 30%; border-radius: inherit; box-shadow: 0 0 0 calc(var(--u) * 0.05) #ffcf6b, 0 0 calc(var(--u) * 0.35) rgba(255, 160, 60, 0.9), inset 0 0 calc(var(--u) * 0.2) rgba(0, 0, 0, 0.5); }
+@keyframes wg-pose { from { opacity: 0; transform: scale(1.35); } }
+.wg-gain-tour { position: absolute; left: 50%; top: 50%; z-index: 7; translate: -50% -50%; padding: calc(var(--u) * 0.04) calc(var(--u) * 0.16); border-radius: 99px; background: linear-gradient(180deg, #2f7d45, #12401f); border: 2px solid #b8f0b4; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.34); color: #eaffe6; white-space: nowrap; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6); animation: wg-gain-tour 1.4s ease-out both; }
+@keyframes wg-gain-tour { 0% { opacity: 0; transform: scale(0.4); } 20% { opacity: 1; transform: scale(1.1); } 70% { opacity: 1; transform: translateY(calc(var(--u) * -0.2)); } 100% { opacity: 0; transform: translateY(calc(var(--u) * -0.6)); } }
+
+/* Les annonces du bonus, au milieu de la grille. */
+.wg-annonce { position: absolute; left: 50%; top: 50%; z-index: 8; translate: -50% -50%; display: grid; justify-items: center; gap: calc(var(--u) * 0.05); width: max-content; max-width: calc(var(--u) * 5.4); padding: calc(var(--u) * 0.18) calc(var(--u) * 0.4); border-radius: calc(var(--u) * 0.2); border: 2px solid #ffcf6b; background: radial-gradient(120% 140% at 50% 0%, rgba(103, 29, 43, 0.97), rgba(30, 8, 10, 0.97)); box-shadow: 0 0 30px rgba(255, 200, 110, 0.5), 0 14px 30px rgba(0, 0, 0, 0.7); text-align: center; pointer-events: none; animation: wg-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.wg-annonce span { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.42); line-height: 1.05; color: #ffd774; text-shadow: 0 0 14px rgba(255, 200, 100, 0.7); }
+.wg-annonce small { font-size: calc(var(--u) * 0.18); font-weight: 800; color: #fff1d6; }
+.wg-annonce.or span, .wg-annonce.jackpot span { color: #fff1c4; font-size: calc(var(--u) * 0.56); }
+.wg-annonce.jackpot { border-color: #fff1c4; background: radial-gradient(120% 140% at 50% 0%, rgba(140, 100, 20, 0.97), rgba(40, 20, 4, 0.97)); }
+.wg-annonce.grandit { border-color: #9cf5b8; }
+.wg-annonce.grandit small { color: #b8f0b4; font-size: calc(var(--u) * 0.24); }
+/* La fin : le Contrôleur encaisse le total. */
+.wg-fin { position: absolute; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: calc(var(--u) * 0.08); border-radius: calc(var(--u) * 0.1); background: radial-gradient(circle, rgba(60, 30, 4, 0.9), rgba(8, 4, 2, 0.95)); text-align: center; animation: wg-pop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.wg-fin img { width: calc(var(--u) * 2); height: calc(var(--u) * 2); object-fit: cover; object-position: 30% 30%; border-radius: 50%; box-shadow: 0 0 0 calc(var(--u) * 0.05) #ffcf6b, 0 0 calc(var(--u) * 0.4) rgba(255, 180, 70, 0.8); }
+.wg-fin small { font-size: calc(var(--u) * 0.18); font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: #ffcf7a; }
+.wg-fin strong { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.6); color: #fff1c4; text-shadow: 0 0 18px rgba(255, 200, 110, 0.9); }
+
+/* L'échelle des billets : au-dessus de la grille sur téléphone (en ligne), à sa droite sur grand écran (en colonne). */
+.wg-echelle { grid-area: echelle; display: flex; flex-direction: row-reverse; gap: calc(var(--u) * 0.1); }
+.wg-ecran.grand .wg-echelle { flex-direction: column; gap: calc(var(--u) * 0.12); }
+.wg-palier { display: grid; grid-template-columns: auto auto; grid-template-areas: 'taille tours' 'billets billets'; align-items: center; justify-items: center; gap: calc(var(--u) * 0.04) calc(var(--u) * 0.08); padding: calc(var(--u) * 0.06) calc(var(--u) * 0.12); border-radius: calc(var(--u) * 0.12); border: 2px solid rgba(200, 150, 62, 0.55); background: rgba(14, 6, 6, 0.85); opacity: 0.7; transition: opacity 0.3s, border-color 0.3s, box-shadow 0.3s; }
+.wg-palier b { grid-area: taille; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.24); color: #ffd774; }
+.wg-palier small { grid-area: tours; font-size: calc(var(--u) * 0.14); font-weight: 900; color: #b8f0b4; }
+.wg-palier span { grid-area: billets; display: flex; gap: calc(var(--u) * 0.04); }
+.wg-palier i { width: calc(var(--u) * 0.36); aspect-ratio: 640 / 269; display: grid; place-items: center; border-radius: 3px; background: rgba(0, 0, 0, 0.45); }
+.wg-palier i img { width: 100%; height: auto; opacity: 0.18; filter: grayscale(1); transition: opacity 0.3s, filter 0.3s; }
+.wg-palier i.plein img { opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 220, 120, 0.9)); animation: wg-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.wg-palier.prochain { opacity: 1; border-color: #ffcf6b; }
+.wg-palier.atteint { opacity: 1; border-color: #9cf5b8; background: linear-gradient(180deg, rgba(31, 138, 69, 0.55), rgba(7, 64, 28, 0.85)); box-shadow: 0 0 12px rgba(80, 230, 130, 0.5); }
+.wg-palier.depart { grid-template-areas: 'taille'; grid-template-columns: auto; }
+.wg-ecran.grand .wg-palier { grid-template-columns: auto auto; min-width: calc(var(--u) * 1.4); }
+
+/* L'entrée du bonus : le wagon d'or fonce vers nous dans le tunnel, le bandeau s'affiche. */
+.wg-entree { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; background: #000; cursor: pointer; animation: wg-entree-fondu 2.6s ease-in-out both; }
+.wg-entree > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: wg-entree-zoom 2.6s cubic-bezier(0.4, 0, 0.9, 0.6) both; }
+@keyframes wg-entree-zoom { from { transform: scale(1); filter: brightness(0.6); } to { transform: scale(1.6); filter: brightness(1.4); } }
+@keyframes wg-entree-fondu { 0% { opacity: 0; } 12%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.wg-entree-bandeau { position: relative; display: grid; justify-items: center; gap: 4px; padding: 14px 34px 16px; border-radius: 16px; border: 3px solid #ffcf6b; background: radial-gradient(120% 140% at 50% 0%, rgba(103, 29, 43, 0.97), rgba(30, 8, 10, 0.97)); box-shadow: 0 0 50px rgba(255, 200, 110, 0.6); text-align: center; animation: wg-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s both; }
+.wg-entree-bandeau small { font-size: 13px; font-weight: 900; letter-spacing: 0.24em; text-transform: uppercase; color: #ffcf7a; }
+.wg-entree-bandeau b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(30px, 8vw, 64px); line-height: 1; color: #fff1c4; text-shadow: 0 0 20px rgba(255, 200, 110, 0.9); }
+
+/* La table des gains. */
+.wg-table ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.wg-table li { display: grid; grid-template-columns: 40px repeat(3, minmax(0, 1fr)); align-items: center; gap: 6px; font-size: 13px; }
+.wg-table li img { width: 36px; height: 36px; object-fit: contain; }
+.wg-table li small { color: var(--creme-doux, #d9c6a1); }
+.wg-mini { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; }
+
+/* ---------- Grand écran : le logo en haut à gauche, la console dessous ---------- */
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cas-ecran.wg-ecran { grid-template-rows: minmax(0, 1fr) auto; padding-bottom: calc(var(--hc) + 6px); }
+  .wg-ecran.en-bonus { grid-template-rows: minmax(0, 1fr); }
+  .wg-logo { position: absolute; left: 18px; top: 8px; z-index: 4; height: clamp(54px, 11dvh, 120px); }
+  .wg-scene { grid-row: 1; }
+  .wg-ecran.en-bonus .wg-logo { opacity: 0.85; }
+}
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) and (max-height: 700px) {
+  .wg-ecran { --hc: clamp(76px, min(15dvh, 8.6vw), 170px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-ecran *, .wg-entree, .wg-entree * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
