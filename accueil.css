@@ -844,3 +844,18 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-une-carte .ac-une-contenu.illustre > *:not(.ac-une-logo) { padding-left: 8px !important; }
   .ac-une-carte .ac-une-contenu { zoom: 0.86; }
 }
+
+/* Ordinateur, dans un jeu : la barre du haut garde les proportions de la maquette de la Chambre forte (74 px sur
+   864 de haut, 8,5 %) : la barre affinée de la fenêtre basse, quelle que soit la hauteur. Le salon garde sa grande
+   barre ; --barre-sup (le surplus des 111 px) tombe à 0 pour les jeux. */
+@media (min-width: 1200px) and (min-aspect-ratio: 1 / 1) {
+  :root { --barre-sup: 0px; }
+  .ac-barre.en-jeu {
+    min-height: 80px; padding-bottom: 8px;
+    background:
+      url('/cartes/barre-pc-g.webp') left top / auto 72px no-repeat,
+      url('/cartes/barre-pc-d.webp') right top / auto 72px no-repeat,
+      url('/cartes/barre-pc-milieu.webp') left top / auto 72px repeat-x;
+  }
+  .ac-barre.en-jeu > * { zoom: 0.9; }
+}
