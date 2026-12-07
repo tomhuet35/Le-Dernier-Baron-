@@ -65,7 +65,7 @@
    sans arrondi) ; à gauche règles, son, turbo ; la mise ; MISE MAX, le gros bouton rond, AUTO ; le gain ; à droite la
    table des gains. Le marbre fait --hc de haut, sa barre occupe le bas (son milieu à 60 %). */
 .bm-large { --hc: clamp(100px, min(17dvh, 8.6vw), 170px); position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--hc); background: url('/cartes/cf-console-c.webp') center bottom / auto 100% no-repeat, url('/cartes/cf-console-g.webp') left bottom / calc(50% - var(--hc) * 1.2 + 2px) 100% no-repeat, url('/cartes/cf-console-d.webp') right bottom / calc(50% - var(--hc) * 1.2 + 2px) 100% no-repeat; filter: drop-shadow(0 -6px 14px rgba(0, 0, 0, 0.55)); }
-.bm-large button { border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bm-large button { min-height: 0; min-width: 0; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bm-large button:disabled { cursor: default; }
 .bm-l-cote { position: absolute; left: 2.2vw; top: 60%; translate: 0 -50%; display: flex; gap: calc(var(--hc) * 0.1); }
 .bm-l-cote.droite { left: auto; right: 2.2vw; }
@@ -79,13 +79,13 @@
 /* La mise et le gain, de part et d'autre du centre (à 26 % et 74 % de la largeur, comme la maquette), leur champ noir
    (à 62 % de la hauteur de la plaque) centré sur le marbre de la console (à 60,5 % de sa hauteur). */
 .bm-l-mise, .bm-l-plaque.gain { position: absolute; top: 60.5%; translate: -50% -62%; width: min(var(--hc) * 2.1, 47.6vw - var(--hc) * 2.92 - 16px); }
-.bm-l-mise { left: 26%; }
+.bm-l-mise { left: 26%; container-type: inline-size; }
 .bm-l-plaque.gain { left: 74%; }
-.bm-l-plaque { position: relative; display: block; width: 100%; aspect-ratio: 900 / 241; background: url('/cartes/cf-plaque-valeur.webp') center / 100% 100% no-repeat !important; color: #fff4dc; text-align: center; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
-.bm-l-plaque small { position: absolute; left: 34%; right: 34%; top: 2%; height: 26%; display: grid; place-items: center; font-family: var(--titre), serif; font-size: calc(var(--hc) * 0.085); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #ffd98a; }
-.bm-l-plaque b { position: absolute; left: 14%; right: 14%; top: 34%; bottom: 8%; display: grid; place-items: center; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--hc) * 0.17); line-height: 1; white-space: nowrap; color: #fff2cc; text-shadow: 0 2px 0 #000, 0 0 8px rgba(255, 210, 120, 0.4); }
+.bm-l-plaque { position: relative; display: block; width: 100%; container-type: inline-size; aspect-ratio: 900 / 241; background: url('/cartes/cf-plaque-valeur.webp') center / 100% 100% no-repeat !important; color: #fff4dc; text-align: center; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
+.bm-l-plaque small { position: absolute; left: 34%; right: 34%; top: 2%; height: 26%; display: grid; place-items: center; font-family: var(--titre), serif; font-size: 4.05cqw; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #ffd98a; }
+.bm-l-plaque b { position: absolute; left: 14%; right: 14%; top: 34%; bottom: 8%; display: grid; place-items: center; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: 8.1cqw; line-height: 1; white-space: nowrap; color: #fff2cc; text-shadow: 0 2px 0 #000, 0 0 8px rgba(255, 210, 120, 0.4); }
 .bm-l-plaque.gain b.gagne { color: #ffe16a; animation: bm-gain 0.6s ease-out; }
-.bm-l-mise .bm-l-pas { position: absolute; z-index: 1; top: 62%; translate: 0 -50%; width: calc(var(--hc) * 0.27); aspect-ratio: 1; }
+.bm-l-mise .bm-l-pas { position: absolute; z-index: 1; top: 62%; translate: 0 -50%; width: 12.9cqw; aspect-ratio: 1; }
 .bm-l-mise .bm-l-pas:first-child { left: 7%; }
 .bm-l-mise .bm-l-pas:last-child { right: 7%; }
 .bm-l-pas img { width: 100%; height: 100%; display: block; }
@@ -116,3 +116,30 @@
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) and (max-height: 700px) {
   .bm-large { --hc: clamp(76px, min(15dvh, 8.6vw), 170px); }
 }
+
+/* ---------- Téléphone en portrait : la même console, sur deux rangs ----------
+   En haut, la mise et le gain, chacun sur une moitié ; en bas, le marbre d'un bord à l'autre de l'écran : la table des
+   gains, MISE MAX, le gros bouton dans son berceau, AUTO, le turbo. Le marbre garde ses proportions (les côtés glissent
+   sous le berceau au lieu de s'écraser). Le son se règle dans les paramètres du salon. */
+.bm-large.portrait { --l: min(100vw, 560px); --hc: clamp(86px, 26vw, 116px); --r: calc(var(--hc) * 0.36); --hp: calc(var(--l) * 0.134 - 3px); position: relative; left: auto; right: auto; bottom: auto; z-index: 3; justify-self: stretch; width: auto; margin: 0 calc(50% - var(--l) / 2) calc(2px + env(safe-area-inset-bottom)); height: calc(var(--hp) + 4px + var(--hc)); background: url('/cartes/cf-console-g.webp') left bottom / auto var(--hc) no-repeat, url('/cartes/cf-console-d.webp') right bottom / auto var(--hc) no-repeat; filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, 0.5)); }
+/* Le berceau, posé sur les côtés : ses bords s'effacent, pour qu'on ne voie pas où les morceaux du marbre se rejoignent. */
+.bm-large.portrait::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--hc); pointer-events: none; background: url('/cartes/cf-console-c.webp') center bottom / auto 100% no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent calc(50% - var(--hc) * 1.2), #000 calc(50% - var(--hc) * 0.85), #000 calc(50% + var(--hc) * 0.85), transparent calc(50% + var(--hc) * 1.2)); mask-image: linear-gradient(90deg, transparent calc(50% - var(--hc) * 1.2), #000 calc(50% - var(--hc) * 0.85), #000 calc(50% + var(--hc) * 0.85), transparent calc(50% + var(--hc) * 1.2)); }
+.bm-large.portrait .bm-l-cote { display: contents; }
+.bm-large.portrait .bm-rond { position: absolute; top: auto; bottom: calc(var(--hc) * 0.4); translate: 0 50%; width: var(--r); }
+.bm-large.portrait .bm-rond.info { left: 7px; }
+.bm-large.portrait .bm-rond.turbo { right: 7px; }
+.bm-large.portrait :is(.bm-rond.son, .bm-rond.pieces) { display: none; }
+.bm-large.portrait :is(.bm-l-mise, .bm-l-plaque.gain) { top: 0; translate: -50% 0; width: calc(50% - 14px); }
+.bm-large.portrait .bm-l-mise { left: 25%; }
+.bm-large.portrait .bm-l-plaque.gain { left: 75%; }
+.bm-large.portrait .bm-l-plaque small { font-size: 5.2cqw; }
+.bm-large.portrait .bm-l-plaque b { font-size: 9cqw; }
+.bm-large.portrait .bm-l-mise .bm-l-plaque b { left: 19%; right: 19%; }
+.bm-large.portrait .bm-l-mise .bm-l-pas { width: 13.5cqw; }
+.bm-large.portrait .bm-l-centre { top: auto; bottom: 0; height: var(--hc); }
+.bm-large.portrait .bm-l-tourner small { font-size: calc(var(--hc) * 0.12); }
+.bm-large.portrait .bm-l-pilule { top: 60%; translate: 0 -50%; width: calc(50% - var(--hc) * 0.81 - 18px); font-size: clamp(10px, 3.1vw, 14px); }
+.bm-large.portrait .bm-l-pilule:first-child { left: calc(var(--r) + 13px); }
+.bm-large.portrait .bm-l-pilule:not(:first-child) { left: auto; right: calc(var(--r) + 13px); }
+.bm-large.portrait .bm-menu-auto { left: auto; right: 8px; translate: none; }
+.bm-large.portrait .bm-menu-mises { right: auto; left: 8px; max-width: calc(100% - 16px); }
