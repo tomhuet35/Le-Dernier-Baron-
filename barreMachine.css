@@ -143,3 +143,7 @@
 .bm-large.portrait .bm-l-pilule:not(:first-child) { left: auto; right: calc(var(--r) + 13px); }
 .bm-large.portrait .bm-menu-auto { left: auto; right: 8px; translate: none; }
 .bm-large.portrait .bm-menu-mises { right: auto; left: 8px; max-width: calc(100% - 16px); }
+
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) and (min-height: 700.02px) {
+  .bm-large { --hc: clamp(100px, min(16dvh, 8.6vw), 170px); }
+}
