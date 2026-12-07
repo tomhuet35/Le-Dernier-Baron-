@@ -512,3 +512,26 @@
   .cf-relancer-auto { position: absolute; right: calc(var(--hc) * 0.3); top: 60%; translate: 0 -50%; width: calc(50% - var(--hc) * 0.75 - 6px); max-width: 170px; height: auto; aspect-ratio: 900 / 239; border: 0; border-radius: 0; box-shadow: none; padding: 0; font-size: clamp(11px, 3.3vw, 15px); background: url('/cartes/cf-pilule.webp') center / 100% 100% no-repeat; }
   .cf-relancer-auto.actif { background: url('/cartes/cf-pilule.webp') center / 100% 100% no-repeat; color: #b8ffcb; filter: hue-rotate(110deg) saturate(1.2); box-shadow: none; }
 }
+
+/* ---------- Ordinateur et tablette en paysage : fidèle à la maquette ----------
+   - La grille prend le centre de l'écran : les deux colonnes de côté ne font que --cote (le panneau de droite), la
+     grille va jusqu'à 61 % de la largeur sur une tablette 4:3 et reste limitée par la hauteur sur un écran large.
+   - Les jackpots, plus grands, se posent sur le haut du cadre (leurs plaques à 0,074 h au-dessus de la fenêtre).
+   - Le Baron, assis bien plus grand, posé sur la console, un peu caché derrière la grille : la grille peut couvrir ses
+     jambes et l'accoudoir (au-delà de 49 % de la largeur de l'image, lampe rognée de 6 % à gauche), jamais son visage
+     (de 27 % à 45 %). La grille commence au moins à --cote + 14 px du bord : le Baron mesure au plus 2,52 fois ça. */
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cf-ecran { --cote: clamp(170px, 17vw, 300px); }
+  .cas-ecran.cf-ecran { grid-template-columns: var(--cote) minmax(0, 1fr) var(--cote); }
+  .cf-centre { z-index: 2; }
+  .cf-cote.droite { z-index: 2; }
+  .cf-machine:not(.bonus) { --h: min(100cqh / 1.483, (100cqw - 48px) / 1.872, 680px); margin: calc(var(--h) * 0.406) 0 calc(var(--h) * 0.077); translate: -20px 0; }
+  .cf-machine:not(.bonus) > .cf-jackpots { top: calc(var(--h) * -0.406); width: calc(var(--s) * 0.76); }
+  .cf-baron-assis { left: 0; translate: -6% 0; height: min((100dvh - var(--hc) - 120px) * 0.94, (var(--cote) + 14px) * 2.52); }
+  .cf-tableau { width: min(var(--cote) - 30px, 290px, (100dvh - var(--hc) - 150px) * 0.574); }
+  .cf-cote.droite { margin-right: 4px; }
+  /* La jauge se dresse à droite du cadre, entre la grille et le panneau (à gauche, elle passait sur le Baron). */
+  .cf-machine:not(.bonus) .cf-jauge.debout { right: auto; left: calc(100% + var(--s) * 0.048 + 4px); width: clamp(32px, var(--h) * 0.11, 52px); }
+  /* Un message d'erreur : au-dessus de la console, au milieu, devant le Baron. */
+  .cf-ecran > .erreur { position: fixed; z-index: 6; left: 50%; bottom: calc(var(--hc) + 10px); translate: -50% 0; width: max-content; max-width: min(90vw, 560px); margin: 0; padding: 6px 16px; border-radius: 99px; background: rgba(20, 4, 6, 0.85); box-shadow: inset 0 0 0 1px rgba(255, 120, 100, 0.5); text-align: center; }
+}
