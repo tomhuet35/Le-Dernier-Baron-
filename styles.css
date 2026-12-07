@@ -1527,9 +1527,3 @@ body > .voile.popup-installation { z-index: 300; }
 
 /* Réglage « Animations réduites » (Paramètres du salon) : comme le réglage du téléphone, partout. */
 html[data-animations='reduites'] *, html[data-animations='reduites'] *::before, html[data-animations='reduites'] *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-
-/* Le cadre du casino en paysage sur téléphone (paysage.tsx) : il occupe la zone sûre de l'écran ; l'appli y tourne
-   sur un écran virtuel de 600 px de haut, réduit (et couché d'un quart de tour quand le téléphone est tenu droit). */
-html.coquille-paysage, html.coquille-paysage body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #2a0609; }
-.cadre-paysage { position: fixed; top: env(safe-area-inset-top); right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left); overflow: hidden; background: #2a0609; }
-.cadre-paysage iframe { position: absolute; left: 0; top: 0; display: block; border: 0; background: #2a0609; transform-origin: 0 0; }
