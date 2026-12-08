@@ -1311,13 +1311,13 @@ function ChoixMachines({ vue, onMachine, onRetour }: { vue: VueCasino; onMachine
                   {tr('Gros lot', 'Jackpot')} : <b>{dollars(vue.grosLot)}</b>
                 </em>
               ) : (
-                <em>{tr('Mise jusqu’à 10 M $ · gains jusqu’à ×5 000', 'Bets up to $10M · wins up to ×5,000')}</em>
+                <em>{tr('Mise jusqu’à 1 Md $ · gains jusqu’à ×5 000', 'Bets up to $1B · wins up to ×5,000')}</em>
               )}
             </span>
           </button>
         ))}
       </div>
-      <p className="cas-mention">{tr('Mise de 1 000 $ à 10 000 000 $', 'Bets from $1,000 to $10,000,000')}</p>
+      <p className="cas-mention">{tr('Mise de 1 000 $ à 1 000 000 000 $', 'Bets from $1,000 to $1,000,000,000')}</p>
     </div>
   );
 }
