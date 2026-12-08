@@ -87,8 +87,9 @@
 
 /* La Chambre forte : la grille 5 × 5. */
 .cf-grille-bonus { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); aspect-ratio: 1; gap: 3px; padding: 3px; border-radius: 12px; background: #120306; box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.95); }
-.cf-grille-bonus .cf-case { border-radius: 8px; }
-.cf-grille-bonus .cf-case.vide { background: radial-gradient(circle at 50% 40%, #1c1430, #0b0814); box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.16), inset 0 0 14px rgba(0, 0, 0, 0.8); }
+.cf-grille-bonus .cf-case { border-radius: 4px; }
+.cf-grille-bonus .cf-case:not(.zone) { background: url('/cartes/cf-case-bonus.webp') center / 100% 100% no-repeat, #2a0408; }
+.cf-grille-bonus .cf-case.vide { box-shadow: inset 0 0 0 1px rgba(255, 190, 110, 0.18), inset 0 0 14px rgba(0, 0, 0, 0.75); }
 .cf-grille-bonus.roule .cf-case.vide { animation: cf-roule 0.26s linear infinite alternate; }
 @keyframes cf-roule { to { background: radial-gradient(circle at 50% 40%, #3a2a10, #120b06); box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.5), inset 0 0 14px rgba(255, 190, 80, 0.25); } }
 .cf-grille-bonus .cf-case.zone { background-color: rgba(150, 10, 20, 0.55); box-shadow: inset 0 0 0 2px rgba(255, 80, 70, 0.75), inset 0 0 16px rgba(255, 40, 40, 0.6); }
@@ -595,7 +596,19 @@
   .cf-machine:not(.bonus) { --s: var(--gs); --h: var(--gh); width: var(--gs); margin: var(--gt) 0 0 var(--gml); translate: none; }
   /* Le bonus : la grille carrée et son cadre (1,23 fois sa largeur ; 1,523 fois en hauteur avec le bandeau) au milieu
      de la hauteur libre entre la barre du haut et la console, au même endroit que la grille de base. */
-  .cf-machine.bonus { --s: var(--sb); place-self: start; width: var(--sb); margin: var(--bmt) 0 0 var(--bml); }
+  .cf-machine.bonus { --s: var(--sb); place-self: start; width: var(--sbw, var(--sb)); margin: var(--bmt) 0 0 var(--bml); }
+  /* (maquette) Les cases du bonus un peu plus larges que hautes ; le bandeau des jackpots à la largeur de la grille. */
+  .cf-machine.bonus .cf-grille-bonus { aspect-ratio: var(--kb, 1); }
+  .cf-machine.bonus > .cf-jackpots { top: calc(var(--s) * (-0.008 - 0.39 * var(--kb, 1))); width: calc(var(--s) * 1.2 * var(--kb, 1)); }
+  /* Pendant le bonus : le Baron en pleine lumière, le tableau plus grand (19,3 % de la largeur), ses textes plus gros. */
+  .cf-ecran.en-bonus .cf-baron-assis { opacity: 1; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.6)); }
+  .cf-ecran.en-bonus .cf-cote.droite { right: 1.4vw; }
+  .cf-ecran.en-bonus .cf-tableau { width: var(--Pb, var(--P)); }
+  .cf-tableau-carte .cf-relances small { font-size: 5.6cqw; }
+  .cf-tableau-carte .cf-relances span { gap: 3.5cqw; margin-top: 2.5cqw; justify-content: center; }
+  .cf-tableau-carte .cf-relances i { width: 9.5cqw; height: 9.5cqw; }
+  .cf-tableau-carte .cf-butin small { font-size: 6.4cqw; }
+  .cf-ecran.en-bonus .cf-tableau-carte .cf-butin b { font-size: 11cqw; }
   /* Le bandeau des jackpots : ses plaques (le bas à 76 % de sa hauteur) posées sur le haut du cadre, sa couronne sous
      la barre du haut (à 82 px), au plus large 40,6 % de l'écran comme sur la maquette. */
   .cf-machine:not(.bonus) > .cf-jackpots { width: var(--bw); top: calc(var(--gh) * -0.02 - var(--bw) * 0.248); }
