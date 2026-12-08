@@ -54,7 +54,7 @@ export function soldeFigurant(f: Figurant, t: number): number {
 }
 
 /** Le niveau affiché d'un figurant (cohérent avec sa fortune). */
-export const niveauFigurant = (f: Figurant) => Math.max(3, Math.min(60, Math.round(Math.sqrt(f.base / 1_000_000) * 0.7)));
+export const niveauFigurant = (f: Figurant) => Math.max(3, Math.min(30, Math.round(Math.sqrt(f.base / 1_000_000) * 0.31)));
 
 /**
  * Les figurants d'une manche en direct : 2 à 6 selon l'heure (plus le soir), moins quand de vrais joueurs sont là

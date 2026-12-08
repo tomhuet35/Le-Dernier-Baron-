@@ -920,3 +920,10 @@
 
 /* Le logo d'un jeu sur son affiche, à la place du nom en texte. */
 /* Les affiches qui portent déjà leur titre peint : pas de nom en texte par-dessus. */
+
+/* Un niveau passé (hors centaines) : une petite pastille discrète en haut, qui s'efface seule. */
+.cas-niveau-discret { position: fixed; z-index: 70; left: 50%; top: calc(env(safe-area-inset-top) + 62px); translate: -50% 0; display: flex; align-items: baseline; gap: 8px; padding: 5px 14px; border-radius: 99px; background: rgba(20, 8, 6, 0.82); border: 1px solid rgba(216, 168, 75, 0.7); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); color: #ffe7b0; font-size: 13px; line-height: 1.2; white-space: nowrap; cursor: pointer; animation: cas-niveau-discret 3.5s ease-in-out both; }
+.cas-niveau-discret b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; color: #ffd774; }
+.cas-niveau-discret span { font-weight: 800; color: #b8f0b4; }
+@keyframes cas-niveau-discret { 0% { opacity: 0; transform: translateY(-10px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .cas-niveau-discret { animation: none; } }

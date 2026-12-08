@@ -38,9 +38,9 @@ export const NIVEAU_MAX_CASINO = 999;
 export const xpDeMises = (mise: number) => Math.max(0, Math.floor(mise / DOLLARS_PAR_XP));
 
 /** L'XP d'un palier : la XP totale du niveau n vaut XP_PALIER_CASINO × k × (k + 1), avec k = n − 1. */
-export const XP_PALIER_CASINO = 5_000;
+export const XP_PALIER_CASINO = 25_000;
 
-/** XP totale pour atteindre le niveau n : 10 000 pour le niveau 2, 30 000 pour le 3, 450 000 pour le 10… */
+/** XP totale pour atteindre le niveau n : 50 000 pour le niveau 2, 150 000 pour le 3, 2 250 000 pour le 10… */
 export function xpPourNiveauCasino(n: number): number {
   const k = Math.min(NIVEAU_MAX_CASINO, Math.max(1, Math.floor(n))) - 1;
   return XP_PALIER_CASINO * k * (k + 1);
