@@ -37,7 +37,7 @@
 .wg-jackpot.grand b { font-size: 12.5cqw; color: #ffe9a8; }
 
 /* Les wagons : rubis au-dessus du 1er rouleau, or au milieu, émeraude au-dessus du 5e ; une lueur de leur couleur. */
-.wg-wagons { --wi: calc(var(--fw) * 0.31); grid-area: wagons; position: relative; display: grid; grid-template-columns: repeat(3, calc(var(--fw) * 0.348)); justify-content: center; align-items: stretch; height: calc(var(--wi) / 1.4776); margin-bottom: calc(var(--wi) / 1.4776 * -0.13 - var(--u) * 0.06); }
+.wg-wagons { --wi: calc(var(--fw) * 0.31); grid-area: wagons; position: relative; display: grid; grid-template-columns: repeat(3, calc(var(--fw) * 0.348)); justify-content: center; align-items: stretch; height: calc(var(--wi) / 1.4776); margin-bottom: calc(var(--wi) / 1.4776 * -0.125 - var(--u) * 0.24); }
 /* Le rail doré qui relie les trois wagons, à hauteur de leurs étiquettes. */
 .wg-wagon { --lueur: 255, 205, 110; position: relative; display: grid; justify-items: center; align-content: start; height: 100%; }
 .wg-wagon.rubis { --lueur: 255, 70, 90; }
@@ -45,7 +45,7 @@
 .wg-wagon::before { content: ''; position: absolute; left: 10%; right: 10%; bottom: 4%; height: 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--lueur), 0.45), transparent); filter: blur(4px); }
 /* La plaque du wagon (Free games, Bonus, Jackpots), sur son devant. Le bas du wagon passe derrière le cadre. */
 .wg-plaque { position: absolute; z-index: 3; left: 50%; top: calc(var(--wi) * 0.205); translate: -50% 0; width: calc(var(--wi) * 0.76); height: auto; max-width: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.75)); pointer-events: none; }
-.wg-wagon-img { position: relative; z-index: 1; width: var(--wi); max-width: 100%; aspect-ratio: 1485 / 1005; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)); transform-origin: 50% 90%; }
+.wg-wagon-img { position: relative; z-index: 1; clip-path: inset(-50% -50% 12.5% -50%); width: var(--wi); max-width: 100%; aspect-ratio: 1485 / 1005; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)); transform-origin: 50% 90%; }
 .wg-wagon-img img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
 /* Le chargement monte avec le remplissage : d'abord le fond du wagon (--p1, coupé à l'ouverture), puis le grand tas
    au-dessus du bord (--p2, coupé au bord avant) ; plein, il déborde (sur les côtés et les rails). */
