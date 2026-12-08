@@ -135,8 +135,15 @@ const SPECTACLE_BW: { debut: number; fin: number; manches: { c: CaseBW; x?: numb
  * Les bonus offerts sur les machines à sous : pendant ce créneau, le prochain tour de chaque joueur sur The Golden
  * Heist ouvre la Chambre forte, et sur The Conductor's Gold lance le bonus du Contrôleur (une fois par jeu et par offre).
  */
-const BONUS_OFFERTS = { id: 'bonus-machines-2026-12-08-b', fin: Date.parse('2026-12-15T23:59:00+01:00') };
-const bonusOffertDispo = (deja: string[], jeu: 'cf' | 'wg', t: number) => t < BONUS_OFFERTS.fin && !deja.includes(`${BONUS_OFFERTS.id}:${jeu}`);
+const BONUS_OFFERTS: { id: string; fin: number; jeux: ('cf' | 'wg')[] }[] = [
+  { id: 'bonus-machines-2026-12-08-b', fin: Date.parse('2026-12-15T23:59:00+01:00'), jeux: ['cf', 'wg'] },
+  { id: 'bonus-wg-2026-12-08-c', fin: Date.parse('2026-12-15T23:59:00+01:00'), jeux: ['wg'] },
+];
+/** Le premier bonus offert encore à jouer pour ce jeu (sa marque, à garder une fois joué), ou null. */
+const bonusOffertDispo = (deja: string[], jeu: 'cf' | 'wg', t: number) => {
+  const o = BONUS_OFFERTS.find((x) => t < x.fin && x.jeux.includes(jeu) && !deja.includes(`${x.id}:${jeu}`));
+  return o ? `${o.id}:${jeu}` : null;
+};
 
 type Reponse = { ok: true; [cle: string]: unknown } | { ok: false; erreur: string; casino?: VueCasino };
 type Rappel = (r: Reponse) => void;
@@ -1344,11 +1351,11 @@ export function creerCasino(options: OptionsCasino) {
         // Le premier tour d'un joueur sur la machine lui offre le bonus du Contrôleur (une seule fois).
         // (et les bonus offerts : BONUS_OFFERTS)
         const cadeauWG = bonusOffertDispo(p.salonJ.bonusOfferts, 'wg', t);
-        const offert = !p.salonJ.bonusOffertWG || cadeauWG;
+        const offert = !p.salonJ.bonusOffertWG || !!cadeauWG;
         const r: TourWG = jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000, p.salonJ.wagonsWG[String(mise)] ?? JAUGES_VIDES, { bonus: offert });
         if (offert) {
           p.salonJ.bonusOffertWG = true;
-          if (cadeauWG) p.salonJ.bonusOfferts.push(`${BONUS_OFFERTS.id}:wg`);
+          if (cadeauWG) p.salonJ.bonusOfferts.push(cadeauWG);
           p.salonAEcrire = true;
         }
         const apres = r.jauges.apres;
@@ -1407,7 +1414,7 @@ export function creerCasino(options: OptionsCasino) {
         // Un bonus offert (BONUS_OFFERTS) : la Chambre forte s'ouvre à ce tour (un boost immense : 6 pièces ou plus).
         const cadeauCF = bonusOffertDispo(p.salonJ.bonusOfferts, 'cf', t);
         if (cadeauCF) {
-          p.salonJ.bonusOfferts.push(`${BONUS_OFFERTS.id}:cf`);
+          p.salonJ.bonusOfferts.push(cadeauCF);
           p.salonAEcrire = true;
         }
         const r: TourCF = jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, cadeauCF ? 1e9 : debutant ? BOOST_DEBUTANT_CF : 1, p.salonJ.jaugeCF);
