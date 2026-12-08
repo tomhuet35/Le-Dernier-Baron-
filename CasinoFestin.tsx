@@ -4,7 +4,8 @@
  * monter le multiplicateur, un badge fait tout perdre. On encaisse quand on veut. Le serveur place les badges et tient
  * la partie ; l'écran ne voit le contenu d'un coffre qu'une fois ouvert.
  *
- * Visuels : festin-coffre.webp, festin-butin.webp, festin-police.webp (détourés) et festin-table.webp (la caisse) ;
+ * Visuels : festin-coffre.webp, festin-butin.webp, festin-police.webp (détourés), fe-cadre.webp (le cadre des coffres),
+ * fe-panneau*.webp (le panneau rouge et or) et fe-decor-*.webp (le salon, derrière) ;
  * à l'encaissement tombent butin-billet.webp, butin-rubis.webp et butin-lingot.webp.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -262,7 +263,7 @@ export function JeuFestin({ vue, appel, onVue, onRetour }: { vue: VueCasino; app
           ‹ {tr('Salon', 'Lounge')}
         </button>
         <h1 className="fe-titre jeu-logo-titre">
-          <img src="/cartes/lg-cf.webp" alt={tr('Les Coffres du Baron', 'The Baron’s Safes')} draggable={false} style={{ height: 'clamp(36px, 7vw, 64px)', width: 'auto', maxWidth: '100%' }} />
+          <img src="/cartes/lg-cf.webp" alt={tr('Les Coffres du Baron', 'The Baron’s Safes')} draggable={false} style={{ height: 'clamp(58px, 13vw, 118px)', width: 'auto', maxWidth: '100%' }} />
         </h1>
         <span className={`cas-solde-petit fe-solde ${credit ? 'credite' : ''}`}>
           {dollars(solde)}
