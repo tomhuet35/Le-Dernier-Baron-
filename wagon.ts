@@ -2,15 +2,17 @@
  * The Conductor's Gold : la machine du Contrôleur (5 rouleaux × 3 rangées, 243 voies), dans la gare du Baron Express.
  *
  * - Les symboles paient de gauche à droite sur 3, 4 ou 5 rouleaux qui se suivent (243 voies). Le joker remplace tous
- *   les symboles sauf la pièce ; il ne tombe que sur les rouleaux 2 à 4.
- * - Les pièces portent une valeur (en multiples de la mise). Quand il en tombe, l'un des trois wagons au-dessus des
- *   rouleaux peut s'ouvrir : le wagon rubis ramasse toutes les pièces, le wagon émeraude les multiplie (×2 à ×5) puis
- *   les ramasse, le wagon d'or lance le bonus du Contrôleur. Sans wagon, les pièces ne paient pas.
+ *   les symboles sauf la pièce et les pierres ; il ne tombe que sur les rouleaux 2 à 4.
+ * - Les pierres (rubis, pépite d'or, émeraude) tombent sur les rouleaux et volent dans leur wagon, qui se remplit d'un
+ *   tour à l'autre (un remplissage par mise, gardé avec le salon du joueur). Plein, il explose :
+ *   - le wagon rubis : 10 free games, tous les gains doublés (et plus de jokers) ;
+ *   - le wagon d'or : le bonus du Contrôleur, lancé avec les pièces du tour (au moins 3) ;
+ *   - le wagon émeraude : le choix des jackpots, 12 sacoches, le premier jackpot trouvé 3 fois est gagné.
  * - Le bonus du Contrôleur : une grille 5 × 5 et 5 tours. Les pièces qui tombent restent à leur place. À chaque tour, le
  *   Contrôleur (2 × 2) se pose au hasard et encaisse toutes les pièces sous lui (elles restent, et repaieront s'il revient
- *   dessus) ; les sacoches sous lui donnent leur jackpot, du MINI au GRAND (une fois, puis elles partent). Les billets d'or montent dans
- *   l'échelle : tous les 3 billets, le Contrôleur grandit (3 × 3 : +3 tours, 4 × 4 : +2, 5 × 5 : +1 tour, où il couvre
- *   toute la grille : tout paie).
+ *   dessus) ; les sacoches sous lui donnent leur jackpot, du MINI au GRAND (une fois, puis elles partent). Les billets
+ *   d'or montent dans l'échelle : tous les 3 billets, le Contrôleur grandit (3 × 3 : +3 tours, 4 × 4 : +2, 5 × 5 : +1
+ *   tour, où il couvre toute la grille : tout paie).
  * - Le serveur tire tout le tour, bonus compris ; le client le rejoue. Retour moyen ≈ 96 % (voir wagon.test.ts).
  *   Jamais de rubis à gagner : tout se paie en dollars.
  */
@@ -27,14 +29,20 @@ export const MISES_WG = [1_000, 2_000, 5_000, 10_000, 25_000, 50_000, 100_000, 2
 /** Plafond d'un tour, bonus compris (en multiples de la mise). */
 export const GAIN_MAX_WG = 5_000;
 
-export type SymboleWG = 'joker' | 'casquette' | 'lanterne' | 'montre' | 'valise' | 'a' | 'k' | 'q' | 'j' | 'piece';
+export type SymboleWG = 'joker' | 'casquette' | 'lanterne' | 'montre' | 'valise' | 'a' | 'k' | 'q' | 'j' | 'piece' | PierreWG;
+/** Les pierres qui remplissent les wagons : rubis (free games), pépite (bonus), émeraude (jackpots). */
+export type PierreWG = 'rubis' | 'pepite' | 'emeraude';
+export const PIERRES_WG: PierreWG[] = ['rubis', 'pepite', 'emeraude'];
 export const PAYANTS_WG = ['casquette', 'lanterne', 'montre', 'valise', 'a', 'k', 'q', 'j'] as const;
 export type PayantWG = (typeof PAYANTS_WG)[number];
-export type JackpotWG = 'mini' | 'minor' | 'major' | 'grand';
+export type JackpotWG = 'mini' | 'minor' | 'major' | 'maxi' | 'grand';
 /** Les jackpots, en multiples de la mise. */
-export const JACKPOTS_WG: Record<JackpotWG, number> = { mini: 10, minor: 25, major: 100, grand: 1_000 };
-export const ORDRE_JACKPOTS_WG: JackpotWG[] = ['grand', 'major', 'minor', 'mini'];
+export const JACKPOTS_WG: Record<JackpotWG, number> = { mini: 10, minor: 25, major: 100, maxi: 250, grand: 1_000 };
+export const ORDRE_JACKPOTS_WG: JackpotWG[] = ['grand', 'maxi', 'major', 'minor', 'mini'];
 export type WagonWG = 'rubis' | 'or' | 'emeraude';
+/** Le wagon de chaque pierre. */
+export const WAGON_DE: Record<PierreWG, WagonWG> = { rubis: 'rubis', pepite: 'or', emeraude: 'emeraude' };
+export const WAGONS_WG: WagonWG[] = ['rubis', 'or', 'emeraude'];
 
 export interface CaseWG {
   s: SymboleWG;
@@ -56,9 +64,21 @@ export const GAINS_WG: Record<PayantWG, [number, number, number]> = {
   j: [0.14, 0.35, 0.84],
 };
 
-/** Poids de chaque symbole par rouleau (le joker ne tombe que sur les rouleaux 2 à 4). */
-const BASE: Record<Exclude<SymboleWG, 'joker'>, number> = { casquette: 3, lanterne: 4, montre: 5, valise: 6, a: 9, k: 9, q: 10, j: 10, piece: 4.2 };
-export const POIDS_WG: Record<SymboleWG, number>[] = [0, 2, 2, 2, 0].map((joker) => ({ ...BASE, joker }));
+/** Poids de chaque symbole par rouleau (le joker ne tombe que sur les rouleaux 2 à 4 ; les pierres sont posées à part). */
+type Tirable = Exclude<SymboleWG, PierreWG>;
+const BASE: Record<Exclude<Tirable, 'joker'>, number> = { casquette: 3, lanterne: 4, montre: 5, valise: 6, a: 9, k: 9, q: 10, j: 10, piece: 2.6 };
+export const POIDS_WG: Record<Tirable, number>[] = [0, 2, 2, 2, 0].map((joker) => ({ ...BASE, joker }));
+/** Les free games : ni pièce ni pierre, deux fois plus de jokers ; tous les gains doublés. */
+export const POIDS_GRATUITS_WG: Record<Tirable, number>[] = [0, 4, 4, 4, 0].map((joker) => ({ ...BASE, piece: 0, joker }));
+export const TOURS_GRATUITS_WG = 10;
+export const MULTI_GRATUITS_WG = 2;
+
+/**
+ * Les pierres : la chance qu'il en tombe une de chaque sorte à un tour, et combien il en faut en moyenne pour remplir
+ * son wagon (chaque pierre le remplit d'un pas tiré au hasard, de 0,5 à 1,5 fois la moyenne).
+ */
+export const CHANCE_PIERRE: Record<PierreWG, number> = { rubis: 0.16, pepite: 0.058, emeraude: 0.042 };
+export const PIERRES_POUR_REMPLIR: Record<WagonWG, number> = { rubis: 10, or: 15, emeraude: 15 };
 
 /** Valeurs des pièces (en multiples de la mise) et leurs poids. */
 export const VALEURS_PIECE_WG: [number, number][] = [
@@ -72,20 +92,6 @@ export const VALEURS_PIECE_WG: [number, number][] = [
   [25, 1],
 ];
 
-/**
- * Les wagons, quand il tombe des pièces : la chance que chacun s'ouvre (un seul à la fois). Le wagon d'or a d'autant plus
- * de chances que les pièces sont nombreuses.
- */
-export const CHANCE_RUBIS = 0.088;
-export const CHANCE_EMERAUDE = 0.015;
-export const CHANCE_OR_PAR_PIECE = 0.006;
-export const MULTIS_EMERAUDE: [number, number][] = [
-  [2, 60],
-  [3, 25],
-  [4, 10],
-  [5, 5],
-];
-
 /** Le bonus : la chance qu'une case libre reçoive une pièce, un billet ou une sacoche à chaque tour. */
 export const CHANCE_PIECE_BONUS = 0.08;
 export const CHANCE_BILLET = 0.0395;
@@ -94,7 +100,16 @@ export const SACOCHES: [JackpotWG, number][] = [
   ['mini', 72],
   ['minor', 24],
   ['major', 4],
+  ['maxi', 0.8],
   ['grand', 0.15],
+];
+/** Le choix des jackpots (wagon émeraude) : le jackpot gagné. */
+export const JACKPOTS_CHOIX: [JackpotWG, number][] = [
+  ['mini', 50],
+  ['minor', 30],
+  ['major', 14],
+  ['maxi', 5],
+  ['grand', 1],
 ];
 /** Les pièces du bonus : un peu plus lourdes que dans le jeu de base. */
 export const VALEURS_PIECE_BONUS: [number, number][] = [
@@ -118,13 +133,24 @@ const tirer = <T>(table: [T, number][], h: () => number): T => {
   return table[table.length - 1][0];
 };
 
-export function tirerGrilleWG(h: () => number): GrilleWG {
-  return POIDS_WG.map((poids) =>
+export function tirerGrilleWG(h: () => number, gratuit = false): GrilleWG {
+  const g: GrilleWG = (gratuit ? POIDS_GRATUITS_WG : POIDS_WG).map((poids) =>
     Array.from({ length: RANGEES_WG }, () => {
       const s = tirer(Object.entries(poids) as [SymboleWG, number][], h);
       return s === 'piece' ? { s, valeur: tirer(VALEURS_PIECE_WG, h) } : { s };
     }),
   );
+  if (gratuit) return g;
+  // Les pierres : au plus une de chaque sorte, sur une case qui n'est ni une pièce ni une autre pierre.
+  for (const p of PIERRES_WG) {
+    if (h() >= CHANCE_PIERRE[p]) continue;
+    const libres: [number, number][] = [];
+    g.forEach((col, r) => col.forEach((c, k) => c.s !== 'piece' && !PIERRES_WG.includes(c.s as PierreWG) && libres.push([r, k])));
+    if (!libres.length) continue;
+    const [r, k] = libres[Math.floor(h() * libres.length)];
+    g[r][k] = { s: p };
+  }
+  return g;
 }
 
 export interface VoieWG {
@@ -254,51 +280,108 @@ export function jouerBonusWG(nbPieces: number, h: () => number, valeurs: number[
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Le choix des jackpots (wagon émeraude)
+
+export type SacocheChoix = JackpotWG | 'vide';
+export interface ChoixWG {
+  /** Ce que cachent les 12 sacoches, dans l'ordre où le joueur les ouvre (le jeu les montre là où il touche). */
+  ordre: SacocheChoix[];
+  /** Combien de sacoches il ouvre : jusqu'au 3e exemplaire du jackpot gagné. */
+  ouvertes: number;
+  jackpot: JackpotWG;
+}
+export const SACOCHES_CHOIX = 12;
+
+/** 3 fois le jackpot gagné, 2 fois chacun des autres, une sacoche vide : le premier trouvé 3 fois est le gagné. */
+export function jouerChoixWG(h: () => number): ChoixWG {
+  const jackpot = tirer(JACKPOTS_CHOIX, h);
+  const ordre: SacocheChoix[] = ['vide'];
+  for (const j of ORDRE_JACKPOTS_WG) for (let i = 0; i < (j === jackpot ? 3 : 2); i++) ordre.push(j);
+  for (let i = ordre.length - 1; i > 0; i--) {
+    const k = Math.floor(h() * (i + 1));
+    [ordre[i], ordre[k]] = [ordre[k], ordre[i]];
+  }
+  let vus = 0;
+  let ouvertes = 0;
+  while (vus < 3) if (ordre[ouvertes++] === jackpot) vus++;
+  return { ordre, ouvertes, jackpot };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Un tour
+
+/** Les wagons d'une mise : leur remplissage (0 à 1), rubis, or, émeraude. */
+export type JaugesWG = [number, number, number];
+export const JAUGES_VIDES: JaugesWG = [0, 0, 0];
+
+export interface GratuitWG {
+  grille: GrilleWG;
+  voies: VoieWG[];
+  /** Gains de voies doublés, en dollars. */
+  gain: number;
+}
 
 export interface TourWG {
   grille: GrilleWG;
   voies: VoieWG[];
   /** Les pièces visibles (« rouleau-rangée ») et leur somme, en multiples de la mise. */
   pieces: { cles: string[]; valeur: number };
-  /** Le wagon qui s'ouvre (null : aucun), et ce qu'il rapporte en dollars (rubis, émeraude). */
-  wagon: { type: WagonWG; multi: number; gain: number } | null;
+  /** Les pierres tombées (« rouleau-rangée ») et leur wagon. */
+  pierres: { cle: string; wagon: WagonWG }[];
+  /** Les wagons de la mise : avant le tour, une fois les pierres dedans (1 : plein), et après les explosions. */
+  jauges: { avant: JaugesWG; pleins: JaugesWG; apres: JaugesWG };
+  /** Les wagons qui explosent, dans l'ordre où leur jeu se joue. */
+  explosent: WagonWG[];
+  gratuits: { tours: GratuitWG[]; gain: number } | null;
   bonus: BonusWG | null;
-  /** Le gain du bonus en dollars. */
+  choix: (ChoixWG & { gain: number }) | null;
+  /** Le gain du bonus du Contrôleur en dollars. */
   gainBonus: number;
   /** Tout ce que le tour rapporte, en dollars. */
   gain: number;
 }
 
-/** Le wagon qui s'ouvre quand il tombe `n` pièces (un seul à la fois). */
-export function tirerWagon(n: number, h: () => number): WagonWG | null {
-  if (n <= 0) return null;
-  const x = h();
-  const or = Math.min(0.5, CHANCE_OR_PAR_PIECE * n);
-  if (x < or) return 'or';
-  if (x < or + CHANCE_RUBIS) return 'rubis';
-  if (x < or + CHANCE_RUBIS + CHANCE_EMERAUDE) return 'emeraude';
-  return null;
-}
+const arrondi = (x: number) => Math.round(x * 10_000) / 10_000;
 
-export function jouerWG(mise: number, h: () => number): TourWG {
+export function jouerWG(mise: number, h: () => number, jauges: JaugesWG = JAUGES_VIDES): TourWG {
   const grille = tirerGrilleWG(h);
   const voies = voiesWG(grille, mise);
   const cles: string[] = [];
   const valeurs: number[] = [];
-  grille.forEach((col, r) => col.forEach((c, k) => c.s === 'piece' && (cles.push(`${r}-${k}`), valeurs.push(c.valeur ?? 0))));
+  const pierres: TourWG['pierres'] = [];
+  grille.forEach((col, r) =>
+    col.forEach((c, k) => {
+      if (c.s === 'piece') {
+        cles.push(`${r}-${k}`);
+        valeurs.push(c.valeur ?? 0);
+      } else if (PIERRES_WG.includes(c.s as PierreWG)) pierres.push({ cle: `${r}-${k}`, wagon: WAGON_DE[c.s as PierreWG] });
+    }),
+  );
   const valeur = Math.round(valeurs.reduce((s, v) => s + v, 0) * 100) / 100;
-  const type = tirerWagon(cles.length, h);
-  let wagon: TourWG['wagon'] = null;
-  let bonus: BonusWG | null = null;
-  if (type === 'or') {
-    bonus = jouerBonusWG(cles.length, h, valeurs);
-    wagon = { type, multi: 1, gain: 0 };
-  } else if (type) {
-    const multi = type === 'emeraude' ? tirer(MULTIS_EMERAUDE, h) : 1;
-    wagon = { type, multi, gain: Math.round(valeur * multi * mise) };
+  // Les pierres remplissent leur wagon ; plein (1), il explose et repart de zéro.
+  const avant = jauges.map((x) => Math.max(0, Math.min(0.999, x))) as JaugesWG;
+  const pleins = [...avant] as JaugesWG;
+  for (const p of pierres) {
+    const i = WAGONS_WG.indexOf(p.wagon);
+    const x = arrondi(pleins[i] + (0.5 + h()) / PIERRES_POUR_REMPLIR[p.wagon]);
+    pleins[i] = x >= 1 ? 1 : Math.min(0.999, x);
   }
+  const explosent = WAGONS_WG.filter((_, i) => pleins[i] >= 1);
+  const apres = pleins.map((x) => (x >= 1 ? 0 : x)) as JaugesWG;
+  let gratuits: TourWG['gratuits'] = null;
+  if (explosent.includes('rubis')) {
+    const tours: GratuitWG[] = [];
+    for (let i = 0; i < TOURS_GRATUITS_WG; i++) {
+      const g = tirerGrilleWG(h, true);
+      const v = voiesWG(g, mise);
+      tours.push({ grille: g, voies: v, gain: v.reduce((s, x) => s + x.gain, 0) * MULTI_GRATUITS_WG });
+    }
+    gratuits = { tours, gain: tours.reduce((s, t) => s + t.gain, 0) };
+  }
+  const bonus = explosent.includes('or') ? jouerBonusWG(cles.length, h, valeurs) : null;
+  const c = explosent.includes('emeraude') ? jouerChoixWG(h) : null;
+  const choix = c ? { ...c, gain: Math.round(JACKPOTS_WG[c.jackpot] * mise) } : null;
   const gainBonus = bonus ? Math.round(bonus.total * mise) : 0;
-  const brut = voies.reduce((s, v) => s + v.gain, 0) + (wagon?.gain ?? 0) + gainBonus;
-  return { grille, voies, pieces: { cles, valeur }, wagon, bonus, gainBonus, gain: Math.min(brut, GAIN_MAX_WG * mise) };
+  const brut = voies.reduce((s, v) => s + v.gain, 0) + (gratuits?.gain ?? 0) + gainBonus + (choix?.gain ?? 0);
+  return { grille, voies, pieces: { cles, valeur }, pierres, jauges: { avant, pleins, apres }, explosent, gratuits, bonus, choix, gainBonus, gain: Math.min(brut, GAIN_MAX_WG * mise) };
 }

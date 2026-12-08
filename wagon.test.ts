@@ -5,14 +5,19 @@ import {
   GAINS_WG,
   JACKPOTS_WG,
   jouerBonusWG,
+  jouerChoixWG,
   jouerWG,
+  MULTI_GRATUITS_WG,
   POIDS_WG,
+  SACOCHES_CHOIX,
   TAILLES_WG,
   TOURS_BONUS_WG,
-  tirerWagon,
+  TOURS_GRATUITS_WG,
   voiesWG,
+  WAGONS_WG,
   type CaseWG,
   type GrilleWG,
+  type JaugesWG,
 } from '../shared/wagon';
 
 /** Un hasard reproductible (xorshift). */
@@ -49,35 +54,59 @@ describe('The Conductor’s Gold : le jeu de base', () => {
     // Le A : rouleau 1, joker au rouleau 2, rien au rouleau 3.
     expect(v.find((x) => x.symbole === 'a')).toBeUndefined();
   });
-  it('sans pièce, aucun wagon ne s’ouvre ; un seul wagon à la fois', () => {
+  it('les pierres remplissent leur wagon d’un tour à l’autre ; plein, il explose et repart de zéro', () => {
     const h = graine(3);
-    for (let i = 0; i < 1000; i++) expect(tirerWagon(0, h)).toBeNull();
-    for (let i = 0; i < 20000; i++) {
-      const t = jouerWG(1000, h);
-      if (!t.pieces.cles.length) expect(t.wagon).toBeNull();
-      if (t.wagon?.type === 'or') expect(t.bonus).not.toBeNull();
-      else expect(t.bonus).toBeNull();
+    let j: JaugesWG = [0, 0, 0];
+    const vus = { rubis: 0, or: 0, emeraude: 0 };
+    for (let i = 0; i < 30000; i++) {
+      const t = jouerWG(1000, h, j);
+      expect(t.jauges.avant).toEqual(j);
+      WAGONS_WG.forEach((w, k) => {
+        const n = t.pierres.filter((p) => p.wagon === w).length;
+        if (!n) expect(t.jauges.pleins[k]).toBe(t.jauges.avant[k]);
+        else expect(t.jauges.pleins[k]).toBeGreaterThan(t.jauges.avant[k]);
+        const plein = t.jauges.pleins[k] >= 1;
+        expect(t.explosent.includes(w)).toBe(plein);
+        expect(t.jauges.apres[k]).toBe(plein ? 0 : t.jauges.pleins[k]);
+        if (plein) vus[w]++;
+      });
+      expect(!!t.gratuits).toBe(t.explosent.includes('rubis'));
+      expect(!!t.bonus).toBe(t.explosent.includes('or'));
+      expect(!!t.choix).toBe(t.explosent.includes('emeraude'));
+      j = t.jauges.apres;
     }
+    expect(vus.rubis).toBeGreaterThan(200);
+    expect(vus.or).toBeGreaterThan(50);
+    expect(vus.emeraude).toBeGreaterThan(40);
   });
-  it('le wagon rubis ramasse les pièces, le wagon émeraude les multiplie (×2 à ×5)', () => {
+  it('les free games : 10 tours, gains doublés, ni pièce ni pierre', () => {
     const h = graine(11);
-    let rubis = 0;
-    let emeraude = 0;
-    for (let i = 0; i < 60000 && (rubis < 20 || emeraude < 10); i++) {
-      const t = jouerWG(1000, h);
-      if (t.wagon?.type === 'rubis') {
-        rubis++;
-        expect(t.wagon.gain).toBe(Math.round(t.pieces.valeur * 1000));
-      }
-      if (t.wagon?.type === 'emeraude') {
-        emeraude++;
-        expect(t.wagon.multi).toBeGreaterThanOrEqual(2);
-        expect(t.wagon.multi).toBeLessThanOrEqual(5);
-        expect(t.wagon.gain).toBe(Math.round(t.pieces.valeur * t.wagon.multi * 1000));
+    let j: JaugesWG = [0.99, 0, 0];
+    let vus = 0;
+    for (let i = 0; i < 20000 && vus < 20; i++) {
+      const t = jouerWG(1000, h, j);
+      j = [0.99, 0, 0];
+      if (!t.gratuits) continue;
+      vus++;
+      expect(t.gratuits.tours).toHaveLength(TOURS_GRATUITS_WG);
+      for (const g of t.gratuits.tours) {
+        expect(g.gain).toBe(g.voies.reduce((s, v) => s + v.gain, 0) * MULTI_GRATUITS_WG);
+        expect(g.grille.flat().some((c) => c.s === 'piece' || c.s === 'rubis' || c.s === 'pepite' || c.s === 'emeraude')).toBe(false);
       }
     }
-    expect(rubis).toBeGreaterThanOrEqual(20);
-    expect(emeraude).toBeGreaterThanOrEqual(10);
+    expect(vus).toBe(20);
+  });
+  it('le choix des jackpots : 12 sacoches, le premier jackpot trouvé 3 fois est gagné', () => {
+    const h = graine(17);
+    for (let i = 0; i < 3000; i++) {
+      const c = jouerChoixWG(h);
+      expect(c.ordre).toHaveLength(SACOCHES_CHOIX);
+      expect(c.ordre.filter((x) => x === c.jackpot)).toHaveLength(3);
+      const vus = c.ordre.slice(0, c.ouvertes);
+      expect(vus[vus.length - 1]).toBe(c.jackpot);
+      expect(vus.filter((x) => x === c.jackpot)).toHaveLength(3);
+      for (const x of new Set(vus)) if (x !== c.jackpot) expect(vus.filter((y) => y === x).length).toBeLessThan(3);
+    }
   });
 });
 
@@ -148,30 +177,36 @@ describe('The Conductor’s Gold : le bonus du Contrôleur', () => {
 });
 
 describe('The Conductor’s Gold : le retour', () => {
-  it('rend environ 96 % (voies ≈ 36 %, rubis ≈ 15 %, émeraude ≈ 6 %, bonus ≈ 39 %, 1 tour sur 160)', () => {
+  it('rend environ 96 % (voies ≈ 37 %, free games ≈ 21 %, bonus ≈ 25 %, jackpots ≈ 13 %)', () => {
     const h = graine(2026);
     const N = 400_000;
     let voies = 0;
-    let wagons = 0;
+    let gratuits = 0;
     let bonus = 0;
+    let choix = 0;
     let nb = 0;
+    let j: JaugesWG = [0, 0, 0];
     for (let i = 0; i < N; i++) {
-      const t = jouerWG(1000, h);
+      const t = jouerWG(1000, h, j);
+      j = t.jauges.apres;
       voies += t.voies.reduce((s, v) => s + v.gain, 0) / 1000;
-      wagons += (t.wagon?.gain ?? 0) / 1000;
+      gratuits += (t.gratuits?.gain ?? 0) / 1000;
+      choix += (t.choix?.gain ?? 0) / 1000;
       if (t.bonus) {
         nb++;
         bonus += t.bonus.total;
       }
     }
-    expect(voies / N).toBeGreaterThan(0.33);
-    expect(voies / N).toBeLessThan(0.38);
-    expect(wagons / N).toBeGreaterThan(0.18);
-    expect(wagons / N).toBeLessThan(0.24);
-    expect(N / nb).toBeGreaterThan(140);
-    expect(N / nb).toBeLessThan(185);
-    const total = (voies + wagons + bonus) / N;
+    expect(voies / N).toBeGreaterThan(0.34);
+    expect(voies / N).toBeLessThan(0.39);
+    expect(gratuits / N).toBeGreaterThan(0.18);
+    expect(gratuits / N).toBeLessThan(0.25);
+    expect(choix / N).toBeGreaterThan(0.09);
+    expect(choix / N).toBeLessThan(0.18);
+    expect(N / nb).toBeGreaterThan(220);
+    expect(N / nb).toBeLessThan(320);
+    const total = (voies + gratuits + bonus + choix) / N;
     expect(total).toBeGreaterThan(0.9);
-    expect(total).toBeLessThan(1.02);
+    expect(total).toBeLessThan(1.03);
   });
 });

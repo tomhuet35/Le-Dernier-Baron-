@@ -39,7 +39,7 @@ import {
   type VueBonusMachine,
   type VueCasino,
 } from '../shared/casino';
-import { jouerWG, MISES_WG, type TourWG } from '../shared/wagon';
+import { JAUGES_VIDES, jouerWG, MISES_WG, type TourWG } from '../shared/wagon';
 import { BOOST_DEBUTANT_CF, DUREE_DEBUTANT_CF, jouerCF, MISES_CF, partJauge, tempsDebutantCF, type TourCF } from '../shared/chambreForte';
 import { gainCasse, MISES_MACHINE, nouveauCasse, ouvrirCasse, ROUE_BARON, TOURS_GRATUITS_MAX, tirerMachine, type EtatCasse } from '../shared/machineASous';
 import { jourParis, lendemainParis } from '../shared/roulette';
@@ -585,6 +585,7 @@ export function creerCasino(options: OptionsCasino) {
       depannageRubis: e.rubis >= PRIX_DEPANNAGE,
       pubs: pubsRestantes(e.pubs, jourParis(t)),
       jaugeCF: partJauge(e.jaugeCF),
+      wagonsWG: e.wagonsWG,
       dollarsDepannage: dollarsDepannage(niveauDe(p)),
       objets: objetsDifferents(e.collection),
       cadres: e.cadres,
@@ -1332,21 +1333,25 @@ export function creerCasino(options: OptionsCasino) {
       try {
         mouvement(id.uid, p, -mise);
         suivre(id.uid, 'machine', mise, 0);
-        const r: TourWG = jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000);
+        // Les wagons de cette mise (gardés avec le salon du joueur) : les pierres du tour les remplissent.
+        const r: TourWG = jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000, p.salonJ.wagonsWG[String(mise)] ?? JAUGES_VIDES);
+        const apres = r.jauges.apres;
+        if (apres.some((x) => x > 0)) p.salonJ.wagonsWG[String(mise)] = apres;
+        else delete p.salonJ.wagonsWG[String(mise)];
+        if (r.pierres.length) p.salonAEcrire = true;
         if (r.gain > 0) {
           mouvement(id.uid, p, r.gain);
           p.record = Math.max(p.record, r.gain);
           suivre(id.uid, 'machine', 0, r.gain);
         }
-        if (r.bonus) {
-          evenementContrat(id.uid, 'bonusMachine');
-          if (r.bonus.etapes.some((e) => e.encaisse.jackpots.some((j) => j === 'major' || j === 'grand'))) evenementContrat(id.uid, 'jackpot');
-        }
+        if (r.bonus || r.gratuits || r.choix) evenementContrat(id.uid, 'bonusMachine');
+        if (r.bonus?.etapes.some((e) => e.encaisse.jackpots.some((j) => j === 'major' || j === 'maxi' || j === 'grand')) || (r.choix && r.choix.jackpot !== 'mini' && r.choix.jackpot !== 'minor')) evenementContrat(id.uid, 'jackpot');
         if (r.gain >= MULTIPLE_GROS_GAIN * mise) {
           const nom = p.nom;
           // Annoncé aux autres après l'animation (rouleaux, wagons, le bonus tour par tour, l'annonce du gain).
-          setTimeout(() => annoncer({ nom, jeu: 'wagon', gain: r.gain }), 7000 + (r.bonus ? 9000 + r.bonus.etapes.length * 2600 : 0)).unref?.();
+          setTimeout(() => annoncer({ nom, jeu: 'wagon', gain: r.gain }), 7000 + (r.bonus ? 9000 + r.bonus.etapes.length * 2600 : 0) + (r.gratuits ? 26000 : 0) + (r.choix ? 14000 : 0)).unref?.();
         }
+        if (p.salonAEcrire) planifier(id.uid, p);
         sauverSalon();
         repondre(rappel, { ok: true, wagon: { ...r, mise }, casino: vue(id.uid) });
       } catch (e) {
