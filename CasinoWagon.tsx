@@ -90,7 +90,7 @@ const IMG = (n: keyof typeof IMAGES_WG | string) => `/cartes/${(IMAGES_WG as Rec
 /** Les couches d'un wagon chargé (sur la toile du wagon vide) : le fond, le grand tas, ce qui déborde. */
 const COUCHES_WAGON = ['bas', 'tas', 'deborde'] as const;
 const COUCHE = (w: WagonWG, c: (typeof COUCHES_WAGON)[number]) => `/cartes/wg-wagon-${w}-${c}.webp`;
-export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), ...WAGONS_WG.flatMap((w) => COUCHES_WAGON.map((c) => `wg-wagon-${w}-${c}`)), 'wg-jp-mini', 'wg-jp-minor', 'wg-jp-major', 'wg-jp-maxi', 'wg-jp-grand', 'cf-eclat'];
+export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), ...WAGONS_WG.flatMap((w) => COUCHES_WAGON.map((c) => `wg-wagon-${w}-${c}`)), 'wg-jp-mini', 'wg-jp-minor', 'wg-jp-major', 'wg-jp-maxi', 'wg-jp-grand', ...WAGONS_WG.map((w) => `wg-eclat-${w}`)];
 
 /** Les décors et les cadres, passés au CSS. */
 const DECORS = {
@@ -694,6 +694,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     await pause(reduit ? 100 : 700);
     jouerEffet('ev_fracas');
     jouerEffet('gd_eclat');
+    await pause(reduit ? 0 : 80);
     setNiveaux((n) => {
       const x = [...(n ?? JAUGES_VIDES)] as JaugesWG;
       x[WAGONS_WG.indexOf(w)] = 0;
@@ -919,10 +920,15 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             </div>
             {ex && (
               <span key={ex.cle} className="wg-eclat" aria-hidden="true">
-                <img src="/cartes/cf-eclat.webp" alt="" draggable={false} />
-                {Array.from({ length: 10 }, (_, n) => {
-                  const a = (n / 10) * Math.PI * 2 + 0.3;
-                  return <i key={n} style={{ '--gx': Math.cos(a).toFixed(2), '--gy': (Math.sin(a) - 0.35).toFixed(2), '--pierre': `url(${IMG(PIERRE_DU_WAGON[w])})` } as CSSProperties} />;
+                {/* Le cœur de l'explosion, l'onde, l'éclat (deux fois, l'un retourné) et les pierres projetées. */}
+                <s />
+                <b />
+                <img src={`/cartes/wg-eclat-${w}.webp`} alt="" draggable={false} />
+                <img src={`/cartes/wg-eclat-${w}.webp`} alt="" draggable={false} />
+                {Array.from({ length: 16 }, (_, n) => {
+                  const a = (n / 16) * Math.PI * 2 + (n % 2) * 0.25;
+                  const v = 0.75 + ((n * 37) % 10) / 18;
+                  return <i key={n} style={{ '--gx': (Math.cos(a) * v).toFixed(2), '--gy': (Math.sin(a) * v * 0.75 - 0.3).toFixed(2), '--r': `${(n * 47) % 360}deg`, '--t': `${(n % 4) * 40}ms`, '--pierre': `url(${IMG(PIERRE_DU_WAGON[w])})` } as CSSProperties} />;
                 })}
               </span>
             )}
@@ -1111,7 +1117,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   );
 
   return (
-    <div className={`cas-ecran wg-ecran ${enBonus ? 'en-bonus' : ''} ${grandEcran ? 'grand' : ''}`} style={DECORS}>
+    <div className={`cas-ecran wg-ecran ${enBonus ? 'en-bonus' : ''} ${grandEcran ? 'grand' : ''} ${explose ? 'secoue' : ''}`} style={DECORS}>
+      {explose && <div key={explose.cle} className={`wg-flash-ecran ${explose.w}`} aria-hidden="true" />}
       <SoldeJeu solde={solde} />
       <div className="wg-decor" aria-hidden="true" />
       <img className="wg-logo" src={IMG('logo')} alt="The Conductor’s Gold" draggable={false} />

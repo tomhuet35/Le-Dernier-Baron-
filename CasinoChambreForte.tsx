@@ -59,7 +59,7 @@ const SYMBOLES: Record<Exclude<SymboleCF, 'piece'>, string> = {
   trefle: 'cf-trefle',
 };
 const PIECES: Record<TypePiece, string> = { bordeaux: 'cf-piece', emeraude: 'cf-piece-emeraude', rubis: 'cf-piece-rubis', saphir: 'cf-piece-saphir', or: 'cf-piece-or' };
-const NOMS_JACKPOT: Record<JackpotCF, [string, string]> = { mini: ['MINI', 'MINI'], mineur: ['MINEUR', 'MINOR'], majeur: ['MAJEUR', 'MAJOR'], maxi: ['MAXI', 'MAXI'], grand: ['GRAND', 'GRAND'] };
+const NOMS_JACKPOT: Record<JackpotCF, [string, string]> = { mini: ['MINI', 'MINI'], mineur: ['MINOR', 'MINOR'], majeur: ['MAJOR', 'MAJOR'], maxi: ['MAXI', 'MAXI'], grand: ['GRAND', 'GRAND'] };
 const NOMS_SYMBOLES: Record<PayantCF, [string, string]> = {
   lingots: ['Lingots', 'Gold bars'],
   tiare: ['Tiare', 'Tiara'],
@@ -1170,7 +1170,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
               <br />
               <img className="cf-mini" src={IMG('cf-piece-saphir')} alt="" /> {tr('Saphir : double toutes les pièces posées.', 'Sapphire: doubles every coin on the grid.')}
               <br />
-              <img className="cf-mini" src={IMG('cf-piece-or')} alt="" /> {tr('Or : un jackpot Mini, Mineur, Majeur ou Maxi.', 'Gold: a Mini, Minor, Major or Maxi jackpot.')}
+              <img className="cf-mini" src={IMG('cf-piece-or')} alt="" /> {tr('Or : un jackpot Mini, Minor, Major ou Maxi.', 'Gold: a Mini, Minor, Major or Maxi jackpot.')}
             </p>
             <p>
               {tr(
