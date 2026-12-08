@@ -246,12 +246,46 @@
 .wg-palier.depart b { font-size: calc(var(--tk) * 0.17); }
 .wg-ecran.grand .wg-palier { --tk: calc(var(--u) * 2.3); }
 
-/* L'entrée du bonus : le wagon d'or fonce vers nous dans le tunnel, le bandeau s'affiche. */
-.wg-entree { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; background: #000; cursor: pointer; animation: wg-entree-fondu 2.6s ease-in-out both; }
-.wg-entree > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: wg-entree-zoom 2.6s cubic-bezier(0.4, 0, 0.9, 0.6) both; }
-@keyframes wg-entree-zoom { from { transform: scale(1); filter: brightness(0.6); } to { transform: scale(1.6); filter: brightness(1.4); } }
-@keyframes wg-entree-fondu { 0% { opacity: 0; } 12%, 85% { opacity: 1; } 100% { opacity: 0; } }
-.wg-entree-bandeau { position: relative; display: grid; justify-items: center; gap: 4px; padding: 14px 34px 16px; border-radius: 16px; border: 3px solid #ffcf6b; background: radial-gradient(120% 140% at 50% 0%, rgba(103, 29, 43, 0.97), rgba(30, 8, 10, 0.97)); box-shadow: 0 0 50px rgba(255, 200, 110, 0.6); text-align: center; animation: wg-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s both; }
+/*
+ * L'entrée du bonus (3,3 s, puis 0,9 s de fondu sur la grille) : le tunnel s'avance, un phare s'allume au point de fuite
+ * et grossit, la locomotive surgit de ce point et fonce jusqu'à dépasser l'écran ; l'écran tremble, les étincelles
+ * jaillissent des rails, la vapeur envahit tout ; un éclair blanc ; le bandeau du bonus. Le tunnel (.wg-tunnel) couvre
+ * l'écran en gardant les proportions de son image : le point de fuite y est à (50 %, --vy).
+ */
+.wg-entree { --ar: 1672 / 941; --vy: 66.4%; position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #000; cursor: pointer; animation: wg-entree-tremble 3.3s linear both; }
+.wg-entree.fin { pointer-events: none; animation: wg-entree-sort 0.9s ease-in both; }
+@keyframes wg-entree-sort { from { opacity: 1; } to { opacity: 0; } }
+@keyframes wg-entree-tremble { 0%, 70% { translate: 0 0; } 73% { translate: -6px 4px; } 76% { translate: 7px -5px; } 79% { translate: -9px 3px; } 82% { translate: 8px -6px; } 85% { translate: -11px 5px; } 88% { translate: 10px -4px; } 91% { translate: -12px 6px; } 94% { translate: 9px -5px; } 97% { translate: -6px 3px; } 100% { translate: 0 0; } }
+@media (max-aspect-ratio: 1 / 1) { .wg-entree { --ar: 1086 / 1448; --vy: 62.5%; } }
+.wg-tunnel { position: absolute; left: 50%; top: 50%; width: max(100vw, 100vh * var(--ar)); aspect-ratio: var(--ar); translate: -50% -50%; transform-origin: 50% var(--vy); animation: wg-tunnel-avance 3.3s cubic-bezier(0.5, 0, 0.9, 0.5) both; }
+@keyframes wg-tunnel-avance { from { transform: scale(1); filter: brightness(0.35); } 15% { filter: brightness(0.75); } to { transform: scale(1.35); filter: brightness(1.15); } }
+.wg-tunnel-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wg-tunnel-fond.v { display: none; }
+@media (max-aspect-ratio: 1 / 1) { .wg-tunnel-fond.p { display: none; } .wg-tunnel-fond.v { display: block; } }
+/* Le phare : une lueur au point de fuite qui grossit puis aveugle. */
+.wg-tunnel-phare { position: absolute; left: 50%; top: var(--vy); width: 60%; height: auto; translate: -50% -50%; mix-blend-mode: screen; animation: wg-phare 3.3s cubic-bezier(0.6, 0, 0.9, 0.4) both; }
+@keyframes wg-phare { 0%, 8% { transform: scale(0.02); opacity: 0; } 18% { transform: scale(0.08); opacity: 1; } 24% { transform: scale(0.07); } 30% { transform: scale(0.12); } 60% { transform: scale(0.35); } 88% { transform: scale(1.6); opacity: 1; } 100% { transform: scale(4); opacity: 0.9; } }
+/* La locomotive : son phare (50 %, 37 % de l'image) posé sur le point de fuite ; elle grossit de plus en plus vite. */
+.wg-tunnel-loco { position: absolute; left: 50%; top: var(--vy); width: 55%; height: auto; translate: -50% -37%; transform-origin: 50% 37%; filter: drop-shadow(0 0 20px rgba(255, 200, 90, 0.6)); animation: wg-loco 3.3s cubic-bezier(0.7, 0, 0.95, 0.6) both; }
+@keyframes wg-loco { 0%, 22% { transform: scale(0.015); opacity: 0; } 30% { transform: scale(0.03); opacity: 1; } 55% { transform: scale(0.12) translateY(-2%); } 75% { transform: scale(0.5) translateY(1%); } 90% { transform: scale(1.7) translateY(-2%); } 100% { transform: scale(4.5); opacity: 1; } }
+/* Les étincelles des rails, aux deux coins du bas. */
+.wg-tunnel-etincelles { position: absolute; bottom: -8%; width: 75vmax; height: auto; mix-blend-mode: screen; opacity: 0; animation: wg-etincelles 3.3s ease-out both; }
+.wg-tunnel-etincelles.g { left: -20vmax; transform-origin: 30% 100%; }
+.wg-tunnel-etincelles.d { right: -20vmax; transform-origin: 70% 100%; scale: -1 1; animation-delay: 0.1s; }
+@keyframes wg-etincelles { 0%, 68% { opacity: 0; transform: scale(0.4); } 74% { opacity: 1; transform: scale(0.9); } 85% { opacity: 1; transform: scale(1.15) rotate(-4deg); } 100% { opacity: 0.3; transform: scale(1.4) rotate(3deg); } }
+/* La vapeur qui envahit l'écran au passage du train. */
+.wg-tunnel-vapeur { position: absolute; width: 110vmax; height: auto; mix-blend-mode: screen; opacity: 0; animation: wg-vapeur 3.3s ease-out both; }
+.wg-tunnel-vapeur.a { left: -45vmax; top: -30vmax; }
+.wg-tunnel-vapeur.b { right: -45vmax; top: -25vmax; scale: -1 1; animation-delay: 0.08s; }
+.wg-tunnel-vapeur.c { left: 50%; top: 50%; translate: -50% -50%; animation-name: wg-vapeur-c; }
+@keyframes wg-vapeur { 0%, 70% { opacity: 0; transform: scale(0.5); } 86% { opacity: 0.85; transform: scale(1); } 100% { opacity: 1; transform: scale(1.25); } }
+@keyframes wg-vapeur-c { 0%, 78% { opacity: 0; transform: scale(0.3); } 92% { opacity: 0.9; transform: scale(1); } 100% { opacity: 1; transform: scale(1.5); } }
+/* L'éclair blanc au passage. */
+.wg-tunnel-flash { position: absolute; inset: 0; z-index: 3; background: radial-gradient(circle at 50% 55%, #fff, #fff6dc 45%, #ffe2a0); opacity: 0; pointer-events: none; animation: wg-flash-entree 3.3s ease-in both; }
+@keyframes wg-flash-entree { 0%, 86% { opacity: 0; } 97%, 100% { opacity: 1; } }
+.wg-entree.fin .wg-tunnel-flash { opacity: 1; animation: none; }
+@keyframes wg-bandeau-entree { 0%, 88% { opacity: 0; transform: scale(2.2); } 96% { opacity: 1; transform: scale(0.95); } 100% { opacity: 1; transform: none; } }
+.wg-entree-bandeau { position: absolute; z-index: 4; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; display: grid; justify-items: center; gap: 4px; padding: 14px 34px 16px; border-radius: 16px; border: 3px solid #ffcf6b; background: radial-gradient(120% 140% at 50% 0%, rgba(103, 29, 43, 0.97), rgba(30, 8, 10, 0.97)); box-shadow: 0 0 50px rgba(255, 200, 110, 0.6); text-align: center; animation: wg-bandeau-entree 3.3s ease-out both; }
 .wg-entree-bandeau small { font-size: 13px; font-weight: 900; letter-spacing: 0.24em; text-transform: uppercase; color: #ffcf7a; }
 .wg-entree-bandeau b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(30px, 8vw, 64px); line-height: 1; color: #fff1c4; text-shadow: 0 0 20px rgba(255, 200, 110, 0.9); }
 
