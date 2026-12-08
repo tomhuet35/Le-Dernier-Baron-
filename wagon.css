@@ -46,7 +46,7 @@
 .wg-wagon.emeraude { --lueur: 70, 230, 140; }
 .wg-wagon::before { content: ''; position: absolute; left: 10%; right: 10%; bottom: 4%; height: 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--lueur), 0.45), transparent); filter: blur(4px); }
 /* La plaque du wagon (Free games, Bonus, Jackpots), accrochée sous lui, sur le rail. */
-.wg-plaque { position: absolute; z-index: 2; left: 50%; top: calc(var(--wi) * 0.7); translate: -50% -50%; width: calc(var(--wi) * 0.68); height: auto; max-width: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); pointer-events: none; }
+.wg-plaque { position: absolute; z-index: 2; left: 50%; top: calc(var(--wi) * 0.73); translate: -50% -50%; width: calc(var(--wi) * 0.88); height: auto; max-width: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); pointer-events: none; }
 .wg-wagon-img { position: relative; width: var(--wi); max-width: 100%; aspect-ratio: 1485 / 1005; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)); transform-origin: 50% 90%; }
 .wg-wagon-img img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
 /* Le chargement monte avec le remplissage : d'abord le fond du wagon (--p1, coupé à l'ouverture), puis le grand tas
