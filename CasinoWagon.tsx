@@ -1,7 +1,7 @@
 /**
  * The Conductor's Gold (shared/wagon.ts) : la machine du Contrôleur, dans la gare du Baron Express. Le serveur tire tout
- * le tour, bonus compris ; ici on le rejoue : les rouleaux, les trois wagons qui ramassent les pièces, et le bonus du
- * Contrôleur, tour par tour (au doigt du joueur) : les pièces qui restent, le Contrôleur qui se pose et encaisse, les
+ * le tour, bonus compris ; ici on le rejoue : les rouleaux, les pierres qui remplissent les trois wagons, leurs
+ * explosions et leurs jeux (free games, choix des jackpots), et le bonus du Contrôleur, tour par tour (au doigt du joueur) : les pièces qui restent, le Contrôleur qui se pose et encaisse, les
  * billets d'or qui montent dans l'échelle et le font grandir, jusqu'au 5 × 5 où tout paie.
  */
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
@@ -10,14 +10,23 @@ import {
   COTE_BONUS_WG,
   GAINS_WG,
   JACKPOTS_WG,
+  JAUGES_VIDES,
   MISES_WG,
   ORDRE_JACKPOTS_WG,
   RANGEES_WG,
+  TOURS_GRATUITS_WG,
+  MULTI_GRATUITS_WG,
+  WAGONS_WG,
+  PIERRES_WG,
+  SACOCHES_CHOIX,
   ROULEAUX_WG,
   TAILLES_WG,
   TOURS_BONUS_WG,
   TOURS_PALIER_WG,
   type BonusWG,
+  type JaugesWG,
+  type PierreWG,
+  type SacocheChoix,
   type CaseWG,
   type GrilleWG,
   type JackpotWG,
@@ -51,9 +60,8 @@ export const IMAGES_WG = {
   fondBonusPortrait: 'wg-fond-bonus-portrait',
   cadre: 'wg-cadre',
   cadreBonus: 'wg-cadre-bonus',
-  wagonRubis: 'wg-wagon-rubis',
-  wagonOr: 'wg-wagon-or',
-  wagonEmeraude: 'wg-wagon-emeraude',
+  wagonVide: 'wg-wagon-vide',
+  rail: 'wg-rail',
   piece: 'wg-piece',
   sacoche: 'wg-sacoche',
   billet: 'wg-billet',
@@ -63,6 +71,9 @@ export const IMAGES_WG = {
   ctlSifflet: 'wg-ctl-sifflet',
   entree: 'wg-entree',
   ctlDebout: 'wg-ctl-debout',
+  plaqueRubis: 'wg-plaque-gratuits',
+  plaqueOr: 'wg-plaque-bonus',
+  plaqueEmeraude: 'wg-plaque-jackpots',
   casquette: 'wg-casquette',
   lanterne: 'wg-lanterne',
   montre: 'wg-montre',
@@ -71,10 +82,16 @@ export const IMAGES_WG = {
   k: 'wg-k',
   q: 'wg-q',
   j: 'wg-j',
+  rubis: 'wg-pierre-rubis',
+  pepite: 'wg-pierre-pepite',
+  emeraude: 'wg-pierre-emeraude',
 };
 const IMG = (n: keyof typeof IMAGES_WG | string) => `/cartes/${(IMAGES_WG as Record<string, string>)[n] ?? n}.webp`;
 /** Les images à charger avant le jeu (liste de ressourcesJeux.ts). */
-export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), 'wg-jp-mini', 'wg-jp-minor', 'wg-jp-major', 'wg-jp-grand'];
+/** Les couches d'un wagon chargé (sur la toile du wagon vide) : le fond, le grand tas, ce qui déborde. */
+const COUCHES_WAGON = ['bas', 'tas', 'deborde'] as const;
+const COUCHE = (w: WagonWG, c: (typeof COUCHES_WAGON)[number]) => `/cartes/wg-wagon-${w}-${c}.webp`;
+export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), ...WAGONS_WG.flatMap((w) => COUCHES_WAGON.map((c) => `wg-wagon-${w}-${c}`)), 'wg-jp-mini', 'wg-jp-minor', 'wg-jp-major', 'wg-jp-maxi', 'wg-jp-grand', 'cf-eclat'];
 
 /** Les décors et les cadres, passés au CSS. */
 const DECORS = {
@@ -84,6 +101,7 @@ const DECORS = {
   '--wg-fond-bp': `url(${IMG('fondBonusPortrait')})`,
   '--wg-cadre': `url(${IMG('cadre')})`,
   '--wg-cadre-b': `url(${IMG('cadreBonus')})`,
+  '--wg-rail': `url(${IMG('rail')})`,
 } as CSSProperties;
 
 const NOMS_SYMBOLES: Record<PayantWG, [string, string]> = {
@@ -97,8 +115,13 @@ const NOMS_SYMBOLES: Record<PayantWG, [string, string]> = {
   j: ['Valet', 'Jack'],
 };
 const NOMS_WAGONS: Record<WagonWG, [string, string]> = { rubis: ['Wagon rubis', 'Ruby wagon'], or: ['Wagon d’or', 'Gold wagon'], emeraude: ['Wagon émeraude', 'Emerald wagon'] };
-const IMAGE_WAGON: Record<WagonWG, keyof typeof IMAGES_WG> = { rubis: 'wagonRubis', or: 'wagonOr', emeraude: 'wagonEmeraude' };
-const NOMS_JACKPOTS: Record<JackpotWG, string> = { mini: 'MINI', minor: 'MINOR', major: 'MAJOR', grand: 'GRAND' };
+/** Ce que fait exploser chaque wagon (son étiquette). */
+const JEUX_WAGONS: Record<WagonWG, [string, string]> = { rubis: ['Free games', 'Free games'], or: ['Bonus', 'Bonus'], emeraude: ['Jackpots', 'Jackpots'] };
+/** La pierre de chaque wagon. */
+const PIERRE_DU_WAGON: Record<WagonWG, PierreWG> = { rubis: 'rubis', or: 'pepite', emeraude: 'emeraude' };
+/** La plaque sous chaque wagon. */
+const PLAQUE_DU_WAGON: Record<WagonWG, keyof typeof IMAGES_WG> = { rubis: 'plaqueRubis', or: 'plaqueOr', emeraude: 'plaqueEmeraude' };
+const NOMS_JACKPOTS: Record<JackpotWG, string> = { mini: 'MINI', minor: 'MINOR', major: 'MAJOR', maxi: 'MAXI', grand: 'GRAND' };
 
 /** « 1,5 M », « 300 k » : la valeur d'une pièce, posée dessus. */
 function court(n: number): string {
@@ -110,8 +133,9 @@ function court(n: number): string {
 }
 
 const SYMBOLES_AU_HASARD: SymboleWG[] = ['casquette', 'lanterne', 'montre', 'valise', 'a', 'k', 'q', 'j', 'a', 'k', 'q', 'j', 'piece'];
-function caseAuHasard(r: number): CaseWG {
-  const s = SYMBOLES_AU_HASARD[Math.floor(Math.random() * SYMBOLES_AU_HASARD.length)];
+function caseAuHasard(r: number, gratuit = false): CaseWG {
+  const s = SYMBOLES_AU_HASARD[Math.floor(Math.random() * (SYMBOLES_AU_HASARD.length - (gratuit ? 1 : 0)))];
+  if (!gratuit && Math.random() < 0.03) return { s: PIERRES_WG[Math.floor(Math.random() * 3)] };
   if (s === 'piece') return { s, valeur: [0.5, 1, 2][Math.floor(Math.random() * 3)] };
   if (r >= 1 && r <= 3 && Math.random() < 0.05) return { s: 'joker' };
   return { s };
@@ -119,7 +143,13 @@ function caseAuHasard(r: number): CaseWG {
 const grilleDepart = (): GrilleWG =>
   Array.from({ length: ROULEAUX_WG }, (_, r) => Array.from({ length: RANGEES_WG }, (_, l) => ({ s: (['casquette', 'a', 'lanterne', 'k', 'montre', 'q', 'valise', 'j'] as SymboleWG[])[(r * 2 + l * 3) % 8] })));
 
-function Case({ c, mise, className = '', style }: { c: CaseWG; mise: number; className?: string; style?: CSSProperties }) {
+function Case({ c, mise, className = '', style, cle }: { c: CaseWG; mise: number; className?: string; style?: CSSProperties; cle?: string }) {
+  if (PIERRES_WG.includes(c.s as PierreWG))
+    return (
+      <div className={`wg-case pierre ${c.s} ${className}`} style={style} data-cle={cle}>
+        <img src={IMG(c.s)} alt="" draggable={false} />
+      </div>
+    );
   if (c.s === 'piece')
     return (
       <div className={`wg-case piece ${className}`} style={style}>
@@ -175,8 +205,8 @@ function useGrandEcran() {
  * haut du marbre de la console ; sur la maquette, elle fait 1672 × 750 (le repère, en « px de maquette ») :
  * - le logo en (cL − 200, 5), 323 de large ; le Contrôleur debout, 442 × 610, sa main ouverte sur le bord gauche du
  *   cadre (cL + 75), le bas derrière la console ;
- * - les trois wagons (235 de large, tous les 265), centrés 78 à droite du milieu du cadre, en haut à 10 ; leur rail et
- *   leurs étiquettes à 156 ;
+ * - les trois wagons (235 de large), au-dessus des rouleaux 1, 3 et 5, en haut à 10, sur leur rail ; leurs plaques
+ *   (Free games, Bonus, Jackpots) dessous ; le logo, à leur gauche, rétrécit s'il le faut ;
  * - le cadre des rouleaux en (cL, 160), cw × ch (930 × 517) ; la colonne des jackpots à 21 à sa droite, jw de large
  *   (336), de 8,7 % à 93,2 % de sa hauteur ; une marge mr (90) à droite ;
  * - le résultat du tour sous le cadre, centré 65 à droite de son milieu, 320 × 43 (plus large si son texte l'est).
@@ -217,13 +247,19 @@ export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
   const X = (x: number) => `${Math.round(ox + x * s)}px`;
   const Y = (y: number) => `${Math.round(oy + y * s)}px`;
   const L = (l: number) => `${Math.round(l * s * 10) / 10}px`;
-  const logoX = Math.max(8 / s, cL - 200);
-  const logoW = 323;
-  const xw = Math.max(cL + cw / 2 + 78, logoX + logoW + 382 + 10);
+  // Les wagons au-dessus des rouleaux 1, 3 et 5 (l'ouverture du cadre commence à 6,46 % de sa largeur, chaque rouleau
+  // en fait 17,4 %) ; le logo tient à leur gauche.
+  const pas = 0.348 * cw;
+  const wi = Math.min(260, pas - 12);
+  // Leur rail (à 63,4 % de la largeur d'un wagon sous son haut) passe à 159, juste au-dessus du cadre.
+  const wy = 159 - 0.634 * wi;
+  const x1 = cL + 0.0646 * cw + 0.087 * cw;
+  const logoX = Math.max(8 / s, cL - 265);
+  const logoW = Math.max(220, Math.min(323, x1 - wi / 2 - 10 - logoX));
   // Le Contrôleur : 610 de haut, le bas juste sous le haut du marbre (il descend quand le cadre s'agrandit).
   const ctH = 610;
-  const jy = 160 + 0.087 * ch;
-  const jh = 0.845 * ch;
+  const jy = 160 + 0.01 * ch;
+  const jh = 0.98 * ch;
   return {
     '--u': `${Math.max(20, Math.floor(((0.699 * ch) / 3) * s))}px`,
     '--fwg': L(cw),
@@ -235,18 +271,18 @@ export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
     '--ct-x': X(cL + 75 - ctH * 0.725),
     '--ct-y': Y(750 + dh + 10 - ctH),
     '--ct-w': L(ctH * 0.725),
-    '--wa-x': X(xw - 397.5),
-    '--wa-y': Y(10),
-    '--wa-w': L(795),
-    '--wa-h': L(175),
-    '--wa-p': L(265),
-    '--wa-i': L(235),
+    '--wa-x': X(x1 - pas / 2),
+    '--wa-y': Y(wy),
+    '--wa-w': L(3 * pas),
+    '--wa-h': L(175 - wy + 10),
+    '--wa-p': L(pas),
+    '--wa-i': L(wi),
     '--wa-t': L(20),
     '--jp-x': X(cL + cw + 21),
     '--jp-y': Y(jy),
     '--jp-w': L(jw),
     '--jp-h': L(jh),
-    '--jp-i': L(Math.min(jw * 0.88, (jh / 4) * 2.55)),
+    '--jp-i': L(Math.min(jw * 0.86, (jh / 5) * 2.5)),
     '--re-x': X(cL + cw / 2 + 65),
     '--re-y': Y(160 + ch),
     '--re-w': L(320),
@@ -296,8 +332,9 @@ function useCase(scene: RefObject<HTMLDivElement | null>, grand: boolean, enBonu
         return;
       }
       // Les cases sont plus larges que hautes (--cw) et remplissent l'ouverture des cadres (87 % de leur largeur) : aux
-      // rouleaux, le cadre fait 7,04 cases de large (ses proportions) ; au bonus, 1,12 u.
-      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : Math.min(W / 7.2, H / 6.45);
+      // rouleaux, le cadre fait 7,04 cases de large (ses proportions), et la machine 8,2 de haut (jackpots, wagons, cadre) ;
+      // au bonus, 1,12 u.
+      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : Math.min(W / 7.2, H / 8.25);
       for (const x of [el, ecran]) {
         // Posée aussi sur l'écran du jeu : le logo (hors de la scène) suit la même mesure.
         x?.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
@@ -323,6 +360,17 @@ interface Defile {
   durees: number[];
   cle: number;
 }
+/** Le choix des jackpots : 12 sacoches ; ce que chacune montre (null : fermée). */
+interface VueChoix {
+  sacoches: (SacocheChoix | null)[];
+  /** Les sacoches ouvertes par le joueur (les autres se montrent à la fin). */
+  ouvertes: number[];
+  trouves: Record<JackpotWG, number>;
+  gagne: JackpotWG | null;
+  attend: boolean;
+}
+const AUCUN_TROUVE: Record<JackpotWG, number> = { mini: 0, minor: 0, major: 0, maxi: 0, grand: 0 };
+
 interface VueBonus {
   cases: Record<string, ObjetWG>;
   /** Ce qui vient de tomber (les billets s'envolent vers l'échelle). */
@@ -358,8 +406,18 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   const [erreur, setErreur] = useState<string | null>(null);
   const [gagnantes, setGagnantes] = useState<Set<string>>(new Set());
   const [resultat, setResultat] = useState<{ gain: number; texte: string } | null>(null);
-  /** Le wagon qui s'ouvre : il s'allume, les pièces y volent (rubis, émeraude) ou il lance le bonus (or). */
-  const [wagon, setWagon] = useState<{ type: WagonWG; multi: number; etape: 'allume' | 'multi' | 'vole'; cle: number } | null>(null);
+  /** Le remplissage montré des wagons pendant un tour (null : celui de la vue, pour la mise). */
+  const [niveaux, setNiveaux] = useState<JaugesWG | null>(null);
+  /** Le wagon qui explose. */
+  const [explose, setExplose] = useState<{ w: WagonWG; cle: number } | null>(null);
+  /** Les pierres qui volent jusqu'à leur wagon (en px dans la scène), et les cases qu'elles ont quittées. */
+  const [vols, setVols] = useState<{ cle: string; pierre: PierreWG; x: number; y: number; l: number; h: number; dx: number; dy: number }[]>([]);
+  const [parties, setParties] = useState<Set<string>>(new Set());
+  const [gratuits, setGratuits] = useState<{ tour: number; total: number } | null>(null);
+  const [choix, setChoix] = useState<VueChoix | null>(null);
+  /** L'annonce posée sur les rouleaux (free games, jackpots). */
+  const [flash, setFlash] = useState<{ texte: string; sous?: string; classe: string; plaque?: JackpotWG; cle: number } | null>(null);
+  const grilleActuelle = useRef<GrilleWG>(grille);
   const [bonus, setBonus] = useState<VueBonus | null>(null);
   const [entree, setEntree] = useState<number | null>(null);
   const [table, setTable] = useState(false);
@@ -407,6 +465,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       vivant.current = false;
       reveilTour.current?.();
       reveilEntree.current?.();
+      reveilChoix.current?.(0);
     };
   }, []);
   useEffect(() => {
@@ -442,11 +501,25 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     jouerEffet('machine_levier');
     reveilTour.current();
   };
+  const reveilChoix = useRef<((i: number) => void) | null>(null);
+  const libresChoix = useRef<number[]>([]);
+  const auHasard = (l: number[]) => l[Math.floor(Math.random() * l.length)];
+  const attendreChoix = (libres: number[]) => {
+    libresChoix.current = libres;
+    if (autoBonusRef.current || autoTours.current || !vivant.current) return pause(reduit ? 150 : 700).then(() => auHasard(libres));
+    return new Promise<number>((ok) => {
+      reveilChoix.current = (i) => {
+        reveilChoix.current = null;
+        ok(i);
+      };
+    });
+  };
   const basculerAutoBonus = () => {
     const v = !(autoBonusRef.current || autoTours.current);
     autoBonusRef.current = v;
     setAutoBonus(v);
     if (v) reveilTour.current?.();
+    if (v && reveilChoix.current) reveilChoix.current(auHasard(libresChoix.current));
   };
   /** L'entrée du bonus se passe d'un toucher. */
   const reveilEntree = useRef<(() => void) | null>(null);
@@ -542,6 +615,167 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     await p(3200);
   };
 
+  /** Les rouleaux tournent jusqu'à la grille donnée ; chacun s'arrête un peu après le précédent. */
+  const tourner = async (finale: GrilleWG, gratuit = false) => {
+    if (!reduit) {
+      const durees: number[] = [];
+      let fin = turbo ? 380 : gratuit ? 700 : 820;
+      for (let k = 0; k < ROULEAUX_WG; k++) {
+        if (k) fin += turbo ? 100 : gratuit ? 190 : 230;
+        durees.push(fin);
+      }
+      const depart = grilleActuelle.current;
+      const bandes = finale.map((f, k) => {
+        const n = Math.min(36, Math.round(durees[k] / 60));
+        // Les pierres du tour d'avant sont parties dans leur wagon : leur case ne revient pas.
+        const haut = depart[k].map((c) => (PIERRES_WG.includes(c.s as PierreWG) ? caseAuHasard(k, true) : c));
+        return [...haut, ...Array.from({ length: n }, () => caseAuHasard(k, gratuit)), ...f];
+      });
+      setDefile({ bandes, durees, cle: cle.current++ });
+      setGrille(finale);
+      grilleActuelle.current = finale;
+      setArretes(0);
+      setRoule(false);
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => setRoule(true)));
+      durees.forEach((d, k) =>
+        window.setTimeout(() => {
+          if (!vivant.current) return;
+          setArretes(k + 1);
+          jouerEffet(finale[k].some((c) => PIERRES_WG.includes(c.s as PierreWG)) ? 'fc_ting' : finale[k].some((c) => c.s === 'piece') ? 'jeton' : 'machine_arret');
+        }, d),
+      );
+      await pause(durees[ROULEAUX_WG - 1] + 160);
+      if (!vivant.current) return;
+    }
+    setDefile(null);
+    setGrille(finale);
+    grilleActuelle.current = finale;
+    setArretes(ROULEAUX_WG);
+  };
+
+  /** Une annonce sur les rouleaux, le temps donné. */
+  const annonceRouleaux = async (f: Omit<NonNullable<typeof flash>, 'cle'>, ms: number) => {
+    setFlash({ ...f, cle: cle.current++ });
+    await pause(reduit ? Math.min(ms, 400) : ms);
+    if (vivant.current) setFlash(null);
+  };
+
+  /** Les pierres volent jusqu'à leur wagon, qui se remplit. */
+  const envoyerPierres = async (t: TourWG) => {
+    const sc = scene.current;
+    if (sc && !reduit) {
+      const base = sc.getBoundingClientRect();
+      const v = t.pierres.flatMap((p) => {
+        const c = sc.querySelector(`.wg-bande.fixe [data-cle="${p.cle}"] img`);
+        const w = sc.querySelector(`.wg-wagon.${p.wagon} .wg-wagon-img`);
+        if (!c || !w) return [];
+        const a = c.getBoundingClientRect();
+        const b = w.getBoundingClientRect();
+        const [r, l] = p.cle.split('-').map(Number);
+        return [{ cle: p.cle, pierre: grilleActuelle.current[r][l].s as PierreWG, x: a.left - base.left, y: a.top - base.top, l: a.width, h: a.height, dx: b.left + b.width / 2 - (a.left + a.width / 2), dy: b.top + b.height * 0.27 - (a.top + a.height / 2) }];
+      });
+      setVols(v);
+      setParties(new Set(t.pierres.map((p) => p.cle)));
+      jouerEffet('diamants');
+      await pause(950 + (v.length - 1) * 110);
+      if (!vivant.current) return;
+      setVols([]);
+    }
+    setNiveaux(t.jauges.pleins);
+    jouerEffet('fc_ting');
+    await pause(reduit ? 150 : 750);
+  };
+
+  /** Un wagon plein explose : il se vide. */
+  const exploser = async (w: WagonWG) => {
+    setExplose({ w, cle: cle.current++ });
+    jouerEffet('bw_vapeur');
+    await pause(reduit ? 100 : 700);
+    jouerEffet('ev_fracas');
+    jouerEffet('gd_eclat');
+    setNiveaux((n) => {
+      const x = [...(n ?? JAUGES_VIDES)] as JaugesWG;
+      x[WAGONS_WG.indexOf(w)] = 0;
+      return x;
+    });
+    await pause(reduit ? 150 : 1100);
+    if (vivant.current) setExplose(null);
+  };
+
+  /** Les free games : 10 tours tout seuls, gains doublés. */
+  const jouerGratuits = async (g: NonNullable<TourWG['gratuits']>, m: number, avant: number) => {
+    setGagnantes(new Set());
+    setGratuits({ tour: 0, total: 0 });
+    setResultat({ gain: avant, texte: tr(`Free games : ${TOURS_GRATUITS_WG} tours, gains ×${MULTI_GRATUITS_WG}`, `Free games: ${TOURS_GRATUITS_WG} spins, wins ×${MULTI_GRATUITS_WG}`) });
+    jouerEffet('casino_annonce');
+    await annonceRouleaux({ texte: 'FREE GAMES', sous: tr(`${TOURS_GRATUITS_WG} tours · gains ×${MULTI_GRATUITS_WG}`, `${TOURS_GRATUITS_WG} spins · wins ×${MULTI_GRATUITS_WG}`), classe: 'rubis' }, 1700);
+    let total = 0;
+    for (const [i, f] of g.tours.entries()) {
+      if (!vivant.current) return;
+      setGratuits({ tour: i + 1, total });
+      setGagnantes(new Set());
+      jouerEffet('machine_levier');
+      await tourner(f.grille, true);
+      if (!vivant.current) return;
+      if (f.gain > 0) {
+        total += f.gain;
+        setGagnantes(new Set(f.voies.flatMap((v) => v.cases)));
+        setGratuits({ tour: i + 1, total });
+        setResultat({ gain: avant + total, texte: tr(`Free games ${i + 1} / ${TOURS_GRATUITS_WG} : +${dollarsCourt(f.gain)} (×${MULTI_GRATUITS_WG})`, `Free games ${i + 1} / ${TOURS_GRATUITS_WG}: +${dollarsCourt(f.gain)} (×${MULTI_GRATUITS_WG})`) });
+        jouerEffet(f.gain >= 5 * m ? 'bandit_gain' : 'machine_pieces');
+        await pause(reduit ? 250 : turbo ? 650 : 1150);
+      } else {
+        setResultat({ gain: avant + total, texte: tr(`Free games ${i + 1} / ${TOURS_GRATUITS_WG}`, `Free games ${i + 1} / ${TOURS_GRATUITS_WG}`) });
+        await pause(reduit ? 100 : turbo ? 180 : 380);
+      }
+    }
+    if (!vivant.current) return;
+    setGagnantes(new Set());
+    setResultat({ gain: avant + g.gain, texte: tr(`Free games : +${dollarsCourt(g.gain)}`, `Free games: +${dollarsCourt(g.gain)}`) });
+    jouerEffet('bandit_jackpot');
+    await annonceRouleaux({ texte: dollarsCourt(g.gain), sous: tr('Gain des free games', 'Free games win'), classe: 'rubis gros' }, 2200);
+    setGratuits(null);
+  };
+
+  /** Le choix des jackpots : le joueur ouvre les sacoches jusqu'à trouver 3 fois le même jackpot. */
+  const jouerChoix = async (c: NonNullable<TourWG['choix']>, m: number, avant: number) => {
+    const sacoches: (SacocheChoix | null)[] = Array.from({ length: SACOCHES_CHOIX }, () => null);
+    const trouves = { ...AUCUN_TROUVE };
+    const ouvertes: number[] = [];
+    setGagnantes(new Set());
+    setResultat({ gain: avant, texte: tr('Ouvre les sacoches : 3 fois le même jackpot', 'Open the bags: 3 of the same jackpot') });
+    jouerEffet('casino_annonce');
+    await annonceRouleaux({ texte: 'JACKPOTS', sous: tr(`${SACOCHES_CHOIX} sacoches`, `${SACOCHES_CHOIX} mail bags`), classe: 'emeraude' }, 1500);
+    setChoix({ sacoches: [...sacoches], ouvertes: [], trouves: { ...trouves }, gagne: null, attend: false });
+    for (let n = 0; n < c.ouvertes; n++) {
+      if (!vivant.current) return;
+      setChoix((x) => x && { ...x, attend: true });
+      const i = await attendreChoix(sacoches.flatMap((x, k) => (x === null ? [k] : [])));
+      if (!vivant.current) return;
+      const o = c.ordre[n];
+      sacoches[i] = o;
+      ouvertes.push(i);
+      if (o !== 'vide') trouves[o]++;
+      setChoix((x) => x && { ...x, sacoches: [...sacoches], ouvertes: [...ouvertes], trouves: { ...trouves }, attend: false });
+      jouerEffet(o === 'vide' ? 'cf_perdu' : trouves[o] === 3 ? 'bw_jackpot' : trouves[o] === 2 ? 'bw_poincon' : 'gd_retourne');
+      await pause(reduit ? 120 : 420);
+    }
+    if (!vivant.current) return;
+    setChoix((x) => x && { ...x, gagne: c.jackpot });
+    await pause(reduit ? 200 : 900);
+    // Les sacoches qui restent se montrent.
+    let k = c.ouvertes;
+    sacoches.forEach((x, i) => {
+      if (x === null) sacoches[i] = c.ordre[k++];
+    });
+    setChoix((x) => x && { ...x, sacoches: [...sacoches] });
+    await pause(reduit ? 200 : 900);
+    setResultat({ gain: avant + c.gain, texte: tr(`Jackpot ${NOMS_JACKPOTS[c.jackpot]} : +${dollarsCourt(c.gain)}`, `${NOMS_JACKPOTS[c.jackpot]} jackpot: +${dollarsCourt(c.gain)}`) });
+    jouerEffet('bandit_jackpot');
+    await annonceRouleaux({ texte: 'JACKPOT', sous: `+${dollarsCourt(Math.round(JACKPOTS_WG[c.jackpot] * m))}`, classe: 'jackpot', plaque: c.jackpot }, 2600);
+    setChoix(null);
+  };
+
   const lancer = async () => {
     if (occupe) return;
     if (mise > vue.solde) return setErreur(tr('Solde insuffisant pour cette mise.', 'Not enough money for this bet.'));
@@ -549,7 +783,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     setErreur(null);
     setResultat(null);
     setGagnantes(new Set());
-    setWagon(null);
+    setParties(new Set());
     jouerEffet('machine_levier');
     const r = (await appel('casino_wagon', { mise })) as { ok: boolean; erreur?: string; wagon?: TourWG & { mise: number }; casino?: VueCasino };
     if (!vivant.current) return;
@@ -561,39 +795,13 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     }
     const t = r.wagon;
     const m = t.mise;
+    // Les wagons restent comme avant le tour jusqu'à ce que les pierres y arrivent.
+    setNiveaux(t.jauges.avant);
     setMasque(t.gain);
     if (r.casino) onVue(r.casino);
 
-    // Les rouleaux : chacun s'arrête un peu après le précédent.
-    if (!reduit) {
-      const durees: number[] = [];
-      let fin = turbo ? 380 : 820;
-      for (let k = 0; k < ROULEAUX_WG; k++) {
-        if (k) fin += turbo ? 100 : 230;
-        durees.push(fin);
-      }
-      const bandes = t.grille.map((finale, k) => {
-        const n = Math.min(36, Math.round(durees[k] / 60));
-        return [...grille[k], ...Array.from({ length: n }, () => caseAuHasard(k)), ...finale];
-      });
-      setDefile({ bandes, durees, cle: cle.current++ });
-      setGrille(t.grille);
-      setArretes(0);
-      setRoule(false);
-      window.requestAnimationFrame(() => window.requestAnimationFrame(() => setRoule(true)));
-      durees.forEach((d, k) =>
-        window.setTimeout(() => {
-          if (!vivant.current) return;
-          setArretes(k + 1);
-          jouerEffet(t.grille[k].some((c) => c.s === 'piece') ? 'jeton' : 'machine_arret');
-        }, d),
-      );
-      await pause(durees[ROULEAUX_WG - 1] + 160);
-      if (!vivant.current) return;
-    }
-    setDefile(null);
-    setGrille(t.grille);
-    setArretes(ROULEAUX_WG);
+    await tourner(t.grille);
+    if (!vivant.current) return;
 
     // Les gains des voies.
     const gainVoies = t.voies.reduce((s, v) => s + v.gain, 0);
@@ -602,51 +810,47 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       const meilleure = [...t.voies].sort((a, b) => b.gain - a.gain)[0];
       setResultat({ gain: gainVoies, texte: t.voies.length > 1 ? tr(`${t.voies.length} symboles gagnants`, `${t.voies.length} winning symbols`) : tr(`${NOMS_SYMBOLES[meilleure.symbole][0]} sur ${meilleure.rouleaux} rouleaux · ${meilleure.voies} voie${meilleure.voies > 1 ? 's' : ''}`, `${NOMS_SYMBOLES[meilleure.symbole][1]} on ${meilleure.rouleaux} reels · ${meilleure.voies} way${meilleure.voies > 1 ? 's' : ''}`) });
       jouerEffet(gainVoies >= 5 * m ? 'bandit_gain' : 'machine_pieces');
-      await pause(t.wagon ? 1200 : 300);
+      await pause(t.pierres.length ? 900 : 300);
     }
-    // Un wagon s'ouvre.
-    if (t.wagon && vivant.current) {
-      const w = t.wagon;
-      setGagnantes(new Set(t.pieces.cles));
-      setWagon({ type: w.type, multi: w.multi, etape: 'allume', cle: cle.current++ });
-      if (w.type !== 'or') setResultat({ gain: gainVoies, texte: tr(`Le ${NOMS_WAGONS[w.type][0].toLowerCase()} s’ouvre !`, `The ${NOMS_WAGONS[w.type][1].toLowerCase()} opens!`) });
-      jouerEffet(w.type === 'or' ? 'bw_jackpot' : 'bw_vapeur');
-      await pause(reduit ? 200 : 1100);
-      if (w.type === 'emeraude') {
-        setWagon((x) => x && { ...x, etape: 'multi' });
-        jouerEffet('bw_multi');
-        await pause(reduit ? 200 : 1200);
-      }
-      if (w.type !== 'or') {
-        setWagon((x) => x && { ...x, etape: 'vole' });
-        jouerEffet('cf_encaisse');
-        window.setTimeout(() => vivant.current && jouerEffet('machine_pieces'), 900);
-        await pause(reduit ? 200 : 1500);
-        setResultat({ gain: gainVoies + w.gain, texte: w.type === 'rubis' ? tr(`Le wagon rubis ramasse les pièces : +${dollarsCourt(w.gain)}`, `The ruby wagon collects the coins: +${dollarsCourt(w.gain)}`) : tr(`Le wagon émeraude : pièces ×${w.multi}, +${dollarsCourt(w.gain)}`, `The emerald wagon: coins ×${w.multi}, +${dollarsCourt(w.gain)}`) });
-        setGagnantes(new Set());
-      }
-    }
-    // Le wagon d'or : le bonus du Contrôleur.
-    if (t.bonus && vivant.current) {
-      setResultat({ gain: gainVoies, texte: tr('Le wagon d’or ouvre le bonus du Contrôleur !', 'The gold wagon opens the Conductor’s bonus!') });
-      await pause(reduit ? 200 : 900);
-      if (!reduit) {
-        setEntree(cle.current++);
-        jouerEffet('ex_tunnel');
-        await attendreEntree(2600);
-      }
-      if (!vivant.current) return;
-      setWagon(null);
+    // Les pierres remplissent leur wagon.
+    if (t.pierres.length && vivant.current) {
       setGagnantes(new Set());
-      await jouerBonus(t.bonus, m);
-      setEntree(null);
+      await envoyerPierres(t);
+    }
+    // Les wagons pleins explosent, chacun lance son jeu : free games (rubis), bonus du Contrôleur (or), jackpots (émeraude).
+    let cumul = gainVoies;
+    for (const w of t.explosent) {
       if (!vivant.current) return;
-      setBonus(null);
-      setResultat({ gain: t.gain, texte: tr(`Bonus du Contrôleur : +${dollarsCourt(t.gainBonus)}`, `Conductor’s bonus: +${dollarsCourt(t.gainBonus)}`) });
+      setResultat({ gain: cumul, texte: w === 'rubis' ? tr('Le wagon rubis explose : free games !', 'The ruby wagon explodes: free games!') : w === 'or' ? tr('Le wagon d’or explose : le bonus du Contrôleur !', 'The gold wagon explodes: the Conductor’s bonus!') : tr('Le wagon émeraude explose : les jackpots !', 'The emerald wagon explodes: the jackpots!') });
+      await exploser(w);
+      if (!vivant.current) return;
+      if (w === 'rubis' && t.gratuits) {
+        await jouerGratuits(t.gratuits, m, cumul);
+        cumul += t.gratuits.gain;
+      } else if (w === 'or' && t.bonus) {
+        if (!reduit) {
+          setEntree(cle.current++);
+          jouerEffet('ex_tunnel');
+          await attendreEntree(2600);
+        }
+        if (!vivant.current) return;
+        setGagnantes(new Set());
+        await jouerBonus(t.bonus, m);
+        setEntree(null);
+        if (!vivant.current) return;
+        setBonus(null);
+        cumul += t.gainBonus;
+        setResultat({ gain: cumul, texte: tr(`Bonus du Contrôleur : +${dollarsCourt(t.gainBonus)}`, `Conductor’s bonus: +${dollarsCourt(t.gainBonus)}`) });
+        await pause(reduit ? 100 : 500);
+      } else if (w === 'emeraude' && t.choix) {
+        await jouerChoix(t.choix, m, cumul);
+        cumul += t.choix.gain;
+      }
     }
     if (!vivant.current) return;
+    setNiveaux(null);
     setMasque(0);
-    if (t.gain > 0) setResultat((x) => x ?? { gain: t.gain, texte: '' });
+    if (t.gain > 0) setResultat((x) => ({ gain: t.gain, texte: x?.texte ?? '' }));
     await feter(t.gain);
     if (!vivant.current) return;
     delaiAuto.current = turbo ? (t.gain > 0 ? 450 : 120) : t.gain > 0 ? 900 : 350;
@@ -673,33 +877,84 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   const jackpots = (
     <div className="wg-jackpots" aria-label={tr('Les jackpots', 'The jackpots')}>
       {ORDRE_JACKPOTS_WG.map((j) => (
-        <span key={j} className={`wg-jackpot ${j}`}>
+        <span key={j} className={`wg-jackpot ${j} ${choix?.gagne === j ? 'gagne' : choix?.gagne ? 'eteint' : ''}`}>
           <img src={`/cartes/wg-jp-${j}.webp`} alt={NOMS_JACKPOTS[j]} draggable={false} />
-          <b>{court(JACKPOTS_WG[j] * mise)}</b>
+          <b>
+            {choix && (
+              <span className="wg-pips" aria-label={`${choix.trouves[j]} / 3`}>
+                {[0, 1, 2].map((n) => (
+                  <i key={n} className={choix.trouves[j] > n ? 'plein' : ''} />
+                ))}
+              </span>
+            )}
+            {court(JACKPOTS_WG[j] * mise)}
+          </b>
         </span>
       ))}
     </div>
   );
 
-  /** Les trois wagons au-dessus des rouleaux. */
+  /** Les trois wagons au-dessus des rouleaux : leur chargement monte avec les pierres ; plein, le wagon explose. */
+  const jauges = niveaux ?? vue.contrats?.wagonsWG?.[String(mise)] ?? JAUGES_VIDES;
   const wagons = (
     <div className="wg-wagons">
       <i className="wg-rail" aria-hidden="true" />
-      {(['rubis', 'or', 'emeraude'] as WagonWG[]).map((w) => {
-        const actif = wagon?.type === w;
+      {WAGONS_WG.map((w, i) => {
+        const niv = jauges[i];
+        const ex = explose?.w === w ? explose : null;
+        // Le fond se remplit d'abord (jusqu'à 30 %), puis le grand tas monte au-dessus du bord.
+        const p1 = Math.min(1, niv / 0.3);
+        const p2 = Math.max(0, Math.min(1, (niv - 0.3) / 0.7));
         return (
-          <div key={w} className={`wg-wagon ${w} ${actif ? `actif ${wagon.etape}` : ''}`} aria-label={tr(...NOMS_WAGONS[w])}>
-            <img src={IMG(IMAGE_WAGON[w])} alt="" draggable={false} />
-            {actif && wagon.etape !== 'allume' && wagon.multi > 1 && <b key={wagon.cle} className="wg-wagon-multi">×{wagon.multi}</b>}
-            <small>{w === 'rubis' ? tr('Ramasse', 'Collect') : w === 'or' ? tr('Bonus', 'Bonus') : tr('×2 à ×5', '×2 to ×5')}</small>
+          <div key={w} className={`wg-wagon ${w} ${ex ? 'explose' : niv >= 0.75 ? 'presque' : ''} ${niv >= 1 ? 'plein' : ''}`} style={{ '--p1': p1.toFixed(3), '--p2': p2.toFixed(3) } as CSSProperties} aria-label={tr(`${NOMS_WAGONS[w][0]} (${JEUX_WAGONS[w][0]}) : rempli à ${Math.round(niv * 100)} %`, `${NOMS_WAGONS[w][1]} (${JEUX_WAGONS[w][1]}): ${Math.round(niv * 100)}% full`)}>
+            <div className="wg-wagon-img">
+              <img src={IMG('wagonVide')} alt="" draggable={false} />
+              <span className="wg-wagon-fond">
+                <img className="wg-wagon-bas" src={COUCHE(w, 'bas')} alt="" draggable={false} />
+              </span>
+              <span className="wg-wagon-dessus">
+                <img className="wg-wagon-tas" src={COUCHE(w, 'tas')} alt="" draggable={false} />
+              </span>
+              <img className="wg-wagon-deborde" src={COUCHE(w, 'deborde')} alt="" draggable={false} />
+            </div>
+            {ex && (
+              <span key={ex.cle} className="wg-eclat" aria-hidden="true">
+                <img src="/cartes/cf-eclat.webp" alt="" draggable={false} />
+                {Array.from({ length: 10 }, (_, n) => {
+                  const a = (n / 10) * Math.PI * 2 + 0.3;
+                  return <i key={n} style={{ '--gx': Math.cos(a).toFixed(2), '--gy': (Math.sin(a) - 0.35).toFixed(2), '--pierre': `url(${IMG(PIERRE_DU_WAGON[w])})` } as CSSProperties} />;
+                })}
+              </span>
+            )}
+            <img className="wg-plaque" src={IMG(PLAQUE_DU_WAGON[w])} alt={tr(...JEUX_WAGONS[w])} draggable={false} />
           </div>
         );
       })}
     </div>
   );
 
-  /** La colonne du wagon vers lequel volent les pièces (0 à 4 : rubis au-dessus du 1er rouleau, or du 3e, émeraude du 5e). */
-  const cible = wagon?.type === 'rubis' ? 0.5 : wagon?.type === 'emeraude' ? 4.5 : 2.5;
+  /** Le choix des jackpots, sur les rouleaux : 12 sacoches. */
+  const sacoches = choix && (
+    <div className={`wg-choix ${choix.attend ? 'attend' : ''} ${choix.gagne ? 'fini' : ''}`} role="group" aria-label={tr('Les sacoches', 'The mail bags')}>
+      {choix.sacoches.map((o, i) => {
+        const ouverte = o !== null;
+        const reste = ouverte && !choix.ouvertes.includes(i);
+        return (
+          <button
+            key={i}
+            type="button"
+            style={{ '--i': i } as CSSProperties}
+            className={`wg-sac ${ouverte ? `ouverte ${o}` : ''} ${reste ? 'reste' : ''} ${o !== null && o !== 'vide' && choix.gagne === o && !reste ? 'gagne' : ''}`}
+            disabled={ouverte || !choix.attend}
+            onClick={() => reveilChoix.current?.(i)}
+            aria-label={ouverte ? (o === 'vide' ? tr('Vide', 'Empty') : NOMS_JACKPOTS[o]) : tr(`Sacoche ${i + 1}`, `Bag ${i + 1}`)}
+          >
+            {!ouverte ? <img src={IMG('sacoche')} alt="" draggable={false} /> : o === 'vide' ? <span className="wg-sac-vide">{tr('Vide', 'Empty')}</span> : <img src={`/cartes/wg-jp-${o}.webp`} alt="" draggable={false} />}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   const machine = (
     <div className="wg-machine">
@@ -707,12 +962,21 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
         <>
           <img className="wg-logo-machine" src={IMG('logo')} alt="The Conductor’s Gold" draggable={false} />
           <div className="wg-ctl-place" aria-hidden="true">
-            <img className={`wg-ctl-debout ${wagon ? 'presente' : ''}`} src={IMG('ctlDebout')} alt="" draggable={false} />
+            <img className={`wg-ctl-debout ${explose ? 'presente' : ''}`} src={IMG('ctlDebout')} alt="" draggable={false} />
           </div>
         </>
       )}
       {wagons}
-      <div className="wg-cadre">
+      <div className={`wg-cadre ${gratuits ? 'gratuits' : ''}`}>
+        {gratuits && (
+          <div className="wg-fg" aria-live="polite">
+            <b>FREE GAMES</b>
+            <span>
+              {gratuits.tour} / {TOURS_GRATUITS_WG}
+            </span>
+            <small>×{MULTI_GRATUITS_WG}</small>
+          </div>
+        )}
         <div className="wg-fenetre">
           {grille.map((colonne, k) => {
             const bande = defile?.bandes[k];
@@ -723,10 +987,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
                 <div className={`wg-bande fixe ${arrete ? '' : 'cachee'}`}>
                   {colonne.map((c, l) => {
                     const cleCase = `${k}-${l}`;
-                    const vole = wagon && wagon.type !== 'or' && wagon.etape === 'vole' && c.s === 'piece';
-                    const classes = defile ? '' : `${gagnantes.size ? (gagnantes.has(cleCase) ? 'gagne' : 'eteinte') : ''} ${vole ? 'vole' : ''} ${wagon?.etape === 'multi' && c.s === 'piece' ? 'multipliee' : ''}`;
-                    const vers = { '--dx': `${(cible - (k + 0.5)) * 100}%`, '--dy': `${(-1.1 - l) * 100}%`, '--ordre': k * 3 + l } as CSSProperties;
-                    return <Case key={l} c={c.s === 'piece' && wagon?.etape !== 'allume' && wagon?.multi && wagon.multi > 1 && wagon.type === 'emeraude' ? { ...c, valeur: (c.valeur ?? 0) * wagon.multi } : c} mise={mise} className={classes} style={vers} />;
+                    const classes = defile ? '' : `${gagnantes.size ? (gagnantes.has(cleCase) ? 'gagne' : 'eteinte') : ''} ${parties.has(cleCase) ? 'partie' : ''}`;
+                    return <Case key={l} c={c} mise={mise} className={classes} cle={cleCase} />;
                   })}
                 </div>
                 {bande && !arrete && (
@@ -739,7 +1001,20 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
               </div>
             );
           })}
+          {sacoches}
         </div>
+        {choix && !choix.gagne && (
+          <button type="button" className={`wg-choix-auto ${autoBonus || tours.auto.actif ? 'actif' : ''}`} aria-pressed={autoBonus || tours.auto.actif} onClick={basculerAutoBonus}>
+            {tr('Auto', 'Auto')}
+          </button>
+        )}
+        {flash && (
+          <div key={flash.cle} className={`wg-annonce ${flash.classe}`} aria-live="assertive">
+            <span>{flash.texte}</span>
+            {flash.plaque && <img src={`/cartes/wg-jp-${flash.plaque}.webp`} alt={NOMS_JACKPOTS[flash.plaque]} draggable={false} />}
+            {flash.sous && <small>{flash.sous}</small>}
+          </div>
+        )}
       </div>
       {jackpots}
     </div>
@@ -842,6 +1117,13 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       <img className="wg-logo" src={IMG('logo')} alt="The Conductor’s Gold" draggable={false} />
       <section className="wg-scene" ref={scene}>
         {enBonus ? grilleBonus : machine}
+        {vols.length > 0 && (
+          <div className="wg-vols" aria-hidden="true">
+            {vols.map((v, n) => (
+              <img key={v.cle} className="wg-vol" src={IMG(v.pierre)} alt="" draggable={false} style={{ left: v.x, top: v.y, width: v.l, height: v.h, '--dx': `${Math.round(v.dx)}px`, '--dy': `${Math.round(v.dy)}px`, animationDelay: `${n * 110}ms` } as CSSProperties} />
+            ))}
+          </div>
+        )}
       </section>
 
       {!enBonus && (
@@ -852,7 +1134,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             ) : occupe ? (
               <span>{tours.auto.actif ? tr('Tours automatiques…', 'Auto spins…') : tr('Les rouleaux tournent…', 'Reels spinning…')}</span>
             ) : (
-              <span>{tr('243 voies · les wagons ramassent les pièces', '243 ways · the wagons collect the coins')}</span>
+              <span>{tr('243 voies · remplis les wagons', '243 ways · fill the wagons')}</span>
             )}
           </div>
           <BarreMachine
@@ -920,7 +1202,17 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
               <img className="wg-mini" src={IMG('joker')} alt="" /> {tr('Le joker (rouleaux 2 à 4) remplace tous les symboles, sauf la pièce.', 'The wild (reels 2 to 4) replaces every symbol except coins.')}
             </p>
             <p>
-              <img className="wg-mini" src={IMG('piece')} alt="" /> {tr('Les pièces portent une valeur. Quand il en tombe, un wagon peut s’ouvrir : le wagon rubis ramasse toutes les pièces, le wagon émeraude les multiplie par 2 à 5 puis les ramasse, le wagon d’or lance le bonus du Contrôleur (plus il y a de pièces, plus il a de chances).', 'Coins carry a value. When they land, a wagon may open: the ruby wagon collects every coin, the emerald wagon multiplies them by 2 to 5 then collects them, the gold wagon starts the Conductor’s bonus (more coins, better odds).')}
+              <img className="wg-mini" src={IMG('rubis')} alt="" /> <img className="wg-mini" src={IMG('pepite')} alt="" /> <img className="wg-mini" src={IMG('emeraude')} alt="" />{' '}
+              {tr(
+                `Les rubis, les pépites d’or et les émeraudes remplissent leur wagon, d’un tour à l’autre (chaque mise a ses wagons). Plein, le wagon explose : le wagon rubis donne ${TOURS_GRATUITS_WG} free games aux gains ×${MULTI_GRATUITS_WG}, le wagon d’or le bonus du Contrôleur, le wagon émeraude le choix des jackpots.`,
+                `Rubies, gold nuggets and emeralds fill their wagon, spin after spin (each bet has its own wagons). When full, the wagon explodes: the ruby wagon gives ${TOURS_GRATUITS_WG} free games with wins ×${MULTI_GRATUITS_WG}, the gold wagon the Conductor’s bonus, the emerald wagon the jackpot pick.`,
+              )}
+            </p>
+            <p>
+              <img className="wg-mini" src={IMG('piece')} alt="" /> {tr('Les pièces portent une valeur : elles partent avec toi dans le bonus du Contrôleur.', 'Coins carry a value: they come with you into the Conductor’s bonus.')}
+            </p>
+            <p>
+              <img className="wg-mini" src={IMG('sacoche')} alt="" /> {tr(`Le choix des jackpots : ${SACOCHES_CHOIX} sacoches. Ouvre-les une à une : le premier jackpot trouvé 3 fois est gagné.`, `The jackpot pick: ${SACOCHES_CHOIX} mail bags. Open them one by one: the first jackpot found 3 times is yours.`)}
             </p>
             <p>
               {tr(
@@ -928,7 +1220,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
                 `The Conductor’s bonus: a 5 × 5 grid and ${TOURS_BONUS_WG} spins. Coins stay where they land. Each spin, the Conductor lands at random and cashes every coin beneath him (they pay again if he lands on them again). Mail bags award their jackpot. Every 3 golden tickets he grows: 3 × 3 (+3 spins), 4 × 4 (+2), 5 × 5 (+1 spin where everything pays).`,
               )}
             </p>
-            <p>{tr(`Jackpots : MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, GRAND ×${JACKPOTS_WG.grand} la mise.`, `Jackpots: MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, GRAND ×${JACKPOTS_WG.grand} the bet.`)}</p>
+            <p>{tr(`Jackpots : MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, MAXI ×${JACKPOTS_WG.maxi}, GRAND ×${JACKPOTS_WG.grand} la mise.`, `Jackpots: MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, MAXI ×${JACKPOTS_WG.maxi}, GRAND ×${JACKPOTS_WG.grand} the bet.`)}</p>
             <p className="discret">{tr('Retour moyen d’environ 96 %. Argent fictif, sans valeur réelle.', 'Average return about 96%. Play money, no real value.')}</p>
             <button type="button" className="principal" onClick={() => setTable(false)}>
               {tr('Fermer', 'Close')}

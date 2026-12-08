@@ -22,6 +22,7 @@ import { CADRES_MARCHE, normaliserMarche, type EtatMarche } from './marche';
 import { estTenue, normaliserTenues } from './tailleur';
 import { normaliserPubs, pubsVides, type EtatPubs, type TypePub } from './pubs';
 import { JAUGE_SEUIL_MAX_CF, type EtatJaugeCF } from './chambreForte';
+import { MISES_WG, type JaugesWG } from './wagon';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Réglages
@@ -202,6 +203,8 @@ export interface EtatSalonJoueur {
   debutantCF: { joue: number; dernier: number };
   /** The Golden Heist : la jauge du coffre (ce qui est rempli, et son seuil secret). */
   jaugeCF: EtatJaugeCF;
+  /** The Conductor's Gold : le remplissage des trois wagons (rubis, or, émeraude), pour chaque mise. */
+  wagonsWG: Record<string, JaugesWG>;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -260,6 +263,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     pubs: pubsVides(),
     debutantCF: { joue: 0, dernier: 0 },
     jaugeCF: { n: 0, seuil: 0 },
+    wagonsWG: {},
   };
 }
 
@@ -508,6 +512,8 @@ export interface VueContrats {
   pubs: Record<TypePub, number>;
   /** The Golden Heist : la part remplie de la jauge du coffre (0 à 1 ; le seuil reste secret). */
   jaugeCF: number;
+  /** The Conductor's Gold : le remplissage des trois wagons, pour chaque mise. */
+  wagonsWG: Record<string, JaugesWG>;
   dollarsDepannage: number;
   /** Bureau : objets différents de la collection, et cadres spéciaux gagnés. */
   objets: number;
@@ -612,6 +618,14 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
       const o = (j && typeof j === 'object' ? j : {}) as Record<string, unknown>;
       const seuil = Math.min(JAUGE_SEUIL_MAX_CF, Math.round(n(o.seuil)));
       e.jaugeCF = { n: seuil ? Math.min(n(o.n), seuil - 0.01) : 0, seuil };
+    }
+  }
+  {
+    const w = (b.wagonsWG && typeof b.wagonsWG === 'object' ? b.wagonsWG : {}) as Record<string, unknown>;
+    for (const [m, v] of Object.entries(w)) {
+      if (!MISES_WG.includes(Number(m)) || !Array.isArray(v) || v.length !== 3) continue;
+      const j = v.map((x) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.min(0.999, x)) : 0)) as JaugesWG;
+      if (j.some((x) => x > 0)) e.wagonsWG[m] = j;
     }
   }
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
