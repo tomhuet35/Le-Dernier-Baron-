@@ -250,9 +250,10 @@ export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
   // en fait 17,4 %) ; le logo tient à leur gauche.
   const pas = 0.348 * cw;
   const wi = Math.min(0.3 * cw, pas - 8);
-  // L'image d'un wagon (1485 × 1005) : ses 13 % du bas (les rails) passent derrière le haut du cadre (à 160).
+  // L'image d'un wagon (1485 × 1005) : ses 12,5 % du bas (les rails) sont coupés, et la coupe passe derrière le
+  // tuyau du haut du cadre (son bord opaque est à 2,7 % de sa hauteur, qui vaut ch).
   const wh = wi / 1.4776;
-  const wy = 160 - 0.87 * wh;
+  const wy = 160 + 0.045 * ch - 0.875 * wh;
   const x1 = cL + 0.0646 * cw + 0.087 * cw;
   const logoX = Math.max(8 / s, cL - 265);
   const logoW = Math.max(220, Math.min(323, x1 - wi / 2 - 10 - logoX));
