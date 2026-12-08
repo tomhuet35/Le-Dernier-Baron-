@@ -135,7 +135,7 @@ function caseAuHasard(r: number, gratuit = false): CaseWG {
   const s = SYMBOLES_AU_HASARD[Math.floor(Math.random() * (SYMBOLES_AU_HASARD.length - (gratuit ? 1 : 0)))];
   if (!gratuit && Math.random() < 0.03) return { s: PIERRES_WG[Math.floor(Math.random() * 3)] };
   if (s === 'piece') return { s, valeur: [0.5, 1, 2][Math.floor(Math.random() * 3)] };
-  if (r >= 1 && r <= 3 && Math.random() < 0.05) return { s: 'joker' };
+  if (r >= 1 && r <= 3 && Math.random() < (gratuit ? 0.2 : 0.05)) return { s: 'joker' };
   return { s };
 }
 const grilleDepart = (): GrilleWG =>
@@ -1204,8 +1204,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             <p>
               <img className="wg-mini" src={IMG('rubis')} alt="" /> <img className="wg-mini" src={IMG('pepite')} alt="" /> <img className="wg-mini" src={IMG('emeraude')} alt="" />{' '}
               {tr(
-                `Les rubis, les pépites d’or et les émeraudes remplissent leur wagon, d’un tour à l’autre (chaque mise a ses wagons). Plein, le wagon explose : le wagon rubis donne ${TOURS_GRATUITS_WG} free games aux gains ×${MULTI_GRATUITS_WG}, le wagon d’or le bonus du Contrôleur, le wagon émeraude le choix des jackpots.`,
-                `Rubies, gold nuggets and emeralds fill their wagon, spin after spin (each bet has its own wagons). When full, the wagon explodes: the ruby wagon gives ${TOURS_GRATUITS_WG} free games with wins ×${MULTI_GRATUITS_WG}, the gold wagon the Conductor’s bonus, the emerald wagon the jackpot pick.`,
+                `Les rubis, les pépites d’or et les émeraudes remplissent leur wagon, d’un tour à l’autre (chaque mise a ses wagons). Plein, le wagon explose : le wagon rubis donne ${TOURS_GRATUITS_WG} free games aux gains ×${MULTI_GRATUITS_WG} (avec bien plus de jokers et de grands symboles), le wagon d’or le bonus du Contrôleur, le wagon émeraude le choix des jackpots.`,
+                `Rubies, gold nuggets and emeralds fill their wagon, spin after spin (each bet has its own wagons). When full, the wagon explodes: the ruby wagon gives ${TOURS_GRATUITS_WG} free games with wins ×${MULTI_GRATUITS_WG} (with many more wilds and high symbols), the gold wagon the Conductor’s bonus, the emerald wagon the jackpot pick.`,
               )}
             </p>
             <p>
