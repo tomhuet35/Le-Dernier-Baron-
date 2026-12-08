@@ -469,7 +469,16 @@
   .cf-machine:not(.bonus) > .cf-jackpots { top: calc(var(--h) * -0.345); width: calc(var(--s) * 0.62); }
   /* La jauge du coffre, debout contre le côté gauche du cadre : de la pièce (en bas) au coffre (en haut). */
   .cf-machine:not(.bonus) .cf-jauge.debout { right: calc(100% + var(--s) * 0.048 + 14px); top: calc(var(--h) * -0.1); bottom: calc(var(--h) * -0.04); width: clamp(38px, var(--h) * 0.11, 56px); }
-  .cf-machine:not(.bonus) .cf-jauge.debout .cf-jauge-tube { width: 44%; }
+  .cf-machine:not(.bonus) .cf-jauge.debout .cf-jauge-tube { width: 38%; }
+  /* Le cadre Art déco de la jauge (cf-jauge-cadre : sa fenêtre de 32,8 % × 84,9 %, à 33,6 % et 7,8 %) autour du tube. */
+  .cf-jauge.debout .cf-jauge-tube { border-radius: 6px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9); }
+  .cf-jauge.debout .cf-jauge-tube::before { content: ''; position: absolute; z-index: 2; left: -102.4%; width: 304.9%; top: -9.2%; height: 117.8%; background: url('/cartes/cf-jauge-cadre.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7)); pointer-events: none; }
+  .cf-jauge.debout .cf-jauge-tube > i, .cf-jauge.debout .cf-jauge-tube > i::after { border-radius: 4px; }
+  .cf-jauge.debout .cf-jauge-tube > span { z-index: 3; }
+  .cf-jauge.debout .cf-jauge-piece, .cf-jauge.debout .cf-jauge-coffre { position: relative; z-index: 3; }
+  .cf-jauge.debout.pleine .cf-jauge-tube { animation: none; }
+  .cf-jauge.debout.pleine .cf-jauge-tube::before { animation: cf-jauge-cadre-plein 0.35s ease-in-out infinite alternate; }
+  @keyframes cf-jauge-cadre-plein { to { filter: drop-shadow(0 0 14px rgba(255, 210, 100, 1)) brightness(1.25); } }
   .cf-machine:not(.bonus) .cf-jauge.debout .cf-jauge-coffre { width: 100%; }
   .cf-machine:not(.bonus) .cf-jauge.debout .cf-jauge-piece { width: 74%; height: auto; aspect-ratio: 1; }
   .cf-rouleau + .cf-rouleau { box-shadow: inset 2px 0 0 rgba(0, 0, 0, 0.55), inset 3px 0 0 rgba(255, 210, 120, 0.16); }
