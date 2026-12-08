@@ -122,3 +122,55 @@
   .bj2-panneau .bj-jeton, .rl-commandes .bj-jeton { width: 46px !important; height: 46px !important; }
   .rl-v .rl-commandes .bj-jetons { flex-wrap: wrap !important; }
 }
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Habillage Art déco : la plaque « Table Blackjack », les plaques des joueurs, l'éventail des places libres, et les
+ * panneaux du bas dans leur cadre or et bordeaux (bj-cadre-panneau, étiré en 9 tranches à l'échelle 0,3).
+ */
+.bj2-ecran > .cas-barre { position: relative; z-index: 6; min-height: 0; }
+.bj2-titre { position: relative; display: grid; place-items: center; width: clamp(250px, 30vw, 380px); aspect-ratio: 1100 / 338; margin: 0; background: url('/cartes/bj-plaque.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)); }
+.bj2-titre > span { padding-top: 4%; font-family: var(--titre); font-weight: 400; font-size: clamp(16px, 2.3vw, 27px); line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: #ffd98a; background: linear-gradient(180deg, #fff1c4, #e9ad5b 55%, #b07a2a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.8)); }
+.bj2-titre > small.bj-code { position: absolute; top: 100%; left: 50%; translate: -50% 0; margin-top: 1px; font-size: 10.5px; letter-spacing: 0.1em; color: rgba(255, 227, 163, 0.75); white-space: nowrap; text-shadow: 0 1px 3px #000; }
+
+/* La croupière : son nom sur un bandeau noir et or. */
+.bj2-croupiere > img { border-width: 3px; border-color: #f0c470; box-shadow: 0 0 0 2px #3a1406, 0 0 0 4px #b8862f, 0 10px 22px rgba(0, 0, 0, 0.7); }
+.bj2-croupiere-nom { padding: 2px 14px; border-radius: 3px; border: 1.5px solid #e7c27a; background: linear-gradient(180deg, #2a0f08, #0d0403); color: #ffe3a3; text-transform: uppercase; letter-spacing: 0.1em; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 220, 150, 0.25); }
+
+/* Les joueurs : avatar dans un cercle doré, plaque noire bordée d'or, étiquette BOT, coche verte. */
+.bj2-joueur { gap: 6px; padding: 2px 12px 2px 2px; border-radius: 99px 8px 8px 99px; border: 1.5px solid #d9a648; background: linear-gradient(180deg, #2a0f08, #0d0403); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 220, 150, 0.2); }
+.bj2-joueur img { border: 2px solid #f0c470; box-shadow: 0 0 0 1px #3a1406; }
+.bj2-joueur > span { font-family: var(--titre); text-transform: uppercase; letter-spacing: 0.05em; color: #ffe3a3; }
+.bj2-joueur small { justify-self: start; margin-top: 1px; padding: 0 5px; border-radius: 3px; border: 1px solid #c8963e; font-family: var(--texte, inherit); font-size: 0.68em; letter-spacing: 0.1em; opacity: 1; color: #e7c27a; background: rgba(0, 0, 0, 0.45); }
+.bj2-pret { display: grid; place-items: center; width: 1.45em; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #7fe0a0, #1f8a45); color: #06240f; font-size: 0.9em; box-shadow: 0 0 0 1.5px #0b3a1b, 0 0 8px rgba(127, 224, 160, 0.6); }
+
+/* Une place libre : l'éventail doré sous son cercle. */
+.bj2-siege-libre { position: absolute; z-index: 3; width: calc(var(--jeton) * 0.95); height: auto; translate: -50% calc(var(--jeton) * 0.6); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+
+/* Les panneaux du bas : le cadre or et bordeaux. */
+.bj2-panneau .bj-commandes, .bj2-panneau .bj-chat { border: 0; border-radius: 0; background: none; backdrop-filter: none; border-image: url('/cartes/bj-cadre-panneau.webp') 86 fill / 26px stretch; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6)); }
+.bj2-panneau .bj-commandes { padding: 16px 22px 18px; }
+.bj2-panneau .bj-chat { padding: 14px 18px; }
+.bj2-panneau .bj-mise-encours { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; color: #f3e2bd; }
+.bj2-panneau .bj-mise-encours::before, .bj2-panneau .bj-mise-encours::after { content: ''; flex: 1 1 0; max-width: 150px; height: 1.5px; background: linear-gradient(90deg, transparent, #d9a648); }
+.bj2-panneau .bj-mise-encours::after { background: linear-gradient(90deg, #d9a648, transparent); }
+.bj2-panneau .bj-boutons button, .bj2-panneau .bj-action { min-height: 44px; padding: 6px 22px; border-radius: 99px; border: 1.5px solid #d9a648; background: linear-gradient(180deg, #2a0f08, #0d0403); color: #f3e2bd; font-family: var(--titre); font-size: 17px; box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.25), 0 4px 10px rgba(0, 0, 0, 0.55); }
+.bj2-panneau .bj-boutons button.bj-principal { min-width: 150px; font-size: 20px; color: #fff1d0; box-shadow: 0 0 0 2px rgba(20, 6, 4, 0.9), 0 0 0 3.5px #d9a648, 0 0 16px rgba(255, 190, 90, 0.3); }
+.bj2-panneau .bj-boutons button:disabled, .bj2-panneau .bj-action:disabled { opacity: 0.5; }
+
+/* L'hôte : « Inviter un ami » et les bots, en pilules dorées. */
+.bj2-icone { width: 1.25em; height: 1.25em; flex: none; }
+.bj2-panneau .bj-hote { gap: 10px; }
+.bj2-panneau .bj-hote .rl-inviter { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 4px 16px; border: 1.5px solid #d9a648; background: linear-gradient(180deg, #2a0f08, #0d0403); color: #ffe3a3; font-family: var(--titre); font-size: 15px; box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.25), 0 4px 10px rgba(0, 0, 0, 0.55); }
+.bj2-bots { display: inline-flex; align-items: center; gap: 8px; padding: 2px 3px 2px 14px; border-radius: 99px; border: 1.5px solid #d9a648; background: linear-gradient(180deg, #2a0f08, #0d0403); font-family: var(--titre); font-size: 15px; color: #ffe3a3; box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.25), 0 4px 10px rgba(0, 0, 0, 0.55); }
+.bj2-bots button { width: 34px; min-height: 34px; border: 1.5px solid #d9a648; background: radial-gradient(circle at 50% 35%, #44200f, #170a06); color: #ffe3a3; }
+
+/* Le chat : bulle, champ et bouton Envoyer doré. */
+.bj2-panneau .bj-chat div { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.bj2-bulle-chat { width: 26px; height: 26px; color: #e7c27a; }
+.bj2-panneau .bj-chat input { border: 1.5px solid rgba(217, 166, 72, 0.7); border-radius: 8px; background: rgba(0, 0, 0, 0.55); }
+.bj2-panneau .bj-chat button { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; border: 1.5px solid #d9a648; background: linear-gradient(180deg, #2a0f08, #0d0403); color: #ffe3a3; font-family: var(--titre); font-size: 14px; }
+
+/* « Zoom sur ma place » : une pilule dorée. */
+.bj2-vue { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 16px; border: 1.5px solid #d9a648; background: linear-gradient(180deg, #2a0f08, #0d0403); color: #ffe3a3; font-family: var(--titre); font-size: 14px; box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.25), 0 4px 10px rgba(0, 0, 0, 0.55); }
+.bj2-vue.actif { background: radial-gradient(120% 140% at 50% 0%, #c0352a, #8e1c14 60%, #5a0e09); }
+@media (max-width: 600px) { .bj2-vue { min-height: 30px; padding: 2px 11px; font-size: 12px; } }

@@ -580,9 +580,12 @@ export function TableBlackjack({ v, appel, onQuitter }: { v: VueTableBJ; appel: 
         <button type="button" className="cas-retour" onClick={onQuitter}>
           ‹ {tr('Salon', 'Lounge')}
         </button>
-        <span className="bj-code">
-          {v.vip ? '★ VIP · ' : ''}{tr('Table', 'Table')} {v.code}
-        </span>
+        <h1 className="bj2-titre">
+          <span>{tr('Table Blackjack', 'Blackjack Table')}</span>
+          <small className="bj-code">
+            {v.vip ? '★ VIP · ' : ''}{tr('Table', 'Table')} {v.code}
+          </small>
+        </h1>
         <SoldeJeu solde={v.solde} />
         <span className="cas-solde-petit">{dollars(v.solde)}</span>
       </header>
@@ -621,6 +624,11 @@ export function TableBlackjack({ v, appel, onQuitter }: { v: VueTableBJ; appel: 
           {placesVisibles.map(({ p, pos }) => (
             <Place key={`${p.id}-${v.numero}`} place={p} pos={pos} tour={v.tour} phase={v.phase} f={f} decor={d} miseLocale={p.moi && v.phase === 'mises' ? mise : undefined} quand={quandCarte(p.id)} />
           ))}
+          {/* Les places libres : un éventail doré sous leur cercle. */}
+          {decorId !== 'zoom' &&
+            d.places.slice(v.places.length).map(([x, y], k) => (
+              <img key={`libre-${k}`} className="bj2-siege-libre" src="/cartes/bj-eventail.webp" alt="" draggable={false} style={{ left: `${x}%`, top: `${y}%` }} />
+            ))}
           {banniere && <Banniere key={banniere.id} type={banniere.type} texte={banniere.texte} />}
         </div>
         {orientation === 'paysage' || moi ? (
@@ -721,10 +729,13 @@ export function TableBlackjack({ v, appel, onQuitter }: { v: VueTableBJ; appel: 
 
       <div className="bj-hote">
         <button type="button" className="rl-inviter" onClick={() => setInviter(true)}>
+          <svg className="bj2-icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19.5C2 16 5 14 9 14s7 2 7 5.5V20H2v-.5Zm15.5.5v-.5c0-1.9-.7-3.4-1.9-4.6.5-.1 1-.1 1.4-.1 3.4 0 6 1.7 6 4.7v.5h-5.5Z" fill="currentColor" />
+          </svg>
           {tr('Inviter un ami', 'Invite a friend')}
         </button>
         {v.hote && (
-          <>
+          <span className="bj2-bots">
             <span>{tr('Bots', 'Bots')}</span>
             <button type="button" onClick={() => void envoyer('casino_bj_bot', { ajouter: false })} disabled={!v.places.some((p) => p.bot)} aria-label={tr('Retirer un bot', 'Remove a bot')}>
               −
@@ -732,7 +743,7 @@ export function TableBlackjack({ v, appel, onQuitter }: { v: VueTableBJ; appel: 
             <button type="button" onClick={() => void envoyer('casino_bj_bot', { ajouter: true })} disabled={v.places.length >= 5} aria-label={tr('Ajouter un bot', 'Add a bot')}>
               +
             </button>
-          </>
+          </span>
         )}
       </div>
       {inviter && <FenetreInviter appel={appel} onFermer={() => setInviter(false)} />}
@@ -754,8 +765,14 @@ export function TableBlackjack({ v, appel, onQuitter }: { v: VueTableBJ; appel: 
           ))}
         </ul>
         <div>
+          <svg className="bj2-icone bj2-bulle-chat" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" fill="currentColor" />
+          </svg>
           <input value={message} onChange={(e) => setMessage(e.target.value)} maxLength={120} placeholder={tr('Message à la table…', 'Message to the table…')} aria-label={tr('Message', 'Message')} />
           <button type="submit" disabled={!message.trim()}>
+            <svg className="bj2-icone" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2.5 11.2 21 3.5l-4.6 17.3-5.2-6.1-5.6 3.1 1.6-5.4-4.7-1.2Zm6.2 2 7.6-6.4-9.3 5.6 1.7.8Z" fill="currentColor" />
+            </svg>
             {tr('Envoyer', 'Send')}
           </button>
         </div>
