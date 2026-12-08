@@ -68,7 +68,12 @@ export const IMAGES_WG = {
   ctlFier: 'wg-ctl-fier',
   ctlAttrape: 'wg-ctl-attrape',
   ctlSifflet: 'wg-ctl-sifflet',
-  entree: 'wg-entree',
+  tunnelP: 'wg-tunnel-p',
+  tunnelV: 'wg-tunnel-v',
+  loco: 'wg-loco',
+  phare: 'wg-phare',
+  vapeur: 'wg-vapeur',
+  etincelles: 'wg-etincelles',
   ctlDebout: 'wg-ctl-debout',
   plaqueRubis: 'wg-plaque-gratuits',
   plaqueOr: 'wg-plaque-bonus',
@@ -446,6 +451,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   const grilleActuelle = useRef<GrilleWG>(grille);
   const [bonus, setBonus] = useState<VueBonus | null>(null);
   const [entree, setEntree] = useState<number | null>(null);
+  /** L'entrée se termine (passée d'un toucher, ou après l'éclair) : elle s'efface sur la grille du bonus. */
+  const [entreeFin, setEntreeFin] = useState(false);
   const [table, setTable] = useState(false);
   const scene = useRef<HTMLDivElement>(null);
   const grandEcran = useGrandEcran();
@@ -903,10 +910,19 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
         await jouerGratuits(t.gratuits, m, cumul);
         cumul += t.gratuits.gain;
       } else if (w === 'or' && t.bonus) {
+        // L'entrée : le phare au fond du tunnel, la locomotive fonce sur le joueur, la vapeur, l'éclair ; puis la
+        // grille du bonus apparaît dessous pendant que l'entrée s'efface.
         if (!reduit) {
+          setEntreeFin(false);
           setEntree(cle.current++);
           jouerEffet('ex_tunnel');
-          await attendreEntree(2600);
+          const sons = [window.setTimeout(() => jouerEffet('bw_sifflet'), 500), window.setTimeout(() => jouerEffet('ev_fracas'), 2500)];
+          await attendreEntree(3300);
+          sons.forEach((x) => window.clearTimeout(x));
+          if (vivant.current) {
+            setEntreeFin(true);
+            window.setTimeout(() => vivant.current && setEntree(null), 900);
+          }
         }
         if (!vivant.current) return;
         setGagnantes(new Set());
@@ -1246,13 +1262,25 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       )}
       {erreur && <p className="erreur">{erreur}</p>}
 
-      {entree !== null && !enBonus && (
-        <div key={entree} className="wg-entree" onClick={() => reveilEntree.current?.()} role="status">
-          <img src={IMG('entree')} alt="" draggable={false} />
+      {entree !== null && (
+        <div key={entree} className={`wg-entree ${entreeFin ? 'fin' : ''}`} onClick={() => reveilEntree.current?.()} role="status" aria-label={tr('Bonus du Contrôleur', 'Conductor’s Bonus')}>
+          {/* Le tunnel (paysage ou portrait), et dedans, au point de fuite : le phare, puis la locomotive qui fonce. */}
+          <div className="wg-tunnel">
+            <img className="wg-tunnel-fond p" src={IMG('tunnelP')} alt="" draggable={false} />
+            <img className="wg-tunnel-fond v" src={IMG('tunnelV')} alt="" draggable={false} />
+            <img className="wg-tunnel-phare" src={IMG('phare')} alt="" draggable={false} />
+            <img className="wg-tunnel-loco" src={IMG('loco')} alt="" draggable={false} />
+          </div>
+          <img className="wg-tunnel-etincelles g" src={IMG('etincelles')} alt="" draggable={false} />
+          <img className="wg-tunnel-etincelles d" src={IMG('etincelles')} alt="" draggable={false} />
+          <img className="wg-tunnel-vapeur a" src={IMG('vapeur')} alt="" draggable={false} />
+          <img className="wg-tunnel-vapeur b" src={IMG('vapeur')} alt="" draggable={false} />
+          <img className="wg-tunnel-vapeur c" src={IMG('vapeur')} alt="" draggable={false} />
           <div className="wg-entree-bandeau">
             <small>{tr('Le wagon d’or', 'The gold wagon')}</small>
             <b>{tr('Bonus du Contrôleur', 'Conductor’s Bonus')}</b>
           </div>
+          <i className="wg-tunnel-flash" />
         </div>
       )}
 
