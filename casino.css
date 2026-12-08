@@ -211,6 +211,9 @@
 .cab .cas-tourner:hover:not(:disabled) { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)) brightness(1.1); }
 .cab .cas-tourner:active:not(:disabled) { transform: scale(0.96); }
 .cab .cas-tourner:disabled { opacity: 1; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)) grayscale(0.4) brightness(0.72); }
+/* Le bonus Jetons attend le doigt du joueur : RELANCER bat comme un cœur. */
+.cab .cas-tourner.relance { animation: cas-relance 1s ease-in-out infinite; }
+@keyframes cas-relance { 50% { transform: scale(1.06); filter: drop-shadow(0 0 14px rgba(255, 210, 120, 0.9)) brightness(1.15); } }
 .cab .cas-tourner.free span { color: #eafff2; text-shadow: 0 2px 0 #0a3d22, 0 0 12px rgba(80, 230, 150, 0.8); }
 .cab .cas-options { grid-area: options; }
 .cab-bas > .cas-erreur { grid-area: aide; margin: 0; text-align: center; }

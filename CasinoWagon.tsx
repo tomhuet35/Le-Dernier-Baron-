@@ -478,16 +478,14 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   }, [mise]);
 
   /**
-   * Les tours du bonus, au doigt du joueur : chacun attend qu'il touche TOURNER (ou la grille, ou Espace). AUTO enchaîne
-   * la suite ; pendant les tours automatiques du jeu, le bonus s'enchaîne seul.
+   * Les mini-jeux se jouent toujours au doigt du joueur, jamais en automatique : chaque tour du bonus attend qu'il
+   * touche TOURNER (ou la grille, ou Espace), chaque sacoche qu'il la touche. Les tours automatiques s'arrêtent quand un
+   * mini-jeu commence.
    */
   const [attenteTour, setAttenteTour] = useState(false);
-  const [autoBonus, setAutoBonus] = useState(false);
-  const autoBonusRef = useRef(false);
-  const autoTours = useRef(false);
   const reveilTour = useRef<(() => void) | null>(null);
   const attendreTour = () =>
-    autoBonusRef.current || autoTours.current || !vivant.current
+    !vivant.current
       ? Promise.resolve()
       : new Promise<void>((ok) => {
           setAttenteTour(true);
@@ -503,25 +501,15 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     reveilTour.current();
   };
   const reveilChoix = useRef<((i: number) => void) | null>(null);
-  const libresChoix = useRef<number[]>([]);
-  const auHasard = (l: number[]) => l[Math.floor(Math.random() * l.length)];
-  const attendreChoix = (libres: number[]) => {
-    libresChoix.current = libres;
-    if (autoBonusRef.current || autoTours.current || !vivant.current) return pause(reduit ? 150 : 700).then(() => auHasard(libres));
-    return new Promise<number>((ok) => {
-      reveilChoix.current = (i) => {
-        reveilChoix.current = null;
-        ok(i);
-      };
-    });
-  };
-  const basculerAutoBonus = () => {
-    const v = !(autoBonusRef.current || autoTours.current);
-    autoBonusRef.current = v;
-    setAutoBonus(v);
-    if (v) reveilTour.current?.();
-    if (v && reveilChoix.current) reveilChoix.current(auHasard(libresChoix.current));
-  };
+  const attendreChoix = () =>
+    !vivant.current
+      ? Promise.resolve(0)
+      : new Promise<number>((ok) => {
+          reveilChoix.current = (i) => {
+            reveilChoix.current = null;
+            ok(i);
+          };
+        });
   /** L'entrée du bonus se passe d'un toucher. */
   const reveilEntree = useRef<(() => void) | null>(null);
   const attendreEntree = (ms: number) =>
@@ -550,6 +538,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
 
   /** Le bonus du Contrôleur, tour par tour. */
   const jouerBonus = async (b: BonusWG, m: number) => {
+    tours.arreter();
     const rythme = turbo ? 0.7 : 1;
     const p = (ms: number) => pause(reduit ? Math.min(ms, 250) : Math.round(ms * rythme));
     setBonus({ cases: { ...b.depart }, nouvelles: {}, ctl: null, encaisse: [], billets: 0, taille: TAILLES_WG[0], tour: 0, tours: TOURS_BONUS_WG, cumul: 0, gainTour: null, annonce: { texte: tr('Bonus du Contrôleur', 'Conductor’s Bonus'), sous: tr(`${TOURS_BONUS_WG} tours · il encaisse les pièces sous lui`, `${TOURS_BONUS_WG} spins · he cashes the coins beneath him`), cle: cle.current++ }, roule: false, tetes: 'fier', fin: null });
@@ -741,6 +730,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
 
   /** Le choix des jackpots : le joueur ouvre les sacoches jusqu'à trouver 3 fois le même jackpot. */
   const jouerChoix = async (c: NonNullable<TourWG['choix']>, m: number, avant: number) => {
+    tours.arreter();
     const sacoches: (SacocheChoix | null)[] = Array.from({ length: SACOCHES_CHOIX }, () => null);
     const trouves = { ...AUCUN_TROUVE };
     const ouvertes: number[] = [];
@@ -752,7 +742,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     for (let n = 0; n < c.ouvertes; n++) {
       if (!vivant.current) return;
       setChoix((x) => x && { ...x, attend: true });
-      const i = await attendreChoix(sacoches.flatMap((x, k) => (x === null ? [k] : [])));
+      const i = await attendreChoix();
       if (!vivant.current) return;
       const o = c.ordre[n];
       sacoches[i] = o;
@@ -860,7 +850,6 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   };
 
   const tours = useToursAuto({ pret: !occupe, gratuits: 0, lancer: () => void lancer(), delai: () => delaiAuto.current, fete: false, fermerFete: fermerAnnonceGain });
-  autoTours.current = tours.auto.actif;
   // Espace ou Entrée lance le tour du bonus qui attend (ordinateur).
   useEffect(() => {
     if (!attenteTour) return;
@@ -1009,11 +998,6 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
           })}
           {sacoches}
         </div>
-        {choix && !choix.gagne && (
-          <button type="button" className={`wg-choix-auto ${autoBonus || tours.auto.actif ? 'actif' : ''}`} aria-pressed={autoBonus || tours.auto.actif} onClick={basculerAutoBonus}>
-            {tr('Auto', 'Auto')}
-          </button>
-        )}
         {flash && (
           <div key={flash.cle} className={`wg-annonce ${flash.classe}`} aria-live="assertive">
             <span>{flash.texte}</span>
@@ -1170,9 +1154,6 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
           <button type="button" className={`cf-relancer-bouton ${attenteTour ? 'pret' : ''}`} disabled={!attenteTour} onClick={tournerBonus}>
             <b>{tr('Tourner', 'Spin')}</b>
             <small>{tr(`Tour ${Math.min(bonus.tour + 1, bonus.tours)} / ${bonus.tours}`, `Spin ${Math.min(bonus.tour + 1, bonus.tours)} / ${bonus.tours}`)}</small>
-          </button>
-          <button type="button" className={`cf-relancer-auto ${autoBonus || tours.auto.actif ? 'actif' : ''}`} aria-pressed={autoBonus || tours.auto.actif} onClick={basculerAutoBonus}>
-            {tr('Auto', 'Auto')}
           </button>
         </div>
       )}
