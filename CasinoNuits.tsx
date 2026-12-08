@@ -333,6 +333,19 @@ export function MachineNuits({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
   const totalFree = useRef(0);
   const minuteries = useRef<number[]>([]);
   const plusTard = (f: () => void, ms: number) => minuteries.current.push(window.setTimeout(f, ms));
+  const attente = (ms: number) => new Promise<void>((ok) => plusTard(ok, ms));
+  /** Le bonus Jetons se joue au doigt : chaque relance attend que le joueur touche RELANCER (jamais en automatique). */
+  const [attenteRelance, setAttenteRelance] = useState(false);
+  const reveilRelance = useRef<(() => void) | null>(null);
+  const attendreRelance = () =>
+    new Promise<void>((ok) => {
+      setAttenteRelance(true);
+      reveilRelance.current = () => {
+        reveilRelance.current = null;
+        setAttenteRelance(false);
+        ok();
+      };
+    });
   /** Délai avant le tour automatique suivant (selon le dernier gain), et l'arrêt des tours automatiques. */
   const delaiAuto = useRef(150);
   const arreterAuto = useRef(() => {});
@@ -407,53 +420,50 @@ export function MachineNuits({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
       delaiAuto.current = file.length ? 900 : palier === 'gros' ? 2800 : palier === 'joli' ? 1900 : m.gain > 0 ? 1200 : 500;
     };
 
-    // Le bonus Jetons du Baron, rejoué relance par relance, puis le compte des Jetons.
-    const jouerBonus = (bj: BonusJetons) => {
+    // Le bonus Jetons du Baron, relance par relance au doigt du joueur (les tours automatiques s'arrêtent), puis le
+    // compte des Jetons.
+    const jouerBonus = async (bj: BonusJetons) => {
+      arreterAuto.current();
       setSoldeAffiche(nouvelle.solde - bj.gain);
       setBanniere({ texte: tr('Jetons du Baron !', 'Baron’s Tokens!'), id: Date.now(), classe: 'jetons' });
       jouerEffet('revelation');
       setBonus({ mise: m.mise, valeurs: { ...bj.depart }, nouvelles: Object.keys(bj.depart).map(Number), restantes: RELANCES_JETONS, roule: false, grand: false, comptes: [], compte: null, total: 0 });
-      let t = 1900;
+      await attente(1900);
+      setBanniere(null);
       for (const rel of bj.relances) {
+        await attendreRelance();
         const nv = Object.keys(rel.nouvelles).map(Number);
-        plusTard(() => {
-          setBonus((x) => x && { ...x, roule: true, nouvelles: [] });
-          jouerEffet('roulette_tic');
-        }, t);
-        plusTard(() => {
-          setBonus((x) => x && { ...x, roule: false, valeurs: { ...x.valeurs, ...rel.nouvelles }, nouvelles: nv, restantes: rel.restantes });
-          jouerEffet(nv.length ? 'jeton' : 'nuits_arret');
-          if (nv.some((c) => rel.nouvelles[c].jackpot)) jouerEffet('nuits_gain');
-        }, t + 620);
-        t += nv.length ? 1250 : 1000;
+        setBonus((x) => x && { ...x, roule: true, nouvelles: [] });
+        jouerEffet('roulette_tic');
+        await attente(620);
+        setBonus((x) => x && { ...x, roule: false, valeurs: { ...x.valeurs, ...rel.nouvelles }, nouvelles: nv, restantes: rel.restantes });
+        jouerEffet(nv.length ? 'jeton' : 'nuits_arret');
+        if (nv.some((c) => rel.nouvelles[c].jackpot)) jouerEffet('nuits_gain');
+        await attente(nv.length ? 630 : 380);
       }
       if (bj.grand) {
-        plusTard(() => {
-          setBonus((x) => x && { ...x, grand: true });
-          setBanniere({ texte: 'GRAND !', id: Date.now(), classe: 'grand', jackpot: 'grand', montant: JACKPOTS_NUIT.grand * m.mise });
-          jouerEffet('nuits_gros');
-        }, t + 200);
-        t += 2600;
+        await attente(200);
+        setBonus((x) => x && { ...x, grand: true });
+        setBanniere({ texte: 'GRAND !', id: Date.now(), classe: 'grand', jackpot: 'grand', montant: JACKPOTS_NUIT.grand * m.mise });
+        jouerEffet('nuits_gros');
+        await attente(2400);
       }
       // Le compte : chaque Jeton s'allume et s'ajoute au total, les jackpots ont leur bannière.
-      t += 500;
+      await attente(500);
       let total = 0;
       for (const c of Object.keys(bj.valeurs).map(Number).sort((a, z) => a - z)) {
         const v = bj.valeurs[c];
         total += v.x * m.mise;
         const somme = Math.round(total);
-        plusTard(() => {
-          setBonus((x) => x && { ...x, compte: c, comptes: [...x.comptes, c], total: somme });
-          jouerEffet(v.jackpot ? 'nuits_gain' : 'jeton');
-          if (v.jackpot) setBanniere({ texte: `${NOMS_JACKPOTS[v.jackpot]} !`, id: Date.now() + c, classe: v.jackpot, jackpot: v.jackpot, montant: v.x * m.mise });
-        }, t);
-        t += v.jackpot ? 1200 : 240;
+        setBonus((x) => x && { ...x, compte: c, comptes: [...x.comptes, c], total: somme });
+        jouerEffet(v.jackpot ? 'nuits_gain' : 'jeton');
+        if (v.jackpot) setBanniere({ texte: `${NOMS_JACKPOTS[v.jackpot]} !`, id: Date.now() + c, classe: v.jackpot, jackpot: v.jackpot, montant: v.x * m.mise });
+        await attente(v.jackpot ? 1200 : 240);
       }
-      plusTard(() => setBonus((x) => x && { ...x, compte: null, total: bj.gain }), t);
-      plusTard(() => {
-        setBanniere(null);
-        terminer();
-      }, t + 1100);
+      setBonus((x) => x && { ...x, compte: null, total: bj.gain });
+      await attente(1100);
+      setBanniere(null);
+      terminer();
     };
 
     // Après l'arrêt et l'événement : les Couronnes remplissent leurs rouleaux, puis les gains des lignes.
@@ -468,7 +478,7 @@ export function MachineNuits({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
       } else if (palier === 'enorme' || palier === 'colossal') jouerEffet('nuits_gros');
       else if (palier === 'joli') jouerEffet('nuits_gain');
       else if (palier === 'petit') jouerEffet('machine_pieces');
-      if (b && !reduit) plusTard(() => jouerBonus(b), gainLignes > 0 || m.freeGames ? 1600 : 700);
+      if (b && !reduit) plusTard(() => void jouerBonus(b), gainLignes > 0 || m.freeGames ? 1600 : 700);
       else terminer();
     };
     const apresArret = () => {
@@ -735,9 +745,15 @@ export function MachineNuits({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
               </button>
             </div>
           )}
-          <button type="button" className={`cas-tourner ${gratuits > 0 ? 'free' : ''}`} disabled={!peutJouer} onClick={() => void lancer()}>
-            <span>{bonus ? tr('Bonus…', 'Bonus…') : enCours ? tr('En jeu…', 'Spinning…') : gratuits > 0 ? 'Free game' : tr('Tourner', 'Spin')}</span>
-          </button>
+          {attenteRelance ? (
+            <button type="button" className="cas-tourner relance" onClick={() => reveilRelance.current?.()}>
+              <span>{tr('Relancer', 'Respin')}</span>
+            </button>
+          ) : (
+            <button type="button" className={`cas-tourner ${gratuits > 0 ? 'free' : ''}`} disabled={!peutJouer} onClick={() => void lancer()}>
+              <span>{bonus ? tr('Bonus…', 'Bonus…') : enCours ? tr('En jeu…', 'Spinning…') : gratuits > 0 ? 'Free game' : tr('Tourner', 'Spin')}</span>
+            </button>
+          )}
           <OptionsMachine
             auto={tours.auto}
             gratuits={gratuits}

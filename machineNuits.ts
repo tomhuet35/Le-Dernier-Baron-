@@ -184,13 +184,14 @@ export function jouerBonusJetons(hasard: (n: number) => number, mise: number, de
 
 /**
  * Durée approximative de l'animation d'un tour chez le joueur (en ms) : rouleaux, carte Événement, bonus Jetons
- * du Baron relance par relance puis le compte. Le serveur attend ce temps avant d'annoncer un gros gain au salon.
+ * du Baron relance par relance (chacune attend que le joueur touche RELANCER : 1,5 s comptées pour son doigt) puis le
+ * compte. Le serveur attend ce temps avant d'annoncer un gros gain au salon.
  */
 export function dureeAnimationNuits(r: ResultatNuit): number {
   let t = 2900 + (r.evenement ? 3300 : 0);
   const b = r.bonusJetons;
   if (b) {
-    t += 1600 + 1900 + b.relances.reduce((s, x) => s + (Object.keys(x.nouvelles).length ? 1250 : 1000), 0) + (b.grand ? 2600 : 0) + 500;
+    t += 1600 + 1900 + b.relances.reduce((s, x) => s + 1500 + (Object.keys(x.nouvelles).length ? 1250 : 1000), 0) + (b.grand ? 2600 : 0) + 500;
     t += Object.values(b.valeurs).reduce((s, v) => s + (v.jackpot ? 1200 : 240), 0) + 1100;
   }
   return t;
