@@ -158,6 +158,10 @@
 /* ---------- Le bonus du Contrôleur ---------- */
 .wg-bonus { display: grid; justify-items: center; gap: calc(var(--u) * 0.1); }
 .wg-bonus-haut { display: flex; gap: calc(var(--u) * 0.2); }
+/* Grand écran : les compteurs à gauche de la grille, l'échelle à sa droite ; la grille prend toute la hauteur. */
+.wg-ecran.grand .wg-bonus { grid-template-columns: auto auto; align-items: center; gap: calc(var(--u) * 0.25); }
+.wg-ecran.grand .wg-bonus-haut { flex-direction: column; align-items: center; gap: calc(var(--u) * 0.18); }
+.wg-ecran.grand .wg-compteur, .wg-ecran.grand .wg-cumul { width: calc(var(--u) * 3.1); }
 /* Les compteurs du bonus : sur un ticket noir (le sceau sur le talon, le texte dans le grand cadre). */
 .wg-compteur, .wg-cumul { display: grid; align-content: center; justify-items: center; width: calc(var(--u) * 2.6); aspect-ratio: 1831 / 762; padding: 4% 5% 4% 19%; background: var(--wg-ticket-noir) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65)); line-height: 1.1; }
 .wg-cumul { width: calc(var(--u) * 3.1); }
@@ -190,6 +194,8 @@
 @keyframes wg-attend { 50% { transform: translateY(calc(var(--u) * -0.05)) rotate(-3deg); filter: drop-shadow(0 0 calc(var(--u) * 0.14) rgba(255, 225, 140, 1)) brightness(1.15); } }
 .wg-objet.billet.monte { position: absolute; inset: 0; z-index: 6; animation: wg-billet 1.1s cubic-bezier(0.5, 0, 0.6, 1) both; }
 .wg-objet.tour.compte { position: absolute; inset: 0; z-index: 6; animation: wg-compte 1.1s cubic-bezier(0.5, 0, 0.6, 1) both; }
+.wg-ecran.grand .wg-objet.tour.compte { animation-name: wg-compte-pc; }
+@keyframes wg-compte-pc { 0% { transform: none; } 25% { transform: scale(1.3); } 100% { opacity: 0; transform: translate(calc((-2.64 - var(--c)) * var(--u) * 1.12), calc((1.24 - var(--r)) * var(--u))) scale(0.4); } }
 @keyframes wg-compte { 0% { transform: none; } 25% { transform: scale(1.3); } 100% { opacity: 0; transform: translate(calc((1.4 - var(--c)) * var(--u) * 1.12), calc((-1.9 - var(--r)) * var(--u))) scale(0.4); } }
 @keyframes wg-billet { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: translate(calc((2 - var(--c)) * var(--u)), calc((-1.2 - var(--r)) * var(--u))) scale(0.5); } }
 .wg-ecran.grand .wg-objet.billet.monte { animation-name: wg-billet-pc; }

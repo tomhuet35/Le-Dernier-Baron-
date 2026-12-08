@@ -353,8 +353,9 @@ function useCase(scene: RefObject<HTMLDivElement | null>, grand: boolean, enBonu
       }
       // Les cases sont plus larges que hautes (--cw) et remplissent l'ouverture des cadres (87 % de leur largeur) : aux
       // rouleaux, le cadre fait 7,04 cases de large (ses proportions), et la machine 7,8 de haut (jackpots, wagons, cadre) ;
-      // au bonus, 1,12 u.
-      const u = enBonus ? (grand ? Math.min(W / 9.7, H / 8.6) : Math.min(W / 6.95, H / 9.3)) : Math.min(W / 7.2, H / 7.8);
+      // au bonus, 1,12 u (sur grand écran : les compteurs à gauche, la grille, l'échelle à droite : 12,7 u de large ; le
+      // cadre de la grille fait 7 u de haut).
+      const u = enBonus ? (grand ? Math.min(W / 13.1, H / 7.3) : Math.min(W / 6.95, H / 9.3)) : Math.min(W / 7.2, H / 7.8);
       for (const x of [el, ecran]) {
         // Posée aussi sur l'écran du jeu : le logo (hors de la scène) suit la même mesure.
         x?.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
