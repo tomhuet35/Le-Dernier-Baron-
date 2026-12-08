@@ -126,9 +126,9 @@ import type { DureesCouronne } from '../shared/couronne';
  * Chaudière peut aussi avoir son point d'explosion imposé).
  */
 const SPECTACLE_BW: { debut: number; fin: number; manches: { c: CaseBW; x?: number; explosion?: number }[] } = {
-  debut: Date.parse('2026-12-01T09:40:00+01:00'),
-  fin: Date.parse('2026-12-01T11:00:00+01:00'),
-  manches: [{ c: 'express' }],
+  debut: Date.parse('2026-12-08T10:40:00+01:00'),
+  fin: Date.parse('2026-12-08T13:00:00+01:00'),
+  manches: [{ c: 'express', x: 2 }, { c: 'controleur' }],
 };
 
 type Reponse = { ok: true; [cle: string]: unknown } | { ok: false; erreur: string; casino?: VueCasino };
