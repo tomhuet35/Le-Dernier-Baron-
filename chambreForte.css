@@ -407,6 +407,14 @@
 .cf-sirenes::before { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 calc(var(--hf) * 0.1) calc(var(--hf) * 0.02) rgba(255, 20, 10, 0.55); animation: cf-sirene-bord 0.72s ease-in-out infinite alternate; }
 .cf-sirenes.calme::before { opacity: 0.5; }
 @keyframes cf-sirene-bord { from { opacity: 0.25; } }
+/* Pendant le bonus : elles tournent tout le long, bien visibles, aux deux coins du haut de la salle du coffre. */
+.cf-ecran.en-bonus .cf-sirenes.calme { opacity: 0.9; --tour: 1.6s; }
+.cf-ecran.en-bonus .cf-sirenes.calme::before { opacity: 0.8; }
+.cf-ecran.en-bonus .cf-sirene.g { --fx: 0.06; --fy: 0.08; display: block; }
+.cf-ecran.en-bonus .cf-sirene.d { --fx: 0.94; --fy: 0.08; display: block; }
+/* L'AUTO du bonus : une pilule à droite du bouton TOURNER. */
+.cf-relancer-auto { flex: none; min-width: 0; min-height: 0; padding: 6px 16px; border-radius: 99px; border: 2px solid #c8963e; background: linear-gradient(180deg, #2a1410, #0d0605); color: #fff1d6; font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
+.cf-relancer-auto.actif { background: linear-gradient(180deg, #1d8a4a, #0a3d1f); border-color: #7fffb0; box-shadow: 0 0 12px rgba(80, 230, 130, 0.7), 0 4px 10px rgba(0, 0, 0, 0.6); }
 @media (prefers-reduced-motion: reduce) { .cf-sirene > i { animation: none; opacity: 0.5; } .cf-sirene > b, .cf-sirenes::before { animation: none; } }
 
 /* Le bonus au doigt du joueur : TOURNER lance chaque relance (il brille quand il attend), AUTO enchaîne la suite. */
@@ -487,6 +495,7 @@
   /* Le bonus : TOURNER dans le berceau de la console, le nombre de relances et AUTO sur ses ailes. */
   .cf-relancer { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; width: auto; justify-self: stretch; align-self: stretch; height: var(--hc); padding: 0; container-type: normal; background: url('/cartes/cf-console-c.webp') center bottom / auto 100% no-repeat, url('/cartes/cf-console-g.webp') left bottom / calc(50% - var(--hc) * 1.2 + 2px) 100% no-repeat, url('/cartes/cf-console-d.webp') right bottom / calc(50% - var(--hc) * 1.2 + 2px) 100% no-repeat; }
   .cf-relancer-bouton { position: absolute; left: 50%; top: 50.5%; width: calc(var(--hc) * 0.86); aspect-ratio: 1; padding: 0; translate: -50% -50%; background-image: url('/cartes/cf-bouton-tourner.webp'); background-size: 100% 100%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) grayscale(0.5) brightness(0.65); border-radius: 50%; }
+  .cf-relancer-auto { position: absolute; left: calc(50% + var(--hc) * 0.62); top: 50%; translate: 0 -50%; font-size: max(12px, calc(var(--hc) * 0.11)); }
   .cf-relancer-bouton.pret { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 16px rgba(255, 200, 90, 0.8)); }
   .cf-relancer-bouton b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cf-relancer-bouton small { position: absolute; left: 50%; top: 104%; translate: -50% 0; white-space: nowrap; font-size: 11px; }
@@ -505,6 +514,7 @@
   .cf-relancer-bouton { position: absolute; left: 50%; top: 50.5%; width: calc(var(--hc) * 0.86); aspect-ratio: 1; padding: 0; translate: -50% -50%; border-radius: 50%; background-image: url('/cartes/cf-bouton-tourner.webp'); background-size: 100% 100%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) grayscale(0.5) brightness(0.65); }
   .cf-relancer-bouton.pret { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 16px rgba(255, 200, 90, 0.8)); }
   .cf-relancer-bouton b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cf-relancer-auto { position: absolute; left: calc(50% + var(--hc) * 0.5); top: calc(50% + var(--hc) * 0.095); translate: 0 -50%; }
   .cf-relancer-bouton small { position: absolute; right: calc(100% + var(--hc) * 0.02); top: calc(50% + var(--hc) * 0.095); translate: 0 -50%; width: calc(var(--l) / 2 - var(--hc) * 0.75 - 6px); max-width: 170px; aspect-ratio: 900 / 239; display: grid; place-items: center; background: url('/cartes/cf-pilule.webp') center / 100% 100% no-repeat; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: clamp(10px, 3vw, 14px); letter-spacing: 0.02em; color: #fff0c8; opacity: 1; white-space: nowrap; }
 }
 

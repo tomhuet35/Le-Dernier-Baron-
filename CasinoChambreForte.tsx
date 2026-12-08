@@ -441,20 +441,26 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
   };
   /**
    * Les sirènes du décor (les deux lampes rouges) : « fort » pour un gain d'au moins 10 fois la mise, l'ouverture de la
-   * Chambre forte, ses jackpots et le Grand Casse ; « calme » tout le long du bonus. Sans son de sirène.
+   * Chambre forte, ses jackpots et le Grand Casse ; « calme » tout le long du bonus (elles tournent alors aux deux coins
+   * du haut de la salle du coffre). Sans son de sirène.
    */
   const [sirenes, setSirenes] = useState<'fort' | 'calme' | null>(null);
   const sireneId = useRef(0);
   /**
-   * Les relances de la Chambre forte, toujours au doigt du joueur (jamais en automatique) : chacune attend qu'il touche
-   * TOURNER (ou la grille, ou Espace). Les tours automatiques s'arrêtent quand la Chambre forte s'ouvre.
+   * Les relances de la Chambre forte : chacune attend que le joueur touche TOURNER (ou la grille, ou Espace), sauf s'il a
+   * mis le bonus en AUTO (les relances s'enchaînent seules). Les tours automatiques du jeu s'arrêtent quand la Chambre
+   * forte s'ouvre.
    */
   const [attenteTour, setAttenteTour] = useState(false);
+  const [autoBonus, setAutoBonus] = useState(false);
+  const autoBonusRef = useRef(false);
   const reveilTour = useRef<(() => void) | null>(null);
   const attendreTour = () =>
     !vivant.current
       ? Promise.resolve()
-      : new Promise<void>((ok) => {
+      : autoBonusRef.current
+        ? pause(mouvementReduit() ? 200 : 650)
+        : new Promise<void>((ok) => {
           setAttenteTour(true);
           reveilTour.current = () => {
             reveilTour.current = null;
@@ -466,6 +472,12 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
     if (!reveilTour.current) return;
     jouerEffet('machine_levier');
     reveilTour.current();
+  };
+  const basculerAutoBonus = () => {
+    const v = !autoBonusRef.current;
+    autoBonusRef.current = v;
+    setAutoBonus(v);
+    if (v) reveilTour.current?.();
   };
   const dansBonus = useRef(false);
   const allumerSirenes = (mode: 'fort' | 'calme' | null, pendantMs?: number) => {
@@ -1119,6 +1131,9 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
           <button type="button" className={`cf-relancer-bouton ${attenteTour ? 'pret' : ''}`} disabled={!attenteTour} onClick={tournerBonus}>
             <b>{tr('Tourner', 'Spin')}</b>
             <small>{tr(`${bonus.etat.relances} relance${bonus.etat.relances > 1 ? 's' : ''}`, `${bonus.etat.relances} respin${bonus.etat.relances > 1 ? 's' : ''}`)}</small>
+          </button>
+          <button type="button" className={`cf-relancer-auto ${autoBonus ? 'actif' : ''}`} aria-pressed={autoBonus} onClick={basculerAutoBonus}>
+            {tr('Auto', 'Auto')}
           </button>
         </div>
       )}
