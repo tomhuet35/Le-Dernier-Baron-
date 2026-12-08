@@ -83,6 +83,7 @@ const TOUTES_IMAGES = [
   ...Object.values(PIECES),
   'cf-coffre',
   'cf-coffre-ouvert',
+  'cf-case-bonus',
   'cf-baron-collecte',
   'cf-baron-pose',
   'cf-complices',
@@ -310,8 +311,16 @@ export function miseEnPageCF(W: number, H: number): Record<string, string> {
   const cx = Math.max(L + gF / 2, Math.min(W / 2, W - R - gF / 2));
   const gauche = cx - gF / 2 - 8;
   const bh = Math.max(0, Math.min(0.96 * H, gauche / 0.219));
-  const libre = H - 0.754 * hcf - 90;
-  const sb = Math.max(160, Math.min(libre / 1.523, (W - R - L) / 1.23, 900));
+  // Le bonus (maquette) : le bandeau des jackpots et le cadre de la grille au milieu de l'écran, du dessous de la barre
+  // du haut jusqu'à la console ; les cases 1,1 fois plus larges que hautes (kb) ; le tableau à droite (19,3 % de la
+  // largeur, à 1,4 % du bord), le Baron à gauche en pleine lumière. La grille fait sb de haut et kb × sb de large ; le
+  // bandeau dépasse de (0,008 + 0,39 kb) sb au-dessus d'elle, le cadre de 0,1247 sb au-dessous.
+  const kb = 1.1;
+  const hautB = (W < 1200 ? 56 : 80) + 4;
+  const basB = H - 0.754 * hcf - 14;
+  const Pb = Math.max(170, Math.min(0.193 * W, 0.46 * (basB - hautB), 340));
+  const dessus = 0.008 + 0.39 * kb;
+  const sb = Math.max(160, Math.min((basB - hautB) / (dessus + 1.1247), (W - 2 * (Pb + 0.039 * W)) / (1.2294 * kb), 900));
   const px = (n: number) => `${Math.round(n * 10) / 10}px`;
   return {
     '--hcf': px(hcf),
@@ -330,8 +339,11 @@ export function miseEnPageCF(W: number, H: number): Record<string, string> {
     '--btop': px(0.226 * H - 0.005 * bh),
     '--bleft': px(Math.min(0.25 * H - 0.311 * bh, gauche - 0.381 * bh)),
     '--sb': px(sb),
-    '--bmt': px(82 + 0.398 * sb + (libre - 1.523 * sb) / 2),
-    '--bml': px(borne(L + 0.615 * sb, cx, W - R - 0.615 * sb) - sb / 2),
+    '--sbw': px(kb * sb),
+    '--kb': String(kb),
+    '--Pb': px(Pb),
+    '--bmt': px(hautB + (basB - hautB - (dessus + 1.1247) * sb) / 2 + dessus * sb),
+    '--bml': px(W / 2 - (kb * sb) / 2),
   };
 }
 function useMiseEnPageCF(actif: boolean) {
