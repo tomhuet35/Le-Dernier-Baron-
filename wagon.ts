@@ -5,7 +5,8 @@
  *   les symboles sauf la pièce et les pierres ; il ne tombe que sur les rouleaux 2 à 4.
  * - Les pierres (rubis, pépite d'or, émeraude) tombent sur les rouleaux et volent dans leur wagon, qui se remplit d'un
  *   tour à l'autre (un remplissage par mise, gardé avec le salon du joueur). Plein, il explose :
- *   - le wagon rubis : 10 free games, tous les gains doublés (et plus de jokers) ;
+ *   - le wagon rubis : 10 free games, tous les gains doublés, avec bien plus de jokers et de grands symboles (5 fois
+ *     plus de gros gains) ;
  *   - le wagon d'or : le bonus du Contrôleur, lancé avec les pièces du tour (au moins 3) ;
  *   - le wagon émeraude : le choix des jackpots, 12 sacoches, le premier jackpot trouvé 3 fois est gagné.
  * - Le bonus du Contrôleur : une grille 5 × 5 et 5 tours. Les pièces qui tombent restent à leur place. À chaque tour, le
@@ -68,8 +69,13 @@ export const GAINS_WG: Record<PayantWG, [number, number, number]> = {
 type Tirable = Exclude<SymboleWG, PierreWG>;
 const BASE: Record<Exclude<Tirable, 'joker'>, number> = { casquette: 3, lanterne: 4, montre: 5, valise: 6, a: 9, k: 9, q: 10, j: 10, piece: 2.6 };
 export const POIDS_WG: Record<Tirable, number>[] = [0, 2, 2, 2, 0].map((joker) => ({ ...BASE, joker }));
-/** Les free games : ni pièce ni pierre, deux fois plus de jokers ; tous les gains doublés. */
-export const POIDS_GRATUITS_WG: Record<Tirable, number>[] = [0, 4, 4, 4, 0].map((joker) => ({ ...BASE, piece: 0, joker }));
+/**
+ * Les free games : ni pièce ni pierre ; cinq fois plus de jokers, les grands symboles deux fois plus fréquents et un
+ * peu moins de cartes : un tour sur 8 fait un gros gain (10 fois la mise ou plus), contre 1 sur 40 avec les poids
+ * d'avant (5 fois plus) ; tous les gains doublés.
+ */
+const GRATUITS: Record<Exclude<Tirable, 'joker'>, number> = { casquette: 6, lanterne: 8, montre: 10, valise: 12, a: 6.9, k: 6.9, q: 7.7, j: 7.7, piece: 0 };
+export const POIDS_GRATUITS_WG: Record<Tirable, number>[] = [0, 10, 10, 10, 0].map((joker) => ({ ...GRATUITS, joker }));
 export const TOURS_GRATUITS_WG = 10;
 export const MULTI_GRATUITS_WG = 2;
 
@@ -77,8 +83,8 @@ export const MULTI_GRATUITS_WG = 2;
  * Les pierres : la chance qu'il en tombe une de chaque sorte à un tour, et combien il en faut en moyenne pour remplir
  * son wagon (chaque pierre le remplit d'un pas tiré au hasard, de 0,5 à 1,5 fois la moyenne).
  */
-export const CHANCE_PIERRE: Record<PierreWG, number> = { rubis: 0.16, pepite: 0.058, emeraude: 0.042 };
-export const PIERRES_POUR_REMPLIR: Record<WagonWG, number> = { rubis: 10, or: 15, emeraude: 15 };
+export const CHANCE_PIERRE: Record<PierreWG, number> = { rubis: 0.12, pepite: 0.058, emeraude: 0.042 };
+export const PIERRES_POUR_REMPLIR: Record<WagonWG, number> = { rubis: 23, or: 15, emeraude: 15 };
 
 /** Valeurs des pièces (en multiples de la mise) et leurs poids. */
 export const VALEURS_PIECE_WG: [number, number][] = [

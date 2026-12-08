@@ -13,6 +13,7 @@ import {
   TAILLES_WG,
   TOURS_BONUS_WG,
   TOURS_GRATUITS_WG,
+  tirerGrilleWG,
   voiesWG,
   WAGONS_WG,
   type CaseWG,
@@ -75,7 +76,7 @@ describe('The Conductor’s Gold : le jeu de base', () => {
       expect(!!t.choix).toBe(t.explosent.includes('emeraude'));
       j = t.jauges.apres;
     }
-    expect(vus.rubis).toBeGreaterThan(200);
+    expect(vus.rubis).toBeGreaterThan(110); // 1 tour sur 196 environ
     expect(vus.or).toBeGreaterThan(50);
     expect(vus.emeraude).toBeGreaterThan(40);
   });
@@ -95,6 +96,18 @@ describe('The Conductor’s Gold : le jeu de base', () => {
       }
     }
     expect(vus).toBe(20);
+  });
+  it('les free games : un tour sur 8 environ fait un gros gain (10 fois la mise ou plus), 5 fois plus qu’au jeu d’avant', () => {
+    const h = graine(23);
+    const N = 100_000;
+    let gros = 0;
+    for (let i = 0; i < N; i++) {
+      const g = tirerGrilleWG(h, true);
+      if (voiesWG(g, 1).reduce((s, v) => s + v.gain, 0) * MULTI_GRATUITS_WG >= 10) gros++;
+    }
+    // Avec les poids d'avant (4 jokers, mêmes symboles qu'au jeu de base) : 2,5 %.
+    expect(gros / N).toBeGreaterThan(0.11);
+    expect(gros / N).toBeLessThan(0.14);
   });
   it('le choix des jackpots : 12 sacoches, le premier jackpot trouvé 3 fois est gagné', () => {
     const h = graine(17);
