@@ -135,7 +135,7 @@ const SPECTACLE_BW: { debut: number; fin: number; manches: { c: CaseBW; x?: numb
  * Les bonus offerts sur les machines à sous : pendant ce créneau, le prochain tour de chaque joueur sur The Golden
  * Heist ouvre la Chambre forte, et sur The Conductor's Gold lance le bonus du Contrôleur (une fois par jeu et par offre).
  */
-const BONUS_OFFERTS = { id: 'bonus-machines-2026-12-08', fin: Date.parse('2026-12-15T23:59:00+01:00') };
+const BONUS_OFFERTS = { id: 'bonus-machines-2026-12-08-b', fin: Date.parse('2026-12-15T23:59:00+01:00') };
 const bonusOffertDispo = (deja: string[], jeu: 'cf' | 'wg', t: number) => t < BONUS_OFFERTS.fin && !deja.includes(`${BONUS_OFFERTS.id}:${jeu}`);
 
 type Reponse = { ok: true; [cle: string]: unknown } | { ok: false; erreur: string; casino?: VueCasino };
