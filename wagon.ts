@@ -9,11 +9,14 @@
  *     plus de gros gains) ;
  *   - le wagon d'or : le bonus du Contrôleur, lancé avec les pièces du tour (au moins 3) ;
  *   - le wagon émeraude : le choix des jackpots, 12 sacoches, le premier jackpot trouvé 3 fois est gagné.
- * - Le bonus du Contrôleur : une grille 5 × 5 et 5 tours. Les pièces qui tombent restent à leur place. À chaque tour, le
- *   Contrôleur (2 × 2) se pose au hasard et encaisse toutes les pièces sous lui (elles restent, et repaieront s'il revient
- *   dessus) ; les sacoches sous lui donnent leur jackpot, du MINI au GRAND (une fois, puis elles partent). Les billets
- *   d'or montent dans l'échelle : tous les 3 billets, le Contrôleur grandit (3 × 3 : +3 tours, 4 × 4 : +2, 5 × 5 : +1
- *   tour, où il couvre toute la grille : tout paie).
+ * - Le bonus du Contrôleur : une grille 5 × 5 et 5 tours. Les pièces qui tombent restent à leur place. Le Contrôleur
+ *   (2 × 2) part du milieu ; à chaque tour, il marche case par case (en diagonale aussi) vers chaque billet d'or et
+ *   chaque +1 SPIN tombés, le plus proche d'abord, et à chaque arrêt encaisse tout ce qui est dans son cadre (une pièce
+ *   paie une fois par tour ; elle reste et repaiera s'il revient dessus) ; sans rien à ramasser, il va vers la plus
+ *   belle prise. Les sacoches donnent leur jackpot, du MINI au GRAND (une fois, puis elles partent) ; un +1 SPIN donne
+ *   un tour de plus (25 au plus). Tous les 3 billets, il grandit (3 × 3 : +3 tours, 4 × 4 : +2, 5 × 5 : +1 tour, où il
+ *   couvre toute la grille : tout paie).
+ * - Le premier tour d'un joueur sur la machine lui offre le bonus du Contrôleur (une fois).
  * - Le serveur tire tout le tour, bonus compris ; le client le rejoue. Retour moyen ≈ 96 % (voir wagon.test.ts).
  *   Jamais de rubis à gagner : tout se paie en dollars.
  */
@@ -102,6 +105,10 @@ export const VALEURS_PIECE_WG: [number, number][] = [
 export const CHANCE_PIECE_BONUS = 0.08;
 export const CHANCE_BILLET = 0.0395;
 export const CHANCE_SACOCHE = 0.004;
+/** Le bonus : la chance qu'une case libre reçoive un tour en plus (+1 SPIN) ; le Contrôleur va le chercher. */
+export const CHANCE_TOUR_BONUS = 0.005;
+/** Le bonus ne dépasse pas ce nombre de tours. */
+export const TOURS_MAX_BONUS_WG = 25;
 export const SACOCHES: [JackpotWG, number][] = [
   ['mini', 72],
   ['minor', 24],
@@ -117,16 +124,17 @@ export const JACKPOTS_CHOIX: [JackpotWG, number][] = [
   ['maxi', 5],
   ['grand', 1],
 ];
-/** Les pièces du bonus : un peu plus lourdes que dans le jeu de base. */
+/** Les pièces du bonus (en multiples de la mise) et leurs poids. */
 export const VALEURS_PIECE_BONUS: [number, number][] = [
-  [0.2, 22],
-  [0.5, 26],
-  [1, 22],
-  [2, 13],
-  [3, 8],
-  [5, 5],
-  [10, 3],
-  [25, 0.6],
+  [0.1, 18],
+  [0.2, 20],
+  [0.5, 24],
+  [1, 18],
+  [2, 9],
+  [3, 4.5],
+  [5, 3],
+  [10, 1.2],
+  [20, 0.3],
 ];
 
 const tirer = <T>(table: [T, number][], h: () => number): T => {
@@ -193,14 +201,44 @@ export function voiesWG(g: GrilleWG, mise: number): VoieWG[] {
 /** Ce qui est posé sur une case du bonus : une pièce (elle reste) ou une sacoche (son jackpot, une fois). */
 export type ObjetWG = { type: 'piece'; valeur: number } | { type: 'sacoche'; jackpot: JackpotWG };
 
+/** Une place du Contrôleur : la case de son coin en haut à gauche. */
+export interface PosWG {
+  c: number;
+  r: number;
+}
+
+/** Un arrêt du Contrôleur : ce qu'il encaisse dans son cadre et les billets qu'il y ramasse. */
+export interface ArretWG {
+  /** Le pas du chemin où il s'arrête (-1 : là où il était au début du tour). */
+  pas: number;
+  cles: string[];
+  /** La somme des pièces (en multiples de la mise) et les jackpots des sacoches. */
+  pieces: number;
+  jackpots: JackpotWG[];
+  /** Les billets ramassés à cet arrêt, et ceux de l'échelle après lui. */
+  billets: string[];
+  echelle: number;
+  /** Les tours en plus (+1 SPIN) ramassés à cet arrêt, et le nombre de tours du bonus après lui. */
+  plus: string[];
+  tours: number;
+}
+
 export interface EtapeWG {
-  /** Ce qui tombe à ce tour (billets compris : ils montent aussitôt dans l'échelle). */
-  nouvelles: { cle: string; objet: ObjetWG | { type: 'billet' } }[];
-  /** Le Contrôleur : sa case en haut à gauche et sa taille. */
+  /** Ce qui tombe à ce tour. Les billets et les tours en plus restent sur la grille jusqu'à ce que le Contrôleur passe les prendre. */
+  nouvelles: { cle: string; objet: ObjetWG | { type: 'billet' } | { type: 'tour' } }[];
+  /**
+   * Le Contrôleur marche case par case (en diagonale aussi) : son chemin à ce tour, et ses arrêts. Il va chercher
+   * chaque billet et chaque tour en plus tombés, le plus proche d'abord ; sans billet, il va vers la plus belle prise tombée (ou, s'il n'en
+   * tombe pas, la plus belle de la grille). À chaque arrêt, il encaisse tout ce qui est dans son cadre (une pièce ne
+   * paie qu'une fois par tour ; elle reste et repaiera s'il revient dessus).
+   */
+  chemin: PosWG[];
+  arrets: ArretWG[];
+  /** Sa place à la fin du tour et sa taille pendant le tour. */
   colonne: number;
   rangee: number;
   taille: number;
-  /** Ce qu'il encaisse : les cases, la somme des pièces et les jackpots (en multiples de la mise). */
+  /** Tout ce qu'il encaisse à ce tour. */
   encaisse: { cles: string[]; pieces: number; jackpots: JackpotWG[] };
   /** Les billets dans l'échelle après ce tour (0 à 9), et la taille du Contrôleur pour le tour suivant. */
   billets: number;
@@ -212,25 +250,34 @@ export interface EtapeWG {
 }
 
 export interface BonusWG {
-  /** Les objets posés au départ (« colonne-rangée »). */
+  /** Les objets posés au départ (« colonne-rangée »), et la place du Contrôleur au départ (au milieu). */
   depart: Record<string, ObjetWG>;
+  debut: PosWG;
   etapes: EtapeWG[];
   /** Le total en multiples de la mise (plafonné). */
   total: number;
 }
 
 const cle = (c: number, r: number) => `${c}-${r}`;
+const cr = (k: string) => k.split('-').map(Number) as [number, number];
+const borne = (x: number, min: number, max: number) => Math.max(min, Math.min(max, x));
+const valeurObjet = (o: ObjetWG) => (o.type === 'piece' ? o.valeur : JACKPOTS_WG[o.jackpot]);
 
 /** Le bonus du Contrôleur, joué d'un bout à l'autre. `depart` : les pièces du tour qui l'a lancé (au moins 3 posées). */
 export function jouerBonusWG(nbPieces: number, h: () => number, valeurs: number[] = []): BonusWG {
+  const N = COTE_BONUS_WG;
   const cases: Record<string, ObjetWG> = {};
-  const toutes = Array.from({ length: COTE_BONUS_WG * COTE_BONUS_WG }, (_, i) => cle(i % COTE_BONUS_WG, Math.floor(i / COTE_BONUS_WG)));
+  const billetsGrille = new Set<string>();
+  const plusGrille = new Set<string>();
+  const toutes = Array.from({ length: N * N }, (_, i) => cle(i % N, Math.floor(i / N)));
   const libres = [...toutes];
   for (let i = 0; i < Math.max(3, Math.min(8, nbPieces)); i++) {
     const k = libres.splice(Math.floor(h() * libres.length), 1)[0];
     cases[k] = { type: 'piece', valeur: valeurs[i] ?? tirer(VALEURS_PIECE_BONUS, h) };
   }
   const depart = Object.fromEntries(Object.entries(cases).map(([k, o]) => [k, { ...o }]));
+  const debut: PosWG = { c: Math.floor((N - TAILLES_WG[0]) / 2), r: Math.floor((N - TAILLES_WG[0]) / 2) };
+  let pos = { ...debut };
   const etapes: EtapeWG[] = [];
   let tours = TOURS_BONUS_WG;
   let palier = 0;
@@ -238,51 +285,104 @@ export function jouerBonusWG(nbPieces: number, h: () => number, valeurs: number[
   let cumul = 0;
   for (let t = 0; t < tours; t++) {
     const taille = TAILLES_WG[palier];
+    pos = { c: Math.min(pos.c, N - taille), r: Math.min(pos.r, N - taille) };
     const nouvelles: EtapeWG['nouvelles'] = [];
     for (const k of toutes) {
-      if (cases[k]) continue;
+      if (cases[k] || billetsGrille.has(k) || plusGrille.has(k)) continue;
       const x = h();
       if (x < CHANCE_PIECE_BONUS) {
         const o: ObjetWG = { type: 'piece', valeur: tirer(VALEURS_PIECE_BONUS, h) };
         cases[k] = o;
         nouvelles.push({ cle: k, objet: { ...o } });
       } else if (x < CHANCE_PIECE_BONUS + CHANCE_BILLET && palier < TAILLES_WG.length - 1) {
-        billets++;
+        billetsGrille.add(k);
         nouvelles.push({ cle: k, objet: { type: 'billet' } });
       } else if (x < CHANCE_PIECE_BONUS + CHANCE_BILLET + CHANCE_SACOCHE) {
         const o: ObjetWG = { type: 'sacoche', jackpot: tirer(SACOCHES, h) };
         cases[k] = o;
         nouvelles.push({ cle: k, objet: { ...o } });
+      } else if (x < CHANCE_PIECE_BONUS + CHANCE_BILLET + CHANCE_SACOCHE + CHANCE_TOUR_BONUS && tours + plusGrille.size < TOURS_MAX_BONUS_WG) {
+        plusGrille.add(k);
+        nouvelles.push({ cle: k, objet: { type: 'tour' } });
       }
     }
-    const colonne = Math.floor(h() * (COTE_BONUS_WG - taille + 1));
-    const rangee = Math.floor(h() * (COTE_BONUS_WG - taille + 1));
-    const cles: string[] = [];
-    let pieces = 0;
-    const jackpots: JackpotWG[] = [];
-    for (let r = rangee; r < rangee + taille; r++)
-      for (let c = colonne; c < colonne + taille; c++) {
-        const k = cle(c, r);
+    // Le Contrôleur marche, s'arrête et encaisse son cadre.
+    const chemin: PosWG[] = [];
+    const arrets: ArretWG[] = [];
+    const payees = new Set<string>();
+    const dans = (k: string) => {
+      const [c, r] = cr(k);
+      return c >= pos.c && c < pos.c + taille && r >= pos.r && r < pos.r + taille;
+    };
+    const distance = (k: string) => {
+      const [c, r] = cr(k);
+      return Math.max(0, pos.c - c, c - (pos.c + taille - 1), pos.r - r, r - (pos.r + taille - 1));
+    };
+    const aller = (k: string) => {
+      const [c, r] = cr(k);
+      const cible = { c: borne(borne(pos.c, c - taille + 1, c), 0, N - taille), r: borne(borne(pos.r, r - taille + 1, r), 0, N - taille) };
+      while (pos.c !== cible.c || pos.r !== cible.r) {
+        pos = { c: pos.c + Math.sign(cible.c - pos.c), r: pos.r + Math.sign(cible.r - pos.r) };
+        chemin.push(pos);
+      }
+    };
+    const arreter = () => {
+      const a: ArretWG = { pas: chemin.length - 1, cles: [], pieces: 0, jackpots: [], billets: [], echelle: 0, plus: [], tours: 0 };
+      for (const k of toutes) {
+        if (!dans(k)) continue;
+        if (billetsGrille.has(k)) {
+          billetsGrille.delete(k);
+          a.billets.push(k);
+          billets++;
+        }
+        if (plusGrille.has(k)) {
+          plusGrille.delete(k);
+          a.plus.push(k);
+          tours = Math.min(TOURS_MAX_BONUS_WG, tours + 1);
+        }
         const o = cases[k];
-        if (!o) continue;
-        cles.push(k);
-        if (o.type === 'piece') pieces += o.valeur;
+        if (!o || payees.has(k)) continue;
+        payees.add(k);
+        a.cles.push(k);
+        if (o.type === 'piece') a.pieces += o.valeur;
         else {
-          jackpots.push(o.jackpot);
+          a.jackpots.push(o.jackpot);
           delete cases[k];
         }
       }
+      a.pieces = Math.round(a.pieces * 100) / 100;
+      a.echelle = Math.min(billets, BILLETS_PAR_PALIER * (TAILLES_WG.length - 1));
+      a.tours = tours;
+      arrets.push(a);
+    };
+    // Les billets et les tours en plus, le plus proche d'abord.
+    while (billetsGrille.size || plusGrille.size) {
+      const k = [...billetsGrille, ...plusGrille].sort((a, b) => distance(a) - distance(b))[0];
+      aller(k);
+      arreter();
+    }
+    // Sans billet : la plus belle prise tombée à ce tour, sinon la plus belle de la grille hors de son cadre.
+    if (!arrets.length) {
+      const prises = nouvelles.filter((n) => n.objet.type !== 'billet' && cases[n.cle]).map((n) => n.cle);
+      const candidates = prises.length ? prises : Object.keys(cases).filter((k) => !dans(k));
+      const meilleure = candidates.sort((a, b) => valeurObjet(cases[b]) - valeurObjet(cases[a]) || distance(a) - distance(b))[0];
+      if (meilleure) aller(meilleure);
+      arreter();
+    }
+    const cles = arrets.flatMap((a) => a.cles);
+    const pieces = Math.round(arrets.reduce((s, a) => s + a.pieces, 0) * 100) / 100;
+    const jackpots = arrets.flatMap((a) => a.jackpots);
     cumul += pieces + jackpots.reduce((s, j) => s + JACKPOTS_WG[j], 0);
     // Tous les 3 billets, le Contrôleur grandit et gagne des tours (une fois par palier).
     while (palier < TAILLES_WG.length - 1 && billets >= BILLETS_PAR_PALIER * (palier + 1)) {
-      tours += TOURS_PALIER_WG[palier];
+      tours = Math.min(TOURS_MAX_BONUS_WG, tours + TOURS_PALIER_WG[palier]);
       palier++;
     }
     if (palier >= TAILLES_WG.length - 1) billets = Math.min(billets, BILLETS_PAR_PALIER * palier);
     cumul = Math.round(cumul * 100) / 100;
-    etapes.push({ nouvelles, colonne, rangee, taille, encaisse: { cles, pieces: Math.round(pieces * 100) / 100, jackpots }, billets, tailleApres: TAILLES_WG[palier], tours, cumul });
+    etapes.push({ nouvelles, chemin, arrets, colonne: pos.c, rangee: pos.r, taille, encaisse: { cles, pieces, jackpots }, billets, tailleApres: TAILLES_WG[palier], tours, cumul });
   }
-  return { depart, etapes, total: Math.min(GAIN_MAX_WG, cumul) };
+  return { depart, debut, etapes, total: Math.min(GAIN_MAX_WG, cumul) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -349,8 +449,18 @@ export interface TourWG {
 
 const arrondi = (x: number) => Math.round(x * 10_000) / 10_000;
 
-export function jouerWG(mise: number, h: () => number, jauges: JaugesWG = JAUGES_VIDES): TourWG {
+/**
+ * Un tour. `forcer.bonus` : une pépite tombe et remplit d'un coup le wagon d'or (le bonus du Contrôleur offert au
+ * premier tour d'un joueur sur la machine, pour la découvrir).
+ */
+export function jouerWG(mise: number, h: () => number, jauges: JaugesWG = JAUGES_VIDES, forcer: { bonus?: boolean } = {}): TourWG {
   const grille = tirerGrilleWG(h);
+  if (forcer.bonus && !grille.flat().some((c) => c.s === 'pepite')) {
+    const libres: [number, number][] = [];
+    grille.forEach((col, r) => col.forEach((c, k) => c.s !== 'piece' && !PIERRES_WG.includes(c.s as PierreWG) && libres.push([r, k])));
+    const [r, k] = libres[Math.floor(h() * libres.length)];
+    grille[r][k] = { s: 'pepite' };
+  }
   const voies = voiesWG(grille, mise);
   const cles: string[] = [];
   const valeurs: number[] = [];
@@ -369,7 +479,7 @@ export function jouerWG(mise: number, h: () => number, jauges: JaugesWG = JAUGES
   const pleins = [...avant] as JaugesWG;
   for (const p of pierres) {
     const i = WAGONS_WG.indexOf(p.wagon);
-    const x = arrondi(pleins[i] + (0.5 + h()) / PIERRES_POUR_REMPLIR[p.wagon]);
+    const x = forcer.bonus && p.wagon === 'or' ? 1 : arrondi(pleins[i] + (0.5 + h()) / PIERRES_POUR_REMPLIR[p.wagon]);
     pleins[i] = x >= 1 ? 1 : Math.min(0.999, x);
   }
   const explosent = WAGONS_WG.filter((_, i) => pleins[i] >= 1);

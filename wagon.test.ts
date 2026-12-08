@@ -13,6 +13,7 @@ import {
   TAILLES_WG,
   TOURS_BONUS_WG,
   TOURS_GRATUITS_WG,
+  TOURS_MAX_BONUS_WG,
   tirerGrilleWG,
   voiesWG,
   WAGONS_WG,
@@ -124,11 +125,12 @@ describe('The Conductor’s Gold : le jeu de base', () => {
 });
 
 describe('The Conductor’s Gold : le bonus du Contrôleur', () => {
-  it('commence avec 5 tours, au moins 3 pièces, et le Contrôleur en 2 × 2 dans la grille', () => {
+  it('commence avec 5 tours, au moins 3 pièces, et le Contrôleur en 2 × 2 au milieu de la grille', () => {
     const h = graine(5);
     for (let i = 0; i < 300; i++) {
       const b = jouerBonusWG(1, h);
       expect(Object.keys(b.depart).length).toBeGreaterThanOrEqual(3);
+      expect(b.debut).toEqual({ c: 1, r: 1 });
       expect(b.etapes[0].taille).toBe(2);
       expect(b.etapes.length).toBeGreaterThanOrEqual(TOURS_BONUS_WG);
       for (const e of b.etapes) {
@@ -138,53 +140,108 @@ describe('The Conductor’s Gold : le bonus du Contrôleur', () => {
       expect(b.etapes.length).toBe(b.etapes[b.etapes.length - 1].tours);
     }
   });
-  it('grandit tous les 3 billets : 3 × 3 (+3 tours), 4 × 4 (+2), 5 × 5 (+1, il couvre tout)', () => {
+  it('grandit tous les 3 billets : 3 × 3 (+3 tours), 4 × 4 (+2), 5 × 5 (+1, il couvre tout) ; +1 SPIN ajoute un tour', () => {
     const h = graine(9);
     let vu5 = 0;
+    let plus = 0;
     for (let i = 0; i < 4000; i++) {
       const b = jouerBonusWG(3, h);
+      let ramasses = 0;
       let attendus = TOURS_BONUS_WG;
       for (const e of b.etapes) {
+        ramasses += e.arrets.reduce((s, a) => s + a.plus.length, 0);
         const palier = TAILLES_WG.indexOf(e.tailleApres);
         expect(e.billets).toBeGreaterThanOrEqual(BILLETS_PAR_PALIER * palier);
-        attendus = TOURS_BONUS_WG + [0, 3, 5, 6][palier];
+        attendus = Math.min(TOURS_MAX_BONUS_WG, TOURS_BONUS_WG + [0, 3, 5, 6][palier] + ramasses);
         expect(e.tours).toBe(attendus);
         if (e.taille === 5) {
           vu5++;
-          // À 5 × 5, il encaisse toutes les pièces de la grille.
+          // À 5 × 5, il couvre toute la grille.
           expect(e.colonne).toBe(0);
           expect(e.rangee).toBe(0);
         }
       }
+      plus += ramasses;
       expect(b.etapes.length).toBe(attendus);
     }
     expect(vu5).toBeGreaterThan(100);
+    expect(plus).toBeGreaterThan(400);
   });
-  it('encaisse les pièces sous lui (elles restent) et les sacoches (une fois)', () => {
+  it('marche case par case, ramasse chaque billet et chaque +1 SPIN tombés, et encaisse son cadre à chaque arrêt (une fois par tour)', () => {
     const h = graine(21);
     for (let i = 0; i < 2000; i++) {
       const b = jouerBonusWG(4, h);
       const cases: Record<string, { type: string; valeur?: number; jackpot?: string }> = { ...b.depart };
+      let pos = { ...b.debut };
       let cumul = 0;
       for (const e of b.etapes) {
-        for (const n of e.nouvelles) if (n.objet.type !== 'billet') cases[n.cle] = n.objet;
+        const t = e.taille;
+        pos = { c: Math.min(pos.c, COTE_BONUS_WG - t), r: Math.min(pos.r, COTE_BONUS_WG - t) };
+        const aRamasser = new Set<string>();
+        for (const n of e.nouvelles) {
+          if (n.objet.type === 'billet' || n.objet.type === 'tour') aRamasser.add(n.cle);
+          else cases[n.cle] = n.objet;
+        }
+        // Le chemin : un pas à la fois (en diagonale aussi).
+        let prec = pos;
+        for (const p of e.chemin) {
+          expect(Math.max(Math.abs(p.c - prec.c), Math.abs(p.r - prec.r))).toBe(1);
+          expect(p.c + t).toBeLessThanOrEqual(COTE_BONUS_WG);
+          expect(p.r + t).toBeLessThanOrEqual(COTE_BONUS_WG);
+          prec = p;
+        }
+        expect(e.arrets.length).toBeGreaterThanOrEqual(1);
+        const payees = new Set<string>();
         let pieces = 0;
         const jackpots: string[] = [];
-        for (let r = e.rangee; r < e.rangee + e.taille; r++)
-          for (let c = e.colonne; c < e.colonne + e.taille; c++) {
-            const o = cases[`${c}-${r}`];
-            if (o?.type === 'piece') pieces += o.valeur!;
-            if (o?.type === 'sacoche') {
-              jackpots.push(o.jackpot!);
-              delete cases[`${c}-${r}`];
+        for (const a of e.arrets) {
+          const ici = a.pas >= 0 ? e.chemin[a.pas] : pos;
+          const dans = (k: string) => {
+            const [c, r] = k.split('-').map(Number);
+            return c >= ici.c && c < ici.c + t && r >= ici.r && r < ici.r + t;
+          };
+          for (const k of [...a.billets, ...a.plus]) {
+            expect(dans(k)).toBe(true);
+            expect(aRamasser.delete(k)).toBe(true);
+          }
+          let p = 0;
+          const j: string[] = [];
+          const cles: string[] = [];
+          for (const [k, o] of Object.entries(cases)) {
+            if (!dans(k) || payees.has(k)) continue;
+            payees.add(k);
+            cles.push(k);
+            if (o.type === 'piece') p += o.valeur!;
+            else {
+              j.push(o.jackpot!);
+              delete cases[k];
             }
           }
+          expect(a.cles.sort()).toEqual(cles.sort());
+          expect(a.pieces).toBeCloseTo(p, 5);
+          expect(a.jackpots.sort()).toEqual(j.sort());
+          pieces += p;
+          jackpots.push(...j);
+        }
+        // Tout ce qui est à ramasser l'a été ; il finit au bout de son chemin.
+        expect(aRamasser.size).toBe(0);
+        pos = e.chemin.length ? e.chemin[e.chemin.length - 1] : pos;
+        expect({ c: e.colonne, r: e.rangee }).toEqual(pos);
         expect(e.encaisse.pieces).toBeCloseTo(pieces, 5);
-        expect(e.encaisse.jackpots).toEqual(jackpots);
         cumul += pieces + jackpots.reduce((s, j) => s + JACKPOTS_WG[j as keyof typeof JACKPOTS_WG], 0);
         expect(e.cumul).toBeCloseTo(cumul, 1);
+        expect(e.tours).toBeLessThanOrEqual(TOURS_MAX_BONUS_WG);
       }
       expect(b.total).toBeCloseTo(Math.min(5000, cumul), 1);
+    }
+  });
+  it('le premier tour offert lance toujours le bonus du Contrôleur', () => {
+    const h = graine(31);
+    for (let i = 0; i < 200; i++) {
+      const t = jouerWG(1000, h, [0, 0, 0], { bonus: true });
+      expect(t.explosent).toContain('or');
+      expect(t.bonus).not.toBeNull();
+      expect(t.grille.flat().some((c) => c.s === 'pepite')).toBe(true);
     }
   });
 });
