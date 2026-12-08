@@ -1334,7 +1334,13 @@ export function creerCasino(options: OptionsCasino) {
         mouvement(id.uid, p, -mise);
         suivre(id.uid, 'machine', mise, 0);
         // Les wagons de cette mise (gardés avec le salon du joueur) : les pierres du tour les remplissent.
-        const r: TourWG = jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000, p.salonJ.wagonsWG[String(mise)] ?? JAUGES_VIDES);
+        // Le premier tour d'un joueur sur la machine lui offre le bonus du Contrôleur (une seule fois).
+        const offert = !p.salonJ.bonusOffertWG;
+        const r: TourWG = jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000, p.salonJ.wagonsWG[String(mise)] ?? JAUGES_VIDES, { bonus: offert });
+        if (offert) {
+          p.salonJ.bonusOffertWG = true;
+          p.salonAEcrire = true;
+        }
         const apres = r.jauges.apres;
         if (apres.some((x) => x > 0)) p.salonJ.wagonsWG[String(mise)] = apres;
         else delete p.salonJ.wagonsWG[String(mise)];
@@ -1349,7 +1355,7 @@ export function creerCasino(options: OptionsCasino) {
         if (r.gain >= MULTIPLE_GROS_GAIN * mise) {
           const nom = p.nom;
           // Annoncé aux autres après l'animation (rouleaux, wagons, le bonus tour par tour, l'annonce du gain).
-          setTimeout(() => annoncer({ nom, jeu: 'wagon', gain: r.gain }), 7000 + (r.bonus ? 9000 + r.bonus.etapes.length * 2600 : 0) + (r.gratuits ? 26000 : 0) + (r.choix ? 14000 : 0)).unref?.();
+          setTimeout(() => annoncer({ nom, jeu: 'wagon', gain: r.gain }), 7000 + (r.bonus ? 12000 + r.bonus.etapes.length * 7000 : 0) + (r.gratuits ? 26000 : 0) + (r.choix ? 14000 : 0)).unref?.();
         }
         if (p.salonAEcrire) planifier(id.uid, p);
         sauverSalon();

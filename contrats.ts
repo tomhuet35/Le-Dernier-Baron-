@@ -205,6 +205,8 @@ export interface EtatSalonJoueur {
   jaugeCF: EtatJaugeCF;
   /** The Conductor's Gold : le remplissage des trois wagons (rubis, or, émeraude), pour chaque mise. */
   wagonsWG: Record<string, JaugesWG>;
+  /** The Conductor's Gold : le bonus du Contrôleur offert au premier tour (pour découvrir la machine) a été joué. */
+  bonusOffertWG: boolean;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -264,6 +266,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     debutantCF: { joue: 0, dernier: 0 },
     jaugeCF: { n: 0, seuil: 0 },
     wagonsWG: {},
+    bonusOffertWG: false,
   };
 }
 
@@ -628,6 +631,7 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
       if (j.some((x) => x > 0)) e.wagonsWG[m] = j;
     }
   }
+  e.bonusOffertWG = b.bonusOffertWG === true;
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');
   return e;

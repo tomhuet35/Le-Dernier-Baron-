@@ -81,6 +81,11 @@ export const IMAGES_WG = {
   k: 'wg-k',
   q: 'wg-q',
   j: 'wg-j',
+  plusTour: 'wg-plus-tour',
+  tapis: 'wg-tapis',
+  ticketNoir: 'wg-ticket-noir',
+  ticketOr: 'wg-ticket-or',
+  ticketCreme: 'wg-ticket-creme',
   rubis: 'wg-pierre-rubis',
   pepite: 'wg-pierre-pepite',
   emeraude: 'wg-pierre-emeraude',
@@ -90,7 +95,7 @@ const IMG = (n: keyof typeof IMAGES_WG | string) => `/cartes/${(IMAGES_WG as Rec
 /** Les couches d'un wagon chargé (sur la toile du wagon vide) : le fond, le grand tas, ce qui déborde. */
 const COUCHES_WAGON = ['bas', 'tas', 'deborde'] as const;
 const COUCHE = (w: WagonWG, c: (typeof COUCHES_WAGON)[number]) => `/cartes/wg-wagon-${w}-${c}.webp`;
-export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), ...WAGONS_WG.flatMap((w) => COUCHES_WAGON.map((c) => `wg-wagon-${w}-${c}`)), 'wg-jp-mini', 'wg-jp-minor', 'wg-jp-major', 'wg-jp-maxi', 'wg-jp-grand', ...WAGONS_WG.map((w) => `wg-eclat-${w}`)];
+export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), ...WAGONS_WG.flatMap((w) => COUCHES_WAGON.map((c) => `wg-wagon-${w}-${c}`)), 'wg-jp-mini', 'wg-jp-minor', 'wg-jp-major', 'wg-jp-maxi', 'wg-jp-grand', ...WAGONS_WG.map((w) => `wg-eclat-${w}`), 'wg-eclat-or'];
 
 /** Les décors et les cadres, passés au CSS. */
 const DECORS = {
@@ -100,6 +105,11 @@ const DECORS = {
   '--wg-fond-bp': `url(${IMG('fondBonusPortrait')})`,
   '--wg-cadre': `url(${IMG('cadre')})`,
   '--wg-cadre-b': `url(${IMG('cadreBonus')})`,
+  '--wg-tapis': `url(${IMG('tapis')})`,
+  '--wg-ticket-noir': `url(${IMG('ticketNoir')})`,
+  '--wg-ticket-or': `url(${IMG('ticketOr')})`,
+  '--wg-ticket-creme': `url(${IMG('ticketCreme')})`,
+  '--wg-eclat-or': `url(/cartes/wg-eclat-or.webp)`,
 } as CSSProperties;
 
 const NOMS_SYMBOLES: Record<PayantWG, [string, string]> = {
@@ -162,7 +172,16 @@ function Case({ c, mise, className = '', style, cle }: { c: CaseWG; mise: number
   );
 }
 
-function Objet({ o, mise, className = '', style }: { o: ObjetWG | { type: 'billet' }; mise: number; className?: string; style?: CSSProperties }) {
+/** Ce qui peut être posé sur la grille du bonus : pièces, sacoches, billets d'or et +1 SPIN (ces deux-là attendent le Contrôleur). */
+type ObjetVue = ObjetWG | { type: 'billet' } | { type: 'tour' };
+
+function Objet({ o, mise, className = '', style }: { o: ObjetVue; mise: number; className?: string; style?: CSSProperties }) {
+  if (o.type === 'tour')
+    return (
+      <div className={`wg-objet tour ${className}`} style={style}>
+        <img src={IMG('plusTour')} alt="+1 SPIN" draggable={false} />
+      </div>
+    );
   if (o.type === 'billet')
     return (
       <div className={`wg-objet billet ${className}`} style={style}>
@@ -335,7 +354,7 @@ function useCase(scene: RefObject<HTMLDivElement | null>, grand: boolean, enBonu
       // Les cases sont plus larges que hautes (--cw) et remplissent l'ouverture des cadres (87 % de leur largeur) : aux
       // rouleaux, le cadre fait 7,04 cases de large (ses proportions), et la machine 7,8 de haut (jackpots, wagons, cadre) ;
       // au bonus, 1,12 u.
-      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : Math.min(W / 7.2, H / 7.8);
+      const u = enBonus ? (grand ? Math.min(W / 9.7, H / 8.6) : Math.min(W / 6.95, H / 9.3)) : Math.min(W / 7.2, H / 7.8);
       for (const x of [el, ecran]) {
         // Posée aussi sur l'écran du jeu : le logo (hors de la scène) suit la même mesure.
         x?.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
@@ -373,11 +392,17 @@ interface VueChoix {
 const AUCUN_TROUVE: Record<JackpotWG, number> = { mini: 0, minor: 0, major: 0, maxi: 0, grand: 0 };
 
 interface VueBonus {
-  cases: Record<string, ObjetWG>;
-  /** Ce qui vient de tomber (les billets s'envolent vers l'échelle). */
-  nouvelles: Record<string, ObjetWG | { type: 'billet' }>;
-  ctl: { c: number; r: number; t: number; cle: number } | null;
+  cases: Record<string, ObjetVue>;
+  /** Ce qui vient de tomber (ça tombe en place). */
+  nouvelles: Set<string>;
+  /** Ce que le Contrôleur vient de ramasser : billets (vers l'échelle) et +1 SPIN (vers le compteur des tours). */
+  partent: Record<string, 'billet' | 'tour'>;
+  /** Le Contrôleur : sa case en haut à gauche et sa taille ; marche : il est en route. */
+  ctl: { c: number; r: number; t: number };
+  marche: boolean;
   encaisse: string[];
+  /** Le compteur des tours qui vient de gagner un tour (+1 SPIN). */
+  plusTour: number;
   billets: number;
   taille: number;
   tour: number;
@@ -536,73 +561,130 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
 
   const majBonus = (f: (b: VueBonus) => Partial<VueBonus>) => setBonus((b) => (b ? { ...b, ...f(b) } : b));
 
-  /** Le bonus du Contrôleur, tour par tour. */
+  /**
+   * Le bonus du Contrôleur, tour par tour, au doigt du joueur. À chaque tour, ce qui tombe tombe ; puis le Contrôleur
+   * marche case par case vers chaque billet et chaque +1 SPIN (le plus proche d'abord) ; à chaque arrêt, il encaisse
+   * ce qui est dans son cadre. Sans rien à ramasser, il va vers la plus belle prise.
+   */
   const jouerBonus = async (b: BonusWG, m: number) => {
     tours.arreter();
-    const rythme = turbo ? 0.7 : 1;
+    const rythme = turbo ? 0.65 : 1;
     const p = (ms: number) => pause(reduit ? Math.min(ms, 250) : Math.round(ms * rythme));
-    setBonus({ cases: { ...b.depart }, nouvelles: {}, ctl: null, encaisse: [], billets: 0, taille: TAILLES_WG[0], tour: 0, tours: TOURS_BONUS_WG, cumul: 0, gainTour: null, annonce: { texte: tr('Bonus du Contrôleur', 'Conductor’s Bonus'), sous: tr(`${TOURS_BONUS_WG} tours · il encaisse les pièces sous lui`, `${TOURS_BONUS_WG} spins · he cashes the coins beneath him`), cle: cle.current++ }, roule: false, tetes: 'fier', fin: null });
+    const N = COTE_BONUS_WG;
+    let pos = { ...b.debut };
+    setBonus({
+      cases: { ...b.depart },
+      nouvelles: new Set(),
+      partent: {},
+      ctl: { ...pos, t: TAILLES_WG[0] },
+      marche: false,
+      encaisse: [],
+      plusTour: 0,
+      billets: 0,
+      taille: TAILLES_WG[0],
+      tour: 0,
+      tours: TOURS_BONUS_WG,
+      cumul: 0,
+      gainTour: null,
+      annonce: { texte: tr('Bonus du Contrôleur', 'Conductor’s Bonus'), sous: tr('Il va chercher les billets d’or et encaisse tout ce qui est dans son cadre', 'He fetches the golden tickets and cashes everything in his frame'), cle: cle.current++ },
+      roule: false,
+      tetes: 'fier',
+      fin: null,
+    });
     jouerEffet('bw_sifflet');
-    await p(2200);
+    await p(3000);
     majBonus(() => ({ annonce: null }));
     for (const [i, e] of b.etapes.entries()) {
       if (!vivant.current) return;
       await attendreTour();
       if (!vivant.current) return;
-      // La grille tourne : le Contrôleur se retire, ce qui tombe arrive.
-      majBonus(() => ({ roule: true, ctl: null, encaisse: [], gainTour: null, tour: i + 1, annonce: null }));
+      const t = e.taille;
+      pos = { c: Math.min(pos.c, N - t), r: Math.min(pos.r, N - t) };
+      // La grille tourne : ce qui est posé tremble.
+      majBonus(() => ({ roule: true, encaisse: [], gainTour: null, tour: i + 1, annonce: null, nouvelles: new Set(), partent: {}, tetes: 'fier' }));
       jouerEffet('ex_tchou');
-      await p(650);
-      const nouvelles = Object.fromEntries(e.nouvelles.map((n) => [n.cle, n.objet]));
-      majBonus((x) => ({ roule: false, nouvelles, cases: { ...x.cases, ...Object.fromEntries(e.nouvelles.filter((n) => n.objet.type !== 'billet').map((n) => [n.cle, n.objet as ObjetWG])) } }));
-      if (e.nouvelles.some((n) => n.objet.type !== 'billet')) jouerEffet('jeton');
-      await p(e.nouvelles.length ? 750 : 250);
-      // Les billets montent dans l'échelle.
-      if (e.nouvelles.some((n) => n.objet.type === 'billet')) {
-        jouerEffet('bw_poincon');
-        majBonus(() => ({ billets: e.billets }));
-        await p(700);
-      }
+      await p(1100);
+      // Ce qui tombe.
+      majBonus((x) => ({ roule: false, nouvelles: new Set(e.nouvelles.map((n) => n.cle)), cases: { ...x.cases, ...Object.fromEntries(e.nouvelles.map((n) => [n.cle, n.objet as ObjetVue])) } }));
+      if (e.nouvelles.length) jouerEffet(e.nouvelles.some((n) => n.objet.type === 'billet' || n.objet.type === 'tour') ? 'bw_cloche' : 'jeton');
+      await p(e.nouvelles.length ? 1300 : 600);
       // À 5 × 5, il couvre toute la grille : tout paie.
-      if (e.taille === COTE_BONUS_WG) {
+      if (t === N) {
         majBonus(() => ({ annonce: { texte: tr('Tout paie !', 'All pay!'), cle: cle.current++, classe: 'or' } }));
         jouerEffet('casino_annonce');
-        await p(1200);
+        await p(1500);
         majBonus(() => ({ annonce: null }));
       }
-      // Le Contrôleur se pose et encaisse ce qui est sous lui.
-      majBonus(() => ({ nouvelles: {}, ctl: { c: e.colonne, r: e.rangee, t: e.taille, cle: cle.current++ }, tetes: e.encaisse.cles.length ? 'attrape' : 'fier' }));
-      jouerEffet('bw_sifflet', { volume: 0.6 });
-      await p(650);
-      const valeur = e.encaisse.pieces + e.encaisse.jackpots.reduce((s, j) => s + JACKPOTS_WG[j], 0);
-      if (e.encaisse.cles.length) {
-        majBonus(() => ({ encaisse: e.encaisse.cles, cumul: e.cumul, gainTour: { valeur, cle: cle.current++ } }));
-        jouerEffet(valeur >= 10 ? 'bandit_gain' : 'cf_encaisse');
-        await p(900);
-        for (const j of e.encaisse.jackpots) {
+      // Il marche jusqu'à chaque arrêt, puis encaisse son cadre.
+      let fait = -1;
+      for (const a of e.arrets) {
+        if (!vivant.current) return;
+        if (a.pas > fait) {
+          majBonus(() => ({ marche: true, tetes: 'fier', gainTour: null, encaisse: [] }));
+          for (let k = fait + 1; k <= a.pas; k++) {
+            pos = e.chemin[k];
+            const ici = pos;
+            majBonus((x) => ({ ctl: { ...x.ctl, c: ici.c, r: ici.r } }));
+            jouerEffet('tic', { volume: 0.35 });
+            await p(460);
+          }
+          fait = a.pas;
+          majBonus(() => ({ marche: false }));
+          await p(250);
+        }
+        const valeur = a.pieces + a.jackpots.reduce((s, j) => s + JACKPOTS_WG[j], 0);
+        const ramasse = [...a.billets, ...a.plus];
+        majBonus((x) => ({
+          tetes: a.cles.length || ramasse.length ? 'attrape' : 'fier',
+          encaisse: a.cles,
+          partent: Object.fromEntries([...a.billets.map((k) => [k, 'billet' as const]), ...a.plus.map((k) => [k, 'tour' as const])]),
+          cumul: x.cumul + valeur,
+          gainTour: valeur > 0 ? { valeur, cle: cle.current++ } : x.gainTour,
+        }));
+        if (valeur > 0) jouerEffet(valeur >= 10 ? 'bandit_gain' : 'cf_encaisse');
+        if (ramasse.length) jouerEffet('bw_poincon');
+        await p(valeur > 0 || ramasse.length ? 1300 : 500);
+        // Les billets sont montés dans l'échelle, les +1 SPIN dans le compteur des tours.
+        majBonus((x) => ({
+          billets: a.echelle,
+          tours: a.tours,
+          plusTour: a.plus.length ? x.plusTour + 1 : x.plusTour,
+          partent: {},
+          cases: Object.fromEntries(Object.entries(x.cases).filter(([k, o]) => !ramasse.includes(k) && !(o.type === 'sacoche' && a.cles.includes(k)))),
+        }));
+        if (a.plus.length) {
+          majBonus(() => ({ annonce: { texte: tr(`+${a.plus.length} tour${a.plus.length > 1 ? 's' : ''}`, `+${a.plus.length} spin${a.plus.length > 1 ? 's' : ''}`), cle: cle.current++, classe: 'grandit' } }));
+          jouerEffet('bw_multi');
+          await p(1300);
+          majBonus(() => ({ annonce: null }));
+        }
+        for (const j of a.jackpots) {
           majBonus(() => ({ annonce: { texte: 'JACKPOT', sous: `+${dollarsCourt(Math.round(JACKPOTS_WG[j] * m))}`, cle: cle.current++, classe: 'jackpot', plaque: j } }));
           jouerEffet('bw_jackpot');
-          await p(1800);
+          await p(2200);
+          majBonus(() => ({ annonce: null }));
         }
-        // Les sacoches encaissées partent.
-        if (e.encaisse.jackpots.length)
-          majBonus((x) => ({ annonce: null, cases: Object.fromEntries(Object.entries(x.cases).filter(([k, o]) => !(o.type === 'sacoche' && e.encaisse.cles.includes(k)))) }));
-      } else await p(500);
+        await p(350);
+      }
+      majBonus(() => ({ cumul: e.cumul, encaisse: [] }));
       // Il grandit : plus grand, et des tours en plus.
       if (e.tailleApres > e.taille) {
-        const gagnes = e.tours - (i === 0 ? TOURS_BONUS_WG : b.etapes[i - 1].tours);
-        majBonus(() => ({ taille: e.tailleApres, tours: e.tours, tetes: 'sifflet', annonce: { texte: tr(`Le Contrôleur grandit : ${e.tailleApres} × ${e.tailleApres}`, `The Conductor grows: ${e.tailleApres} × ${e.tailleApres}`), sous: tr(`+${gagnes} tour${gagnes > 1 ? 's' : ''}`, `+${gagnes} spin${gagnes > 1 ? 's' : ''}`), cle: cle.current++, classe: 'grandit' } }));
+        const ta = e.tailleApres;
+        const gagnes = TOURS_PALIER_WG[TAILLES_WG.indexOf(ta) - 1];
+        pos = { c: Math.min(pos.c, N - ta), r: Math.min(pos.r, N - ta) };
+        const ici = pos;
+        majBonus(() => ({ taille: ta, tours: e.tours, ctl: { c: ici.c, r: ici.r, t: ta }, tetes: 'sifflet', annonce: { texte: tr(`Le Contrôleur grandit : ${ta} × ${ta}`, `The Conductor grows: ${ta} × ${ta}`), sous: tr(`+${gagnes} tour${gagnes > 1 ? 's' : ''}`, `+${gagnes} spin${gagnes > 1 ? 's' : ''}`), cle: cle.current++, classe: 'grandit' } }));
         jouerEffet('bw_jackpot');
-        await p(1900);
+        await p(2400);
         majBonus(() => ({ annonce: null }));
-      }
-      await p(350);
+      } else majBonus(() => ({ tours: e.tours }));
+      await p(500);
     }
     if (!vivant.current) return;
     // La fin : le Contrôleur encaisse le total.
-    majBonus(() => ({ ctl: null, encaisse: [], fin: b.total, tetes: 'sifflet' }));
+    majBonus(() => ({ encaisse: [], gainTour: null, fin: b.total, tetes: 'sifflet' }));
     jouerEffet('bandit_jackpot');
-    await p(3200);
+    await p(3800);
   };
 
   /** Les rouleaux tournent jusqu'à la grille donnée ; chacun s'arrête un peu après le précédent. */
@@ -1010,7 +1092,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     </div>
   );
 
-  /** L'échelle des billets : 3 billets par palier, du 3 × 3 au 5 × 5. */
+  /** L'échelle des billets : un ticket par palier (3 billets chacun), du 3 × 3 au 5 × 5. */
   const echelle = bonus && (
     <div className="wg-echelle" aria-label={tr(`${bonus.billets} billets d’or`, `${bonus.billets} golden tickets`)}>
       {[...TAILLES_WG.slice(1)].reverse().map((t) => {
@@ -1021,6 +1103,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             <b>
               {t}×{t}
             </b>
+            <small>+{TOURS_PALIER_WG[palier - 1]}</small>
             <span>
               {Array.from({ length: BILLETS_PAR_PALIER }, (_, n) => (
                 <i key={n} className={bonus.billets >= (palier - 1) * BILLETS_PAR_PALIER + n + 1 ? 'plein' : ''}>
@@ -1028,11 +1111,10 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
                 </i>
               ))}
             </span>
-            <small>+{TOURS_PALIER_WG[palier - 1]}</small>
           </div>
         );
       })}
-      <div className={`wg-palier depart atteint`}>
+      <div className="wg-palier depart atteint">
         <b>2×2</b>
       </div>
     </div>
@@ -1043,7 +1125,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       <div className="wg-bonus-haut">
         <div className="wg-compteur">
           <small>{tr('Tours', 'Spins')}</small>
-          <b>
+          <b key={bonus.plusTour} className={bonus.plusTour ? 'plus' : ''}>
             {bonus.tour} / {bonus.tours}
           </b>
         </div>
@@ -1060,25 +1142,22 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
               const r = Math.floor(n / COTE_BONUS_WG);
               const k = `${c}-${r}`;
               const o = bonus.cases[k];
-              const nouv = bonus.nouvelles[k];
+              const part = bonus.partent[k];
               const style = { '--c': c, '--r': r } as CSSProperties;
               return (
                 <div key={k} className={`wg-cellule ${bonus.encaisse.includes(k) ? 'encaisse' : ''}`} style={style}>
-                  {o && <Objet o={o} mise={mise} className={nouv ? 'nouvelle' : ''} />}
-                  {nouv?.type === 'billet' && <Objet o={nouv} mise={mise} className="monte" />}
+                  {o && <Objet o={o} mise={mise} className={`${bonus.nouvelles.has(k) ? 'nouvelle' : ''} ${part === 'billet' ? 'monte' : part === 'tour' ? 'compte' : ''}`} />}
                 </div>
               );
             })}
-            {bonus.ctl && (
-              <div key={bonus.ctl.cle} className={`wg-controleur t${bonus.ctl.t}`} style={{ '--c': bonus.ctl.c, '--r': bonus.ctl.r, '--t': bonus.ctl.t } as CSSProperties}>
-                <img src={IMG(bonus.tetes === 'attrape' ? 'ctlAttrape' : bonus.tetes === 'sifflet' ? 'ctlSifflet' : 'ctlFier')} alt="" draggable={false} />
-                {bonus.gainTour && (
-                  <b key={bonus.gainTour.cle} className="wg-gain-tour">
-                    +{dollarsCourt(Math.round(bonus.gainTour.valeur * mise))}
-                  </b>
-                )}
-              </div>
-            )}
+            <div className={`wg-controleur t${bonus.ctl.t} ${bonus.marche ? 'marche' : ''}`} style={{ '--c': bonus.ctl.c, '--r': bonus.ctl.r, '--t': bonus.ctl.t } as CSSProperties}>
+              <img src={IMG(bonus.tetes === 'attrape' ? 'ctlAttrape' : bonus.tetes === 'sifflet' ? 'ctlSifflet' : 'ctlFier')} alt={tr('Le Contrôleur', 'The Conductor')} draggable={false} />
+              {bonus.gainTour && (
+                <b key={bonus.gainTour.cle} className="wg-gain-tour">
+                  +{dollarsCourt(Math.round(bonus.gainTour.valeur * mise))}
+                </b>
+              )}
+            </div>
           </div>
           {bonus.annonce && (
             <div key={bonus.annonce.cle} className={`wg-annonce ${bonus.annonce.classe ?? ''}`} aria-live="assertive">
@@ -1091,7 +1170,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             <div className="wg-fin" aria-live="assertive">
               <img src={IMG('ctlSifflet')} alt="" draggable={false} />
               <small>{tr('Le Contrôleur encaisse', 'The Conductor cashes in')}</small>
-              <GainDefilant gain={Math.round(bonus.fin * mise)} duree={1800} />
+              <GainDefilant gain={Math.round(bonus.fin * mise)} duree={2200} />
             </div>
           )}
         </div>
@@ -1204,8 +1283,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             </p>
             <p>
               {tr(
-                `Le bonus du Contrôleur : une grille 5 × 5 et ${TOURS_BONUS_WG} tours. Les pièces restent à leur place. À chaque tour, le Contrôleur se pose au hasard et encaisse toutes les pièces sous lui (elles repaient s’il revient dessus). Les sacoches donnent leur jackpot. Tous les 3 billets d’or, il grandit : 3 × 3 (+3 tours), 4 × 4 (+2), 5 × 5 (+1 tour où tout paie).`,
-                `The Conductor’s bonus: a 5 × 5 grid and ${TOURS_BONUS_WG} spins. Coins stay where they land. Each spin, the Conductor lands at random and cashes every coin beneath him (they pay again if he lands on them again). Mail bags award their jackpot. Every 3 golden tickets he grows: 3 × 3 (+3 spins), 4 × 4 (+2), 5 × 5 (+1 spin where everything pays).`,
+                `Le bonus du Contrôleur : une grille 5 × 5 et ${TOURS_BONUS_WG} tours. Les pièces restent à leur place. À chaque tour, le Contrôleur marche case par case pour aller chercher les billets d’or et les +1 SPIN tombés, le plus proche d’abord, et encaisse à chaque arrêt tout ce qui est dans son cadre (une pièce repaie s’il revient dessus à un autre tour). Sans rien à ramasser, il va vers la plus belle prise. Les sacoches donnent leur jackpot, chaque +1 SPIN un tour de plus. Tous les 3 billets d’or, il grandit : 3 × 3 (+3 tours), 4 × 4 (+2), 5 × 5 (+1, il couvre tout).`,
+                `The Conductor’s bonus: a 5 × 5 grid and ${TOURS_BONUS_WG} spins. Coins stay where they land. Each spin, the Conductor walks square by square to fetch the golden tickets and +1 SPIN tokens that landed, nearest first, and at each stop cashes everything in his frame (a coin pays again if he comes back to it on another spin). With nothing to fetch, he heads for the best prize. Mail bags award their jackpot, each +1 SPIN one more spin. Every 3 golden tickets he grows: 3 × 3 (+3 spins), 4 × 4 (+2), 5 × 5 (+1, he covers everything).`,
               )}
             </p>
             <p>{tr(`Jackpots : MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, MAXI ×${JACKPOTS_WG.maxi}, GRAND ×${JACKPOTS_WG.grand} la mise.`, `Jackpots: MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, MAXI ×${JACKPOTS_WG.maxi}, GRAND ×${JACKPOTS_WG.grand} the bet.`)}</p>
