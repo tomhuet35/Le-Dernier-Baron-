@@ -2555,6 +2555,8 @@ export default function Casino({
   const [cibleDefi, setCibleDefi] = useState<string | null>(null);
   const [defis, setDefis] = useState<VueDefi[]>([]);
   const [fete, setFete] = useState<FeteNiveau | null>(null);
+  const [petitNiveau, setPetitNiveau] = useState<FeteNiveau | null>(null);
+  const minuteriePetitNiveau = useRef(0);
   const [bienvenue, setBienvenue] = useState<CadeauSemaine | null>(null);
   const [toastSocial, setToastSocial] = useState<{ texte: string; vers: 'amis' | 'defis' | 'bureau'; id: number } | null>(null);
   const minuterieToast = useRef(0);
@@ -2650,8 +2652,16 @@ export default function Casino({
       window.clearTimeout(minuterieToast.current);
       minuterieToast.current = window.setTimeout(() => setToastSocial(null), 5000);
     };
+    // Les niveaux : la grande fête seulement en passant une centaine (100, 200, 300…) ; sinon une petite notification
+    // discrète en haut de l'écran.
     const surNiveau = (f: Omit<FeteNiveau, 'id'>) => {
-      setFete({ ...f, id: Date.now() });
+      const centaine = Math.floor(f.niveau / 100) > Math.floor(f.avant / 100);
+      if (centaine) setFete({ ...f, id: Date.now() });
+      else {
+        setPetitNiveau({ ...f, id: Date.now() });
+        window.clearTimeout(minuteriePetitNiveau.current);
+        minuteriePetitNiveau.current = window.setTimeout(() => setPetitNiveau(null), 3500);
+      }
       rafraichir();
     };
     const surMission = (e: { finies: string[]; trophee: IdTrophee | null; avatar?: number | null }) => {
@@ -3088,6 +3098,12 @@ export default function Casino({
       />
       {bienvenue && <CadeauBienvenue cadeau={bienvenue} onFermer={() => setBienvenue(null)} />}
       {fete && vue && <CelebrationNiveau key={fete.id} fete={fete} avatar={vue.avatar} onFermer={() => setFete(null)} />}
+      {petitNiveau && (
+        <div key={petitNiveau.id} className="cas-niveau-discret" role="status" onClick={() => setPetitNiveau(null)}>
+          <b>{tr(`Niveau ${petitNiveau.niveau}`, `Level ${petitNiveau.niveau}`)}</b>
+          {petitNiveau.bonus > 0 && <span>+{dollarsCourt(petitNiveau.bonus)}</span>}
+        </div>
+      )}
     </div>
     </ContexteSalon.Provider>
   );
