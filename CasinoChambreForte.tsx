@@ -896,7 +896,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
         const k = `${c}-${r}`;
         const p = bonus.etat.pieces[k];
         const classes = `${bonus.etat.zones.includes(r) ? 'zone' : ''} ${bonus.nouvelles.includes(k) ? 'nouvelle' : ''} ${bonus.fin ? 'ramassee' : ''}`;
-        const style = { '--c': c, '--r': r } as CSSProperties;
+        const style = { '--c': c, '--r': r, '--ordre': Math.max(0, bonus.nouvelles.indexOf(k)) } as CSSProperties;
         return p ? <Piece key={k} p={p} mise={mise} className={classes} style={style} /> : <div key={k} className={`cf-case vide ${classes}`} style={style} />;
       })}
       {bonus.annonce && (
