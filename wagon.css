@@ -161,12 +161,12 @@
 /* Grand écran : les compteurs à gauche de la grille, l'échelle à sa droite ; la grille prend toute la hauteur. */
 .wg-ecran.grand .wg-bonus { grid-template-columns: auto auto; align-items: center; gap: calc(var(--u) * 0.25); }
 .wg-ecran.grand .wg-bonus-haut { flex-direction: column; align-items: center; gap: calc(var(--u) * 0.18); }
-.wg-ecran.grand .wg-compteur, .wg-ecran.grand .wg-cumul { width: calc(var(--u) * 3.1); }
-/* Les compteurs du bonus : sur un ticket noir (le sceau sur le talon, le texte dans le grand cadre). */
-.wg-compteur, .wg-cumul { display: grid; align-content: center; justify-items: center; width: calc(var(--u) * 2.6); aspect-ratio: 1831 / 762; padding: 4% 5% 4% 19%; background: var(--wg-ticket-noir) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65)); line-height: 1.1; }
-.wg-cumul { width: calc(var(--u) * 3.1); }
-.wg-compteur small, .wg-cumul small { white-space: nowrap; font-size: calc(var(--u) * 0.14); font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #ffcf7a; }
-.wg-compteur b, .wg-cumul b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.32); color: #fff1c4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Les compteurs du bonus : un panneau noir et or (rubis en haut et en bas), l'icône à gauche, le titre et le chiffre à droite. */
+.wg-compteur, .wg-cumul { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 4%; width: calc(var(--u) * 3.2); aspect-ratio: 1987 / 778; padding: 7% 6% 6.5% 7%; background: var(--wg-compteur) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65)); line-height: 1.1; }
+.wg-compteur > img, .wg-cumul > img { height: calc(var(--u) * 0.66); width: calc(var(--u) * 0.66); object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7)); }
+.wg-compteur > span, .wg-cumul > span { display: grid; justify-items: center; min-width: 0; }
+.wg-compteur small, .wg-cumul small { white-space: nowrap; font-family: 'Limelight', var(--titre), serif; font-size: calc(var(--u) * 0.16); font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: #ffcf6b; text-shadow: 0 0 calc(var(--u) * 0.08) rgba(255, 190, 80, 0.6); }
+.wg-compteur b, .wg-cumul b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--u) * 0.36); color: #fff1c4; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wg-compteur b.plus { animation: wg-plus-compte 0.9s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes wg-plus-compte { 30% { transform: scale(1.35); color: #b8ffcb; text-shadow: 0 0 calc(var(--u) * 0.2) rgba(80, 230, 130, 1); } }
 .wg-bonus-corps { display: grid; grid-template-areas: 'echelle' 'grille'; justify-items: center; gap: calc(var(--u) * 0.12); }
@@ -231,19 +231,17 @@
 /* L'échelle des billets : au-dessus de la grille sur téléphone (en ligne), à sa droite sur grand écran (en colonne). */
 .wg-echelle { grid-area: echelle; display: flex; flex-direction: row-reverse; gap: calc(var(--u) * 0.1); }
 .wg-ecran.grand .wg-echelle { flex-direction: column; gap: calc(var(--u) * 0.12); }
-/* Les paliers de l'échelle : des tickets. Pas encore atteint : ticket crème ; le prochain : ticket noir qui brille ; atteint : ticket doré. */
-.wg-palier { --tk: calc(var(--u) * 1.62); display: grid; grid-template-columns: auto auto; grid-template-areas: 'taille tours' 'billets billets'; align-content: center; align-items: center; justify-content: center; justify-items: center; gap: calc(var(--tk) * 0.02) calc(var(--tk) * 0.06); width: var(--tk); aspect-ratio: 1820 / 728; padding: 4% 5% 4% 19%; background: var(--wg-ticket-creme) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)) saturate(0.75) brightness(0.85); transition: filter 0.3s; --encre: #6a0d14; }
+/* Les paliers de l'échelle : tous sur le ticket doré. Pas encore atteint : éteint ; le prochain : il brille et bat ; atteint : lueur verte. */
+.wg-palier { --tk: calc(var(--u) * 1.62); display: grid; grid-template-columns: auto auto; grid-template-areas: 'taille tours' 'billets billets'; align-content: center; align-items: center; justify-content: center; justify-items: center; gap: calc(var(--tk) * 0.02) calc(var(--tk) * 0.06); width: var(--tk); aspect-ratio: 1832 / 748; padding: 6% 6% 6% 20%; background: var(--wg-ticket-or) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)) saturate(0.55) brightness(0.72); transition: filter 0.3s; --encre: #6a0d14; }
 .wg-palier b { grid-area: taille; font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--tk) * 0.13); line-height: 1; color: var(--encre); }
-.wg-palier small { grid-area: tours; font-size: calc(var(--tk) * 0.08); font-weight: 900; color: #1f7a3c; }
+.wg-palier small { grid-area: tours; font-size: calc(var(--tk) * 0.085); font-weight: 900; color: #2a0606; }
 .wg-palier span { grid-area: billets; display: flex; gap: calc(var(--tk) * 0.025); }
 .wg-palier i { width: calc(var(--tk) * 0.19); aspect-ratio: 420 / 238; display: grid; place-items: center; border-radius: 3px; background: rgba(60, 10, 14, 0.14); box-shadow: inset 0 0 0 1px rgba(106, 13, 20, 0.25); }
 .wg-palier i img { width: 100%; height: auto; opacity: 0.25; filter: grayscale(1); transition: opacity 0.3s, filter 0.3s; }
 .wg-palier i.plein img { opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 220, 120, 0.9)); animation: wg-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.wg-palier.prochain { --encre: #ffd774; background-image: var(--wg-ticket-noir); aspect-ratio: 1831 / 762; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--u) * 0.12) rgba(255, 200, 90, 0.8)); animation: wg-prochain 1.6s ease-in-out infinite; }
+.wg-palier.prochain { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--u) * 0.14) rgba(255, 200, 90, 0.9)); animation: wg-prochain 1.6s ease-in-out infinite; }
 @keyframes wg-prochain { 50% { transform: scale(1.04); } }
-.wg-palier.prochain small { color: #b8f0b4; }
-.wg-palier.prochain i { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.3); }
-.wg-palier.atteint { --encre: #6a0d14; background-image: var(--wg-ticket-or); aspect-ratio: 1832 / 748; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--u) * 0.12) rgba(80, 230, 130, 0.75)); }
+.wg-palier.atteint { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 calc(var(--u) * 0.12) rgba(80, 230, 130, 0.75)); }
 .wg-palier.depart { grid-template-areas: 'taille'; grid-template-columns: auto; }
 .wg-palier.depart b { font-size: calc(var(--tk) * 0.17); }
 .wg-ecran.grand .wg-palier { --tk: calc(var(--u) * 2.3); }

@@ -83,9 +83,9 @@ export const IMAGES_WG = {
   j: 'wg-j',
   plusTour: 'wg-plus-tour',
   tapis: 'wg-tapis',
-  ticketNoir: 'wg-ticket-noir',
   ticketOr: 'wg-ticket-or',
-  ticketCreme: 'wg-ticket-creme',
+  compteur: 'wg-compteur',
+  iconeGain: 'wg-icone-gain',
   rubis: 'wg-pierre-rubis',
   pepite: 'wg-pierre-pepite',
   emeraude: 'wg-pierre-emeraude',
@@ -106,9 +106,8 @@ const DECORS = {
   '--wg-cadre': `url(${IMG('cadre')})`,
   '--wg-cadre-b': `url(${IMG('cadreBonus')})`,
   '--wg-tapis': `url(${IMG('tapis')})`,
-  '--wg-ticket-noir': `url(${IMG('ticketNoir')})`,
   '--wg-ticket-or': `url(${IMG('ticketOr')})`,
-  '--wg-ticket-creme': `url(${IMG('ticketCreme')})`,
+  '--wg-compteur': `url(${IMG('compteur')})`,
   '--wg-eclat-or': `url(/cartes/wg-eclat-or.webp)`,
 } as CSSProperties;
 
@@ -1125,14 +1124,20 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     <div className="wg-bonus">
       <div className="wg-bonus-haut">
         <div className="wg-compteur">
-          <small>{tr('Tours', 'Spins')}</small>
-          <b key={bonus.plusTour} className={bonus.plusTour ? 'plus' : ''}>
-            {bonus.tour} / {bonus.tours}
-          </b>
+          <img src={IMG('casquette')} alt="" draggable={false} />
+          <span>
+            <small>{tr('Tours', 'Spins')}</small>
+            <b key={bonus.plusTour} className={bonus.plusTour ? 'plus' : ''}>
+              {bonus.tour} / {bonus.tours}
+            </b>
+          </span>
         </div>
         <div className="wg-cumul">
-          <small>{tr('Gain du bonus', 'Bonus win')}</small>
-          <b>{dollarsCourt(Math.round(bonus.cumul * mise))}</b>
+          <img src={IMG('iconeGain')} alt="" draggable={false} />
+          <span>
+            <small>{tr('Gain du bonus', 'Bonus win')}</small>
+            <b>{dollarsCourt(Math.round(bonus.cumul * mise))}</b>
+          </span>
         </div>
       </div>
       <div className="wg-bonus-corps">
