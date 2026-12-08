@@ -564,7 +564,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   /**
    * Le bonus du Contrôleur, tour par tour, au doigt du joueur. À chaque tour, ce qui tombe tombe ; puis le Contrôleur
    * marche case par case vers chaque billet et chaque +1 SPIN (le plus proche d'abord) ; à chaque arrêt, il encaisse
-   * ce qui est dans son cadre. Sans rien à ramasser, il va vers la plus belle prise.
+   * ce qui est dans son cadre, qui quitte la grille. Sans rien à ramasser, il reste où il est.
    */
   const jouerBonus = async (b: BonusWG, m: number) => {
     tours.arreter();
@@ -586,7 +586,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       tours: TOURS_BONUS_WG,
       cumul: 0,
       gainTour: null,
-      annonce: { texte: tr('Bonus du Contrôleur', 'Conductor’s Bonus'), sous: tr('Il va chercher les billets d’or et encaisse tout ce qui est dans son cadre', 'He fetches the golden tickets and cashes everything in his frame'), cle: cle.current++ },
+      annonce: { texte: tr('Bonus du Contrôleur', 'Conductor’s Bonus'), sous: tr('Il va chercher les billets d’or et les +1 SPIN, et encaisse tout ce qui est dans son cadre', 'He fetches the golden tickets and +1 SPINs, and cashes everything in his frame'), cle: cle.current++ },
       roule: false,
       tetes: 'fier',
       fin: null,
@@ -650,7 +650,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
           tours: a.tours,
           plusTour: a.plus.length ? x.plusTour + 1 : x.plusTour,
           partent: {},
-          cases: Object.fromEntries(Object.entries(x.cases).filter(([k, o]) => !ramasse.includes(k) && !(o.type === 'sacoche' && a.cles.includes(k)))),
+          cases: Object.fromEntries(Object.entries(x.cases).filter(([k]) => !ramasse.includes(k) && !a.cles.includes(k))),
         }));
         if (a.plus.length) {
           majBonus(() => ({ annonce: { texte: tr(`+${a.plus.length} tour${a.plus.length > 1 ? 's' : ''}`, `+${a.plus.length} spin${a.plus.length > 1 ? 's' : ''}`), cle: cle.current++, classe: 'grandit' } }));
@@ -1143,7 +1143,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
               const k = `${c}-${r}`;
               const o = bonus.cases[k];
               const part = bonus.partent[k];
-              const style = { '--c': c, '--r': r } as CSSProperties;
+              // Ce qu'il encaisse vole jusqu'à lui (au milieu de son cadre) et quitte la grille.
+              const style = { '--c': c, '--r': r, '--vx': bonus.ctl.c + bonus.ctl.t / 2 - 0.5 - c, '--vy': bonus.ctl.r + bonus.ctl.t / 2 - 0.5 - r } as CSSProperties;
               return (
                 <div key={k} className={`wg-cellule ${bonus.encaisse.includes(k) ? 'encaisse' : ''}`} style={style}>
                   {o && <Objet o={o} mise={mise} className={`${bonus.nouvelles.has(k) ? 'nouvelle' : ''} ${part === 'billet' ? 'monte' : part === 'tour' ? 'compte' : ''}`} />}
@@ -1283,8 +1284,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             </p>
             <p>
               {tr(
-                `Le bonus du Contrôleur : une grille 5 × 5 et ${TOURS_BONUS_WG} tours. Les pièces restent à leur place. À chaque tour, le Contrôleur marche case par case pour aller chercher les billets d’or et les +1 SPIN tombés, le plus proche d’abord, et encaisse à chaque arrêt tout ce qui est dans son cadre (une pièce repaie s’il revient dessus à un autre tour). Sans rien à ramasser, il va vers la plus belle prise. Les sacoches donnent leur jackpot, chaque +1 SPIN un tour de plus. Tous les 3 billets d’or, il grandit : 3 × 3 (+3 tours), 4 × 4 (+2), 5 × 5 (+1, il couvre tout).`,
-                `The Conductor’s bonus: a 5 × 5 grid and ${TOURS_BONUS_WG} spins. Coins stay where they land. Each spin, the Conductor walks square by square to fetch the golden tickets and +1 SPIN tokens that landed, nearest first, and at each stop cashes everything in his frame (a coin pays again if he comes back to it on another spin). With nothing to fetch, he heads for the best prize. Mail bags award their jackpot, each +1 SPIN one more spin. Every 3 golden tickets he grows: 3 × 3 (+3 spins), 4 × 4 (+2), 5 × 5 (+1, he covers everything).`,
+                `Le bonus du Contrôleur : une grille 5 × 5 et ${TOURS_BONUS_WG} tours. Les pièces restent à leur place jusqu’à ce qu’il les encaisse. À chaque tour, le Contrôleur ne bouge que pour aller chercher les billets d’or et les +1 SPIN tombés : il marche case par case, le plus proche d’abord, et encaisse à chaque arrêt tout ce qui est dans son cadre (pièces et sacoches quittent la grille). Sans rien à ramasser, il reste où il est et encaisse ce qui tombe dans son cadre. Les sacoches donnent leur jackpot, chaque +1 SPIN un tour de plus. Tous les 3 billets d’or, il grandit : 3 × 3 (+3 tours), 4 × 4 (+2), 5 × 5 (+1, il couvre tout).`,
+                `The Conductor’s bonus: a 5 × 5 grid and ${TOURS_BONUS_WG} spins. Coins stay where they land until he cashes them. Each spin, the Conductor only moves to fetch the golden tickets and +1 SPIN tokens that landed: he walks square by square, nearest first, and at each stop cashes everything in his frame (coins and mail bags leave the grid). With nothing to fetch, he stays put and cashes what lands in his frame. Mail bags award their jackpot, each +1 SPIN one more spin. Every 3 golden tickets he grows: 3 × 3 (+3 spins), 4 × 4 (+2), 5 × 5 (+1, he covers everything).`,
               )}
             </p>
             <p>{tr(`Jackpots : MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, MAXI ×${JACKPOTS_WG.maxi}, GRAND ×${JACKPOTS_WG.grand} la mise.`, `Jackpots: MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, MAXI ×${JACKPOTS_WG.maxi}, GRAND ×${JACKPOTS_WG.grand} the bet.`)}</p>

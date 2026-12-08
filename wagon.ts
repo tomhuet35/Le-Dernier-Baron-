@@ -10,12 +10,11 @@
  *   - le wagon d'or : le bonus du Contrôleur, lancé avec les pièces du tour (au moins 3) ;
  *   - le wagon émeraude : le choix des jackpots, 12 sacoches, le premier jackpot trouvé 3 fois est gagné.
  * - Le bonus du Contrôleur : une grille 5 × 5 et 5 tours. Les pièces qui tombent restent à leur place. Le Contrôleur
- *   (2 × 2) part du milieu ; à chaque tour, il marche case par case (en diagonale aussi) vers chaque billet d'or et
- *   chaque +1 SPIN tombés, le plus proche d'abord, et à chaque arrêt encaisse tout ce qui est dans son cadre (une pièce
- *   paie une fois par tour ; elle reste et repaiera s'il revient dessus) ; sans rien à ramasser, il va vers la plus
- *   belle prise. Les sacoches donnent leur jackpot, du MINI au GRAND (une fois, puis elles partent) ; un +1 SPIN donne
- *   un tour de plus (25 au plus). Tous les 3 billets, il grandit (3 × 3 : +3 tours, 4 × 4 : +2, 5 × 5 : +1 tour, où il
- *   couvre toute la grille : tout paie).
+ *   (2 × 2) part du milieu et ne bouge que pour aller chercher les billets d'or et les +1 SPIN tombés : il marche case
+ *   par case (en diagonale aussi), le plus proche d'abord ; sans rien à ramasser, il reste où il est. À chaque arrêt, il
+ *   encaisse tout ce qui est dans son cadre, qui quitte la grille : les pièces, et les sacoches (leur jackpot, du MINI
+ *   au GRAND). Un +1 SPIN donne un tour de plus (25 au plus). Tous les 3 billets, il grandit (3 × 3 : +3 tours, 4 × 4 :
+ *   +2, 5 × 5 : +1 tour, où il couvre toute la grille : tout paie).
  * - Le premier tour d'un joueur sur la machine lui offre le bonus du Contrôleur (une fois).
  * - Le serveur tire tout le tour, bonus compris ; le client le rejoue. Retour moyen ≈ 96 % (voir wagon.test.ts).
  *   Jamais de rubis à gagner : tout se paie en dollars.
@@ -102,7 +101,7 @@ export const VALEURS_PIECE_WG: [number, number][] = [
 ];
 
 /** Le bonus : la chance qu'une case libre reçoive une pièce, un billet ou une sacoche à chaque tour. */
-export const CHANCE_PIECE_BONUS = 0.08;
+export const CHANCE_PIECE_BONUS = 0.1;
 export const CHANCE_BILLET = 0.0395;
 export const CHANCE_SACOCHE = 0.004;
 /** Le bonus : la chance qu'une case libre reçoive un tour en plus (+1 SPIN) ; le Contrôleur va le chercher. */
@@ -124,17 +123,19 @@ export const JACKPOTS_CHOIX: [JackpotWG, number][] = [
   ['maxi', 5],
   ['grand', 1],
 ];
-/** Les pièces du bonus (en multiples de la mise) et leurs poids. */
+/**
+ * Les pièces du bonus (en multiples de la mise) et leurs poids : plus lourdes que dans le jeu de base, car le Contrôleur
+ * ne les encaisse qu'une fois (elles quittent la grille).
+ */
 export const VALEURS_PIECE_BONUS: [number, number][] = [
-  [0.1, 18],
-  [0.2, 20],
-  [0.5, 24],
-  [1, 18],
-  [2, 9],
-  [3, 4.5],
-  [5, 3],
-  [10, 1.2],
-  [20, 0.3],
+  [0.5, 20],
+  [1, 24],
+  [2, 20],
+  [3, 13],
+  [5, 10],
+  [10, 6],
+  [20, 2.5],
+  [50, 0.4],
 ];
 
 const tirer = <T>(table: [T, number][], h: () => number): T => {
@@ -227,10 +228,9 @@ export interface EtapeWG {
   /** Ce qui tombe à ce tour. Les billets et les tours en plus restent sur la grille jusqu'à ce que le Contrôleur passe les prendre. */
   nouvelles: { cle: string; objet: ObjetWG | { type: 'billet' } | { type: 'tour' } }[];
   /**
-   * Le Contrôleur marche case par case (en diagonale aussi) : son chemin à ce tour, et ses arrêts. Il va chercher
-   * chaque billet et chaque tour en plus tombés, le plus proche d'abord ; sans billet, il va vers la plus belle prise tombée (ou, s'il n'en
-   * tombe pas, la plus belle de la grille). À chaque arrêt, il encaisse tout ce qui est dans son cadre (une pièce ne
-   * paie qu'une fois par tour ; elle reste et repaiera s'il revient dessus).
+   * Le Contrôleur ne bouge que pour aller chercher les billets et les tours en plus tombés : il marche case par case
+   * (en diagonale aussi), le plus proche d'abord ; sans rien à ramasser, il reste où il est. À chaque arrêt, il encaisse
+   * tout ce qui est dans son cadre, qui quitte la grille.
    */
   chemin: PosWG[];
   arrets: ArretWG[];
@@ -261,7 +261,6 @@ export interface BonusWG {
 const cle = (c: number, r: number) => `${c}-${r}`;
 const cr = (k: string) => k.split('-').map(Number) as [number, number];
 const borne = (x: number, min: number, max: number) => Math.max(min, Math.min(max, x));
-const valeurObjet = (o: ObjetWG) => (o.type === 'piece' ? o.valeur : JACKPOTS_WG[o.jackpot]);
 
 /** Le bonus du Contrôleur, joué d'un bout à l'autre. `depart` : les pièces du tour qui l'a lancé (au moins 3 posées). */
 export function jouerBonusWG(nbPieces: number, h: () => number, valeurs: number[] = []): BonusWG {
@@ -294,22 +293,26 @@ export function jouerBonusWG(nbPieces: number, h: () => number, valeurs: number[
         const o: ObjetWG = { type: 'piece', valeur: tirer(VALEURS_PIECE_BONUS, h) };
         cases[k] = o;
         nouvelles.push({ cle: k, objet: { ...o } });
-      } else if (x < CHANCE_PIECE_BONUS + CHANCE_BILLET && palier < TAILLES_WG.length - 1) {
-        billetsGrille.add(k);
-        nouvelles.push({ cle: k, objet: { type: 'billet' } });
+      } else if (x < CHANCE_PIECE_BONUS + CHANCE_BILLET) {
+        // Plus de billet une fois au 5 × 5.
+        if (palier < TAILLES_WG.length - 1) {
+          billetsGrille.add(k);
+          nouvelles.push({ cle: k, objet: { type: 'billet' } });
+        }
       } else if (x < CHANCE_PIECE_BONUS + CHANCE_BILLET + CHANCE_SACOCHE) {
         const o: ObjetWG = { type: 'sacoche', jackpot: tirer(SACOCHES, h) };
         cases[k] = o;
         nouvelles.push({ cle: k, objet: { ...o } });
-      } else if (x < CHANCE_PIECE_BONUS + CHANCE_BILLET + CHANCE_SACOCHE + CHANCE_TOUR_BONUS && tours + plusGrille.size < TOURS_MAX_BONUS_WG) {
-        plusGrille.add(k);
-        nouvelles.push({ cle: k, objet: { type: 'tour' } });
+      } else if (x < CHANCE_PIECE_BONUS + CHANCE_BILLET + CHANCE_SACOCHE + CHANCE_TOUR_BONUS) {
+        if (tours + plusGrille.size < TOURS_MAX_BONUS_WG) {
+          plusGrille.add(k);
+          nouvelles.push({ cle: k, objet: { type: 'tour' } });
+        }
       }
     }
     // Le Contrôleur marche, s'arrête et encaisse son cadre.
     const chemin: PosWG[] = [];
     const arrets: ArretWG[] = [];
-    const payees = new Set<string>();
     const dans = (k: string) => {
       const [c, r] = cr(k);
       return c >= pos.c && c < pos.c + taille && r >= pos.r && r < pos.r + taille;
@@ -340,15 +343,13 @@ export function jouerBonusWG(nbPieces: number, h: () => number, valeurs: number[
           a.plus.push(k);
           tours = Math.min(TOURS_MAX_BONUS_WG, tours + 1);
         }
+        // Ce qu'il encaisse quitte la grille (pièces et sacoches).
         const o = cases[k];
-        if (!o || payees.has(k)) continue;
-        payees.add(k);
+        if (!o) continue;
         a.cles.push(k);
         if (o.type === 'piece') a.pieces += o.valeur;
-        else {
-          a.jackpots.push(o.jackpot);
-          delete cases[k];
-        }
+        else a.jackpots.push(o.jackpot);
+        delete cases[k];
       }
       a.pieces = Math.round(a.pieces * 100) / 100;
       a.echelle = Math.min(billets, BILLETS_PAR_PALIER * (TAILLES_WG.length - 1));
@@ -361,14 +362,8 @@ export function jouerBonusWG(nbPieces: number, h: () => number, valeurs: number[
       aller(k);
       arreter();
     }
-    // Sans billet : la plus belle prise tombée à ce tour, sinon la plus belle de la grille hors de son cadre.
-    if (!arrets.length) {
-      const prises = nouvelles.filter((n) => n.objet.type !== 'billet' && cases[n.cle]).map((n) => n.cle);
-      const candidates = prises.length ? prises : Object.keys(cases).filter((k) => !dans(k));
-      const meilleure = candidates.sort((a, b) => valeurObjet(cases[b]) - valeurObjet(cases[a]) || distance(a) - distance(b))[0];
-      if (meilleure) aller(meilleure);
-      arreter();
-    }
+    // Rien à ramasser : il ne bouge pas, et encaisse ce qui est tombé dans son cadre.
+    if (!arrets.length) arreter();
     const cles = arrets.flatMap((a) => a.cles);
     const pieces = Math.round(arrets.reduce((s, a) => s + a.pieces, 0) * 100) / 100;
     const jackpots = arrets.flatMap((a) => a.jackpots);

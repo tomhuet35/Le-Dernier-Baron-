@@ -167,7 +167,7 @@ describe('The Conductor’s Gold : le bonus du Contrôleur', () => {
     expect(vu5).toBeGreaterThan(100);
     expect(plus).toBeGreaterThan(400);
   });
-  it('marche case par case, ramasse chaque billet et chaque +1 SPIN tombés, et encaisse son cadre à chaque arrêt (une fois par tour)', () => {
+  it('ne marche (case par case) que pour ramasser les billets et les +1 SPIN, et encaisse son cadre à chaque arrêt (ce qu’il encaisse quitte la grille)', () => {
     const h = graine(21);
     for (let i = 0; i < 2000; i++) {
       const b = jouerBonusWG(4, h);
@@ -191,7 +191,11 @@ describe('The Conductor’s Gold : le bonus du Contrôleur', () => {
           prec = p;
         }
         expect(e.arrets.length).toBeGreaterThanOrEqual(1);
-        const payees = new Set<string>();
+        // Rien à ramasser : il ne bouge pas.
+        if (!aRamasser.size) {
+          expect(e.chemin).toEqual([]);
+          expect(e.arrets.map((a) => a.pas)).toEqual([-1]);
+        }
         let pieces = 0;
         const jackpots: string[] = [];
         for (const a of e.arrets) {
@@ -208,14 +212,11 @@ describe('The Conductor’s Gold : le bonus du Contrôleur', () => {
           const j: string[] = [];
           const cles: string[] = [];
           for (const [k, o] of Object.entries(cases)) {
-            if (!dans(k) || payees.has(k)) continue;
-            payees.add(k);
+            if (!dans(k)) continue;
             cles.push(k);
             if (o.type === 'piece') p += o.valeur!;
-            else {
-              j.push(o.jackpot!);
-              delete cases[k];
-            }
+            else j.push(o.jackpot!);
+            delete cases[k];
           }
           expect(a.cles.sort()).toEqual(cles.sort());
           expect(a.pieces).toBeCloseTo(p, 5);
