@@ -595,7 +595,6 @@ export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
     '/cartes/wg-pierre-rubis.webp',
     '/cartes/wg-pierre-pepite.webp',
     '/cartes/wg-pierre-emeraude.webp',
-    '/cartes/wg-rail.webp',
     '/cartes/wg-plaque-gratuits.webp',
     '/cartes/wg-plaque-bonus.webp',
     '/cartes/wg-plaque-jackpots.webp',
