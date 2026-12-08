@@ -653,6 +653,14 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-barre.en-jeu .ac-boutique > span:not(.pastille-nombre) { display: none; }
   .ac-barre.en-jeu .ac-menu { width: 34px; height: 34px; }
 }
+/*
+ * La barre du haut montre déjà le retour au salon et le solde : on ne les double pas dans les jeux. Ils restent dans
+ * les calques (profil, tailleur, marché), qui n'ont pas la barre, et les retours vers un autre écran que le salon
+ * (« ‹ Machines », une page d'album) portent la classe « garde ». Le gain qui s'affiche sous le solde reste visible.
+ */
+.ac-barre-jeu ~ :not(.cas-calque) .cas-retour:not(.garde) { visibility: hidden; pointer-events: none; }
+.ac-barre-jeu ~ :not(.cas-calque) .cas-solde-petit { visibility: hidden; }
+.ac-barre-jeu ~ :not(.cas-calque) .cas-solde-petit > * { visibility: visible; }
 /* Sous la barre, l'écran du jeu n'a plus besoin de laisser la place de l'encoche en haut. */
 .ac-barre-jeu + * .cas-ecran, .ac-barre-jeu + .cas-ecran { padding-top: 6px !important; }
 /* Les machines à sous gardent tout l'écran malgré la barre du haut (format paysage : on retire sa hauteur). */
