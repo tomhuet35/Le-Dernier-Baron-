@@ -45,6 +45,8 @@ export interface CadeauSalon {
 export const CADEAUX_SALON: CadeauSalon[] = [
   // Grande ouverture de The Baron's Wheel : 20 millions pendant 7 jours, dès la mise en ligne (l'événement dure autant).
   { id: CADEAU_OUVERTURE_BW, montant: MONTANT_OUVERTURE_BW, duree: DUREE_OUVERTURE_BW },
+  // 50 millions pendant 1 jour, dès la mise en ligne.
+  { id: 'cadeau-50m-1j-2026-12-08', montant: 50_000_000, duree: 24 * 3_600_000 },
   // 50 millions pendant 30 minutes, dès la mise en ligne.
   { id: 'cadeau-50m-30min-2026-11-12', montant: 50_000_000, duree: 30 * 60_000 },
   // 30 millions pendant 30 minutes, dès la mise en ligne.

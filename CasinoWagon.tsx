@@ -895,7 +895,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     let cumul = gainVoies;
     for (const w of t.explosent) {
       if (!vivant.current) return;
-      setResultat({ gain: cumul, texte: w === 'rubis' ? tr('Le wagon rubis explose : free games !', 'The ruby wagon explodes: free games!') : w === 'or' ? tr('Le wagon d’or explose : le bonus du Contrôleur !', 'The gold wagon explodes: the Conductor’s bonus!') : tr('Le wagon émeraude explose : les jackpots !', 'The emerald wagon explodes: the jackpots!') });
+      const surprise = t.surprises.includes(w);
+      setResultat({ gain: cumul, texte: (surprise ? tr('Surprise ! ', 'Surprise! ') : '') + (w === 'rubis' ? tr('Le wagon rubis explose : free games !', 'The ruby wagon explodes: free games!') : w === 'or' ? tr('Le wagon d’or explose : le bonus du Contrôleur !', 'The gold wagon explodes: the Conductor’s bonus!') : tr('Le wagon émeraude explose : les jackpots !', 'The emerald wagon explodes: the jackpots!')) });
       await exploser(w);
       if (!vivant.current) return;
       if (w === 'rubis' && t.gratuits) {
@@ -1278,8 +1279,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             <p>
               <img className="wg-mini" src={IMG('rubis')} alt="" /> <img className="wg-mini" src={IMG('pepite')} alt="" /> <img className="wg-mini" src={IMG('emeraude')} alt="" />{' '}
               {tr(
-                `Les rubis, les pépites d’or et les émeraudes remplissent leur wagon, d’un tour à l’autre (chaque mise a ses wagons). Plein, le wagon explose : le wagon rubis donne ${TOURS_GRATUITS_WG} free games aux gains ×${MULTI_GRATUITS_WG} (avec bien plus de jokers et de grands symboles), le wagon d’or le bonus du Contrôleur, le wagon émeraude le choix des jackpots.`,
-                `Rubies, gold nuggets and emeralds fill their wagon, spin after spin (each bet has its own wagons). When full, the wagon explodes: the ruby wagon gives ${TOURS_GRATUITS_WG} free games with wins ×${MULTI_GRATUITS_WG} (with many more wilds and high symbols), the gold wagon the Conductor’s bonus, the emerald wagon the jackpot pick.`,
+                `Les rubis, les pépites d’or et les émeraudes remplissent leur wagon, d’un tour à l’autre (chaque mise a ses wagons). Plein, le wagon explose (et il peut aussi exploser plus tôt, par surprise : plus il est rempli, plus c’est probable) : le wagon rubis donne ${TOURS_GRATUITS_WG} free games aux gains ×${MULTI_GRATUITS_WG} (avec bien plus de jokers et de grands symboles), le wagon d’or le bonus du Contrôleur, le wagon émeraude le choix des jackpots.`,
+                `Rubies, gold nuggets and emeralds fill their wagon, spin after spin (each bet has its own wagons). When full, the wagon explodes (it can also explode earlier, by surprise: the fuller, the likelier): the ruby wagon gives ${TOURS_GRATUITS_WG} free games with wins ×${MULTI_GRATUITS_WG} (with many more wilds and high symbols), the gold wagon the Conductor’s bonus, the emerald wagon the jackpot pick.`,
               )}
             </p>
             <p>

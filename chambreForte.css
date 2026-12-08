@@ -94,8 +94,24 @@
 @keyframes cf-roule { to { background: radial-gradient(circle at 50% 40%, #3a2a10, #120b06); box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.5), inset 0 0 14px rgba(255, 190, 80, 0.25); } }
 .cf-grille-bonus .cf-case.zone { background-color: rgba(150, 10, 20, 0.55); box-shadow: inset 0 0 0 2px rgba(255, 80, 70, 0.75), inset 0 0 16px rgba(255, 40, 40, 0.6); }
 .cf-grille-bonus .cf-case.zone::before { content: '×2'; position: absolute; top: 3%; left: 6%; z-index: 2; font: 800 15cqmin/1 var(--titre), serif; color: #ff9a8a; text-shadow: 0 0 6px #ff2020, 0 1px 0 #000; }
-.cf-grille-bonus .cf-case.nouvelle > img, .cf-grille-bonus .cf-case.nouvelle > b { animation: cf-tombe 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
-@keyframes cf-tombe { from { transform: translateY(-70%) scale(1.5); opacity: 0; } }
+/* Une pièce tombe : elle arrive d'en haut en tournoyant, s'écrase un peu, rebondit ; au choc, un anneau de lumière
+   s'ouvre et des étincelles jaillissent. Chaque pièce tombe un peu après la précédente (--ordre). */
+.cf-grille-bonus .cf-case.nouvelle { z-index: 3; }
+.cf-grille-bonus .cf-case.nouvelle > img { animation: cf-tombe 0.95s cubic-bezier(0.35, 0, 0.5, 1) both; animation-delay: calc(var(--ordre, 0) * 70ms); }
+.cf-grille-bonus .cf-case.nouvelle > b { animation: cf-tombe-valeur 0.95s ease-out both; animation-delay: calc(var(--ordre, 0) * 70ms); }
+@keyframes cf-tombe {
+  0% { transform: translateY(-260%) rotateY(0deg) scale(1.25); opacity: 0; filter: brightness(1.6); }
+  15% { opacity: 1; }
+  52% { transform: translateY(0) rotateY(540deg) scale(1.05); filter: brightness(1.8) drop-shadow(0 0 16px var(--lueur)); }
+  62% { transform: translateY(4%) rotateY(720deg) scale(1.12, 0.86); }
+  76% { transform: translateY(-14%) rotateY(720deg) scale(0.97, 1.04); }
+  88% { transform: translateY(0) scale(1.03, 0.97); }
+  100% { transform: none; filter: none; }
+}
+@keyframes cf-tombe-valeur { 0%, 55% { opacity: 0; transform: scale(0.3); } 75% { opacity: 1; transform: scale(1.35); } 100% { transform: none; } }
+.cf-grille-bonus .cf-case.nouvelle.piece::after { content: ''; position: absolute; inset: 4%; z-index: 4; border-radius: 50%; pointer-events: none; border: 3px solid rgba(255, 240, 190, 0.95); box-shadow: 0 0 14px 4px var(--lueur), inset 0 0 12px var(--lueur), -38cqmin -30cqmin 0 -42cqmin #fff3c0, 40cqmin -26cqmin 0 -43cqmin #ffd774, -44cqmin 14cqmin 0 -44cqmin #ffe7a0, 42cqmin 20cqmin 0 -42cqmin #fff3c0, 0 -46cqmin 0 -44cqmin #ffd774, 4cqmin 44cqmin 0 -45cqmin #fff; animation: cf-choc 0.6s ease-out both; animation-delay: calc(var(--ordre, 0) * 70ms + 0.48s); }
+@keyframes cf-choc { 0% { transform: scale(0.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(1.55); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cf-grille-bonus .cf-case.nouvelle > img, .cf-grille-bonus .cf-case.nouvelle > b, .cf-grille-bonus .cf-case.nouvelle.piece::after { animation: none; } }
 .cf-grille-bonus.eclair .cf-case.piece:not(.or) > img { animation: cf-eclair 0.25s ease-in-out 4 alternate; }
 @keyframes cf-eclair { to { filter: brightness(1.8) drop-shadow(0 0 14px #5aa8ff); transform: scale(1.08); } }
 .cf-grille-bonus .cf-case.piece.saphir > img, .cf-grille-bonus .cf-case.piece.rubis > img, .cf-grille-bonus .cf-case.piece.emeraude > img, .cf-grille-bonus .cf-case.piece.or > img { animation: cf-speciale 1.6s ease-in-out infinite; }
@@ -270,7 +286,7 @@
 /* La lueur des pièces : chaque couleur brille de la sienne, et respire. */
 .cf-case.piece { --lueur: rgba(255, 196, 90, 0.85); }
 .cf-case.piece.emeraude { --lueur: rgba(70, 235, 120, 0.9); }
-.cf-case.piece.rubis { --lueur: rgba(255, 70, 60, 0.9); }
+.cf-case.piece.rubis { --lueur: rgba(255, 140, 40, 0.95); }
 .cf-case.piece.saphir { --lueur: rgba(80, 160, 255, 0.95); }
 .cf-case.piece.or { --lueur: rgba(255, 230, 120, 1); }
 .cf-case.piece > img { filter: drop-shadow(0 0 5px var(--lueur)) drop-shadow(0 0 12px var(--lueur)); animation: cf-lueur 1.8s ease-in-out infinite; }

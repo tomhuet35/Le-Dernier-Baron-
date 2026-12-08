@@ -207,6 +207,8 @@ export interface EtatSalonJoueur {
   wagonsWG: Record<string, JaugesWG>;
   /** The Conductor's Gold : le bonus du Contrôleur offert au premier tour (pour découvrir la machine) a été joué. */
   bonusOffertWG: boolean;
+  /** Les bonus de machine à sous offerts déjà joués (« offre:jeu », voir BONUS_OFFERTS dans salonCasino.ts). */
+  bonusOfferts: string[];
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -267,6 +269,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     jaugeCF: { n: 0, seuil: 0 },
     wagonsWG: {},
     bonusOffertWG: false,
+    bonusOfferts: [],
   };
 }
 
@@ -632,6 +635,7 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
     }
   }
   e.bonusOffertWG = b.bonusOffertWG === true;
+  e.bonusOfferts = Array.isArray(b.bonusOfferts) ? (b.bonusOfferts as unknown[]).filter((x): x is string => typeof x === 'string').slice(-20) : [];
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');
   return e;

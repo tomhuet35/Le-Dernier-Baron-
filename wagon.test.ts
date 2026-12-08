@@ -3,6 +3,7 @@ import {
   BILLETS_PAR_PALIER,
   COTE_BONUS_WG,
   GAINS_WG,
+  GAINS_GRATUITS_WG,
   JACKPOTS_WG,
   jouerBonusWG,
   jouerChoixWG,
@@ -56,10 +57,11 @@ describe('The Conductor’s Gold : le jeu de base', () => {
     // Le A : rouleau 1, joker au rouleau 2, rien au rouleau 3.
     expect(v.find((x) => x.symbole === 'a')).toBeUndefined();
   });
-  it('les pierres remplissent leur wagon d’un tour à l’autre ; plein, il explose et repart de zéro', () => {
+  it('les pierres remplissent leur wagon d’un tour à l’autre ; plein (ou par surprise), il explose et repart de zéro', () => {
     const h = graine(3);
     let j: JaugesWG = [0, 0, 0];
     const vus = { rubis: 0, or: 0, emeraude: 0 };
+    let surprises = 0;
     for (let i = 0; i < 30000; i++) {
       const t = jouerWG(1000, h, j);
       expect(t.jauges.avant).toEqual(j);
@@ -68,16 +70,26 @@ describe('The Conductor’s Gold : le jeu de base', () => {
         if (!n) expect(t.jauges.pleins[k]).toBe(t.jauges.avant[k]);
         else expect(t.jauges.pleins[k]).toBeGreaterThan(t.jauges.avant[k]);
         const plein = t.jauges.pleins[k] >= 1;
-        expect(t.explosent.includes(w)).toBe(plein);
-        expect(t.jauges.apres[k]).toBe(plein ? 0 : t.jauges.pleins[k]);
-        if (plein) vus[w]++;
+        const surprise = t.surprises.includes(w);
+        // Une surprise : un wagon pas plein, rempli au moins au quart.
+        if (surprise) {
+          expect(plein).toBe(false);
+          expect(t.jauges.pleins[k]).toBeGreaterThanOrEqual(0.25);
+          surprises++;
+        }
+        expect(t.explosent.includes(w)).toBe(plein || surprise);
+        expect(t.jauges.apres[k]).toBe(plein || surprise ? 0 : t.jauges.pleins[k]);
+        if (plein || surprise) vus[w]++;
       });
       expect(!!t.gratuits).toBe(t.explosent.includes('rubis'));
       expect(!!t.bonus).toBe(t.explosent.includes('or'));
       expect(!!t.choix).toBe(t.explosent.includes('emeraude'));
       j = t.jauges.apres;
     }
-    expect(vus.rubis).toBeGreaterThan(110); // 1 tour sur 196 environ
+    expect(vus.rubis).toBeGreaterThan(100); // 1 tour sur 204 environ
+    // Environ la moitié des explosions sont des surprises.
+    expect(surprises).toBeGreaterThan(0.3 * (vus.rubis + vus.or + vus.emeraude));
+    expect(surprises).toBeLessThan(0.7 * (vus.rubis + vus.or + vus.emeraude));
     expect(vus.or).toBeGreaterThan(50);
     expect(vus.emeraude).toBeGreaterThan(40);
   });
@@ -104,7 +116,7 @@ describe('The Conductor’s Gold : le jeu de base', () => {
     let gros = 0;
     for (let i = 0; i < N; i++) {
       const g = tirerGrilleWG(h, true);
-      if (voiesWG(g, 1).reduce((s, v) => s + v.gain, 0) * MULTI_GRATUITS_WG >= 10) gros++;
+      if (voiesWG(g, 1, GAINS_GRATUITS_WG).reduce((s, v) => s + v.gain, 0) * MULTI_GRATUITS_WG >= 10) gros++;
     }
     // Avec les poids d'avant (4 jokers, mêmes symboles qu'au jeu de base) : 2,5 %.
     expect(gros / N).toBeGreaterThan(0.11);
@@ -248,7 +260,7 @@ describe('The Conductor’s Gold : le bonus du Contrôleur', () => {
 });
 
 describe('The Conductor’s Gold : le retour', () => {
-  it('rend environ 96 % (voies ≈ 37 %, free games ≈ 21 %, bonus ≈ 25 %, jackpots ≈ 13 %)', () => {
+  it('rend environ 97 % (voies ≈ 32 %, free games ≈ 21 %, bonus ≈ 28 %, jackpots ≈ 16 %) et un tour sur 2,2 gagne', () => {
     const h = graine(2026);
     const N = 400_000;
     let voies = 0;
@@ -256,10 +268,12 @@ describe('The Conductor’s Gold : le retour', () => {
     let bonus = 0;
     let choix = 0;
     let nb = 0;
+    let gagnants = 0;
     let j: JaugesWG = [0, 0, 0];
     for (let i = 0; i < N; i++) {
       const t = jouerWG(1000, h, j);
       j = t.jauges.apres;
+      if (t.gain > 0) gagnants++;
       voies += t.voies.reduce((s, v) => s + v.gain, 0) / 1000;
       gratuits += (t.gratuits?.gain ?? 0) / 1000;
       choix += (t.choix?.gain ?? 0) / 1000;
@@ -268,14 +282,15 @@ describe('The Conductor’s Gold : le retour', () => {
         bonus += t.bonus.total;
       }
     }
-    expect(voies / N).toBeGreaterThan(0.34);
-    expect(voies / N).toBeLessThan(0.39);
+    expect(gagnants / N).toBeGreaterThan(0.44);
+    expect(voies / N).toBeGreaterThan(0.3);
+    expect(voies / N).toBeLessThan(0.34);
     expect(gratuits / N).toBeGreaterThan(0.18);
     expect(gratuits / N).toBeLessThan(0.25);
-    expect(choix / N).toBeGreaterThan(0.09);
-    expect(choix / N).toBeLessThan(0.18);
-    expect(N / nb).toBeGreaterThan(220);
-    expect(N / nb).toBeLessThan(320);
+    expect(choix / N).toBeGreaterThan(0.11);
+    expect(choix / N).toBeLessThan(0.21);
+    expect(N / nb).toBeGreaterThan(190);
+    expect(N / nb).toBeLessThan(270);
     const total = (voies + gratuits + bonus + choix) / N;
     expect(total).toBeGreaterThan(0.9);
     expect(total).toBeLessThan(1.03);
