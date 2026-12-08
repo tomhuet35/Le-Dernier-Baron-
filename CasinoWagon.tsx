@@ -61,7 +61,6 @@ export const IMAGES_WG = {
   cadre: 'wg-cadre',
   cadreBonus: 'wg-cadre-bonus',
   wagonVide: 'wg-wagon-vide',
-  rail: 'wg-rail',
   piece: 'wg-piece',
   sacoche: 'wg-sacoche',
   billet: 'wg-billet',
@@ -101,7 +100,6 @@ const DECORS = {
   '--wg-fond-bp': `url(${IMG('fondBonusPortrait')})`,
   '--wg-cadre': `url(${IMG('cadre')})`,
   '--wg-cadre-b': `url(${IMG('cadreBonus')})`,
-  '--wg-rail': `url(${IMG('rail')})`,
 } as CSSProperties;
 
 const NOMS_SYMBOLES: Record<PayantWG, [string, string]> = {
@@ -205,8 +203,9 @@ function useGrandEcran() {
  * haut du marbre de la console ; sur la maquette, elle fait 1672 × 750 (le repère, en « px de maquette ») :
  * - le logo en (cL − 200, 5), 323 de large ; le Contrôleur debout, 442 × 610, sa main ouverte sur le bord gauche du
  *   cadre (cL + 75), le bas derrière la console ;
- * - les trois wagons (235 de large), au-dessus des rouleaux 1, 3 et 5, en haut à 10, sur leur rail ; leurs plaques
- *   (Free games, Bonus, Jackpots) dessous ; le logo, à leur gauche, rétrécit s'il le faut ;
+ * - les trois wagons (30 % de la largeur du cadre), au-dessus des rouleaux 1, 3 et 5, le bas (roues et rails) caché
+ *   derrière le haut du cadre ; leurs plaques (Free games, Bonus, Jackpots) sur leur devant ; le logo, à leur gauche,
+ *   rétrécit s'il le faut ;
  * - le cadre des rouleaux en (cL, 160), cw × ch (930 × 517) ; la colonne des jackpots à 21 à sa droite, jw de large
  *   (336), de 8,7 % à 93,2 % de sa hauteur ; une marge mr (90) à droite ;
  * - le résultat du tour sous le cadre, centré 65 à droite de son milieu, 320 × 43 (plus large si son texte l'est).
@@ -250,9 +249,10 @@ export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
   // Les wagons au-dessus des rouleaux 1, 3 et 5 (l'ouverture du cadre commence à 6,46 % de sa largeur, chaque rouleau
   // en fait 17,4 %) ; le logo tient à leur gauche.
   const pas = 0.348 * cw;
-  const wi = Math.min(260, pas - 12);
-  // Leur rail (à 63,4 % de la largeur d'un wagon sous son haut) passe à 159, juste au-dessus du cadre.
-  const wy = 159 - 0.634 * wi;
+  const wi = Math.min(0.3 * cw, pas - 8);
+  // L'image d'un wagon (1485 × 1005) : ses 13 % du bas (les rails) passent derrière le haut du cadre (à 160).
+  const wh = wi / 1.4776;
+  const wy = 160 - 0.87 * wh;
   const x1 = cL + 0.0646 * cw + 0.087 * cw;
   const logoX = Math.max(8 / s, cL - 265);
   const logoW = Math.max(220, Math.min(323, x1 - wi / 2 - 10 - logoX));
@@ -274,7 +274,7 @@ export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
     '--wa-x': X(x1 - pas / 2),
     '--wa-y': Y(wy),
     '--wa-w': L(3 * pas),
-    '--wa-h': L(175 - wy + 10),
+    '--wa-h': L(wh),
     '--wa-p': L(pas),
     '--wa-i': L(wi),
     '--wa-t': L(20),
@@ -332,9 +332,9 @@ function useCase(scene: RefObject<HTMLDivElement | null>, grand: boolean, enBonu
         return;
       }
       // Les cases sont plus larges que hautes (--cw) et remplissent l'ouverture des cadres (87 % de leur largeur) : aux
-      // rouleaux, le cadre fait 7,04 cases de large (ses proportions), et la machine 8,2 de haut (jackpots, wagons, cadre) ;
+      // rouleaux, le cadre fait 7,04 cases de large (ses proportions), et la machine 7,8 de haut (jackpots, wagons, cadre) ;
       // au bonus, 1,12 u.
-      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : Math.min(W / 7.2, H / 8.25);
+      const u = enBonus ? (grand ? Math.min(W / 8.8, H / 8.05) : Math.min(W / 6.95, H / 9)) : Math.min(W / 7.2, H / 7.8);
       for (const x of [el, ecran]) {
         // Posée aussi sur l'écran du jeu : le logo (hors de la scène) suit la même mesure.
         x?.style.setProperty('--u', `${Math.max(30, Math.floor(u))}px`);
@@ -898,7 +898,6 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   const jauges = niveaux ?? vue.contrats?.wagonsWG?.[String(mise)] ?? JAUGES_VIDES;
   const wagons = (
     <div className="wg-wagons">
-      <i className="wg-rail" aria-hidden="true" />
       {WAGONS_WG.map((w, i) => {
         const niv = jauges[i];
         const ex = explose?.w === w ? explose : null;
