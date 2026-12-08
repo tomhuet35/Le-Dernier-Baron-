@@ -8,7 +8,7 @@
  *   visibles. 6 pièces ou plus ouvrent la Chambre forte.
  * - La Chambre forte : la même grille 5 × 5 et 3 relances ; les pièces tombées restent, et chaque nouvelle pièce remet les
  *   relances à 3. Pièces spéciales : émeraude (sa valeur va aussi dans le coffre du Baron), rubis (sa rangée devient
- *   une zone ×2), saphir (double toutes les pièces posées), or (un jackpot Mini, Mineur, Majeur ou Maxi).
+ *   une zone ×2), saphir (double toutes les pièces posées), or (un jackpot Mini, Minor, Major ou Maxi).
  *   Paliers : 8 pièces, les Complices (4 pièces d'un coup) ; 15 pièces, le Grand Casse (tout le butin ×2) ; 25 pièces,
  *   le jackpot GRAND.
  * - La jauge du coffre : chaque pièce la remplit d'un pas au hasard, vers un seuil secret tiré au hasard ; pleine, elle
