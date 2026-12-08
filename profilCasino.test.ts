@@ -18,7 +18,7 @@ import {
 
 describe('Profil du casino : les niveaux', () => {
   it('passe d’un niveau à l’autre aux bons paliers', () => {
-    expect([1, 2, 3, 10, 100].map(xpPourNiveauCasino)).toEqual([0, 1_000, 3_000, 45_000, 4_950_000]);
+    expect([1, 2, 3, 10, 100].map(xpPourNiveauCasino)).toEqual([0, 10_000, 30_000, 450_000, 49_500_000]);
     for (let n = 1; n <= 100; n++) {
       expect(niveauCasino(xpPourNiveauCasino(n))).toBe(n);
       if (n > 1) expect(niveauCasino(xpPourNiveauCasino(n) - 1)).toBe(n - 1);
@@ -33,7 +33,7 @@ describe('Profil du casino : les niveaux', () => {
     expect([1, 2, 9, 10, 11, 50, 100].map(bonusNiveauCasino)).toEqual([0, 200_000, 900_000, 5_000_000, 1_100_000, 25_000_000, 50_000_000]);
     expect([1, 9, 10, 19, 20, 99, 100].map((n) => titreCasino(n)[0])).toEqual(['Novice', 'Novice', 'Habitué', 'Habitué', 'Flambeur', 'Seigneur du casino', 'Baron du casino']);
     expect([9, 10, 29, 30, 55, 100].map(cadreCasino)).toEqual(['aucun', 'bronze', 'argent', 'or', 'saphir', 'baron']);
-    expect(progressionCasino(1_500_000)).toEqual({ xp: 1_500, niveau: 2, xpNiveau: 1_000, xpSuivant: 3_000, bonusSuivant: 300_000 });
+    expect(progressionCasino(15_000_000)).toEqual({ xp: 15_000, niveau: 2, xpNiveau: 10_000, xpSuivant: 30_000, bonusSuivant: 300_000 });
     expect(progressionCasino(1e13)).toMatchObject({ niveau: 999, xpSuivant: null, bonusSuivant: null });
   });
 });
@@ -159,34 +159,34 @@ describe('Profil, amis et défis du casino en direct', () => {
     expect((await emettre(a, 'casino_entrer')).ok).toBe(true);
     expect(await profil(a)).toMatchObject({ niveau: 1, xp: 0, mise: 0, relation: 'moi', journal: [] });
 
-    // 2 × 500 000 $ misés : 1 000 XP, le niveau 2 et son bonus (200 000 $).
-    await coffresPerdus(a, 500_000);
+    // 2 × 5 000 000 $ misés : 10 000 XP, le niveau 2 et son bonus (200 000 $).
+    await coffresPerdus(a, 5_000_000);
     expect(niveaux).toEqual([]);
-    await coffresPerdus(a, 500_000);
+    await coffresPerdus(a, 5_000_000);
     await attendreQue(() => niveaux.length > 0);
     expect(niveaux).toEqual([{ niveau: 2, avant: 1, bonus: 200_000 }]);
-    expect(await solde(a)).toBe(DEPART_A - 1_000_000 + 200_000);
+    expect(await solde(a)).toBe(DEPART_A - 10_000_000 + 200_000);
     const p = await profil(a);
-    expect(p).toMatchObject({ niveau: 2, xp: 1_000, xpNiveau: 1_000, xpSuivant: 3_000, bonusSuivant: 300_000, mise: 1_000_000, gagne: 0 });
-    expect(p.jeux.coffres).toEqual({ mise: 1_000_000, gain: 0 });
+    expect(p).toMatchObject({ niveau: 2, xp: 10_000, xpNiveau: 10_000, xpSuivant: 30_000, bonusSuivant: 300_000, mise: 10_000_000, gagne: 0 });
+    expect(p.jeux.coffres).toEqual({ mise: 10_000_000, gain: 0 });
     expect(p.journal?.[0]).toMatchObject({ type: 'niveau', niveau: 2, montant: 200_000 });
-    expect(((await emettre(a, 'casino_vue')).casino as VueCasino).profil).toMatchObject({ niveau: 2, xp: 1_000, demandes: 0, invitations: 0, defi: null });
+    expect(((await emettre(a, 'casino_vue')).casino as VueCasino).profil).toMatchObject({ niveau: 2, xp: 10_000, demandes: 0, invitations: 0, defi: null });
 
     // Une mise de la Couronne annulée avant l'envol ne compte pas.
     const e = await emettre(a, 'casino_cv_entrer');
     expect(e.couronne.phase).toBe('mises');
     expect((await emettre(a, 'casino_cv_miser', { emplacement: 0, mise: 10_000 })).ok).toBe(true);
-    expect((await profil(a)).mise).toBe(1_010_000);
+    expect((await profil(a)).mise).toBe(10_010_000);
     expect((await emettre(a, 'casino_cv_annuler', { emplacement: 0 })).ok).toBe(true);
-    expect((await profil(a)).mise).toBe(1_000_000);
+    expect((await profil(a)).mise).toBe(10_000_000);
     await emettre(a, 'casino_cv_quitter');
 
     // Gains comptés aussi ; et tout est écrit dans le compte.
     await coffresGagnes(a, 100_000); // mise 100 000, gain 125 000
     await attendreQue(() => false, 150).catch(() => undefined);
     const c = (await service.lire('uid-a'))!.casino!;
-    expect(c).toMatchObject({ mise: 1_100_000, gagne: 125_000, niveauPaye: 2 });
-    expect(c.jeux?.coffres).toEqual({ mise: 1_100_000, gain: 125_000 });
+    expect(c).toMatchObject({ mise: 10_100_000, gagne: 125_000, niveauPaye: 2 });
+    expect(c.jeux?.coffres).toEqual({ mise: 10_100_000, gain: 125_000 });
     expect(c.journal?.[0]).toMatchObject({ type: 'niveau', niveau: 2 });
   });
 

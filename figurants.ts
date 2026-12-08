@@ -8,7 +8,7 @@
  * Les couper : la variable d'environnement FIGURANTS=0 (ils sont aussi coupés pendant les tests).
  */
 
-import type { JeuCasino } from '../shared/profilCasino';
+import { DOLLARS_PAR_XP, XP_PALIER_CASINO, type JeuCasino } from '../shared/profilCasino';
 import { IDS_OBJETS, OBJETS, PRIX_DOLLARS, type Collection, type IdObjet } from '../shared/ventes';
 
 export const FIGURANTS_ACTIFS = process.env.FIGURANTS !== '0' && !process.env.VITEST && process.env.NODE_ENV !== 'test';
@@ -54,7 +54,7 @@ export function soldeFigurant(f: Figurant, t: number): number {
 }
 
 /** Le niveau affiché d'un figurant (cohérent avec sa fortune). */
-export const niveauFigurant = (f: Figurant) => Math.max(3, Math.min(160, Math.round(Math.sqrt(f.base / 1_000_000) * 2.2)));
+export const niveauFigurant = (f: Figurant) => Math.max(3, Math.min(60, Math.round(Math.sqrt(f.base / 1_000_000) * 0.7)));
 
 /**
  * Les figurants d'une manche en direct : 2 à 6 selon l'heure (plus le soir), moins quand de vrais joueurs sont là
@@ -115,7 +115,8 @@ export function figurantEnLigne(f: Figurant, t: number): boolean {
 export function profilFigurant(f: Figurant, t: number) {
   const g = graine(f.uid);
   const n = niveauFigurant(f);
-  const mise = (500 * (n - 1) * n + Math.round(g * 400 * n)) * 1_000;
+  // Ce qu'il a misé : de quoi être à son niveau (sans atteindre le suivant).
+  const mise = (XP_PALIER_CASINO * (n - 1) * n + Math.round(g * 0.8 * XP_PALIER_CASINO * n)) * DOLLARS_PAR_XP;
   const preferes: JeuCasino[] = (['baronWheel', 'roulette', 'blackjack', 'machine', 'couronne', 'chute', 'coffres'] as JeuCasino[]).filter((_, k) => graine(`${f.uid}-jeu-${k}`) < 0.55);
   const jeux: Partial<Record<JeuCasino, { mise: number; gain: number }>> = {};
   const parts = preferes.map((_, k) => 1 + graine(`${f.uid}-part-${k}`) * 3);
