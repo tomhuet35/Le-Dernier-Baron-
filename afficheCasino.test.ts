@@ -4,7 +4,7 @@ import { authentificationTest, creerServiceComptes, stockageMemoire } from '../s
 import { demarrerServeur } from '../server/serveur';
 import { SOLDE_DEPART } from '../shared/casino';
 import { afficheCasino, DUREE_AFFICHE, ORDRE_AFFICHE, PLAFOND_BONUS_AFFICHE, type AfficheCasino } from '../shared/afficheCasino';
-import { bonusNiveauCasino, JEUX_CASINO } from '../shared/profilCasino';
+import { JEUX_CASINO } from '../shared/profilCasino';
 
 /** Minuit à Paris le 13 novembre 2026 (heure d'hiver : 23 h UTC la veille). */
 const MINUIT = Date.UTC(2026, 10, 12, 23, 0, 0);
@@ -92,8 +92,8 @@ describe('Le jeu à l’affiche en direct', () => {
     const v1 = (await emettre(a, 'casino_vue')).casino;
     expect(v1.profil.xp - xp0).toBe(2_000);
     expect(v1.affiche.bonus).toBe(560_000);
-    expect(v1.profil.niveau).toBe(2); // 2 000 XP : le niveau 2 (et son bonus) arrive deux fois plus vite
-    expect(v1.solde).toBe(SOLDE_DEPART + 4 * (1_400_000 - 250_000) + 560_000 + bonusNiveauCasino(2));
+    expect(v1.profil.niveau).toBe(1); // 2 000 XP : le niveau 2 (10 000 XP) arrive deux fois plus vite, mais pas encore
+    expect(v1.solde).toBe(SOLDE_DEPART + 4 * (1_400_000 - 250_000) + 560_000);
     await attendre(50);
     expect(bonus.map((e) => e.total)).toEqual([140_000, 280_000, 420_000, 560_000]);
 
