@@ -598,7 +598,7 @@ export function MachineNuits({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
   return (
     <div className="cas-ecran cas-machine-ecran nuits">
       <header className="cas-barre">
-        <button type="button" className="cas-retour" onClick={onRetour} disabled={enCours} aria-label={tr('Retour aux machines', 'Back to the machines')}>
+        <button type="button" className="cas-retour garde" onClick={onRetour} disabled={enCours} aria-label={tr('Retour aux machines', 'Back to the machines')}>
           ‹ {tr('Machines', 'Machines')}
         </button>
         <span className="cas-solde-petit" aria-label={tr('Ton solde', 'Your balance')}>

@@ -365,7 +365,7 @@ export function EcranAlbum({ vue, onRetour, pageDepart }: { vue: VueCasino; onRe
   return (
     <div className="cas-ecran ct-ecran ct-album">
       <header className="cas-barre">
-        <button type="button" className="cas-retour" onClick={page === null ? onRetour : () => setPage(null)}>
+        <button type="button" className={`cas-retour ${page === null ? '' : 'garde'}`} onClick={page === null ? onRetour : () => setPage(null)}>
           ‹ {page === null ? tr('Salon', 'Lounge') : tr('Couverture', 'Cover')}
         </button>
         <h1>{tr('L’Album du Baron', 'The Baron’s Album')}</h1>

@@ -216,7 +216,7 @@ export function EcranBureau({ uid, appel, onRetour, onVentes, onProfil }: { uid:
   return (
     <div className="cas-ecran bv-ecran bv-bureau">
       <header className="cas-barre">
-        <button type="button" className="cas-retour" onClick={onRetour}>
+        <button type="button" className="cas-retour garde" onClick={onRetour}>
           ‹ {tr('Retour', 'Back')}
         </button>
         <h1>{b && !b.moi ? tr('Son bureau', 'Their office') : tr('Mon bureau', 'My office')}</h1>
