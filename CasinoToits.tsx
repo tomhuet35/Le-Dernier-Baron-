@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MULTIPLE_GROS_GAIN, type VueCasino } from '../../shared/casino';
 import { echelleToits, MISES_TOITS, NIVEAUX_TOITS, NOMS_NIVEAUX_TOITS, RISQUE_TOITS, SAUTS_TOITS, type NiveauToits, type ObstacleToits, type VueToits } from '../../shared/toits';
 import type { Appel } from './App';
-import { dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, misesDuJoueur, ProchaineMise, useSoldeAnime } from './casinoOutils';
+import { dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, miseCourante, misesDuJoueur, miseVoisine, ProchaineMise, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
@@ -622,12 +622,16 @@ export function JeuToits({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   };
 
   const changerMise = (d: number) => {
-    const liste = misesDuJoueur(MISES_TOITS);
-    const i = liste.indexOf(reglages.mise) + d;
-    if (i < 0 || i >= liste.length) return;
+    const m = miseVoisine(reglages.mise, MISES_TOITS, d);
+    if (m === null) return;
     jouerEffet('jeton');
-    setReglages((x) => ({ ...x, mise: liste[i] }));
+    setReglages((x) => ({ ...x, mise: m }));
   };
+  // Une mise enregistrée avant les paliers de niveau (10 Md…) redescend à la plus haute permise.
+  const miseJouable = miseCourante(reglages.mise, MISES_TOITS);
+  useEffect(() => {
+    if (miseJouable !== reglages.mise) setReglages((x) => ({ ...x, mise: miseJouable }));
+  }, [miseJouable, reglages.mise]);
   const choisirNiveau = (n: NiveauToits) => {
     if (n === reglages.niveau) return;
     jouerEffet('selection');

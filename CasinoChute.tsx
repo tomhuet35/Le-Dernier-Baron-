@@ -15,7 +15,7 @@ import type { VueCasino } from '../../shared/casino';
 import { estRisqueChute, MISES_CHUTE, multiplicateursChute, NOMS_RISQUES_CHUTE, RANGEES_MAX, RANGEES_MIN, RISQUES_CHUTE, type ResultatChute, type RisqueChute } from '../../shared/chute';
 import type { Appel } from './App';
 import { annoncerGain } from './AnnonceGain';
-import { dollars, dollarsCourt, Jeton, misesDuJoueur, ProchaineMise, useSoldeAnime } from './casinoOutils';
+import { dollars, dollarsCourt, Jeton, miseCourante, misesDuJoueur, miseVoisine, ProchaineMise, useSoldeAnime } from './casinoOutils';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
 import './chute.css';
@@ -432,12 +432,16 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
 
   const enJeu = ecus.length > 0 || envois > 0 || auto.actif;
   const changerMise = (d: number) => {
-    const liste = misesDuJoueur(MISES_CHUTE);
-    const i = liste.indexOf(reglages.mise) + d;
-    if (i < 0 || i >= liste.length || auto.actif) return;
+    const m = miseVoisine(reglages.mise, MISES_CHUTE, d);
+    if (m === null || auto.actif) return;
     jouerEffet('jeton');
-    setReglages((r) => ({ ...r, mise: liste[i] }));
+    setReglages((r) => ({ ...r, mise: m }));
   };
+  // Une mise enregistrée avant les paliers de niveau (10 Md…) redescend à la plus haute permise.
+  const miseJouable = miseCourante(reglages.mise, MISES_CHUTE);
+  useEffect(() => {
+    if (miseJouable !== reglages.mise) setReglages((r) => ({ ...r, mise: miseJouable }));
+  }, [miseJouable, reglages.mise]);
   const changerRangees = (d: number) => {
     const n = Math.min(RANGEES_MAX, Math.max(RANGEES_MIN, reglages.rangees + d));
     if (n === reglages.rangees || enJeu) return;

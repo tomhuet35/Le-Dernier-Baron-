@@ -12,7 +12,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { MULTIPLE_GROS_GAIN, type VueCasino } from '../../shared/casino';
 import { BADGES_MAX, BADGES_MIN, BADGES_RAPIDES, COFFRES, echelleCoffres, MISES_COFFRES, type ContenuCoffre, type VueCoffres } from '../../shared/festin';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, misesDuJoueur, ProchaineMise, useSoldeAnime } from './casinoOutils';
+import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, miseCourante, misesDuJoueur, miseVoisine, ProchaineMise, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
@@ -223,12 +223,16 @@ export function JeuFestin({ vue, appel, onVue, onRetour }: { vue: VueCasino; app
   };
 
   const changerMise = (d: number) => {
-    const liste = misesDuJoueur(MISES_COFFRES);
-    const i = liste.indexOf(reglages.mise) + d;
-    if (i < 0 || i >= liste.length) return;
+    const m = miseVoisine(reglages.mise, MISES_COFFRES, d);
+    if (m === null) return;
     jouerEffet('jeton');
-    setReglages((r) => ({ ...r, mise: liste[i] }));
+    setReglages((r) => ({ ...r, mise: m }));
   };
+  // Une mise enregistrée avant les paliers de niveau (10 Md…) redescend à la plus haute permise.
+  const miseJouable = miseCourante(reglages.mise, MISES_COFFRES);
+  useEffect(() => {
+    if (miseJouable !== reglages.mise) setReglages((r) => ({ ...r, mise: miseJouable }));
+  }, [miseJouable, reglages.mise]);
   const changerBadges = (n: number) => {
     const v = Math.min(BADGES_MAX, Math.max(BADGES_MIN, n));
     if (v === reglages.badges) return;
