@@ -17,6 +17,10 @@
 @keyframes ct-defile-sapins { to { transform: translate3d(calc(var(--ts) * -1), 0, 0); } }
 .ct-neige { position: absolute; inset: -20% 0 0; background-image: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.6px, transparent 2.4px), radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px); background-size: 120px 110px, 70px 64px; background-position: 0 0, 33px 21px; animation: ct-neige 3.2s linear infinite; }
 @keyframes ct-neige { to { background-position: -60px 110px, -14px 64px; } }
+/* Le toit de la voiture (ct-toit : 6,3:1, se répète), posé sur le haut du couloir ; il suit la caméra. */
+.ct-toit { position: absolute; left: 0; right: 0; bottom: calc(var(--hc) * 0.985); z-index: 1; height: calc(var(--hc) * 0.24); overflow: hidden; pointer-events: none; }
+.ct-toit-piste { position: absolute; left: 0; top: 0; width: 0; height: 100%; will-change: transform; }
+.ct-toit-piste::before { content: ''; position: absolute; left: calc(var(--travee) * -12); top: 0; width: calc(var(--travee) * 32); height: 100%; background: url('/cartes/ct-toit.webp') repeat-x 0 0 / auto 100%; }
 /* (le bas du dehors s'assombrit vers le toit de la voiture) */
 .ct-dehors::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: linear-gradient(transparent, rgba(8, 4, 3, 0.7)); pointer-events: none; }
 .ct-couloir { position: absolute; left: 0; right: 0; bottom: 0; height: var(--hc); overflow: hidden; box-shadow: 0 -18px 30px rgba(0, 0, 0, 0.7); }

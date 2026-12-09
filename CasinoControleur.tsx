@@ -33,6 +33,7 @@ export const IMAGES_CONTROLEUR_NOMS = [
   'ct-logo',
   'ct-village',
   'ct-sapins',
+  'ct-toit',
   'ct-couloir',
   'ct-porte',
   'ct-plaque',
@@ -131,7 +132,7 @@ export function BonusControleur({ v, b, nom, ouvert, choisir, roue }: { v: VueBW
   const tresor = ordre[NB_COMPARTIMENTS - 1] ?? null;
 
   // La scène : le couloir défile et suit le contrôleur (image par image).
-  const refs = useRef({ scene: { current: null } as RefObject<HTMLDivElement>, piste: { current: null } as RefObject<HTMLDivElement>, ctrl: { current: null } as RefObject<HTMLDivElement> }).current;
+  const refs = useRef({ scene: { current: null } as RefObject<HTMLDivElement>, piste: { current: null } as RefObject<HTMLDivElement>, toit: { current: null } as RefObject<HTMLDivElement>, ctrl: { current: null } as RefObject<HTMLDivElement> }).current;
   const donnees = useRef({ nom, debut: 0, segs: cal.segments, occupe, mien });
   donnees.current = { nom, debut: horloge.current.debut, segs: cal.segments, occupe, mien };
   useEffect(() => {
@@ -176,6 +177,9 @@ export function BonusControleur({ v, b, nom, ouvert, choisir, roue }: { v: VueBW
       cam = Number.isNaN(cam) ? cible : cam + (cible - cam) * (1 - Math.exp(-dt * (d.nom === 'compartiments' ? 0.005 : 0.012)));
       const piste = refs.piste.current;
       if (piste) piste.style.transform = `translate3d(${g.W / 2 - cam * g.P}px, 0, 0)`;
+      // Le toit de la voiture, posé sur le couloir, suit la caméra comme lui.
+      const toit = refs.toit.current;
+      if (toit) toit.style.transform = `translate3d(${g.W / 2 - cam * g.P}px, 0, 0)`;
       const ctrl = refs.ctrl.current;
       if (ctrl && e) {
         const pas = e.pose === 'marche' && !mouvementReduit() ? Math.abs(Math.sin(tt / 140)) * g.hc * 0.012 : 0;
@@ -256,6 +260,9 @@ export function BonusControleur({ v, b, nom, ouvert, choisir, roue }: { v: VueBW
           <div className="ct-sapins" />
           <div className="ct-neige" />
         </div>
+      </div>
+      <div className="ct-toit" aria-hidden="true">
+        <div className="ct-toit-piste" ref={refs.toit} />
       </div>
       <div className="ct-couloir">
         <div className="ct-piste" ref={refs.piste}>
