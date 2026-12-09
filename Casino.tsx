@@ -2098,7 +2098,7 @@ const UNE_JEUX: Record<JeuCasino, { logo: string; fond: string }> = {
   folleNuit: { logo: '/cartes/fn-logo.webp', fond: '/cartes/fn-folle-decor.webp' },
   coffres: { logo: '/cartes/lg-cf.webp', fond: '/cartes/fe-decor-portrait.webp' },
   couronne: { logo: '/cartes/lg-cv.webp', fond: '/cartes/couronne-ville.webp' },
-  chute: { logo: '/cartes/lg-cdc.webp', fond: '/cartes/chute-fond-portrait.webp' },
+  chute: { logo: '/cartes/lg-cdc.webp', fond: '/cartes/chute-scene-portrait.webp' },
   course: { logo: '/cartes/vignette-course.webp', fond: '/cartes/course-fond.webp' },
   baronWheel: { logo: '/cartes/bw-logo.webp', fond: '/cartes/bw-rl-decor-portrait.webp' },
   tickets: { logo: '/cartes/lg-tk.webp', fond: '/cartes/tickets-fond.webp' },
