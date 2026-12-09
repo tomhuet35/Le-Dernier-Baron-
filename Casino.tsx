@@ -2430,9 +2430,6 @@ function Accueil({
             ))}
           </div>
         </div>
-        <p className="cas-gros-lot ac-gros-lot">
-          {tr('Gros lot de The Golden Heist', 'The Golden Heist jackpot')} : <strong>{dollars(vue.grosLot)}</strong>
-        </p>
       </section>
 
       <PremiersPas vue={vue} appel={appel} onVue={onVue} onRoue={onRoue} onMachines={() => onVignette('machine')} onExpress={() => onVignette('baronWheel')} />
