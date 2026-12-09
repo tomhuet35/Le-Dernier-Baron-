@@ -108,6 +108,16 @@
 .wr-annonce.baron { border-color: #ffe08a; box-shadow: 0 0 28px rgba(255, 210, 110, 0.6), 0 10px 24px rgba(0, 0, 0, 0.7); }
 .wr-annonce.gros { border-color: #ffe08a; box-shadow: 0 0 34px rgba(255, 210, 110, 0.8), 0 10px 24px rgba(0, 0, 0, 0.7); }
 
+/*
+ * Un peu plus large que haut (ordinateur portable, la scène prend toute la hauteur) : en « cover », le cadre 2:1 coupait
+ * les cloches des bouts. Le cadre se réduit pour en montrer 82 % de la largeur (de la première à la sixième cloche),
+ * posé en bas ; au-dessus, la salle floutée prolonge le décor.
+ */
+@container (min-aspect-ratio: 1001 / 1000) and (max-aspect-ratio: 41 / 25) {
+  .wr-cadre { --lc: 122cqw; top: auto; bottom: 0; translate: -50% 0; }
+  .wr::before { content: ''; position: absolute; inset: -24px; background: url('/cartes/wr-salle.webp') 50% 0 / cover no-repeat; filter: blur(14px) brightness(0.45); pointer-events: none; }
+}
+
 /* En hauteur (téléphone) : la salle en portrait, deux tables de trois, le bas du cadre ancré en bas. */
 @container (max-aspect-ratio: 1 / 1) {
   .wr-cadre { --lc: max(100cqw, 66.667cqh); height: calc(var(--lc) * 1.5); top: auto; bottom: 0; translate: -50% 0; }
