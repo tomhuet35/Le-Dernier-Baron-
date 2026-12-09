@@ -12,6 +12,8 @@ from PIL import Image
 ICI = pathlib.Path(__file__).parent
 SORTIE = ICI / "sortie"
 MAX_PAR_LOT = 12  # garde-fou de coût
+# Modèles essayés dans l'ordre (le premier accepté par le compte sert).
+MODELES = ["gpt-image-2.5-sunburst", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
 
 cle = os.environ.get("OPENAI_API_KEY")
 if not cle:
@@ -31,22 +33,25 @@ for c in commandes:
         print(f"Limite de {MAX_PAR_LOT} images atteinte, le reste au prochain lot.")
         break
     print("→", c["nom"], flush=True)
-    donnees = {
-        "model": "gpt-image-1",
-        "prompt": c["prompt"],
-        "size": c.get("taille", "1024x1024"),
-        "quality": c.get("qualite", "high"),
-        "n": "1",
-    }
-    if c.get("transparent"):
-        donnees["background"] = "transparent"
-    r = requests.post(
-        "https://api.openai.com/v1/images/edits",
-        headers={"Authorization": f"Bearer {cle}"},
-        data=donnees,
-        files={"image[]": ("reference.png", ref.getvalue(), "image/png")},
-        timeout=300,
-    )
+    r = None
+    for modele in MODELES:
+        for transparent in ([True, False] if c.get("transparent") else [False]):
+            donnees = {"model": modele, "prompt": c["prompt"], "size": c.get("taille", "1024x1024"), "quality": c.get("qualite", "high"), "n": "1"}
+            if transparent:
+                donnees["background"] = "transparent"
+            r = requests.post(
+                "https://api.openai.com/v1/images/edits",
+                headers={"Authorization": f"Bearer {cle}"},
+                data=donnees,
+                files={"image[]": ("reference.png", ref.getvalue(), "image/png")},
+                timeout=300,
+            )
+            if r.status_code == 200:
+                print(f"  {modele}{' (fond transparent)' if transparent else ''}")
+                break
+            print(f"  {modele} : {r.status_code} {r.text[:200]}")
+        if r.status_code == 200:
+            break
     if r.status_code != 200:
         msg = f"{c['nom']} : {r.status_code} {r.text[:800]}"
         print("  échec :", msg)
