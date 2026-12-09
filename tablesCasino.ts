@@ -451,7 +451,7 @@ export function creerTablesBlackjack(options: { io: Server; banque: BanqueCasino
       const montant = Number(data?.montant);
       const f = m.t.vip ? FACTEUR_VIP : 1;
       if (montant !== 0 && (!Number.isInteger(montant) || montant < MISE_MIN_BJ * f || montant > MISE_MAX_BJ * f || montant % 1000 !== 0))
-        return erreur(rappel, m.t.vip ? 'Mise impossible (de 10 000 à 2 500 000 $).' : 'Mise impossible (de 1 000 à 250 000 $).', m.t.vip ? 'Invalid bet ($10,000 to $2,500,000).' : 'Invalid bet ($1,000 to $250,000).');
+        return erreur(rappel, m.t.vip ? 'Mise impossible (de 10 000 $ à 100 Md $).' : 'Mise impossible (de 1 000 $ à 10 Md $).', m.t.vip ? 'Invalid bet ($10,000 to $100B).' : 'Invalid bet ($1,000 to $10B).');
       if (montant > banque.solde(id.uid)) return erreur(rappel, 'Solde insuffisant pour cette mise.', 'Not enough money for this bet.');
       m.s.mise = montant;
       m.s.pret = true;
