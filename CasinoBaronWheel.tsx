@@ -542,7 +542,7 @@ export function LampesDecor({ lampes }: { lampes: MutableRefObject<(HTMLDivEleme
  * La scène de la roue, en pixels d'après sa taille : le diamètre de la roue (--D), le haut de la roue (--wt), la largeur
  * et le haut du socle (--socle-l, --socle-y), pour que la roue, son socle et la console du Top Slot (jusqu'à 0,786 D
  * sous le centre) tiennent
- * ensemble au milieu de la scène ; la largeur d'une scène de bonus (--Wb, en 16/10 au plus). Posés sur le parent de la
+ * ensemble au milieu de la scène. Posés sur le parent de la
  * scène (la colonne de gauche), pour le statut qui flotte dessus.
  */
 function useScene(scene: RefObject<HTMLDivElement | null>) {
@@ -563,7 +563,6 @@ function useScene(scene: RefObject<HTMLDivElement | null>) {
       hote.style.setProperty('--wt', `${Math.round(wt)}px`);
       hote.style.setProperty('--socle-l', `${Math.round(k * D)}px`);
       hote.style.setProperty('--socle-y', `${Math.round(wt + D * (1.01 - (0.68 * k) / 1.669))}px`);
-      hote.style.setProperty('--Wb', `${Math.round(Math.min(W, 1.6 * H))}px`);
       // La place libre à gauche de la roue, en haut de la scène (le statut y flotte sur grand écran).
       hote.style.setProperty('--Ls', `${Math.round(Math.max(150, Math.min(300, W / 2 - 0.36 * D)))}px`);
     };
