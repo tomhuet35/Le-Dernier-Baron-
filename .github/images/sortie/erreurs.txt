@@ -1,8 +1,0 @@
-test-jeton-cadenas : 400 {
-  "error": {
-    "message": "The model 'gpt-image-1' does not exist.",
-    "type": "image_generation_user_error",
-    "param": "model",
-    "code": "invalid_value"
-  }
-}
