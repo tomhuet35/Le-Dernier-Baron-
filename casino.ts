@@ -42,8 +42,10 @@ export interface CadeauSalon {
   fin?: number;
   duree?: number;
 }
-/** Les cadeaux du Baron (saison 4 : aucun, le jeu se gagne au jeu). */
-export const CADEAUX_SALON: CadeauSalon[] = [];
+/** Sans date de fin : un cadeau qui attend d'être récupéré (le salon n'affiche pas de compte à rebours). */
+export const SANS_FIN_CADEAU = Date.UTC(2100, 0, 1);
+/** Les cadeaux du Baron (saison 4 : seulement 50 millions pour tout le monde, à récupérer quand on veut). */
+export const CADEAUX_SALON: CadeauSalon[] = [{ id: 'cadeau-50m-saison4', montant: 50_000_000, fin: SANS_FIN_CADEAU }];
 /** Fin d'un cadeau : sa date fixe, ou son ouverture + sa durée (null tant qu'il n'est pas ouvert). */
 export function finCadeau(c: CadeauSalon, ouvertures: Record<string, number>): number | null {
   if (c.fin !== undefined) return c.fin;
