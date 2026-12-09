@@ -193,7 +193,8 @@
 @keyframes drj-bandeau { from { opacity: 0; transform: rotate(-6deg) scaleX(0.2); } }
 /* Le coup de vent : la rafale traverse l'écran de gauche à droite. */
 .drj-rafale { position: absolute; left: 0; top: 18%; z-index: 4; width: 170%; height: auto; max-width: none; opacity: 0; animation: drj-rafale 1.4s ease-in-out calc(6150ms + var(--t0)) both; }
-@keyframes drj-rafale { 0% { opacity: 0; transform: translateX(-100%); } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(60%); } }
+/* (l'image est retournée : la rafale avance tête la première, le nuage devant et les feuilles derrière, vers la droite où s'envole le journal) */
+@keyframes drj-rafale { 0% { opacity: 0; transform: translateX(-100%) scaleX(-1); } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(60%) scaleX(-1); } }
 /* Le titre du bonus s'efface pendant l'intro. */
 .bw-bonus.course:has(.drj) .bw-bonus-titre { display: none; }
 @container (max-aspect-ratio: 1 / 1) {

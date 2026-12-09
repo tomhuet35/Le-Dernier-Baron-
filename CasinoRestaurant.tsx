@@ -55,10 +55,10 @@ const NOMS_PLATS: Record<PlatBW, [string, string]> = {
 const CHAUDS: PlatBW[] = ['veloute', 'coq', 'homard', 'faisan'];
 
 /**
- * La place de chaque cloche dans la salle (part du cadre) : en largeur, six sur la longue table ; en hauteur, trois sur
- * chacune des deux tables. x : le centre ; y : le bas (l'assiette posée sur la nappe) ; w : la largeur.
+ * La place de chaque cloche dans la salle (part du cadre) : en largeur (cadre 16:9) comme en hauteur (cadre 2:3), trois
+ * sur chacune des deux tables. x : le centre ; y : le bas (l'assiette posée sur la nappe) ; w : la largeur.
  */
-const PLACES_LARGE = Array.from({ length: NB_CLOCHES }, (_, k) => ({ x: 16.7 + 13.33 * k, y: 82, w: 13 }));
+const PLACES_LARGE = Array.from({ length: NB_CLOCHES }, (_, k) => ({ x: 27.5 + 22.5 * (k % 3), y: k < 3 ? 70.3 : 92.6, w: k < 3 ? 11.5 : 12.5 }));
 const PLACES_HAUT = Array.from({ length: NB_CLOCHES }, (_, k) => ({ x: 20 + 30 * (k % 3), y: k < 3 ? 58.5 : 80, w: 28 }));
 
 /** Le service (ms dans l'étape) : le Baron passe, puis le chef soulève une cloche toutes les 1,15 s. */
@@ -71,16 +71,18 @@ const debutService = (double: number | null) => (double !== null ? 3300 : 900);
  * hauteur du dessus de table, en part du cadre). Sa main (à 20 % de la largeur de l'image) arrive au-dessus de la cloche ;
  * il vient du côté où il y a de la place, et sort de derrière la table.
  */
-const TABLES = { large: 74.5, haut: [53.8, 75.2] };
+const TABLES = { large: [65.5, 87.2], haut: [53.8, 75.2] };
 const RATIO_BARON = 500 / 941;
 function BaronDerriere({ k }: { k: number }) {
   const pl = PLACES_LARGE[k];
   const ph = PLACES_HAUT[k];
-  // En largeur (cadre 2:1) : 68 % de la hauteur, la tête vers 24 %.
-  const hL = 68;
-  const wL = (hL * RATIO_BARON) / 2;
-  const sensL = k >= 3 ? -1 : 1;
+  // En largeur (cadre 16:9) : 48 % de la hauteur, la main un peu au-dessus de la cloche.
+  const ligneL = k < 3 ? TABLES.large[0] : TABLES.large[1];
+  const hL = 48;
+  const wL = hL * RATIO_BARON * 0.5625;
+  const sensL = k % 3 === 2 ? -1 : 1;
   const cxL = pl.x + sensL * (wL / 2 - wL * 0.2);
+  const hautL = pl.y - 20 - hL * 0.25;
   // En hauteur (cadre 2:3) : 40 % de la hauteur, la main un peu au-dessus de la cloche.
   const ligneH = k < 3 ? TABLES.haut[0] : TABLES.haut[1];
   const hH = 40;
@@ -89,10 +91,10 @@ function BaronDerriere({ k }: { k: number }) {
   const cxH = ph.x + sensH * (wH / 2 - wH * 0.2);
   const hautH = ph.y - 18 - hH * 0.25;
   const style = {
-    '--ligne-l': `${TABLES.large}%`,
+    '--ligne-l': `${ligneL}%`,
     '--x-l': `${cxL}%`,
-    '--top-l': `${(24 / TABLES.large) * 100}%`,
-    '--h-l': `${(hL / TABLES.large) * 100}%`,
+    '--top-l': `${(hautL / ligneL) * 100}%`,
+    '--h-l': `${(hL / ligneL) * 100}%`,
     '--sens-l': sensL,
     '--ligne-h': `${ligneH}%`,
     '--x-h': `${cxH}%`,
@@ -236,7 +238,7 @@ export function BonusRestaurant({ v, b, nom, ouvert, choisir, roue }: { v: VueBW
       {/* L'intro : la cloche géante tombe sur la roue, la main la soulève sur la cuisine où le chef flambe le plat vedette. */}
       {nom === 'intro' && <IntroCloche t0={t0Intro} roue={roue} vedette={r?.vedette ?? null} M={M} />}
       {/* Il se met du côté opposé à ma cloche, pour ne pas la cacher. */}
-      {ravi && mien !== null && <img className={`wr-chef ravi ${mien >= 3 ? 'gauche-l' : ''} ${mien % 3 === 2 ? 'gauche-h' : ''}`} src={IMG('wr-chef-ravi')} alt="" draggable={false} />}
+      {ravi && mien !== null && <img className={`wr-chef ravi ${mien % 3 === 2 ? 'gauche-l' : ''} ${mien % 3 === 2 ? 'gauche-h' : ''}`} src={IMG('wr-chef-ravi')} alt="" draggable={false} />}
 
       {/* Le menu : chaque plat et ce qu'il paie (multiplicateur de la roue compris). */}
       {choix && (
