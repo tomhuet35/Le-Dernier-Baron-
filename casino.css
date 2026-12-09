@@ -927,3 +927,24 @@
 .cas-niveau-discret span { font-weight: 800; color: #b8f0b4; }
 @keyframes cas-niveau-discret { 0% { opacity: 0; transform: translateY(-10px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .cas-niveau-discret { animation: none; } }
+
+/* Les mises verrouillées : le jeton grisé sous son cadenas et le niveau qui le débloque. */
+.bj-jeton.verrouille { cursor: not-allowed; opacity: 1 !important; }
+.bj-jeton.verrouille > img { filter: grayscale(1) brightness(0.45); }
+.bj-jeton.verrouille > span:not(.cas-verrou) { opacity: 0.55; }
+.cas-verrou { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; align-content: center; gap: 0; pointer-events: none; }
+.cas-verrou img { width: 46%; height: auto; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8)); }
+.cas-verrou small { margin-top: -2px; padding: 0 5px; border-radius: 99px; background: rgba(10, 4, 3, 0.9); border: 1px solid #c8963e; font-size: 9.5px; font-weight: 800; line-height: 1.5; color: #ffe3a3; white-space: nowrap; }
+.cas-prochaine-mise { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 12px; color: var(--creme-doux, #ecd9b4); }
+.cas-prochaine-mise img { width: 16px; height: 16px; object-fit: contain; }
+/* Dans le menu des mises des machines : la mise verrouillée, grisée, avec son cadenas. */
+.bm-menu button.verrouille { position: relative; opacity: 1 !important; color: rgba(255, 241, 214, 0.45) !important; }
+.bm-menu button.verrouille .cas-verrou { inset: auto 2px 2px auto; display: flex; gap: 2px; }
+.bm-menu button.verrouille .cas-verrou img { width: 13px; }
+.bm-menu button.verrouille .cas-verrou small { margin: 0; font-size: 8.5px; }
+.bj-jeton > span.cas-verrou { position: absolute; inset: 0; translate: none; display: grid !important; place-items: center; padding: 0; background: none; border-radius: 0; }
+.bj-jeton > span.cas-verrou img { width: 62%; height: auto; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9)); }
+.bj-jeton > span.cas-verrou small { position: absolute; left: 50%; bottom: -4px; translate: -50% 0; margin: 0; font-size: 10px; }
+.bj-jeton.verrouille > img { filter: grayscale(1) brightness(0.6) !important; }
+.bj-jeton.verrouille > span:not(.cas-verrou) { display: none; }
+.cas-prochaine-mise img { width: 16px !important; height: 16px !important; max-width: none; flex: none; }

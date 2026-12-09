@@ -12,7 +12,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { MULTIPLE_GROS_GAIN, type VueCasino } from '../../shared/casino';
 import { BADGES_MAX, BADGES_MIN, BADGES_RAPIDES, COFFRES, echelleCoffres, MISES_COFFRES, type ContenuCoffre, type VueCoffres } from '../../shared/festin';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, misesDuJoueur, useSoldeAnime } from './casinoOutils';
+import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, misesDuJoueur, ProchaineMise, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
@@ -356,6 +356,7 @@ export function JeuFestin({ vue, appel, onVue, onRetour }: { vue: VueCasino; app
                 +
               </button>
             </div>
+            <ProchaineMise liste={MISES_COFFRES} />
             <div className="fe-choix-badges" role="group" aria-label={tr('Nombre de badges de police', 'Number of police badges')}>
               <span className="fe-choix-badges-titre">
                 <img src={IMAGE.police} alt="" draggable={false} />

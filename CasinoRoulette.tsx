@@ -12,7 +12,7 @@ import { formatDollars } from '../../shared/casino';
 import { colonneDe, couleurNumero, CYLINDRE, JETONS_ROULETTE, MISES_ROULETTE, rangeeDe, SIMPLES, type JetonPoseRoulette, type MiseSimple, type VueTableRoulette } from '../../shared/rouletteCasino';
 import type { Appel } from './App';
 import { EN, tr } from './traduction';
-import { niveauJoueur, SoldeJeu } from './casinoOutils';
+import { estVerrouillee, niveauJoueur, SoldeJeu, Verrou } from './casinoOutils';
 import { Fenetre, jouerEffet, mouvementReduit } from './ui';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import './roulette.css';
@@ -455,7 +455,9 @@ export function TableRoulette({ v, appel, onQuitter }: { v: VueTableRoulette; ap
   const sens = useSens();
   const moi = v.places.find((p) => p.moi);
   // Table VIP du Penthouse : jetons multipliés par 10.
-  const jetons = JETONS_ROULETTE.map((j) => j * (v.vip ? 10 : 1)).filter((j, k) => k === 0 || j <= miseMaxNiveau(niveauJoueur()));
+  const tousJetons = JETONS_ROULETTE.map((j) => j * (v.vip ? 10 : 1));
+  const jetons = tousJetons.filter((j, k) => k === 0 || j <= miseMaxNiveau(niveauJoueur()));
+  const jetonsVerrouilles = tousJetons.filter((j) => estVerrouillee(j));
   const [jeton, setJeton] = useState(jetons[1]);
   const [survol, setSurvol] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -626,6 +628,13 @@ export function TableRoulette({ v, appel, onQuitter }: { v: VueTableRoulette; ap
               <button key={j} type="button" className={`bj-jeton ${j === jeton ? 'choisi' : ''}`} onClick={() => (setJeton(j), jouerEffet('jeton'))} disabled={j > v.solde && j !== jeton} aria-pressed={j === jeton} aria-label={dollars(j)}>
                 <img src={`/cartes/jeton-${imageJeton(j)}.webp`} alt="" />
                 <span>{court(j)}</span>
+              </button>
+            ))}
+            {jetonsVerrouilles.map((j) => (
+              <button key={j} type="button" className="bj-jeton verrouille" disabled aria-label={dollars(j)}>
+                <img src={`/cartes/jeton-${imageJeton(j)}.webp`} alt="" />
+                <span>{court(j)}</span>
+                <Verrou mise={j} />
               </button>
             ))}
           </div>

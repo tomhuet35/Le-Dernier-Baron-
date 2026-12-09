@@ -24,7 +24,7 @@ import {
   type VueCouronne,
 } from '../../shared/couronne';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, misesDuJoueur, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, misesDuJoueur, PluieLingots, ProchaineMise, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { socket } from './socket';
 import { tr } from './traduction';
@@ -443,6 +443,7 @@ function PanneauMise({
           +
         </button>
       </div>
+      <ProchaineMise liste={MISES_COURONNE} />
       <div className="cv-options">
         <label className="cv-interrupteur">
           <input type="checkbox" checked={reglage.autoActif} disabled={bloque} onChange={(e) => onReglage({ autoActif: e.target.checked })} />

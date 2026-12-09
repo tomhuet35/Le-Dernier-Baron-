@@ -124,6 +124,8 @@ import type { DureesCourse } from '../shared/course';
 import { afficheCasino, BONUS_AFFICHE, PLAFOND_BONUS_AFFICHE, XP_AFFICHE, type AfficheCasino } from '../shared/afficheCasino';
 import type { DureesCouronne } from '../shared/couronne';
 
+/** La part des gains qui compte pour l'XP (1 000 $ gagnés : 0,5 XP ; 1 000 $ misés : 1 XP). */
+const XP_DES_GAINS = 0.5;
 /** L'arrivée du jour (niveau 100 et plus) : la première machine à sous jouée a ×2 de chance pendant 10 minutes. */
 const DUREE_ARRIVEE_MACHINE = 10 * 60_000;
 
@@ -507,6 +509,12 @@ export function creerCasino(options: OptionsCasino) {
             notifier(uid, 'casino_affiche', { jeu, bonus, total: p.affiche.bonus, debut: aff.debut });
           }
         }
+      }
+      // Les gains comptent aussi pour l'XP (la moitié de ce qui est gagné, en plus des mises).
+      if (gagnee > 0) {
+        const extra = Math.floor(gagnee * XP_DES_GAINS);
+        p.bonusXp += extra;
+        a.bonusXp = (a.bonusXp ?? 0) + extra;
       }
       // Happy hour (11 h – 12 h et 21 h – 22 h à Paris) : les mises comptent double pour l'XP (une mise rendue est retirée aussi).
       if (misee && happyHour(horloge()).enCours) {

@@ -41,7 +41,7 @@ import type { Appel } from './App';
 import { BarreMachine } from './BarreMachine';
 import { annoncerGain, fermerAnnonceGain, palierAnnonce } from './AnnonceGain';
 import { abonnerReglages, changerReglages, lireReglages } from './reglages';
-import { dollarsCourt, GainDefilant, misesDuJoueur, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
+import { dollarsCourt, GainDefilant, misesDuJoueur, misesVerrouillees, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
 import './wagon.css';
@@ -1234,6 +1234,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
           <BarreMachine
             mise={mise}
             mises={misesDuJoueur(MISES_WG)}
+            verrouillees={misesVerrouillees(MISES_WG)}
             setMise={setMise}
             solde={vue.solde}
             occupe={occupe}

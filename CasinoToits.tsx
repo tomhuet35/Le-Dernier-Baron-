@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MULTIPLE_GROS_GAIN, type VueCasino } from '../../shared/casino';
 import { echelleToits, MISES_TOITS, NIVEAUX_TOITS, NOMS_NIVEAUX_TOITS, RISQUE_TOITS, SAUTS_TOITS, type NiveauToits, type ObstacleToits, type VueToits } from '../../shared/toits';
 import type { Appel } from './App';
-import { dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, misesDuJoueur, useSoldeAnime } from './casinoOutils';
+import { dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, misesDuJoueur, ProchaineMise, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
@@ -778,6 +778,7 @@ export function JeuToits({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
                 +
               </button>
             </div>
+            <ProchaineMise liste={MISES_TOITS} />
             <button type="button" className="cas-tourner tt-lancer" onClick={() => void lancer()} disabled={envoi || enSaut || reglages.mise > vue.solde}>
               <span>{partie ? tr('Remonter sur le toit', 'Climb back up') : tr('Monter sur le toit', 'Climb onto the roof')}</span>
             </button>

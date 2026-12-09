@@ -33,7 +33,7 @@ import type { Appel } from './App';
 import { BarreMachine } from './BarreMachine';
 import { annoncerGain, fermerAnnonceGain, palierAnnonce } from './AnnonceGain';
 import { abonnerReglages, changerReglages, lireReglages } from './reglages';
-import { dollars, dollarsCourt, GainDefilant, misesDuJoueur, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
+import { dollars, dollarsCourt, GainDefilant, misesDuJoueur, misesVerrouillees, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
 import './chambreForte.css';
@@ -1108,6 +1108,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
           <BarreMachine
             mise={mise}
             mises={misesDuJoueur(MISES_CF)}
+            verrouillees={misesVerrouillees(MISES_CF)}
             setMise={setMise}
             solde={vue.solde}
             occupe={occupe}
