@@ -6,12 +6,13 @@
  *
  * On y trouve aussi la fenêtre « Inviter un ami » des tables du salon (roulette et blackjack).
  */
+import { miseMaxNiveau } from '../../shared/profilCasino';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { formatDollars } from '../../shared/casino';
 import { colonneDe, couleurNumero, CYLINDRE, JETONS_ROULETTE, MISES_ROULETTE, rangeeDe, SIMPLES, type JetonPoseRoulette, type MiseSimple, type VueTableRoulette } from '../../shared/rouletteCasino';
 import type { Appel } from './App';
 import { EN, tr } from './traduction';
-import { SoldeJeu } from './casinoOutils';
+import { niveauJoueur, SoldeJeu } from './casinoOutils';
 import { Fenetre, jouerEffet, mouvementReduit } from './ui';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import './roulette.css';
@@ -454,7 +455,7 @@ export function TableRoulette({ v, appel, onQuitter }: { v: VueTableRoulette; ap
   const sens = useSens();
   const moi = v.places.find((p) => p.moi);
   // Table VIP du Penthouse : jetons multipliés par 10.
-  const jetons = JETONS_ROULETTE.map((j) => j * (v.vip ? 10 : 1));
+  const jetons = JETONS_ROULETTE.map((j) => j * (v.vip ? 10 : 1)).filter((j, k) => k === 0 || j <= miseMaxNiveau(niveauJoueur()));
   const [jeton, setJeton] = useState(jetons[1]);
   const [survol, setSurvol] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);

@@ -3,13 +3,14 @@
  * les jetons pour miser, les actions, l'assurance et un petit chat de table. Tout est décidé par le serveur ;
  * cet écran affiche la vue reçue (« casino_bj ») et envoie les choix du joueur.
  */
+import { miseMaxNiveau } from '../../shared/profilCasino';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { JETONS_BJ, MISE_MAX_BJ, MISE_MIN_BJ, totalMain, couleurCarte, rangCarte, type ActionBJ, type CarteBJ, type MainVueBJ, type PlaceVueBJ, type VueTableBJ } from '../../shared/blackjack';
 import { formatDollars } from '../../shared/casino';
 import type { Appel } from './App';
 import { FenetreInviter } from './CasinoRoulette';
 import { EN, tr } from './traduction';
-import { SoldeJeu } from './casinoOutils';
+import { niveauJoueur, SoldeJeu } from './casinoOutils';
 import { jouerEffet, mouvementReduit } from './ui';
 import './blackjack.css';
 
@@ -644,7 +645,7 @@ export function TableBlackjack({ v, appel, onQuitter }: { v: VueTableBJ; appel: 
         {v.phase === 'mises' && moi && !moi.pret && (
           <>
             <div className="bj-jetons">
-              {JETONS_BJ.map((base) => {
+              {JETONS_BJ.filter((base, k) => k === 0 || base * f <= miseMaxNiveau(niveauJoueur())).map((base) => {
                 const j = base * f;
                 return (
                 <button key={j} type="button" className="bj-jeton" onClick={() => ajouter(j)} disabled={mise + j > MISE_MAX_BJ * f || mise + j > v.solde} aria-label={dollars(j)}>

@@ -41,7 +41,7 @@ import type { Appel } from './App';
 import { BarreMachine } from './BarreMachine';
 import { annoncerGain, fermerAnnonceGain, palierAnnonce } from './AnnonceGain';
 import { abonnerReglages, changerReglages, lireReglages } from './reglages';
-import { dollarsCourt, GainDefilant, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
+import { dollarsCourt, GainDefilant, misesDuJoueur, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
 import './wagon.css';
@@ -424,8 +424,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   void onRetour;
   const [mise, setMise] = useState(() => {
     const m = Number(localStorage.getItem(CLE_MISE));
-    if (MISES_WG.includes(m)) return m;
-    const ok = MISES_WG.filter((x) => x <= Math.max(MISES_WG[0], vue.solde / 50));
+    if (misesDuJoueur(MISES_WG).includes(m)) return m;
+    const ok = misesDuJoueur(MISES_WG).filter((x) => x <= Math.max(MISES_WG[0], vue.solde / 50));
     return ok[ok.length - 1] ?? MISES_WG[0];
   });
   const [grille, setGrille] = useState<GrilleWG>(grilleDepart);
@@ -1233,7 +1233,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
           </div>
           <BarreMachine
             mise={mise}
-            mises={MISES_WG}
+            mises={misesDuJoueur(MISES_WG)}
             setMise={setMise}
             solde={vue.solde}
             occupe={occupe}

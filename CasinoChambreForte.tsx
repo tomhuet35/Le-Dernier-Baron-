@@ -33,7 +33,7 @@ import type { Appel } from './App';
 import { BarreMachine } from './BarreMachine';
 import { annoncerGain, fermerAnnonceGain, palierAnnonce } from './AnnonceGain';
 import { abonnerReglages, changerReglages, lireReglages } from './reglages';
-import { dollars, dollarsCourt, GainDefilant, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
+import { dollars, dollarsCourt, GainDefilant, misesDuJoueur, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { EN, tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
 import './chambreForte.css';
@@ -379,8 +379,8 @@ function useMiseEnPageCF(actif: boolean) {
 export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel: Appel; onVue: (v: VueCasino) => void; onRetour: () => void }) {
   const [mise, setMise] = useState(() => {
     const m = Number(localStorage.getItem(CLE_MISE));
-    if (MISES_CF.includes(m)) return m;
-    const ok = MISES_CF.filter((x) => x <= Math.max(MISES_CF[0], vue.solde / 50));
+    if (misesDuJoueur(MISES_CF).includes(m)) return m;
+    const ok = misesDuJoueur(MISES_CF).filter((x) => x <= Math.max(MISES_CF[0], vue.solde / 50));
     return ok[ok.length - 1] ?? MISES_CF[0];
   });
   const [grille, setGrille] = useState<GrilleCF>(grilleDepart);
@@ -1107,7 +1107,7 @@ export function JeuChambreForte({ vue, appel, onVue, onRetour }: { vue: VueCasin
           </div>
           <BarreMachine
             mise={mise}
-            mises={MISES_CF}
+            mises={misesDuJoueur(MISES_CF)}
             setMise={setMise}
             solde={vue.solde}
             occupe={occupe}

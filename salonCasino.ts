@@ -88,6 +88,8 @@ import {
   chanceNiveau,
   estJeuCasino,
   meilleurTirage,
+  miseMaxNiveau,
+  niveauPourMise,
   JOURNAL_MAX,
   MONTANTS_ENVOI,
   niveauCasino,
@@ -729,6 +731,11 @@ export function creerCasino(options: OptionsCasino) {
       // Grand Hôtel : pas de mise dans un jeu dont l'étage n'est pas encore ouvert au joueur.
       const p = portes.get(uid);
       if (p && !ouvertPour(p, acces)) return false;
+      // Les mises se débloquent avec le niveau (PALIERS_MISES) : une mise (un jeton) plus haute est refusée.
+      if (p && montant > miseMaxNiveau(niveauDe(p))) {
+        notifier(uid, 'casino_mise_niveau', { niveau: niveauPourMise(montant), max: miseMaxNiveau(niveauDe(p)) });
+        return false;
+      }
       if (!banque.debiter(uid, montant)) return false;
       suivre(uid, jeu, montant, 0);
       return true;
@@ -1304,6 +1311,7 @@ export function creerCasino(options: OptionsCasino) {
       const mise = gratuit ? p.miseGratuite : Number(data?.mise);
       if (!ouvertPour(p, 'machine')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
       if (!gratuit && !MISES_MACHINE.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
+      if (!gratuit && mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(`Cette mise se débloque au niveau ${niveauPourMise(mise)}.`, `This bet unlocks at level ${niveauPourMise(mise)}.`) });
       if (!gratuit && p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
       p.occupe = true;
       p.dernierTour = t;
@@ -1358,6 +1366,7 @@ export function creerCasino(options: OptionsCasino) {
       const mise = Number(data?.mise);
       if (!ouvertPour(p, 'machine')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
       if (!MISES_WG.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
+      if (mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(`Cette mise se débloque au niveau ${niveauPourMise(mise)}.`, `This bet unlocks at level ${niveauPourMise(mise)}.`) });
       if (p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
       p.occupe = true;
       p.dernierTour = t;
@@ -1420,6 +1429,7 @@ export function creerCasino(options: OptionsCasino) {
       const mise = Number(data?.mise);
       if (!ouvertPour(p, 'machine')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
       if (!MISES_CF.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
+      if (mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(`Cette mise se débloque au niveau ${niveauPourMise(mise)}.`, `This bet unlocks at level ${niveauPourMise(mise)}.`) });
       if (p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
       p.occupe = true;
       p.dernierTour = t;
@@ -1493,6 +1503,7 @@ export function creerCasino(options: OptionsCasino) {
       const mise = gratuit ? e.miseGratuite : (e.collantes?.mise ?? Number(data?.mise));
       if (!ouvertPour(p, 'nuits')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
       if (!gratuit && !MISES_MACHINE.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
+      if (!gratuit && mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(`Cette mise se débloque au niveau ${niveauPourMise(mise)}.`, `This bet unlocks at level ${niveauPourMise(mise)}.`) });
       if (!gratuit && p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
       p.occupe = true;
       p.dernierTour = t;

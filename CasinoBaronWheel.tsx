@@ -38,7 +38,7 @@ import {
 } from '../../shared/baronWheel';
 import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, CHOIX_AUTO, dollars, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { BUTIN_PLUIE, CHOIX_AUTO, dollars, PluieLingots, misesDuJoueur, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { socket } from './socket';
 import { EN, tr } from './traduction';
@@ -1477,7 +1477,7 @@ export function JeuBaronWheel({ vue, appel, onRetour }: { vue: VueCasino; appel:
           })}
         </div>
         <div className="bj-jetons">
-          {JETONS_BW.map((j) => (
+          {misesDuJoueur(JETONS_BW).map((j) => (
             <button key={j} type="button" className={`bj-jeton ${j === jeton ? 'choisi' : ''}`} onClick={() => (setJeton(j), jouerEffet('jeton'))} disabled={!!v && j > v.solde && j !== jeton} aria-pressed={j === jeton} aria-label={dollars(j)}>
               <img src={`/cartes/jeton-${imageJeton(j)}.webp`} alt="" />
               <span>{court(j)}</span>
