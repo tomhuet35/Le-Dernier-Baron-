@@ -2575,7 +2575,7 @@ export default function Casino({
   const [petitNiveau, setPetitNiveau] = useState<FeteNiveau | null>(null);
   const minuteriePetitNiveau = useRef(0);
   const [bienvenue, setBienvenue] = useState<CadeauSemaine | null>(null);
-  const [toastSocial, setToastSocial] = useState<{ texte: string; vers: 'amis' | 'defis' | 'bureau'; id: number } | null>(null);
+  const [toastSocial, setToastSocial] = useState<{ texte: string; vers: 'amis' | 'defis' | 'bureau' | null; id: number } | null>(null);
   const minuterieToast = useRef(0);
   const moi = compte.uid ?? '';
   /** Chaque (re)entrée au salon : le serveur repart de zéro pour ce téléphone (position, présence). */
@@ -2663,7 +2663,7 @@ export default function Casino({
         const casino = (r as unknown as { casino?: VueCasino }).casino;
         if (r.ok && casino) setVue(casino);
       });
-    const montrer = (texte: string, vers: 'amis' | 'defis' | 'bureau') => {
+    const montrer = (texte: string, vers: 'amis' | 'defis' | 'bureau' | null) => {
       if (!texte) return;
       setToastSocial({ texte, vers, id: Date.now() });
       window.clearTimeout(minuterieToast.current);
@@ -2714,6 +2714,13 @@ export default function Casino({
     socket.on('casino_solde', surSolde);
     socket.on('casino_affiche', surAffiche);
     socket.on('casino_defi', surDefi);
+    // Le coup de pouce du Baron (jeux solo, solde bas) : annoncé un peu après le coup.
+    const surCoupDePouce = (e: { taux: number; bonus: number }) =>
+      window.setTimeout(() => {
+        jouerEffet('casino_annonce');
+        montrer(tr(`Coup de pouce du Baron : +${Math.round(e.taux * 100)} % sur ton gain (+${dollars(e.bonus)})`, `The Baron’s helping hand: +${Math.round(e.taux * 100)}% on your win (+${dollars(e.bonus)})`), null);
+      }, 2500);
+    socket.on('casino_coup_de_pouce', surCoupDePouce);
     return () => {
       socket.off('casino_ventes', surVentes);
       socket.off('casino_niveau', surNiveau);
@@ -2722,6 +2729,7 @@ export default function Casino({
       socket.off('casino_solde', surSolde);
       socket.off('casino_affiche', surAffiche);
       socket.off('casino_defi', surDefi);
+      socket.off('casino_coup_de_pouce', surCoupDePouce);
       window.clearTimeout(minuterieToast.current);
       socket.off('casino_annonce', surAnnonce);
       socket.off('casino_gros_lot', surGrosLot);
@@ -3090,7 +3098,7 @@ export default function Casino({
       {defiActif && ecran !== 'defis' && <PuceDefi d={defiActif} moi={moi} onOuvrir={() => ouvrirDefis()} />}
       {vue?.affiche && position === vue.affiche.jeu && <PuceAffiche affiche={vue.affiche} defi={!!defiActif && ecran !== 'defis'} onFin={rafraichirVue} />}
       {toastSocial && (
-        <button type="button" key={toastSocial.id} className="toast cs-toast" onClick={() => (setToastSocial(null), toastSocial.vers === 'amis' ? setEcran('amis') : toastSocial.vers === 'bureau' ? ouvrirBureau(null) : ouvrirDefis())}>
+        <button type="button" key={toastSocial.id} className="toast cs-toast" onClick={() => (setToastSocial(null), toastSocial.vers === 'amis' ? setEcran('amis') : toastSocial.vers === 'bureau' ? ouvrirBureau(null) : toastSocial.vers === 'defis' ? ouvrirDefis() : undefined)}>
           {toastSocial.texte}
         </button>
       )}

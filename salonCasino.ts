@@ -125,6 +125,20 @@ import type { DureesCouronne } from '../shared/couronne';
  * une et dans l'ordre, sur les cases demandées (avec ×x posé dessus par le Top Slot si x est donné, sinon au hasard ; la
  * Chaudière peut aussi avoir son point d'explosion imposé).
  */
+/**
+ * Le coup de pouce du Baron : dans les jeux solo (les machines à sous, les Coffres, la Chute, Sur les toits, les Tickets),
+ * quand le solde est bas, les gains reçoivent un bonus : +50 % sous 100 M $, +25 % sous 1 Md $, +10 % sous 5 Md $ (le
+ * solde d'avant le gain), au plus 1 Md $ de bonus par gain.
+ */
+const JEUX_COUP_DE_POUCE: JeuCasino[] = ['machine', 'coffres', 'chute', 'toits', 'tickets'];
+const PALIERS_COUP_DE_POUCE: [number, number][] = [
+  [100_000_000, 0.5],
+  [1_000_000_000, 0.25],
+  [5_000_000_000, 0.1],
+];
+const PLAFOND_COUP_DE_POUCE = 1_000_000_000;
+const tauxCoupDePouce = (solde: number) => PALIERS_COUP_DE_POUCE.find(([s]) => solde < s)?.[1] ?? 0;
+
 const SPECTACLE_BW: { debut: number; fin: number; manches: { c: CaseBW; x?: number; explosion?: number }[] } = {
   debut: Date.parse('2026-12-09T11:05:00+01:00'),
   fin: Date.parse('2026-12-09T14:00:00+01:00'),
@@ -487,6 +501,15 @@ export function creerCasino(options: OptionsCasino) {
             mouvement(uid, p, bonus);
             notifier(uid, 'casino_affiche', { jeu, bonus, total: p.affiche.bonus, debut: aff.debut });
           }
+        }
+      }
+      // Le coup de pouce du Baron : dans les jeux solo, un joueur à court d'argent reçoit un bonus sur ses gains.
+      if (gagnee > 0 && JEUX_COUP_DE_POUCE.includes(jeu)) {
+        const taux = tauxCoupDePouce(p.solde - gagnee);
+        const bonus = Math.min(PLAFOND_COUP_DE_POUCE, Math.floor(gagnee * taux));
+        if (bonus > 0) {
+          mouvement(uid, p, bonus);
+          notifier(uid, 'casino_coup_de_pouce', { jeu, taux, bonus });
         }
       }
       // Happy hour (11 h – 12 h et 21 h – 22 h à Paris) : les mises comptent double pour l'XP (une mise rendue est retirée aussi).
