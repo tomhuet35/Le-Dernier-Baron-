@@ -185,9 +185,9 @@ describe('Profil, amis et défis du casino en direct', () => {
     await coffresGagnes(a, 100_000); // mise 100 000, gain 125 000
     await attendreQue(() => false, 150).catch(() => undefined);
     const c = (await service.lire('uid-a'))!.casino!;
-    expect(c).toMatchObject({ mise: 50_100_000, gagne: 125_000, niveauPaye: 2 });
+    expect(c).toMatchObject({ mise: 50_100_000, gagne: 125_000, niveauPaye: 3 });
     expect(c.jeux?.coffres).toEqual({ mise: 50_100_000, gain: 125_000 });
-    expect(c.journal?.[0]).toMatchObject({ type: 'niveau', niveau: 2 });
+    expect(c.journal?.[0]).toMatchObject({ type: 'niveau', niveau: 3 });
   });
 
   it('fait des amis du casino, montre où ils jouent et leur envoie de l’argent (plafond par jour)', async () => {

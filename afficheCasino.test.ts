@@ -92,7 +92,7 @@ describe('Le jeu à l’affiche en direct', () => {
     const v1 = (await emettre(a, 'casino_vue')).casino;
     expect(v1.profil.xp - xp0).toBe(2_000);
     expect(v1.affiche.bonus).toBe(560_000);
-    expect(v1.profil.niveau).toBe(1); // 2 000 XP : le niveau 2 (50 000 XP) arrive deux fois plus vite, mais pas encore
+    expect(v1.profil.niveau).toBe(1); // 2 000 XP : le niveau 2 (16 666 XP) arrive deux fois plus vite, mais pas encore
     expect(v1.solde).toBe(SOLDE_DEPART + 4 * (1_400_000 - 250_000) + 560_000);
     await attendre(50);
     expect(bonus.map((e) => e.total)).toEqual([140_000, 280_000, 420_000, 560_000]);
