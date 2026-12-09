@@ -27,8 +27,8 @@ describe('Le jeu à l’affiche : le roulement', () => {
   });
 
   it('montre huit jeux par jour, les dix en trois jours, et chaque jeu à chaque heure en dix jours', () => {
-    expect([...ORDRE_AFFICHE].sort()).toEqual(JEUX_CASINO.filter((j) => j !== 'nuits').sort());
-    expect(ORDRE_AFFICHE).toHaveLength(11);
+    expect([...ORDRE_AFFICHE].sort()).toEqual(JEUX_CASINO.filter((j) => j !== 'nuits' && j !== 'folleNuit').sort());
+    expect(ORDRE_AFFICHE).toHaveLength(10);
     const parCreneau = Array.from({ length: 8 }, () => new Set<string>());
     const parJour: Set<string>[] = [];
     for (let jour = 0; jour < 10; jour++) {
