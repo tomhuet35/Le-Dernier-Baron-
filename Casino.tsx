@@ -2715,13 +2715,6 @@ export default function Casino({
     socket.on('casino_solde', surSolde);
     socket.on('casino_affiche', surAffiche);
     socket.on('casino_defi', surDefi);
-    // Le coup de pouce du Baron (jeux solo, solde bas) : annoncé un peu après le coup.
-    const surCoupDePouce = (e: { taux: number; bonus: number }) =>
-      window.setTimeout(() => {
-        jouerEffet('casino_annonce');
-        montrer(tr(`Coup de pouce du Baron : +${Math.round(e.taux * 100)} % sur ton gain (+${dollars(e.bonus)})`, `The Baron’s helping hand: +${Math.round(e.taux * 100)}% on your win (+${dollars(e.bonus)})`), null);
-      }, 2500);
-    socket.on('casino_coup_de_pouce', surCoupDePouce);
     return () => {
       socket.off('casino_ventes', surVentes);
       socket.off('casino_niveau', surNiveau);
@@ -2730,7 +2723,6 @@ export default function Casino({
       socket.off('casino_solde', surSolde);
       socket.off('casino_affiche', surAffiche);
       socket.off('casino_defi', surDefi);
-      socket.off('casino_coup_de_pouce', surCoupDePouce);
       window.clearTimeout(minuterieToast.current);
       socket.off('casino_annonce', surAnnonce);
       socket.off('casino_gros_lot', surGrosLot);

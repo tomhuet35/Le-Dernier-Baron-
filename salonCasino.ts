@@ -124,19 +124,6 @@ import type { DureesCouronne } from '../shared/couronne';
 
 /** L'arrivée du jour (niveau 100 et plus) : la première machine à sous jouée a ×2 de chance pendant 10 minutes. */
 const DUREE_ARRIVEE_MACHINE = 10 * 60_000;
-/**
- * Le coup de pouce du Baron : dans les jeux solo (les machines à sous, les Coffres, la Chute, Sur les toits, les Tickets),
- * quand le solde est bas, les gains reçoivent un bonus : +50 % sous 100 M $, +25 % sous 1 Md $, +10 % sous 5 Md $ (le
- * solde d'avant le gain), au plus 1 Md $ de bonus par gain.
- */
-const JEUX_COUP_DE_POUCE: JeuCasino[] = ['machine', 'coffres', 'chute', 'toits', 'tickets'];
-const PALIERS_COUP_DE_POUCE: [number, number][] = [
-  [100_000_000, 0.5],
-  [1_000_000_000, 0.25],
-  [5_000_000_000, 0.1],
-];
-const PLAFOND_COUP_DE_POUCE = 1_000_000_000;
-const tauxCoupDePouce = (solde: number) => PALIERS_COUP_DE_POUCE.find(([s]) => solde < s)?.[1] ?? 0;
 
 /**
  * Le grand spectacle de la roue du Baron (heure de Paris) : dans ce créneau, les premières manches s'arrêtent, une par
@@ -436,11 +423,6 @@ export function creerCasino(options: OptionsCasino) {
   }
   const ajouterBilan = (a: BilanDefis | null, b: BilanDefis): BilanDefis => ({ gagnes: (a?.gagnes ?? 0) + b.gagnes, perdus: (a?.perdus ?? 0) + b.perdus, nuls: (a?.nuls ?? 0) + b.nuls });
   const niveauDe = (p: Porte) => niveauCasino(xpDeMises(p.mise + p.bonusXp));
-  /** La chance des nouveaux joueurs (chanceNiveau), d'après leur niveau du casino. */
-  const chanceDe = (uid: string) => {
-    const p = portes.get(uid);
-    return p ? chanceNiveau(niveauDe(p)) : 1;
-  };
   /**
    * La chance aux machines à sous : celle des nouveaux joueurs, et pour les joueurs du niveau 100 et plus, l'arrivée du
    * jour (×2 pendant 10 minutes sur la première machine jouée ce jour-là, à Paris).
@@ -522,15 +504,6 @@ export function creerCasino(options: OptionsCasino) {
             mouvement(uid, p, bonus);
             notifier(uid, 'casino_affiche', { jeu, bonus, total: p.affiche.bonus, debut: aff.debut });
           }
-        }
-      }
-      // Le coup de pouce du Baron : dans les jeux solo, un joueur à court d'argent reçoit un bonus sur ses gains.
-      if (gagnee > 0 && JEUX_COUP_DE_POUCE.includes(jeu)) {
-        const taux = tauxCoupDePouce(p.solde - gagnee);
-        const bonus = Math.min(PLAFOND_COUP_DE_POUCE, Math.floor(gagnee * taux));
-        if (bonus > 0) {
-          mouvement(uid, p, bonus);
-          notifier(uid, 'casino_coup_de_pouce', { jeu, taux, bonus });
         }
       }
       // Happy hour (11 h – 12 h et 21 h – 22 h à Paris) : les mises comptent double pour l'XP (une mise rendue est retirée aussi).
@@ -752,7 +725,6 @@ export function creerCasino(options: OptionsCasino) {
   const banqueDe = (jeu: JeuCasino, acces: JeuNiveau = jeu): BanqueCasino => ({
     solde: banque.solde,
     joueur: banque.joueur,
-    chance: (uid) => chanceDe(uid),
     debiter: (uid, montant) => {
       // Grand Hôtel : pas de mise dans un jeu dont l'étage n'est pas encore ouvert au joueur.
       const p = portes.get(uid);
@@ -1397,11 +1369,12 @@ export function creerCasino(options: OptionsCasino) {
         // (et les bonus offerts : BONUS_OFFERTS)
         const cadeauWG = bonusOffertDispo(p.salonJ.bonusOfferts, 'wg', t);
         const offert = !!cadeauWG;
-        // La chance des nouveaux joueurs : jusqu'à 3 tirages (niveau < 15) ou 2 (niveau < 100), le premier gagnant gardé.
+        // La chance des nouveaux joueurs : jusqu'à 3 tirages (niveau < 15) ou 2 (niveau < 100) ; le premier qui fait une
+        // combinaison ou un bonus est gardé (plus de combinaisons et de bonus, pas un gain assuré).
         const r: TourWG = meilleurTirage(
           chanceMachine(p, 'wg', t),
           () => jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000, p.salonJ.wagonsWG[String(mise)] ?? JAUGES_VIDES, { bonus: offert }),
-          (x) => x.gain > mise,
+          (x) => x.voies.length > 0 || !!x.bonus || !!x.gratuits || !!x.choix,
         );
         if (offert) {
           p.salonJ.bonusOffertWG = true;
@@ -1471,7 +1444,7 @@ export function creerCasino(options: OptionsCasino) {
         const r: TourCF = meilleurTirage(
           chanceMachine(p, 'cf', t),
           () => jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, cadeauCF ? 1e9 : 1, p.salonJ.jaugeCF),
-          (x) => x.gain > mise,
+          (x) => x.voies.length > 0 || !!x.collecte || !!x.bonus || x.jauge.pleine,
         );
         // La jauge du coffre (gardée avec le salon du joueur ; son seuil ne part jamais au téléphone).
         const etat = r.jauge.etat;

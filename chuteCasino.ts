@@ -7,7 +7,6 @@
  * - Un gros gain (×50 la mise au moins) est annoncé au salon quand l'écu touche le fond, pas avant.
  */
 import { randomInt } from 'node:crypto';
-import { meilleurTirage } from '../shared/profilCasino';
 import type { Socket } from 'socket.io';
 import { MULTIPLE_GROS_GAIN, type AnnonceCasino } from '../shared/casino';
 import { caseDuChemin, estRisqueChute, gainChute, LACHERS_PAR_SECONDE, MISES_CHUTE, multiplicateursChute, rangeesValides, type ResultatChute } from '../shared/chute';
@@ -70,10 +69,9 @@ export function creerChute(options: OptionsChute) {
       liste.push(t);
       recents.set(id.uid, liste);
       const avant = banque.solde(id.uid);
-      const xs = multiplicateursChute(rangees, risque);
-      const chemin = meilleurTirage(banque.chance?.(id.uid) ?? 1, () => tirer(rangees), (c) => xs[caseDuChemin(c)] > 1);
+      const chemin = tirer(rangees);
       const k = caseDuChemin(chemin);
-      const x = xs[k];
+      const x = multiplicateursChute(rangees, risque)[k];
       const gain = gainChute(mise, x);
       if (gain > 0) banque.crediter(id.uid, gain);
       const numero = (numeros.get(id.uid) ?? 0) + 1;

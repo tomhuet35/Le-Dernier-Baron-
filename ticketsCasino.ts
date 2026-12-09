@@ -6,7 +6,6 @@
  *   quelques secondes plus tard (le temps de gratter).
  */
 import { randomInt } from 'node:crypto';
-import { meilleurTirage } from '../shared/profilCasino';
 import type { Socket } from 'socket.io';
 import { MULTIPLE_GROS_GAIN, type AnnonceCasino } from '../shared/casino';
 import { estModeleTicket, TICKETS, tirerTicket, type Ticket } from '../shared/tickets';
@@ -62,7 +61,7 @@ export function creerTickets(options: OptionsTickets) {
       const avant = banque.solde(id.uid);
       const numero = (numeros.get(id.uid) ?? 0) + 1;
       numeros.set(id.uid, numero);
-      const ticket: Ticket = meilleurTirage(banque.chance?.(id.uid) ?? 1, () => tirerTicket(modele, numero, hasard, reel), (x) => x.gain > prix);
+      const ticket: Ticket = tirerTicket(modele, numero, hasard, reel);
       if (ticket.gain > 0) banque.crediter(id.uid, ticket.gain);
       if (ticket.gain >= MULTIPLE_GROS_GAIN * prix) {
         const nom = banque.joueur(id.uid)?.nom ?? '';
