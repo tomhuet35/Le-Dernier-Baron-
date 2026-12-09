@@ -50,8 +50,6 @@ export interface BanqueCasino {
   /** Rend une mise annulée avant d'être jouée (elle ne compte plus). */
   rembourser(uid: string, montant: number): void;
   joueur(uid: string): { nom: string; avatar: number } | null;
-  /** La chance du joueur dans les jeux solo (chanceNiveau : 1 à 3 essais par coup). */
-  chance?(uid: string): number;
 }
 
 export interface DelaisTables {

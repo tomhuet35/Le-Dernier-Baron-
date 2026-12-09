@@ -133,16 +133,6 @@ export function creerCoffres(options: OptionsCoffres) {
       if (!Number.isInteger(i) || i < 0 || i >= COFFRES) return erreur(rappel, 'Coffre introuvable.', 'Unknown safe.');
       if (p.ouverts.includes(i)) return erreur(rappel, 'Ce coffre est déjà ouvert.', 'This safe is already open.');
       p.ouverts.push(i);
-      // La chance des nouveaux joueurs : sur un badge, il peut avoir été caché ailleurs (1 fois sur 3 garde le badge
-      // au niveau < 15, 1 fois sur 2 au niveau < 100) ; il passe dans un coffre fermé sans badge.
-      const k = banque.chance?.(id.uid) ?? 1;
-      if (p.places.has(i) && k > 1 && hasard(k) > 0) {
-        const libres = Array.from({ length: COFFRES }, (_, j) => j).filter((j) => !p.places.has(j) && !p.ouverts.includes(j));
-        if (libres.length) {
-          p.places.delete(i);
-          p.places.add(libres[hasard(libres.length)]);
-        }
-      }
       if (p.places.has(i)) {
         p.etat = 'perdu';
         p.perdant = i;
