@@ -12,6 +12,8 @@ from PIL import Image
 ICI = pathlib.Path(__file__).parent
 SORTIE = ICI / "sortie"
 MAX_PAR_LOT = 12  # garde-fou de coût
+# Modèles essayés dans l'ordre (le premier accepté par le compte sert).
+MODELES = ["gpt-image-2.5-sunburst", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
 
 cle = os.environ.get("OPENAI_API_KEY")
 if not cle:
@@ -22,6 +24,7 @@ ref = io.BytesIO()
 Image.open(ICI / "reference.webp").convert("RGB").save(ref, "PNG")
 
 faites = 0
+erreurs = []
 for c in commandes:
     cible = SORTIE / f"{c['nom']}.webp"
     if cible.exists():
@@ -30,26 +33,33 @@ for c in commandes:
         print(f"Limite de {MAX_PAR_LOT} images atteinte, le reste au prochain lot.")
         break
     print("→", c["nom"], flush=True)
-    donnees = {
-        "model": "gpt-image-1",
-        "prompt": c["prompt"],
-        "size": c.get("taille", "1024x1024"),
-        "quality": c.get("qualite", "high"),
-        "n": "1",
-    }
-    if c.get("transparent"):
-        donnees["background"] = "transparent"
-    r = requests.post(
-        "https://api.openai.com/v1/images/edits",
-        headers={"Authorization": f"Bearer {cle}"},
-        data=donnees,
-        files={"image[]": ("reference.png", ref.getvalue(), "image/png")},
-        timeout=300,
-    )
+    r = None
+    for modele in MODELES:
+        for transparent in ([True, False] if c.get("transparent") else [False]):
+            donnees = {"model": modele, "prompt": c["prompt"], "size": c.get("taille", "1024x1024"), "quality": c.get("qualite", "high"), "n": "1"}
+            if transparent:
+                donnees["background"] = "transparent"
+            r = requests.post(
+                "https://api.openai.com/v1/images/edits",
+                headers={"Authorization": f"Bearer {cle}"},
+                data=donnees,
+                files={"image[]": ("reference.png", ref.getvalue(), "image/png")},
+                timeout=300,
+            )
+            if r.status_code == 200:
+                print(f"  {modele}{' (fond transparent)' if transparent else ''}")
+                break
+            print(f"  {modele} : {r.status_code} {r.text[:200]}")
+        if r.status_code == 200:
+            break
     if r.status_code != 200:
-        print("  échec :", r.status_code, r.text[:500])
+        msg = f"{c['nom']} : {r.status_code} {r.text[:800]}"
+        print("  échec :", msg)
+        erreurs.append(msg)
         continue
     img = Image.open(io.BytesIO(base64.b64decode(r.json()["data"][0]["b64_json"])))
     img.save(cible, "WEBP", quality=90, method=6)
     faites += 1
 print(f"{faites} image(s) générée(s).")
+# Les échecs sont écrits dans sortie/erreurs.txt (lisible depuis la branche).
+(SORTIE / "erreurs.txt").write_text("\n".join(erreurs), encoding="utf-8") if erreurs else (SORTIE / "erreurs.txt").unlink(missing_ok=True)
