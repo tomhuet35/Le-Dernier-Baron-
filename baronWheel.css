@@ -491,7 +491,6 @@
 .bw-plateau .bw-rl-rails { display: none; }
 .bw-socle { position: absolute; z-index: 0; left: calc(50% - var(--socle-l, 336px) / 2); top: var(--socle-y, 186px); width: var(--socle-l, 336px); height: auto; max-width: none; pointer-events: none; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7)); }
 .bw-plateau > .bw-topslot { position: absolute; z-index: 3; left: calc(50% - var(--D, 300px) * 0.375); top: calc(var(--wt, 20px) + var(--D, 300px) * 1.05); width: calc(var(--D, 300px) * 0.75); margin: 0; aspect-ratio: 1200 / 378; }
-.bw-plateau > .bw-bonus { width: var(--Wb, 100%); }
 .bw-logo-scene, .bw-credit-scene { display: none; }
 /* Le pointeur : la crête Art déco et son rubis, la pointe posée sur les cases. */
 .bw-aiguille { left: 41.5%; top: -5%; width: 17%; transform-origin: 50% 12%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75)); }
@@ -533,3 +532,6 @@
   .bw-ecran.en-bonus .bw-plateau > .bw-logo-scene { display: none; }
   .bw-ecran.en-bonus .bw-plateau > .bw-direct { top: 10px; }
 }
+/* Pendant un bonus, sa scène prend tout le plateau, de haut en bas : le décor de la roue ne dépasse plus au-dessus ni en
+   dessous. Les scènes s'adaptent à la forme du plateau (leurs règles @container, en largeur ou en hauteur). */
+.bw-plateau > .bw-bonus { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; min-height: 0; }
