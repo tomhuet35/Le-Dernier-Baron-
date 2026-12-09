@@ -256,16 +256,17 @@ export function meilleurTirage<T>(essais: number, tirer: () => T, gagne: (t: T) 
 
 /**
  * Les mises se débloquent avec le niveau du casino : la mise la plus haute permise (par mise, par jeton) à chaque palier.
- * Niveau 1 : 10 M $ ; 5 : 100 M $ ; 10 : 500 M $ ; 20 : 1 Md $ ; 30 : 2,5 Md $ ; 50 : 5 Md $ ; 75 : 10 Md $.
+ * Niveau 1 : 10 M $ ; 5 : 25 M $ ; 10 : 50 M $ ; 20 : 100 M $ ; 30 : 250 M $ ; 50 : 1 Md $ ; 75 : 5 Md $ ; 100 : 10 Md $.
  */
 export const PALIERS_MISES: [number, number][] = [
   [1, 10_000_000],
-  [5, 100_000_000],
-  [10, 500_000_000],
-  [20, 1_000_000_000],
-  [30, 2_500_000_000],
-  [50, 5_000_000_000],
-  [75, 10_000_000_000],
+  [5, 25_000_000],
+  [10, 50_000_000],
+  [20, 100_000_000],
+  [30, 250_000_000],
+  [50, 1_000_000_000],
+  [75, 5_000_000_000],
+  [100, 10_000_000_000],
 ];
 /** La mise la plus haute permise à ce niveau. */
 export const miseMaxNiveau = (niveau: number) => [...PALIERS_MISES].reverse().find(([n]) => niveau >= n)![1];
