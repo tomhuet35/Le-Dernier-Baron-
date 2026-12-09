@@ -15,7 +15,7 @@ import type { VueCasino } from '../../shared/casino';
 import { estRisqueChute, MISES_CHUTE, multiplicateursChute, NOMS_RISQUES_CHUTE, RANGEES_MAX, RANGEES_MIN, RISQUES_CHUTE, type ResultatChute, type RisqueChute } from '../../shared/chute';
 import type { Appel } from './App';
 import { annoncerGain } from './AnnonceGain';
-import { dollars, dollarsCourt, Jeton, misesDuJoueur, useSoldeAnime } from './casinoOutils';
+import { dollars, dollarsCourt, Jeton, misesDuJoueur, ProchaineMise, useSoldeAnime } from './casinoOutils';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
 import './chute.css';
@@ -572,6 +572,7 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             +
           </button>
         </div>
+        <ProchaineMise liste={MISES_CHUTE} />
 
         <div className="cdc-risques" role="group" aria-label={tr('Risque', 'Risk')}>
           <small>{tr('Risque', 'Risk')}</small>

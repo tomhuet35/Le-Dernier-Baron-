@@ -2,7 +2,7 @@
  * Petits outils communs aux écrans du Salon privé (les deux machines à sous, le salon) : le solde qui défile, le
  * jeton de la mise, le gain qui défile, le palier d'un gain, la pluie de lingots et les tours automatiques.
  */
-import { misesPermises } from '../../shared/profilCasino';
+import { miseMaxNiveau, misesPermises, niveauPourMise, PALIERS_MISES } from '../../shared/profilCasino';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { formatDollars, MULTIPLE_GROS_GAIN } from '../../shared/casino';
 import { EN, tr } from './traduction';
@@ -266,3 +266,29 @@ export const miseDuJoueur = (mise: number, liste: number[]) => {
   const l = misesDuJoueur(liste);
   return l.includes(mise) ? mise : l[l.length - 1];
 };
+/** La plus haute mise qu'un niveau débloque un jour. */
+const MISE_DEBLOCABLE = PALIERS_MISES[PALIERS_MISES.length - 1][1];
+/** Les mises (ou jetons) d'une liste encore verrouillées pour le joueur (celles qu'un niveau débloquera). */
+export const misesVerrouillees = (liste: number[]) => liste.filter((m) => m > miseMaxNiveau(niveauDuJoueur) && m <= MISE_DEBLOCABLE);
+/** Une mise est-elle encore verrouillée ? */
+export const estVerrouillee = (m: number) => m > miseMaxNiveau(niveauDuJoueur) && m <= MISE_DEBLOCABLE;
+/** Le cadenas d'une mise verrouillée, avec le niveau qui la débloque. */
+export function Verrou({ mise }: { mise: number }) {
+  return (
+    <span className="cas-verrou" aria-label={EN ? `Unlocks at level ${niveauPourMise(mise)}` : `Débloquée au niveau ${niveauPourMise(mise)}`}>
+      <img src="/cartes/cadenas.webp" alt="" draggable={false} />
+      <small>{tr(`Niv. ${niveauPourMise(mise)}`, `Lvl ${niveauPourMise(mise)}`)}</small>
+    </span>
+  );
+}
+/** La prochaine mise à débloquer (sous les boutons − / +) : son montant, son cadenas et son niveau. */
+export function ProchaineMise({ liste }: { liste: number[] }) {
+  const m = misesVerrouillees(liste)[0];
+  if (m === undefined) return null;
+  return (
+    <p className="cas-prochaine-mise">
+      <img src="/cartes/cadenas.webp" alt="" draggable={false} />
+      {tr(`${dollarsCourt(m)} au niveau ${niveauPourMise(m)}`, `${dollarsCourt(m)} at level ${niveauPourMise(m)}`)}
+    </p>
+  );
+}

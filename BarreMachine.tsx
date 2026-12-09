@@ -4,7 +4,8 @@
  * pendant les tours automatiques, il devient STOP et compte les tours restants.
  */
 import { useEffect, useRef, useState } from 'react';
-import { dollars, dollarsCourt, type EtatAuto } from './casinoOutils';
+import { niveauPourMise } from '../../shared/profilCasino';
+import { dollars, dollarsCourt, Verrou, type EtatAuto } from './casinoOutils';
 import { tr } from './traduction';
 import { jouerEffet } from './ui';
 import './barreMachine.css';
@@ -15,6 +16,7 @@ const APPUI_LONG_MS = 550;
 export function BarreMachine({
   mise,
   mises,
+  verrouillees = [],
   setMise,
   solde,
   occupe,
@@ -34,6 +36,8 @@ export function BarreMachine({
 }: {
   mise: number;
   mises: number[];
+  /** Les mises encore verrouillées (montrées grisées, avec leur cadenas et leur niveau). */
+  verrouillees?: number[];
   setMise: (m: number) => void;
   solde: number;
   occupe: boolean;
@@ -124,6 +128,12 @@ export function BarreMachine({
           }}
         >
           {dollarsCourt(m)}
+        </button>
+      ))}
+      {verrouillees.map((m) => (
+        <button key={m} type="button" role="menuitem" className="verrouille" disabled aria-label={tr(`${dollars(m)} : niveau ${niveauPourMise(m)}`, `${dollars(m)}: level ${niveauPourMise(m)}`)}>
+          {dollarsCourt(m)}
+          <Verrou mise={m} />
         </button>
       ))}
     </div>

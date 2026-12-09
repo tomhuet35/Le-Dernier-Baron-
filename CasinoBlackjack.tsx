@@ -10,7 +10,7 @@ import { formatDollars } from '../../shared/casino';
 import type { Appel } from './App';
 import { FenetreInviter } from './CasinoRoulette';
 import { EN, tr } from './traduction';
-import { niveauJoueur, SoldeJeu } from './casinoOutils';
+import { estVerrouillee, niveauJoueur, SoldeJeu, Verrou } from './casinoOutils';
 import { jouerEffet, mouvementReduit } from './ui';
 import './blackjack.css';
 
@@ -652,6 +652,16 @@ export function TableBlackjack({ v, appel, onQuitter }: { v: VueTableBJ; appel: 
                   <img src={`/cartes/${JETON_IMAGE[base]}.webp`} alt="" />
                   <span>{j >= 1_000_000_000 ? `${j / 1_000_000_000}${tr('Md', 'B')}` : j >= 1_000_000 ? `${j / 1_000_000}M` : j >= 1000 ? `${j / 1000}k` : j}</span>
                 </button>
+                );
+              })}
+              {JETONS_BJ.filter((base) => estVerrouillee(base * f)).map((base) => {
+                const j = base * f;
+                return (
+                  <button key={j} type="button" className="bj-jeton verrouille" disabled aria-label={dollars(j)}>
+                    <img src={`/cartes/${JETON_IMAGE[base]}.webp`} alt="" />
+                    <span>{j >= 1_000_000_000 ? `${j / 1_000_000_000}${tr('Md', 'B')}` : j >= 1_000_000 ? `${j / 1_000_000}M` : j >= 1000 ? `${j / 1000}k` : j}</span>
+                    <Verrou mise={j} />
+                  </button>
                 );
               })}
             </div>
