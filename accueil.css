@@ -867,3 +867,6 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   }
   .ac-barre.en-jeu > * { zoom: 0.9; }
 }
+/* À la une, le jeu à l'affiche (et l'ouverture du Baron Express) : son logo actuel, en grand, sur le décor du jeu. */
+.ac-une-carte .ac-une-contenu[data-fond='affiche'] > .ac-une-logo, .ac-une-carte .ac-une-contenu[data-fond='ouverture-bw'] > .ac-une-logo { width: 78% !important; top: 6% !important; }
+.ac-une-haut .ac-une-contenu[data-fond='affiche'] > .ac-une-logo, .ac-une-haut .ac-une-contenu[data-fond='ouverture-bw'] > .ac-une-logo { width: 96px !important; }

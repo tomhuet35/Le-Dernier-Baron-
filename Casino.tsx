@@ -73,7 +73,7 @@ import { AccueilGroom, AnnoncesHotel, CadeauBienvenue, BandeauHappyHour, CarteDe
 import { ContexteSalon, FenetreParametres, IconeParametres, RappelPause } from './CasinoParametres';
 import { CARTES_MEMBRE, etage, etageDuJeu, etageOuvert, ETAGES, jeuOuvert, NIVEAUX_JEUX, type CadeauSemaine, type Etage, type JeuNiveau } from '../../shared/hotel';
 import { MORCEAUX_PAGE, morceauxDe } from '../../shared/contrats';
-import { Depannage, VIGNETTES_ALBUM } from './CasinoContrats';
+import { Depannage } from './CasinoContrats';
 import './accueil.css';
 import './boutique.css';
 import { TableRoulette } from './CasinoRoulette';
@@ -2088,7 +2088,22 @@ function BoutonDock({ icone, nom, pastille, info, onClick, rond = true }: { icon
 
 /** « À la une » : une seule annonce à la fois (cadeau, dépannage, jeu à l'affiche, spectacle en direct…), qui tourne. */
 /** Un élément « À la une » : son illustration de fond et le logo du jeu concerné. */
-type ElementUne = { cle: string; contenu: ReactNode; fond?: string; logo?: string };
+type ElementUne = { cle: string; contenu: ReactNode; fond?: string; fondUrl?: string; logo?: string };
+/** À la une, un jeu se montre avec son logo actuel et son décor (celui du jeu lui-même) en fond. */
+const UNE_JEUX: Record<JeuCasino, { logo: string; fond: string }> = {
+  machine: { logo: '/cartes/lg-gh.webp', fond: '/cartes/cf-fond.webp' },
+  nuits: { logo: '/cartes/vignette-nuits.webp', fond: '/cartes/machine2-fond-portrait.webp' },
+  blackjack: { logo: '/cartes/lg-bj.webp', fond: '/cartes/bj-salle.webp' },
+  roulette: { logo: '/cartes/lg-rl.webp', fond: '/cartes/rl-salle.webp' },
+  folleNuit: { logo: '/cartes/fn-logo.webp', fond: '/cartes/fn-folle-decor.webp' },
+  coffres: { logo: '/cartes/lg-cf.webp', fond: '/cartes/fe-decor-portrait.webp' },
+  couronne: { logo: '/cartes/lg-cv.webp', fond: '/cartes/couronne-ville.webp' },
+  chute: { logo: '/cartes/lg-cdc.webp', fond: '/cartes/chute-fond-portrait.webp' },
+  course: { logo: '/cartes/vignette-course.webp', fond: '/cartes/course-fond.webp' },
+  baronWheel: { logo: '/cartes/bw-logo.webp', fond: '/cartes/bw-rl-decor-portrait.webp' },
+  tickets: { logo: '/cartes/lg-tk.webp', fond: '/cartes/tickets-fond.webp' },
+  toits: { logo: '/cartes/lg-tt.webp', fond: '/cartes/tt-decor-baron.webp' },
+};
 
 function ALaUne({ elements }: { elements: ElementUne[] }) {
   const [i, setI] = useState(0);
@@ -2125,7 +2140,12 @@ function ALaUne({ elements }: { elements: ElementUne[] }) {
       }}
     >
       <div className="ac-une-cadre">
-        <div key={elements[k].cle} className={`ac-une-contenu ${elements[k].fond ? 'illustre' : ''}`} style={elements[k].fond ? ({ '--une-fond': `url('/cartes/une-${elements[k].fond}.webp')` } as CSSProperties) : undefined}>
+        <div
+          key={elements[k].cle}
+          className={`ac-une-contenu ${elements[k].fond ? 'illustre' : ''}`}
+          data-fond={elements[k].fond}
+          style={elements[k].fond ? ({ '--une-fond': `url('${elements[k].fondUrl ?? `/cartes/une-${elements[k].fond}.webp`}')` } as CSSProperties) : undefined}
+        >
           {elements[k].logo && <img className="ac-une-logo" src={elements[k].logo} alt="" draggable={false} />}
           {elements[k].contenu}
         </div>
@@ -2295,7 +2315,7 @@ function Accueil({
 
   // À la une : seulement ce qui compte maintenant.
   const une: ElementUne[] = [];
-  const logoJeu = (j: JeuCasino) => `/cartes/vignette-${VIGNETTES_ALBUM[j]}.webp`;
+  const logoJeu = (j: JeuCasino) => UNE_JEUX[j].logo;
   if (vue.cadeau) une.push({ cle: `cadeau-${vue.cadeau.fin}`, fond: 'cadeau', logo: '/cartes/logo-appli-casino.webp', contenu: <BandeauCadeau key={vue.cadeau.fin} cadeau={vue.cadeau} onRecuperer={onCadeau} onFini={onCadeauFini} /> });
   if (c?.depannage) une.push({ cle: 'depannage', fond: 'depannage', logo: '/cartes/logo-appli-casino.webp', contenu: <Depannage c={c} appel={appel} onVue={onVue} /> });
   // En tête : l'Happy Hour (toujours annoncée) et le jeu en XP double.
@@ -2319,8 +2339,8 @@ function Accueil({
       </div>
     ),
   });
-  if (vue.affiche) une.splice(hh?.enCours ? 1 : 0, 0, { cle: `affiche-${vue.affiche.debut}`, fond: 'affiche', logo: logoJeu(vue.affiche.jeu), contenu: <BandeauAffiche affiche={vue.affiche} onOuvrir={onAffiche} onFin={onRafraichir} /> });
-  if (vue.baronWheel?.ouverture) une.push({ cle: 'ouverture-bw', fond: 'ouverture-bw', logo: logoJeu('baronWheel'), contenu: <BandeauOuvertureBW vue={vue} onOuvrir={onBaronWheel} /> });
+  if (vue.affiche) une.splice(hh?.enCours ? 1 : 0, 0, { cle: `affiche-${vue.affiche.debut}`, fond: 'affiche', fondUrl: UNE_JEUX[vue.affiche.jeu].fond, logo: logoJeu(vue.affiche.jeu), contenu: <BandeauAffiche affiche={vue.affiche} onOuvrir={onAffiche} onFin={onRafraichir} /> });
+  if (vue.baronWheel?.ouverture) une.push({ cle: 'ouverture-bw', fond: 'ouverture-bw', fondUrl: UNE_JEUX.baronWheel.fond, logo: logoJeu('baronWheel'), contenu: <BandeauOuvertureBW vue={vue} onOuvrir={onBaronWheel} /> });
   // La Folle Nuit est retirée (JEUX_RETIRES) : plus de bandeau.
 
   {
