@@ -24,7 +24,7 @@ import {
   type VueCouronne,
 } from '../../shared/couronne';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, misesDuJoueur, PluieLingots, ProchaineMise, useSoldeAnime } from './casinoOutils';
+import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, miseCourante, misesDuJoueur, PluieLingots, ProchaineMise, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { socket } from './socket';
 import { tr } from './traduction';
@@ -374,7 +374,12 @@ function PanneauMise({
   const m: MiseCouronne | null = v.mesMises[i] ?? null;
   const bloque = (!!m && v.phase !== 'volee') || attente;
   const misesPermises = misesDuJoueur(MISES_COURONNE);
-  const indexMise = misesPermises.indexOf(reglage.mise);
+  // Une mise enregistrée avant les paliers de niveau (10 Md…) redescend à la plus haute permise.
+  const miseJouable = miseCourante(reglage.mise, MISES_COURONNE);
+  useEffect(() => {
+    if (miseJouable !== reglage.mise) onReglage({ mise: miseJouable });
+  }, [miseJouable, reglage.mise]); // eslint-disable-line react-hooks/exhaustive-deps
+  const indexMise = misesPermises.indexOf(miseJouable);
   const autoPrecedent = [...PALIERS_AUTO].reverse().find((p) => p < reglage.auto - 1e-9);
   const autoSuivant = PALIERS_AUTO.find((p) => p > reglage.auto + 1e-9);
 

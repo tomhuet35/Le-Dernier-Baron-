@@ -266,6 +266,18 @@ export const miseDuJoueur = (mise: number, liste: number[]) => {
   const l = misesDuJoueur(liste);
   return l.includes(mise) ? mise : l[l.length - 1];
 };
+/** La mise jouable la plus proche d'une mise enregistrée (une mise d'avant les paliers de niveau, trop haute, redescend à la plus haute permise). */
+export const miseCourante = (mise: number, liste: number[]) => {
+  const l = misesDuJoueur(liste);
+  return l.includes(mise) ? mise : ([...l].reverse().find((m) => m <= mise) ?? l[0]);
+};
+/** La mise suivante (d = 1) ou précédente (d = -1) parmi les mises permises ; null au bout de la liste. */
+export const miseVoisine = (mise: number, liste: number[], d: number): number | null => {
+  const l = misesDuJoueur(liste);
+  const cur = miseCourante(mise, liste);
+  if (cur !== mise) return cur;
+  return l[l.indexOf(cur) + d] ?? null;
+};
 /** La plus haute mise qu'un niveau débloque un jour. */
 const MISE_DEBLOCABLE = PALIERS_MISES[PALIERS_MISES.length - 1][1];
 /** Les mises (ou jetons) d'une liste encore verrouillées pour le joueur (celles qu'un niveau débloquera). */
