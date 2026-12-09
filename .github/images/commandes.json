@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "nom": "test-jeton-cadenas",
+    "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image: a small ornate gold padlock with a burgundy enamel fan motif, centered, isolated object. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers",
+    "taille": "1024x1024",
+    "transparent": true,
+    "qualite": "low"
+  }
+]
