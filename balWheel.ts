@@ -30,7 +30,7 @@ import {
   type TableBW,
 } from './baronWheel';
 
-export { gainBW, JETONS_BW, MAX_CASE_BW, MAX_MANCHE_BW } from './baronWheel';
+export { gainBW, JETONS_BW, JETONS_VALIDES_BW, MAX_CASE_BW, MAX_MANCHE_BW } from './baronWheel';
 
 export type ChiffreBal = 'b1' | 'b2' | 'b4' | 'b6' | 'b12';
 export type BonusBal = 'pickpocket' | 'donne' | 'fontaine' | 'chaises' | 'minuit';

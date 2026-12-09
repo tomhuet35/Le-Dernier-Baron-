@@ -35,7 +35,7 @@ import {
   type TirageTopSlotBW,
   evenementsBW,
   prochainEvenementBW,
-  JETONS_BW,
+  JETONS_VALIDES_BW,
   MAX_CASE_BW,
   MAX_MANCHE_BW,
   NB_CASES_BW,
@@ -544,7 +544,7 @@ export function creerBaronWheel(options: {
       const c = data?.case as CaseBW;
       const montant = Number(data?.montant);
       if (!CASES_BW.includes(c)) return erreur(rappel, 'Case introuvable.', 'Unknown spot.');
-      if (!JETONS_BW.includes(montant)) return erreur(rappel, 'Jeton impossible.', 'Invalid chip.');
+      if (!JETONS_VALIDES_BW.includes(montant)) return erreur(rappel, 'Jeton impossible.', 'Invalid chip.');
       // Un gros jeton qui dépasserait le plafond complète la case jusqu'au plafond (au lieu d'être refusé).
       const place = Math.min(MAX_CASE_BW - (m.j.mises[c] ?? 0), MAX_MANCHE_BW - totalMises(m.j.mises));
       poser(m, [{ c, montant: place > 0 && place < montant ? place : montant }], rappel);

@@ -785,8 +785,8 @@ export function JeuToits({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
         {erreur && <p className="cas-erreur">{erreur}</p>}
         <p className="cas-mention">
           {tr(
-            '10 sauts jusqu’au fourgon blindé. Chaque saut réussi fait monter le multiplicateur ; une chute, et la mise est perdue. Mise de 1 000 à 10 000 000 $, jusqu’à ×319,80 (Le Baron).',
-            '10 jumps to the armored van. Each successful jump raises the multiplier; a fall, and the bet is lost. Bets from $1,000 to $10,000,000, up to ×319.80 (The Baron).',
+            '10 sauts jusqu’au fourgon blindé. Chaque saut réussi fait monter le multiplicateur ; une chute, et la mise est perdue. Mise de 1 000 à 10 000 000 000 $, jusqu’à ×319,80 (Le Baron).',
+            '10 jumps to the armored van. Each successful jump raises the multiplier; a fall, and the bet is lost. Bets from $1,000 to $10,000,000,000, up to ×319.80 (The Baron).',
           )}
         </p>
       </section>

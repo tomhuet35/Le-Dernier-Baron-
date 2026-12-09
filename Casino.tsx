@@ -1311,13 +1311,13 @@ function ChoixMachines({ vue, onMachine, onRetour }: { vue: VueCasino; onMachine
                   {tr('Gros lot', 'Jackpot')} : <b>{dollars(vue.grosLot)}</b>
                 </em>
               ) : (
-                <em>{tr('Mise jusqu’à 1 Md $ · gains jusqu’à ×5 000', 'Bets up to $1B · wins up to ×5,000')}</em>
+                <em>{tr('Mise jusqu’à 10 Md $ · gains jusqu’à ×5 000', 'Bets up to $10B · wins up to ×5,000')}</em>
               )}
             </span>
           </button>
         ))}
       </div>
-      <p className="cas-mention">{tr('Mise de 1 000 $ à 1 000 000 000 $', 'Bets from $1,000 to $1,000,000,000')}</p>
+      <p className="cas-mention">{tr('Mise de 1 000 $ à 10 000 000 000 $', 'Bets from $1,000 to $10,000,000,000')}</p>
     </div>
   );
 }
@@ -1547,11 +1547,11 @@ function FenetreTables({ jeu, vip, vue, appel, onTable, onVue, onFermer }: { jeu
       <p className="discret">
         {vip
           ? jeu === 'blackjack'
-            ? tr('Table VIP : mises de 10 000 à 2 500 000 $.', 'VIP table: bets from $10,000 to $2,500,000.')
-            : tr('Table VIP : jetons de 10 000 à 5 000 000 $, 10 000 000 $ au plus par tour.', 'VIP table: chips from $10,000 to $5,000,000, $10,000,000 at most per spin.')
+            ? tr('Table VIP : mises de 10 000 $ à 100 Md $.', 'VIP table: bets from $10,000 to $100B.')
+            : tr('Table VIP : jetons de 10 000 $ à 100 Md $, 100 Md $ au plus par tour.', 'VIP table: chips from $10,000 to $100B, $100B at most per spin.')
           : jeu === 'blackjack'
-          ? tr('Mises de 1 000 $ à 10 millions $ (100 millions en VIP). Tes amis créateurs voient ta table ici, et tu peux les inviter depuis la table.', 'Bets from $1,000 to $10 million ($100 million at VIP tables). Your creator friends see your table here, and you can invite them from the table.')
-          : tr('Roulette européenne, un seul zéro. Jetons de 1 000 $ à 10 millions $, 10 millions au plus par tour (100 millions en VIP). Invite tes amis créateurs depuis la table.', 'European roulette, single zero. Chips from $1,000 to $10 million, $10 million at most per spin ($100 million at VIP tables). Invite your creator friends from the table.')}
+          ? tr('Mises de 1 000 $ à 10 Md $ (100 Md $ en VIP). Tes amis créateurs voient ta table ici, et tu peux les inviter depuis la table.', 'Bets from $1,000 to $10B ($100B at VIP tables). Your creator friends see your table here, and you can invite them from the table.')
+          : tr('Roulette européenne, un seul zéro. Jetons de 1 000 $ à 10 Md $, 10 Md $ au plus par tour (100 Md $ en VIP). Invite tes amis créateurs depuis la table.', 'European roulette, single zero. Chips from $1,000 to $10B, $10B at most per spin ($100B at VIP tables). Invite your creator friends from the table.')}
       </p>
       {erreur && <p className="cas-erreur">{erreur}</p>}
     </Fenetre>
