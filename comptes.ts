@@ -438,16 +438,17 @@ export function normaliserStats(brut: unknown): StatsCompte | null {
 }
 
 /**
- * Saison du jeu. La saison 2 (7 décembre 2026, avant la sortie du jeu) remet à zéro tout ce qui se gagne, au casino
+ * Saison du jeu. La saison 3 (9 décembre 2026, encore avant la sortie, après les tests des mises à 10 Md) remet de nouveau
+ * tout à zéro, comme la saison 2 (7 décembre 2026). Une nouvelle saison remet à zéro tout ce qui se gagne, au casino
  * comme au jeu de cartes : niveaux, XP, dollars, rubis, objets, personnages, trophées, missions, contrats, parties,
  * victoires et historique ; les réglages de jeu du serveur (gros lot, plus riches, Salle des ventes, collections, défis,
  * cercles, bourse) et les classements de la semaine repartent aussi de zéro.
  * Chacun garde son compte : nom, code ami, amis et demandes, badge Créateur, langue et notifications.
- * Au premier démarrage de la saison, les anciens documents sont copiés dans « comptes_saison1 » et
- * « parametres_saison1 » (rien n'est effacé) ; chaque compte est ensuite remis à zéro à sa première lecture. Un compte
+ * Au premier démarrage de la saison, les anciens documents sont copiés dans « comptes_saison<n-1> » et
+ * « parametres_saison<n-1> » (rien n'est effacé) ; chaque compte est ensuite remis à zéro à sa première lecture. Un compte
  * réécrit par un serveur d'avant la saison (pendant la mise à jour) perd sa marque et repart donc aussi de zéro.
  */
-export const SAISON = 2;
+export const SAISON = 3;
 /** Les réglages du serveur qui suivent les saisons (les clés des notifications, « vapid », restent). */
 export const PARAMETRES_SAISON = ['casino', 'cercles', 'bourse'];
 
