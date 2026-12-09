@@ -38,7 +38,7 @@ export const NIVEAU_MAX_CASINO = 999;
 export const xpDeMises = (mise: number) => Math.max(0, Math.floor(mise / DOLLARS_PAR_XP));
 
 /** L'XP d'un palier : la XP totale du niveau n vaut XP_PALIER_CASINO × k × (k + 1), avec k = n − 1. */
-export const XP_PALIER_CASINO = 8_333;
+export const XP_PALIER_CASINO = 5_000;
 
 /** XP totale pour atteindre le niveau n : 50 000 pour le niveau 2, 150 000 pour le 3, 2 250 000 pour le 10… */
 export function xpPourNiveauCasino(n: number): number {
@@ -253,3 +253,27 @@ export function meilleurTirage<T>(essais: number, tirer: () => T, gagne: (t: T) 
   for (let i = 1; i < essais && !gagne(t); i++) t = tirer();
   return t;
 }
+
+/**
+ * Les mises se débloquent avec le niveau du casino : la mise la plus haute permise (par mise, par jeton) à chaque palier.
+ * Niveau 1 : 10 M $ ; 5 : 100 M $ ; 10 : 500 M $ ; 20 : 1 Md $ ; 30 : 2,5 Md $ ; 50 : 5 Md $ ; 75 : 10 Md $.
+ */
+export const PALIERS_MISES: [number, number][] = [
+  [1, 10_000_000],
+  [5, 100_000_000],
+  [10, 500_000_000],
+  [20, 1_000_000_000],
+  [30, 2_500_000_000],
+  [50, 5_000_000_000],
+  [75, 10_000_000_000],
+];
+/** La mise la plus haute permise à ce niveau. */
+export const miseMaxNiveau = (niveau: number) => [...PALIERS_MISES].reverse().find(([n]) => niveau >= n)![1];
+/** Le niveau qui débloque cette mise. */
+export const niveauPourMise = (mise: number) => (PALIERS_MISES.find(([, m]) => mise <= m) ?? PALIERS_MISES[PALIERS_MISES.length - 1])[0];
+/** Les mises (ou les jetons) d'une liste permises à ce niveau (au moins la première). */
+export const misesPermises = (liste: number[], niveau: number) => {
+  const max = miseMaxNiveau(niveau);
+  const l = liste.filter((m) => m <= max);
+  return l.length ? l : liste.slice(0, 1);
+};

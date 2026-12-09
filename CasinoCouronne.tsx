@@ -24,7 +24,7 @@ import {
   type VueCouronne,
 } from '../../shared/couronne';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, misesDuJoueur, PluieLingots, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { socket } from './socket';
 import { tr } from './traduction';
@@ -373,7 +373,8 @@ function PanneauMise({
 }) {
   const m: MiseCouronne | null = v.mesMises[i] ?? null;
   const bloque = (!!m && v.phase !== 'volee') || attente;
-  const indexMise = MISES_COURONNE.indexOf(reglage.mise);
+  const misesPermises = misesDuJoueur(MISES_COURONNE);
+  const indexMise = misesPermises.indexOf(reglage.mise);
   const autoPrecedent = [...PALIERS_AUTO].reverse().find((p) => p < reglage.auto - 1e-9);
   const autoSuivant = PALIERS_AUTO.find((p) => p > reglage.auto + 1e-9);
 
@@ -428,7 +429,7 @@ function PanneauMise({
   return (
     <section className={`cv-mise ${m?.etat ?? ''}`} aria-label={tr(`Mise ${i + 1}`, `Bet ${i + 1}`)}>
       <div className="cas-mise cv-montant">
-        <button type="button" onClick={() => onReglage({ mise: MISES_COURONNE[indexMise - 1] })} disabled={bloque || indexMise <= 0} aria-label={tr('Baisser la mise', 'Lower the bet')}>
+        <button type="button" onClick={() => onReglage({ mise: misesPermises[indexMise - 1] })} disabled={bloque || indexMise <= 0} aria-label={tr('Baisser la mise', 'Lower the bet')}>
           −
         </button>
         <span className="cas-mise-valeur">
@@ -438,7 +439,7 @@ function PanneauMise({
             <strong>{dollarsCourt(reglage.mise)}</strong>
           </span>
         </span>
-        <button type="button" onClick={() => onReglage({ mise: MISES_COURONNE[indexMise + 1] })} disabled={bloque || indexMise >= MISES_COURONNE.length - 1} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
+        <button type="button" onClick={() => onReglage({ mise: misesPermises[indexMise + 1] })} disabled={bloque || indexMise >= misesPermises.length - 1} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
           +
         </button>
       </div>

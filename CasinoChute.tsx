@@ -15,7 +15,7 @@ import type { VueCasino } from '../../shared/casino';
 import { estRisqueChute, MISES_CHUTE, multiplicateursChute, NOMS_RISQUES_CHUTE, RANGEES_MAX, RANGEES_MIN, RISQUES_CHUTE, type ResultatChute, type RisqueChute } from '../../shared/chute';
 import type { Appel } from './App';
 import { annoncerGain } from './AnnonceGain';
-import { dollars, dollarsCourt, Jeton, useSoldeAnime } from './casinoOutils';
+import { dollars, dollarsCourt, Jeton, misesDuJoueur, useSoldeAnime } from './casinoOutils';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
 import './chute.css';
@@ -432,10 +432,11 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
 
   const enJeu = ecus.length > 0 || envois > 0 || auto.actif;
   const changerMise = (d: number) => {
-    const i = MISES_CHUTE.indexOf(reglages.mise) + d;
-    if (i < 0 || i >= MISES_CHUTE.length || auto.actif) return;
+    const liste = misesDuJoueur(MISES_CHUTE);
+    const i = liste.indexOf(reglages.mise) + d;
+    if (i < 0 || i >= liste.length || auto.actif) return;
     jouerEffet('jeton');
-    setReglages((r) => ({ ...r, mise: MISES_CHUTE[i] }));
+    setReglages((r) => ({ ...r, mise: liste[i] }));
   };
   const changerRangees = (d: number) => {
     const n = Math.min(RANGEES_MAX, Math.max(RANGEES_MIN, reglages.rangees + d));
@@ -567,7 +568,7 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
               <strong>{dollarsCourt(reglages.mise)}</strong>
             </span>
           </span>
-          <button type="button" onClick={() => changerMise(1)} disabled={reglages.mise === MISES_CHUTE[MISES_CHUTE.length - 1] || auto.actif} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
+          <button type="button" onClick={() => changerMise(1)} disabled={reglages.mise >= misesDuJoueur(MISES_CHUTE)[misesDuJoueur(MISES_CHUTE).length - 1] || auto.actif} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
             +
           </button>
         </div>

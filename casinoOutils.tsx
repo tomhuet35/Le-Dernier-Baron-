@@ -2,6 +2,7 @@
  * Petits outils communs aux écrans du Salon privé (les deux machines à sous, le salon) : le solde qui défile, le
  * jeton de la mise, le gain qui défile, le palier d'un gain, la pluie de lingots et les tours automatiques.
  */
+import { misesPermises } from '../../shared/profilCasino';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { formatDollars, MULTIPLE_GROS_GAIN } from '../../shared/casino';
 import { EN, tr } from './traduction';
@@ -249,3 +250,19 @@ export function OptionsMachine({ auto, gratuits, peutJouer, onDemarrer, onArrete
     </div>
   );
 }
+
+// ---------- Les mises débloquées par le niveau ----------
+
+/** Le niveau du casino du joueur, tenu à jour par le salon : les jeux n'offrent que les mises débloquées (PALIERS_MISES). */
+let niveauDuJoueur = 1;
+export const majNiveauJoueur = (n: number | undefined) => {
+  if (typeof n === 'number' && n >= 1) niveauDuJoueur = n;
+};
+export const niveauJoueur = () => niveauDuJoueur;
+/** Les mises (ou jetons) d'une liste débloquées au niveau du joueur. */
+export const misesDuJoueur = (liste: number[]) => misesPermises(liste, niveauDuJoueur);
+/** La mise permise la plus proche (à défaut, la plus haute débloquée). */
+export const miseDuJoueur = (mise: number, liste: number[]) => {
+  const l = misesDuJoueur(liste);
+  return l.includes(mise) ? mise : l[l.length - 1];
+};

@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MULTIPLE_GROS_GAIN, type VueCasino } from '../../shared/casino';
 import { echelleToits, MISES_TOITS, NIVEAUX_TOITS, NOMS_NIVEAUX_TOITS, RISQUE_TOITS, SAUTS_TOITS, type NiveauToits, type ObstacleToits, type VueToits } from '../../shared/toits';
 import type { Appel } from './App';
-import { dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, misesDuJoueur, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
@@ -622,10 +622,11 @@ export function JeuToits({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   };
 
   const changerMise = (d: number) => {
-    const i = MISES_TOITS.indexOf(reglages.mise) + d;
-    if (i < 0 || i >= MISES_TOITS.length) return;
+    const liste = misesDuJoueur(MISES_TOITS);
+    const i = liste.indexOf(reglages.mise) + d;
+    if (i < 0 || i >= liste.length) return;
     jouerEffet('jeton');
-    setReglages((x) => ({ ...x, mise: MISES_TOITS[i] }));
+    setReglages((x) => ({ ...x, mise: liste[i] }));
   };
   const choisirNiveau = (n: NiveauToits) => {
     if (n === reglages.niveau) return;
@@ -773,7 +774,7 @@ export function JeuToits({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
                   <strong>{dollarsCourt(reglages.mise)}</strong>
                 </span>
               </span>
-              <button type="button" onClick={() => changerMise(1)} disabled={reglages.mise === MISES_TOITS[MISES_TOITS.length - 1]} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
+              <button type="button" onClick={() => changerMise(1)} disabled={reglages.mise >= misesDuJoueur(MISES_TOITS)[misesDuJoueur(MISES_TOITS).length - 1]} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
                 +
               </button>
             </div>

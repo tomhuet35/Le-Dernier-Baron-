@@ -83,7 +83,7 @@ import { COULEURS_ROUE, DUREE_ROUE_MS, Roue, useAttente, type CaseRoue } from '.
 import { socket } from './socket';
 import { EN, tr } from './traduction';
 import { Celebration, Fenetre, Garde, jouerEffet, mouvementReduit, musiqueDuCasino, musiqueDuSalon, useCompteur } from './ui';
-import { dollars, dollarsCourt, GainDefilant, Jeton, LINGOTS_PALIER, OptionsMachine, palierDe, PluieLingots, useSoldeAnime, useSoldeDefilant, useSoldeDuJeu, useToursAuto, type Palier } from './casinoOutils';
+import { dollars, dollarsCourt, GainDefilant, Jeton, LINGOTS_PALIER, majNiveauJoueur, misesDuJoueur, OptionsMachine, palierDe, PluieLingots, useSoldeAnime, useSoldeDefilant, useSoldeDuJeu, useToursAuto, type Palier } from './casinoOutils';
 import './casino.css';
 
 
@@ -821,7 +821,7 @@ type FeteMachine = { type: 'gain'; palier: Palier | 'grosLot'; gain: number } | 
 
 function Machine({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel: Appel; onVue: (v: VueCasino) => void; onRetour: () => void }) {
   const [mise, setMise] = useState(() => {
-    const m = MISES_MACHINE.filter((x) => x <= Math.max(MISES_MACHINE[0], vue.solde / 20));
+    const m = misesDuJoueur(MISES_MACHINE).filter((x) => x <= Math.max(MISES_MACHINE[0], vue.solde / 20));
     return m[m.length - 1] ?? MISES_MACHINE[0];
   });
   const [grille, setGrille] = useState<GrilleMachine>(() => BANDES.map((b, r) => [0, 1, 2].map((k) => b[(r * 7 + k) % b.length])));
@@ -982,9 +982,10 @@ function Machine({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel: Appel
   const etatMachine = enSuspense ? `suspense sus-${enSuspense.niveau} sus-${enSuspense.motif}` : enCours ? 'tourne' : tour && palier !== 'aucun' ? `gagne palier-${palier}` : '';
 
   const changerMise = (sens: number) => {
-    const i = MISES_MACHINE.indexOf(mise);
+    const liste = misesDuJoueur(MISES_MACHINE);
+    const i = liste.indexOf(mise);
     jouerEffet('jeton');
-    setMise(MISES_MACHINE[Math.min(MISES_MACHINE.length - 1, Math.max(0, i + sens))]);
+    setMise(liste[Math.min(liste.length - 1, Math.max(0, i + sens))]);
   };
   const libelleBouton = enCours ? tr('En jeu…', 'Spinning…') : gratuits > 0 ? 'Free game' : tr('Tourner', 'Spin');
 
@@ -1103,7 +1104,7 @@ function Machine({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel: Appel
                   <strong>{dollarsCourt(mise)}</strong>
                 </span>
               </span>
-              <button type="button" onClick={() => changerMise(1)} disabled={enCours || mise === MISES_MACHINE[MISES_MACHINE.length - 1]} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
+              <button type="button" onClick={() => changerMise(1)} disabled={enCours || mise >= misesDuJoueur(MISES_MACHINE)[misesDuJoueur(MISES_MACHINE).length - 1]} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
                 +
               </button>
             </div>
@@ -2555,6 +2556,8 @@ export default function Casino({
   onInvitation?: () => void;
 }) {
   const [vue, setVue] = useState<VueCasino | null>(null);
+  // Le niveau du joueur, pour les mises débloquées dans les jeux.
+  majNiveauJoueur(vue?.profil?.niveau);
   /** Mon pseudo, pour ne pas m'annoncer mes propres gros gains : mon jeu me les montre déjà, et l'annonce du salon
    * (qui part après un délai fixe) arrivait parfois avant la fin de mon animation. */
   const monNom = useRef<string | null>(null);
@@ -2715,6 +2718,9 @@ export default function Casino({
     socket.on('casino_solde', surSolde);
     socket.on('casino_affiche', surAffiche);
     socket.on('casino_defi', surDefi);
+    // Une mise pas encore débloquée (un jeton trop gros) : le niveau qui la débloque.
+    const surMiseNiveau = (e: { niveau: number }) => montrer(tr(`Cette mise se débloque au niveau ${e.niveau}.`, `This bet unlocks at level ${e.niveau}.`), null);
+    socket.on('casino_mise_niveau', surMiseNiveau);
     return () => {
       socket.off('casino_ventes', surVentes);
       socket.off('casino_niveau', surNiveau);
@@ -2723,6 +2729,7 @@ export default function Casino({
       socket.off('casino_solde', surSolde);
       socket.off('casino_affiche', surAffiche);
       socket.off('casino_defi', surDefi);
+      socket.off('casino_mise_niveau', surMiseNiveau);
       window.clearTimeout(minuterieToast.current);
       socket.off('casino_annonce', surAnnonce);
       socket.off('casino_gros_lot', surGrosLot);

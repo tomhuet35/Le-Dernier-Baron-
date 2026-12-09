@@ -30,7 +30,7 @@ import {
 } from '../../shared/balWheel';
 import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
-import { dollars, useSoldeAnime } from './casinoOutils';
+import { dollars, misesDuJoueur, useSoldeAnime } from './casinoOutils';
 import { annoncerGain } from './AnnonceGain';
 import { socket } from './socket';
 import { EN, tr } from './traduction';
@@ -571,7 +571,7 @@ export function JeuBalWheel({ vue, appel, onRetour }: { vue: VueCasino; appel: A
             })}
           </div>
           <div className="bj-jetons">
-            {JETONS_BW.map((j) => (
+            {misesDuJoueur(JETONS_BW).map((j) => (
               <button key={j} type="button" className={`bj-jeton ${j === jeton ? 'choisi' : ''}`} onClick={() => (setJeton(j), jouerEffet('jeton'))} disabled={!!v && j > v.solde && j !== jeton} aria-pressed={j === jeton} aria-label={dollars(j)}>
                 <img src={`/cartes/jeton-${imageJeton(j)}.webp`} alt="" />
                 <span>{court(j)}</span>

@@ -12,7 +12,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { MULTIPLE_GROS_GAIN, type VueCasino } from '../../shared/casino';
 import { BADGES_MAX, BADGES_MIN, BADGES_RAPIDES, COFFRES, echelleCoffres, MISES_COFFRES, type ContenuCoffre, type VueCoffres } from '../../shared/festin';
 import type { Appel } from './App';
-import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, useSoldeAnime } from './casinoOutils';
+import { BUTIN_PLUIE, dollars, dollarsCourt, Jeton, LINGOTS_PALIER, PluieLingots, misesDuJoueur, useSoldeAnime } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit, useCompteur } from './ui';
@@ -223,10 +223,11 @@ export function JeuFestin({ vue, appel, onVue, onRetour }: { vue: VueCasino; app
   };
 
   const changerMise = (d: number) => {
-    const i = MISES_COFFRES.indexOf(reglages.mise) + d;
-    if (i < 0 || i >= MISES_COFFRES.length) return;
+    const liste = misesDuJoueur(MISES_COFFRES);
+    const i = liste.indexOf(reglages.mise) + d;
+    if (i < 0 || i >= liste.length) return;
     jouerEffet('jeton');
-    setReglages((r) => ({ ...r, mise: MISES_COFFRES[i] }));
+    setReglages((r) => ({ ...r, mise: liste[i] }));
   };
   const changerBadges = (n: number) => {
     const v = Math.min(BADGES_MAX, Math.max(BADGES_MIN, n));
@@ -351,7 +352,7 @@ export function JeuFestin({ vue, appel, onVue, onRetour }: { vue: VueCasino; app
                   <strong>{dollarsCourt(reglages.mise)}</strong>
                 </span>
               </span>
-              <button type="button" onClick={() => changerMise(1)} disabled={reglages.mise === MISES_COFFRES[MISES_COFFRES.length - 1]} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
+              <button type="button" onClick={() => changerMise(1)} disabled={reglages.mise >= misesDuJoueur(MISES_COFFRES)[misesDuJoueur(MISES_COFFRES).length - 1]} aria-label={tr('Augmenter la mise', 'Raise the bet')}>
                 +
               </button>
             </div>
