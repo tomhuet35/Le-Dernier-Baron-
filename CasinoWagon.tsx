@@ -100,7 +100,7 @@ const IMG = (n: keyof typeof IMAGES_WG | string) => `/cartes/${(IMAGES_WG as Rec
 /** Les couches d'un wagon chargé (sur la toile du wagon vide) : le fond, le grand tas, ce qui déborde. */
 const COUCHES_WAGON = ['bas', 'tas', 'deborde'] as const;
 const COUCHE = (w: WagonWG, c: (typeof COUCHES_WAGON)[number]) => `/cartes/wg-wagon-${w}-${c}.webp`;
-export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), ...WAGONS_WG.flatMap((w) => COUCHES_WAGON.map((c) => `wg-wagon-${w}-${c}`)), 'wg-jp-mini', 'wg-jp-minor', 'wg-jp-major', 'wg-jp-maxi', 'wg-jp-grand', ...WAGONS_WG.map((w) => `wg-eclat-${w}`), 'wg-eclat-or'];
+export const IMAGES_WG_NOMS = [...new Set(Object.values(IMAGES_WG)), ...WAGONS_WG.flatMap((w) => COUCHES_WAGON.map((c) => `wg-wagon-${w}-${c}`)), 'wg-jp-mini', 'wg-jp-minor', 'wg-jp-major', 'wg-jp-grand', ...WAGONS_WG.map((w) => `wg-eclat-${w}`), 'wg-eclat-or'];
 
 /** Les décors et les cadres, passés au CSS. */
 const DECORS = {
@@ -133,7 +133,7 @@ const JEUX_WAGONS: Record<WagonWG, [string, string]> = { rubis: ['Free games', '
 const PIERRE_DU_WAGON: Record<WagonWG, PierreWG> = { rubis: 'rubis', or: 'pepite', emeraude: 'emeraude' };
 /** La plaque sous chaque wagon. */
 const PLAQUE_DU_WAGON: Record<WagonWG, keyof typeof IMAGES_WG> = { rubis: 'plaqueRubis', or: 'plaqueOr', emeraude: 'plaqueEmeraude' };
-const NOMS_JACKPOTS: Record<JackpotWG, string> = { mini: 'MINI', minor: 'MINOR', major: 'MAJOR', maxi: 'MAXI', grand: 'GRAND' };
+const NOMS_JACKPOTS: Record<JackpotWG, string> = { mini: 'MINI', minor: 'MINOR', major: 'MAJOR', grand: 'GRAND' };
 
 /** « 1,5 M », « 300 k » : la valeur d'une pièce, posée dessus. */
 function court(n: number): string {
@@ -306,7 +306,7 @@ export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
     '--jp-y': Y(jy),
     '--jp-w': L(jw),
     '--jp-h': L(jh),
-    '--jp-i': L(Math.min(jw * 0.86, (jh / 5) * 2.5)),
+    '--jp-i': L(Math.min(jw * 0.86, (jh / 4) * 2.5)),
     '--re-x': X(cL + cw / 2 + 65),
     '--re-y': Y(160 + ch),
     '--re-w': L(320),
@@ -394,7 +394,7 @@ interface VueChoix {
   gagne: JackpotWG | null;
   attend: boolean;
 }
-const AUCUN_TROUVE: Record<JackpotWG, number> = { mini: 0, minor: 0, major: 0, maxi: 0, grand: 0 };
+const AUCUN_TROUVE: Record<JackpotWG, number> = { mini: 0, minor: 0, major: 0, grand: 0 };
 
 interface VueBonus {
   cases: Record<string, ObjetVue>;
@@ -1323,7 +1323,7 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
                 `The Conductor’s bonus: a 5 × 5 grid and ${TOURS_BONUS_WG} spins. Coins stay where they land until he cashes them. Each spin, the Conductor only moves to fetch the golden tickets and +1 SPIN tokens that landed: he walks square by square, nearest first, and at each stop cashes everything in his frame (coins and mail bags leave the grid). With nothing to fetch, he stays put and cashes what lands in his frame. Mail bags award their jackpot, each +1 SPIN one more spin. Every 3 golden tickets he grows: 3 × 3 (+3 spins), 4 × 4 (+2), 5 × 5 (+1, he covers everything).`,
               )}
             </p>
-            <p>{tr(`Jackpots : MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, MAXI ×${JACKPOTS_WG.maxi}, GRAND ×${JACKPOTS_WG.grand} la mise.`, `Jackpots: MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, MAXI ×${JACKPOTS_WG.maxi}, GRAND ×${JACKPOTS_WG.grand} the bet.`)}</p>
+            <p>{tr(`Jackpots : MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, GRAND ×${JACKPOTS_WG.grand} la mise.`, `Jackpots: MINI ×${JACKPOTS_WG.mini}, MINOR ×${JACKPOTS_WG.minor}, MAJOR ×${JACKPOTS_WG.major}, GRAND ×${JACKPOTS_WG.grand} the bet.`)}</p>
             <p className="discret">{tr('Retour moyen d’environ 96 %. Argent fictif, sans valeur réelle.', 'Average return about 96%. Play money, no real value.')}</p>
             <button type="button" className="principal" onClick={() => setTable(false)}>
               {tr('Fermer', 'Close')}

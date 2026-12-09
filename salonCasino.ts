@@ -1368,7 +1368,7 @@ export function creerCasino(options: OptionsCasino) {
           suivre(id.uid, 'machine', 0, r.gain);
         }
         if (r.bonus || r.gratuits || r.choix) evenementContrat(id.uid, 'bonusMachine');
-        if (r.bonus?.etapes.some((e) => e.encaisse.jackpots.some((j) => j === 'major' || j === 'maxi' || j === 'grand')) || (r.choix && r.choix.jackpot !== 'mini' && r.choix.jackpot !== 'minor')) evenementContrat(id.uid, 'jackpot');
+        if (r.bonus?.etapes.some((e) => e.encaisse.jackpots.some((j) => j === 'major' || j === 'grand')) || (r.choix && r.choix.jackpot !== 'mini' && r.choix.jackpot !== 'minor')) evenementContrat(id.uid, 'jackpot');
         if (r.gain >= MULTIPLE_GROS_GAIN * mise) {
           const nom = p.nom;
           // Annoncé aux autres après l'animation (rouleaux, wagons, le bonus tour par tour, l'annonce du gain).

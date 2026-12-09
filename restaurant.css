@@ -258,11 +258,5 @@
   .wri-plat { left: 79%; top: 61%; width: 38%; }
   .wri-plat-vapeur { left: 79%; top: 46%; width: 11%; }
 }
-/* Sur une scène presque carrée ou plus large, les cloches de la première table montent plus haut : le menu, plus bas
-   de plafond, les laisse visibles (et cliquables) pendant le choix. */
-@container (min-aspect-ratio: 9 / 10) {
-  .wr-menu { height: 21.5%; padding-top: 2.4%; gap: 1%; }
-  .wr-menu strong { font-size: clamp(12px, 2.9cqh, 18px); }
-  .wr-menu li { font-size: clamp(7px, 1.55cqh, 11px); }
-  .wr-menu ol { row-gap: 0.15em; }
-}
+/* Le menu de la carte n'est plus affiché : les plats se découvrent sous les cloches. */
+.wr-menu { display: none !important; }

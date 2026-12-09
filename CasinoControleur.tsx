@@ -31,6 +31,9 @@ import './controleur.css';
 /** Les images du Contrôleur (sans chemin ni extension), préchargées avant le bonus. */
 export const IMAGES_CONTROLEUR_NOMS = [
   'ct-logo',
+  'ct-paroi',
+  'ct-village',
+  'ct-sapins',
   'ct-couloir',
   'ct-porte',
   'ct-plaque',
@@ -129,7 +132,7 @@ export function BonusControleur({ v, b, nom, ouvert, choisir, roue }: { v: VueBW
   const tresor = ordre[NB_COMPARTIMENTS - 1] ?? null;
 
   // La scène : le couloir défile et suit le contrôleur (image par image).
-  const refs = useRef({ scene: { current: null } as RefObject<HTMLDivElement>, piste: { current: null } as RefObject<HTMLDivElement>, ctrl: { current: null } as RefObject<HTMLDivElement> }).current;
+  const refs = useRef({ scene: { current: null } as RefObject<HTMLDivElement>, piste: { current: null } as RefObject<HTMLDivElement>, paroi: { current: null } as RefObject<HTMLDivElement>, ctrl: { current: null } as RefObject<HTMLDivElement> }).current;
   const donnees = useRef({ nom, debut: 0, segs: cal.segments, occupe, mien });
   donnees.current = { nom, debut: horloge.current.debut, segs: cal.segments, occupe, mien };
   useEffect(() => {
@@ -174,6 +177,9 @@ export function BonusControleur({ v, b, nom, ouvert, choisir, roue }: { v: VueBW
       cam = Number.isNaN(cam) ? cible : cam + (cible - cam) * (1 - Math.exp(-dt * (d.nom === 'compartiments' ? 0.005 : 0.012)));
       const piste = refs.piste.current;
       if (piste) piste.style.transform = `translate3d(${g.W / 2 - cam * g.P}px, 0, 0)`;
+      // La paroi aux fenêtres, au-dessus des portes, suit la caméra comme le couloir.
+      const paroi = refs.paroi.current;
+      if (paroi) paroi.style.transform = `translate3d(${g.W / 2 - cam * g.P}px, 0, 0)`;
       const ctrl = refs.ctrl.current;
       if (ctrl && e) {
         const pas = e.pose === 'marche' && !mouvementReduit() ? Math.abs(Math.sin(tt / 140)) * g.hc * 0.012 : 0;
@@ -246,7 +252,16 @@ export function BonusControleur({ v, b, nom, ouvert, choisir, roue }: { v: VueBW
 
   return (
     <div className={`ct ${nom}`} ref={refs.scene} style={nom === 'intro' ? ({ '--t0': `${-t0Intro}ms` } as CSSProperties) : undefined}>
-      <div className="ct-plafond" />
+      {/* Au-dessus des portes : la paroi de la voiture-lits et ses trois fenêtres ; dehors, le village de Noël défile
+          (le ciel et le village, les sapins plus vite, la neige qui tombe). */}
+      <div className="ct-plafond" aria-hidden="true">
+        <div className="ct-dehors">
+          <div className="ct-village" />
+          <div className="ct-sapins" />
+          <div className="ct-neige" />
+        </div>
+        <div className="ct-paroi" ref={refs.paroi} />
+      </div>
       <div className="ct-couloir">
         <div className="ct-piste" ref={refs.piste}>
           {Array.from({ length: NB_COMPARTIMENTS }, (_, k) => {

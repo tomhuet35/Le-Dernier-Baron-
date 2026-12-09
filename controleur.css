@@ -3,7 +3,26 @@
 
 .bw-bonus.controleur { background: #120806; }
 .ct { --hc: 400px; --travee: 350px; position: absolute; inset: 0; overflow: hidden; container-type: size; color: #fff1c4; background: #120806; }
-.ct-plafond { position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 0%, #3a1a10 0%, #1c0c07 55%, #120806 100%); }
+.ct-plafond { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - var(--hc) + 2px); overflow: hidden; background: #120806; }
+/*
+ * Au-dessus des portes, la paroi de la voiture-lits (ct-paroi : 1774 × 887, trois fenêtres aux vitres percées, de 25 à
+ * 72 % de sa hauteur), répétée en largeur et calée sur la hauteur ; elle suit la caméra (comme le couloir). Derrière les
+ * vitres, le village de Noël (ct-village, 3:1, en boucle) et les sapins (ct-sapins, plus près, plus vite) défilent vers
+ * la gauche ; la neige tombe devant. --hp : la hauteur de la paroi.
+ */
+.ct-plafond { --hp: calc(100cqh - var(--hc) + 2px); }
+.ct-paroi { position: absolute; left: 0; top: 0; width: 0; height: 100%; will-change: transform; }
+.ct-paroi::before { content: ''; position: absolute; left: calc(var(--hp) * -12); top: 0; width: calc(var(--hp) * 30); height: 100%; background: url('/cartes/ct-paroi.webp') repeat-x 0 0 / auto 100%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
+.ct-dehors { position: absolute; left: 0; right: 0; top: 23%; height: 52%; overflow: hidden; background: #0b1226; }
+.ct-village, .ct-sapins { position: absolute; left: 0; top: 0; height: 100%; will-change: transform; }
+.ct-village { --tv: calc(var(--hp) * 0.52 * 3); width: calc(var(--tv) * 2 + 100cqw); background: url('/cartes/ct-village.webp') repeat-x 0 0 / var(--tv) 100%; filter: blur(0.4px); animation: ct-defile-village 46s linear infinite; }
+@keyframes ct-defile-village { to { transform: translate3d(calc(var(--tv) * -1), 0, 0); } }
+.ct-sapins { --ts: calc(var(--hp) * 0.52 * 3.6); top: auto; bottom: -4%; height: 85%; width: calc(var(--ts) * 2 + 100cqw); background: url('/cartes/ct-sapins.webp') repeat-x 0 100% / var(--ts) 100%; filter: brightness(0.55) saturate(0.85) blur(1.2px); animation: ct-defile-sapins 4.2s linear infinite; }
+@keyframes ct-defile-sapins { to { transform: translate3d(calc(var(--ts) * -1), 0, 0); } }
+.ct-neige { position: absolute; inset: -20% 0 0; background-image: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.6px, transparent 2.4px), radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px); background-size: 120px 110px, 70px 64px; background-position: 0 0, 33px 21px; animation: ct-neige 3.2s linear infinite; }
+@keyframes ct-neige { to { background-position: -60px 110px, -14px 64px; } }
+/* (les vitres : un reflet doux, la lumière du couloir) */
+.ct-dehors::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 230, 180, 0.08) 0%, transparent 35%, transparent 60%, rgba(255, 230, 180, 0.06) 75%, transparent 90%); pointer-events: none; }
 .ct-couloir { position: absolute; left: 0; right: 0; bottom: 0; height: var(--hc); overflow: hidden; box-shadow: 0 -18px 30px rgba(0, 0, 0, 0.7); }
 .ct-piste { position: absolute; left: 0; top: 0; width: 0; height: 100%; will-change: transform; }
 /* Le mur : une travée qui se répète (les tuiles commencent aux travées, la porte k au milieu de la travée k). */
@@ -56,12 +75,12 @@
 
 /* Le plan de la voiture et le palier (pendant la tournée). */
 .ct-haut { position: absolute; left: 50%; top: 2.5%; z-index: 4; display: grid; justify-items: center; gap: 6px; width: max-content; max-width: 96%; translate: -50% 0; }
-.ct-plan { display: flex; align-items: center; gap: 12px; max-width: 100%; padding: 6px 12px; border-radius: 14px; border: 1px solid rgba(214, 168, 75, 0.6); background: rgba(18, 8, 6, 0.85); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6); }
+.ct-plan { display: flex; align-items: center; gap: 12px; max-width: 100%; padding: 8px 14px; border-radius: 10px; border: 2px solid #d6a84b; background: linear-gradient(180deg, #24100a, #0b0403); box-shadow: inset 0 0 0 3px #0b0403, inset 0 0 0 4px rgba(214, 168, 75, 0.55), 0 10px 22px rgba(0, 0, 0, 0.7); }
 .ct-palier { display: grid; justify-items: center; min-width: 86px; }
 .ct-palier small { font-weight: 800; font-size: clamp(10px, 2.2cqw, 13px); color: #ecd9b4; white-space: nowrap; }
 .ct-palier strong { font-family: var(--titre); font-weight: 400; font-size: clamp(22px, 5cqw, 38px); line-height: 1; color: #ffd774; text-shadow: 0 0 14px rgba(255, 200, 100, 0.7); animation: ct-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .ct-plan ol { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.ct-plan li { display: grid; justify-items: center; align-content: center; width: clamp(30px, 6.4cqw, 52px); height: clamp(34px, 7cqw, 52px); border-radius: 7px; border: 1px solid #8a5a2a; background: linear-gradient(180deg, #5a2414, #33140c); }
+.ct-plan li { display: grid; justify-items: center; align-content: center; width: clamp(30px, 6.4cqw, 52px); height: clamp(34px, 7cqw, 52px); border-radius: 6px; border: 1.5px solid #b8862f; background: linear-gradient(180deg, #5a2414, #33140c); box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.25); }
 .ct-plan li b { font-family: var(--titre); font-weight: 400; font-size: clamp(13px, 2.8cqw, 20px); line-height: 1; }
 .ct-plan li small { font-size: clamp(9px, 1.9cqw, 12px); font-weight: 800; line-height: 1.1; color: #ffd774; min-height: 1.1em; }
 .ct-plan li.mien { border: 2px solid #ffd774; box-shadow: 0 0 10px rgba(255, 210, 110, 0.7); }
@@ -108,6 +127,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ct *, .ct { animation: none !important; }
+  .ct-neige { display: none; }
   .cti { display: none; }
 }
 /* Pendant le choix et la tournée, le titre du bonus s'efface : le plan et les annonces prennent le haut. */

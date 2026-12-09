@@ -25,10 +25,10 @@
 @keyframes wg-presente { 40% { transform: rotate(-1.5deg) scale(1.04); } }
 .wg-ecran.grand:not(.en-bonus) > .wg-logo { display: none; }
 
-/* Téléphone : GRAND et MAXI en grand sur la 1re rangée, MAJOR, MINOR et MINI dessous. */
+/* Téléphone : GRAND en grand sur la 1re rangée, MAJOR, MINOR et MINI dessous. */
 .wg-jackpots { grid-area: jackpots; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(var(--u) * 0.02) calc(var(--u) * 0.06); align-items: center; justify-items: center; }
 .wg-jackpot { grid-column: span 2; width: 94%; }
-.wg-jackpot.grand, .wg-jackpot.maxi { grid-column: span 3; width: 80%; }
+.wg-jackpot.grand { grid-column: 2 / span 4; width: 80%; }
 .wg-jackpot { position: relative; display: grid; justify-items: center; container-type: inline-size; line-height: 1; }
 .wg-jackpot img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
 .wg-jackpot.grand img { width: 112%; max-width: none; margin: 0 -6%; }
@@ -317,7 +317,7 @@
   .wg-ecran.grand:not(.en-bonus) .wg-wagons { --wi: var(--wa-i); left: var(--wa-x); top: var(--wa-y); width: var(--wa-w); height: var(--wa-h); grid-template-columns: repeat(3, var(--wa-p)); }
   .wg-ecran.grand:not(.en-bonus) .wg-wagon::before { bottom: 20%; }
   .wg-ecran.grand:not(.en-bonus) .wg-cadre { left: var(--ca-x); top: var(--ca-y); }
-  .wg-ecran.grand:not(.en-bonus) .wg-jackpots { left: var(--jp-x); top: var(--jp-y); width: var(--jp-w); height: var(--jp-h); grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 0; }
+  .wg-ecran.grand:not(.en-bonus) .wg-jackpots { left: var(--jp-x); top: var(--jp-y); width: var(--jp-w); height: var(--jp-h); grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 0; }
   .wg-ecran.grand:not(.en-bonus) .wg-jackpot { grid-column: auto; width: var(--jp-i); }
   .wg-ecran.grand:not(.en-bonus) > .wg-resultat { position: absolute; z-index: 4; left: var(--re-x); top: var(--re-y); translate: -50% 0; width: max-content; min-width: var(--re-w); max-width: calc(var(--re-w) * 2); min-height: 0; height: var(--re-h); padding: 0 calc(var(--re-t) * 0.9); font-size: var(--re-t); }
   .wg-ecran.grand:not(.en-bonus) > .wg-resultat > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
