@@ -152,6 +152,7 @@ const SPECTACLE_BW: { debut: number; fin: number; manches: { c: CaseBW; x?: numb
 const BONUS_OFFERTS: { id: string; fin: number; jeux: ('cf' | 'wg')[] }[] = [
   { id: 'bonus-machines-2026-12-08-b', fin: Date.parse('2026-12-15T23:59:00+01:00'), jeux: ['cf', 'wg'] },
   { id: 'bonus-wg-2026-12-08-c', fin: Date.parse('2026-12-15T23:59:00+01:00'), jeux: ['wg'] },
+  { id: 'bonus-machines-2026-12-09', fin: Date.parse('2026-12-16T23:59:00+01:00'), jeux: ['cf', 'wg'] },
 ];
 /** Le premier bonus offert encore à jouer pour ce jeu (sa marque, à garder une fois joué), ou null. */
 const bonusOffertDispo = (deja: string[], jeu: 'cf' | 'wg', t: number) => {
