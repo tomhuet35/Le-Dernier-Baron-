@@ -2719,7 +2719,7 @@ export default function Casino({
     socket.on('casino_affiche', surAffiche);
     socket.on('casino_defi', surDefi);
     // Une mise pas encore débloquée (un jeton trop gros) : le niveau qui la débloque.
-    const surMiseNiveau = (e: { niveau: number }) => montrer(tr(`Cette mise se débloque au niveau ${e.niveau}.`, `This bet unlocks at level ${e.niveau}.`), null);
+    const surMiseNiveau = (e: { texte: [string, string] }) => montrer(tr(...e.texte), null);
     socket.on('casino_mise_niveau', surMiseNiveau);
     return () => {
       socket.off('casino_ventes', surVentes);

@@ -89,7 +89,7 @@ import {
   estJeuCasino,
   meilleurTirage,
   miseMaxNiveau,
-  niveauPourMise,
+  texteMiseRefusee,
   JOURNAL_MAX,
   MONTANTS_ENVOI,
   niveauCasino,
@@ -733,7 +733,7 @@ export function creerCasino(options: OptionsCasino) {
       if (p && !ouvertPour(p, acces)) return false;
       // Les mises se débloquent avec le niveau (PALIERS_MISES) : une mise (un jeton) plus haute est refusée.
       if (p && montant > miseMaxNiveau(niveauDe(p))) {
-        notifier(uid, 'casino_mise_niveau', { niveau: niveauPourMise(montant), max: miseMaxNiveau(niveauDe(p)) });
+        notifier(uid, 'casino_mise_niveau', { texte: texteMiseRefusee(montant) });
         return false;
       }
       if (!banque.debiter(uid, montant)) return false;
@@ -1311,7 +1311,7 @@ export function creerCasino(options: OptionsCasino) {
       const mise = gratuit ? p.miseGratuite : Number(data?.mise);
       if (!ouvertPour(p, 'machine')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
       if (!gratuit && !MISES_MACHINE.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
-      if (!gratuit && mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(`Cette mise se débloque au niveau ${niveauPourMise(mise)}.`, `This bet unlocks at level ${niveauPourMise(mise)}.`) });
+      if (!gratuit && mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(...texteMiseRefusee(mise)) });
       if (!gratuit && p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
       p.occupe = true;
       p.dernierTour = t;
@@ -1366,7 +1366,7 @@ export function creerCasino(options: OptionsCasino) {
       const mise = Number(data?.mise);
       if (!ouvertPour(p, 'machine')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
       if (!MISES_WG.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
-      if (mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(`Cette mise se débloque au niveau ${niveauPourMise(mise)}.`, `This bet unlocks at level ${niveauPourMise(mise)}.`) });
+      if (mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(...texteMiseRefusee(mise)) });
       if (p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
       p.occupe = true;
       p.dernierTour = t;
@@ -1429,7 +1429,7 @@ export function creerCasino(options: OptionsCasino) {
       const mise = Number(data?.mise);
       if (!ouvertPour(p, 'machine')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
       if (!MISES_CF.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
-      if (mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(`Cette mise se débloque au niveau ${niveauPourMise(mise)}.`, `This bet unlocks at level ${niveauPourMise(mise)}.`) });
+      if (mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(...texteMiseRefusee(mise)) });
       if (p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
       p.occupe = true;
       p.dernierTour = t;
@@ -1503,7 +1503,7 @@ export function creerCasino(options: OptionsCasino) {
       const mise = gratuit ? e.miseGratuite : (e.collantes?.mise ?? Number(data?.mise));
       if (!ouvertPour(p, 'nuits')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
       if (!gratuit && !MISES_MACHINE.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
-      if (!gratuit && mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(`Cette mise se débloque au niveau ${niveauPourMise(mise)}.`, `This bet unlocks at level ${niveauPourMise(mise)}.`) });
+      if (!gratuit && mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(...texteMiseRefusee(mise)) });
       if (!gratuit && p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
       p.occupe = true;
       p.dernierTour = t;
