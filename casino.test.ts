@@ -332,7 +332,7 @@ describe('Salon privé de bout en bout', () => {
 
   it('relit le casino d’un compte en tolérant les valeurs abîmées', () => {
     expect(normaliserStats({ casino: { solde: -50, depuis: 3, roue: '2026-11-09' } })?.casino).toEqual({ solde: 0, depuis: 3, roue: '2026-11-09' });
-    expect(normaliserStats({ casino: { solde: 1e20, depuis: 1 } })?.casino?.solde).toBe(1_000_000_000_000);
+    expect(normaliserStats({ casino: { solde: 1e20, depuis: 1 } })?.casino?.solde).toBe(1_000_000_000_000_000);
     expect(normaliserStats({ casino: 'non' })?.casino).toBeUndefined();
   });
 });
