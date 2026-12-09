@@ -1,0 +1,37 @@
+# Génère les images demandées dans .github/images/commandes.json (API d'images d'OpenAI)
+# et les dépose dans .github/images/sortie/ sur la même branche.
+# Se lance quand une branche « images/… » modifie commandes.json, ou à la main.
+name: Générer les images
+
+on:
+  push:
+    branches: ['images/**']
+    paths: ['.github/images/commandes.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: images-${{ github.ref }}
+
+jobs:
+  generer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow requests
+      - name: Générer
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python .github/images/generer.py
+      - name: Enregistrer les images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add .github/images/sortie
+          git diff --cached --quiet || (git commit -m "Images générées" && git push)
