@@ -29,7 +29,6 @@ export const IMAGES_RESTAURANT_NOMS = [
   'wr-chef-cuisine',
   'wr-chef-ravi',
   'wr-baron',
-  'wr-menu',
   'wr-eclat',
   'wr-vapeur',
   // l'intro : la cloche géante tombe sur la roue, la main la soulève, le chef flambe

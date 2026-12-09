@@ -38,10 +38,10 @@ export type PierreWG = 'rubis' | 'pepite' | 'emeraude';
 export const PIERRES_WG: PierreWG[] = ['rubis', 'pepite', 'emeraude'];
 export const PAYANTS_WG = ['casquette', 'lanterne', 'montre', 'valise', 'a', 'k', 'q', 'j'] as const;
 export type PayantWG = (typeof PAYANTS_WG)[number];
-export type JackpotWG = 'mini' | 'minor' | 'major' | 'maxi' | 'grand';
+export type JackpotWG = 'mini' | 'minor' | 'major' | 'grand';
 /** Les jackpots, en multiples de la mise. */
-export const JACKPOTS_WG: Record<JackpotWG, number> = { mini: 10, minor: 25, major: 100, maxi: 250, grand: 1_000 };
-export const ORDRE_JACKPOTS_WG: JackpotWG[] = ['grand', 'maxi', 'major', 'minor', 'mini'];
+export const JACKPOTS_WG: Record<JackpotWG, number> = { mini: 10, minor: 25, major: 100, grand: 1_000 };
+export const ORDRE_JACKPOTS_WG: JackpotWG[] = ['grand', 'major', 'minor', 'mini'];
 export type WagonWG = 'rubis' | 'or' | 'emeraude';
 /** Le wagon de chaque pierre. */
 export const WAGON_DE: Record<PierreWG, WagonWG> = { rubis: 'rubis', pepite: 'or', emeraude: 'emeraude' };
@@ -127,17 +127,15 @@ export const TOURS_MAX_BONUS_WG = 25;
 export const SACOCHES: [JackpotWG, number][] = [
   ['mini', 72],
   ['minor', 24],
-  ['major', 4],
-  ['maxi', 0.8],
-  ['grand', 0.15],
+  ['major', 5],
+  ['grand', 0.25],
 ];
 /** Le choix des jackpots (wagon émeraude) : le jackpot gagné. */
 export const JACKPOTS_CHOIX: [JackpotWG, number][] = [
   ['mini', 50],
-  ['minor', 30],
-  ['major', 14],
-  ['maxi', 5],
-  ['grand', 1],
+  ['minor', 31],
+  ['major', 17],
+  ['grand', 2],
 ];
 /**
  * Les pièces du bonus (en multiples de la mise) et leurs poids : plus lourdes que dans le jeu de base, car le Contrôleur
@@ -411,17 +409,30 @@ export const SACOCHES_CHOIX = 12;
 
 /** 3 fois le jackpot gagné, 2 fois chacun des autres, une sacoche vide : le premier trouvé 3 fois est le gagné. */
 export function jouerChoixWG(h: () => number): ChoixWG {
+  // 12 sacoches : 3 de chaque jackpot (4 jackpots). L'ordre est mélangé jusqu'à ce que le jackpot tiré soit le premier
+  // trouvé 3 fois (une chance sur 4 à chaque mélange) ; au pire, sa 3ᵉ sacoche passe juste avant la 3ᵉ d'un autre.
   const jackpot = tirer(JACKPOTS_CHOIX, h);
-  const ordre: SacocheChoix[] = ['vide'];
-  for (const j of ORDRE_JACKPOTS_WG) for (let i = 0; i < (j === jackpot ? 3 : 2); i++) ordre.push(j);
-  for (let i = ordre.length - 1; i > 0; i--) {
-    const k = Math.floor(h() * (i + 1));
-    [ordre[i], ordre[k]] = [ordre[k], ordre[i]];
+  const premierA3 = (o: SacocheChoix[]) => {
+    const n: Partial<Record<SacocheChoix, number>> = {};
+    for (let i = 0; i < o.length; i++) if ((n[o[i]] = (n[o[i]] ?? 0) + 1) === 3) return i;
+    return o.length - 1;
+  };
+  let ordre: SacocheChoix[] = [];
+  for (let essai = 0; essai < 64; essai++) {
+    ordre = ORDRE_JACKPOTS_WG.flatMap((j) => [j, j, j]);
+    for (let i = ordre.length - 1; i > 0; i--) {
+      const k = Math.floor(h() * (i + 1));
+      [ordre[i], ordre[k]] = [ordre[k], ordre[i]];
+    }
+    if (ordre[premierA3(ordre)] === jackpot) break;
   }
-  let vus = 0;
-  let ouvertes = 0;
-  while (vus < 3) if (ordre[ouvertes++] === jackpot) vus++;
-  return { ordre, ouvertes, jackpot };
+  const p = premierA3(ordre);
+  if (ordre[p] !== jackpot) {
+    // (très rare) la 3ᵉ sacoche du jackpot prend la place de la 3ᵉ de l'autre
+    const q = ordre.lastIndexOf(jackpot);
+    [ordre[p], ordre[q]] = [ordre[q], ordre[p]];
+  }
+  return { ordre, ouvertes: premierA3(ordre) + 1, jackpot };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

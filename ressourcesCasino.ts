@@ -235,7 +235,6 @@ export const IMAGES_JEUX = [
   '/cartes/wr-chef-cuisine.webp',
   '/cartes/wr-chef-ravi.webp',
   '/cartes/wr-baron.webp',
-  '/cartes/wr-menu.webp',
   '/cartes/wr-eclat.webp',
   '/cartes/wr-vapeur.webp',
   '/cartes/wr-plat-veloute.webp',
