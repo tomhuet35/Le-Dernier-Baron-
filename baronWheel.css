@@ -531,6 +531,8 @@
 @media (min-aspect-ratio: 1 / 1) and (min-width: 900px) {
   .bw-ecran.en-bonus .bw-plateau > .bw-logo-scene { display: none; }
   .bw-ecran.en-bonus .bw-plateau > .bw-direct { top: 10px; }
+  /* Le statut flottant (« Bonus : … ») recouvrait la scène : pendant un bonus, la scène dit elle-même où on en est. */
+  .bw-ecran.en-bonus .bw-gauche > .bw-statut { display: none; }
 }
 /* Pendant un bonus, sa scène prend tout le plateau, de haut en bas : le décor de la roue ne dépasse plus au-dessus ni en
    dessous. Les scènes s'adaptent à la forme du plateau (leurs règles @container, en largeur ou en hauteur). */
