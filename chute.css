@@ -1,8 +1,16 @@
-/* La Chute des Écus : la scène de cabaret, le plateau aux clous d'or, les écus qui tombent et les cases du bas. */
+/* La Chute des Écus : la scène du théâtre, la grande machine Art déco (arche, couronne, Paris la nuit) au plateau aux
+   clous d'or, les écus qui tombent et les cases du bas ; le panneau rouge et or à droite. */
 
 #racine:has(.cdc-ecran) { max-width: 1320px; }
 .cas-ecran.cdc-ecran { width: 100%; max-width: 1280px; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 .cdc-ecran > * { min-width: 0; }
+/* La scène du théâtre, derrière tout l'écran. */
+.cdc-ecran::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url('/cartes/chute-scene-portrait.webp') 50% 100% / cover no-repeat, #1a0710; }
+@media (min-aspect-ratio: 1 / 1) { .cdc-ecran::before { background-image: url('/cartes/chute-scene-paysage.webp'); } }
+/* Le titre est sur la plaque de la machine : l'en-tête ne garde que le gain qui s'affiche. */
+.cdc-ecran > .cas-barre { position: relative; min-height: 0; height: 0; padding: 0; margin: 0; overflow: visible; }
+.cdc-ecran > .cas-barre > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cdc-ecran > .cas-barre > .cdc-solde { position: absolute; right: 0; top: 0; }
 .cdc-titre { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.3em; line-height: 1; font-size: clamp(20px, 5.4vw, 30px) !important; color: var(--or-vif); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 18px rgba(233, 173, 91, 0.35); }
 
 /*
@@ -10,17 +18,16 @@
  * calculée par l'écran (au pixel près, pour placer clous et écus), la scène ne fait que donner la place.
  */
 .cdc-scene {
-  position: relative; display: grid; place-items: center; padding: 10px;
-  height: clamp(380px, calc((100vw - 48px) * 1.33 + 20px), calc(100dvh - 360px));
-  border-radius: 16px; overflow: hidden; isolation: isolate;
-  background: url('/cartes/chute-fond-portrait.webp') 50% 38% / cover no-repeat, #1a0710;
-  border: 2px solid rgba(231, 194, 122, 0.55); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+  position: relative; display: flex; align-items: center; justify-content: center; padding: 4px; overflow: hidden;
+  height: clamp(360px, calc((100vw - 24px) * 1.1127 + 8px), calc(100dvh - 330px));
+  isolation: isolate;
 }
 .cdc-plateau {
   position: relative; flex: none;
-  background: url('/cartes/chute-plateau.webp') center / 100% 100% no-repeat;
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.7));
+  background: url('/cartes/chute-cadre.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.75));
 }
+.cdc-plaque { position: absolute; z-index: 2; display: grid; place-items: center; text-align: center; font-family: var(--titre); font-weight: 400; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.03em; color: #ffd98a; background: linear-gradient(180deg, #fff1c4, #e9ad5b 55%, #b07a2a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.85)); pointer-events: none; padding: 0 6%; }
 .cdc-distributeur { position: absolute; z-index: 2; height: auto; transform-origin: 50% 0; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55)); }
 .cdc-clou { position: absolute; z-index: 1; height: auto; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.75)); }
 .cdc-ecu {
@@ -41,7 +48,15 @@
 @keyframes cdc-touchee { 0% { filter: brightness(2.1); box-shadow: 0 0 14px 4px rgba(255, 220, 140, 0.95); } 100% { filter: none; } }
 
 /* Le panneau : dernières chutes, mise, risque, rangées, lâcher. */
-.cdc-commandes { display: grid; gap: 10px; padding: 12px 14px 14px; border-radius: 16px; border: 1px solid var(--filet); background: rgba(22, 16, 12, 0.9); justify-items: center; align-content: start; }
+.cdc-commandes { position: relative; display: grid; gap: 10px; padding: 60px 26px 62px; justify-items: center; align-content: start; border: 0; border-image: url('/cartes/fe-panneau.webp') 140 130 140 130 fill / 56px 52px 56px 52px stretch; }
+.cdc-commandes::before, .cdc-commandes::after { content: ''; position: absolute; left: 50%; height: 56px; translate: -50% 0; pointer-events: none; background: center / 100% 100% no-repeat; }
+.cdc-commandes::before { top: 0; width: 148px; background-image: url('/cartes/fe-panneau-haut.webp'); }
+.cdc-commandes::after { bottom: 0; width: 268px; background-image: url('/cartes/fe-panneau-bas.webp'); }
+.cdc-commandes .cas-mise button, .cdc-pas { width: 42px; min-height: 42px; padding: 0; border-radius: 50%; border: 1.5px solid #d9a648; background: radial-gradient(circle at 50% 35%, #44200f, #170a06); color: #ffe3a3; font-size: 22px; }
+.cdc-commandes .cas-mise-valeur { padding: 4px 16px; border-radius: 99px; border: 1.5px solid rgba(217, 166, 72, 0.6); background: rgba(0, 0, 0, 0.45); }
+.cdc-commandes .cas-mise-valeur small { color: #f3d79a; letter-spacing: 0.1em; text-transform: uppercase; }
+.cdc-info { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 12px 16px; border-radius: 12px; border: 1.5px solid #c8963e; background: linear-gradient(180deg, rgba(42, 10, 8, 0.92), rgba(14, 4, 3, 0.92)); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.5), 0 8px 18px rgba(0, 0, 0, 0.55); text-align: left; font-size: 12.5px; line-height: 1.45; color: #ecd9b4; }
+.cdc-info-i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #d9a648; font-family: var(--titre); font-style: italic; font-size: 14px; color: #ffd774; }
 .cdc-historique { list-style: none; margin: 0; padding: 2px; width: 100%; display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; min-height: 28px; }
 .cdc-historique li { padding: 2px 9px; border-radius: 99px; border: 1px solid rgba(255, 241, 196, 0.35); background: var(--fond); color: var(--texte); font-family: var(--titre); font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cdc-historique li:first-child:not(.vide) { animation: cdc-arrive 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); box-shadow: 0 0 10px rgba(255, 214, 120, 0.5); }
@@ -49,19 +64,18 @@
 @keyframes cdc-arrive { from { opacity: 0; transform: scale(0.4); } }
 .cdc-risques, .cdc-rangees { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
 .cdc-risques small, .cdc-rangees small { min-width: 64px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--creme-doux); text-align: right; }
-.cdc-risques button { min-width: 74px; min-height: 36px; padding: 2px 12px; border-radius: 99px; font-size: 14px; font-weight: 700; color: var(--creme); border-color: var(--filet); background: rgba(10, 6, 4, 0.6); }
-.cdc-risques button.choisi.faible { border-color: #f3d48a; background: linear-gradient(180deg, #f3d48a, #c99a3f); color: #2a1608; }
-.cdc-risques button.choisi.moyen { border-color: #ffb36b; background: linear-gradient(180deg, #f39a4a, #b3561c); color: #fff4e2; }
-.cdc-risques button.choisi.eleve { border-color: #ff8a8a; background: linear-gradient(180deg, #d83a4e, #8e1424); color: #fff4e2; }
+.cdc-risques button { min-width: 74px; min-height: 36px; padding: 2px 12px; border-radius: 99px; font-size: 14px; font-weight: 700; color: #f3e2bd; border: 1.5px solid rgba(217, 166, 72, 0.55); background: linear-gradient(180deg, #2a0f08, #0d0403); }
+.cdc-risques button.choisi { border-color: #fff1c4; background: linear-gradient(180deg, #ffe08a, #c99a3f); color: #2a1608; box-shadow: 0 0 12px rgba(255, 210, 110, 0.5); }
 .cdc-risques button:disabled { opacity: 0.4; }
 .cdc-pas { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; background: var(--nuit-3); border-color: var(--or); }
 .cdc-rangees strong { min-width: 40px; text-align: center; font-family: var(--titre); font-weight: 400; font-size: 28px; color: #f3e7cf; }
 .cdc-max { font-size: 12.5px; color: var(--creme-doux); }
 .cdc-max b { font-family: var(--titre); font-weight: 400; font-size: 16px; color: var(--or-vif); }
-.cdc-lacher { width: min(100%, 380px); }
+.cdc-lacher { width: 100%; min-height: 66px; font-size: clamp(18px, 5vw, 26px); }
 .cdc-lacher.arret { background: radial-gradient(120% 140% at 50% 0%, #4a4a4a, #262626 60%, #141414); }
 .cdc-options { justify-content: center; flex-wrap: wrap; }
-.cdc-options button { min-width: 52px; }
+.cdc-options button { min-width: 52px; border-radius: 99px; border: 1.5px solid #d9a648; background: linear-gradient(180deg, #2a0f08, #0d0403); color: #ffe3a3; font-family: var(--titre); letter-spacing: 0.08em; }
+.cdc-options button.actif { background: linear-gradient(180deg, #2f7d45, #1d5530); border-color: #8fd18a; color: #eaffe6; }
 
 /* Le solde : le gain qui vient d'arriver s'affiche dessous. */
 .cdc-solde { position: relative; z-index: 25; transition: color 0.3s, box-shadow 0.3s, border-color 0.3s; }
@@ -73,15 +87,17 @@
 
 /* Grand écran (iPad à l'horizontale, ordinateur) : la scène à gauche, toute la hauteur ; le panneau à droite. */
 @media (min-aspect-ratio: 1 / 1) and (min-width: 900px) {
-  .cas-ecran.cdc-ecran { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); grid-template-areas: 'barre barre' 'scene commandes'; align-items: start; }
+  .cas-ecran.cdc-ecran { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); grid-template-areas: 'barre barre' 'scene commandes' 'scene info'; grid-template-rows: 0 auto 1fr; align-items: start; column-gap: 22px; row-gap: 12px; }
   .cdc-ecran > .cas-barre { grid-area: barre; }
-  .cdc-scene { grid-area: scene; height: max(480px, calc(100dvh - 92px - var(--barre-sup, 0px))); background-image: url('/cartes/chute-fond-paysage.webp'); background-position: 50% 50%; }
-  .cdc-commandes { grid-area: commandes; }
+  .cdc-scene { grid-area: scene; height: max(460px, calc(100dvh - 82px - var(--barre-sup, 0px))); }
+  .cdc-commandes { grid-area: commandes; margin-top: 4vh; }
+  .cdc-info { grid-area: info; }
 }
 /* Téléphone : réglages plus serrés pour garder le bouton sous le pouce. */
 @media (max-width: 560px) {
-  .cdc-scene { padding: 6px; border-radius: 14px; }
-  .cdc-commandes { gap: 8px; padding: 10px; }
+  /* (on s'approche de la machine : son plateau prend presque toute la largeur) */
+  .cdc-scene { padding: 0; height: clamp(360px, calc((100vw - 24px) * 1.69), calc(100dvh - 290px)); }
+  .cdc-commandes { gap: 8px; padding: 64px 22px 60px; }
   .cdc-risques small, .cdc-rangees small { min-width: 0; }
   .cdc-risques button { min-width: 0; padding: 2px 10px; font-size: 13px; }
   .cdc-historique li { font-size: 13px; padding: 1px 7px; }

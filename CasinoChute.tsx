@@ -6,8 +6,9 @@
  * Le serveur joue chaque lâcher d'un bloc (mise débitée, chemin tiré, gain crédité) et renvoie le chemin : l'écran ne
  * fait que montrer la chute. Le solde affiché attend que l'écu touche le fond pour monter.
  *
- * Visuels : chute-plateau.webp (le cadre), chute-distributeur.webp, chute-clou.webp, chute-ecu.webp, chute-case.webp
- * (détourés), et les décors chute-fond-paysage.webp / chute-fond-portrait.webp.
+ * Visuels : chute-cadre.webp (la grande machine Art déco : arche, couronne, plaque du titre, Paris la nuit), chute-distributeur.webp,
+ * chute-clou.webp, chute-ecu.webp, chute-case.webp (détourés), et la scène du théâtre chute-scene-paysage.webp /
+ * chute-scene-portrait.webp.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { VueCasino } from '../../shared/casino';
@@ -20,8 +21,9 @@ import { jouerEffet, mouvementReduit, useCompteur } from './ui';
 import './chute.css';
 
 const CLE_REGLAGES = 'ldb-chute';
-/** Le cadre du plateau : 1000 × 1328 (l'intérieur bleu nuit va de 7 % à 93 % en largeur). */
-const RATIO = 1328 / 1000;
+/** Le cadre de la machine : 1189 × 1323 (le plateau bleu nuit va de 23,5 % à 76,3 % en largeur, de 0,325 à 0,975 en
+ * largeurs de cadre en hauteur ; la plaque du titre, en haut). */
+const RATIO = 1323 / 1189;
 const AUTO = [10, 25, 50, 100];
 /** Écart minimal entre deux lâchers à la main (le serveur en accepte 8 par seconde). */
 const ECART_LACHERS = 140;
@@ -73,17 +75,17 @@ interface Geo {
 }
 
 function geometrie(n: number): Geo {
-  const gauche = 0.07;
-  const droite = 0.93;
+  const gauche = 0.245;
+  const droite = 0.755;
   const s = (droite - gauche) / (n + 2);
-  const dw = 0.2;
+  const dw = 0.12;
   const dh = (dw * 483) / 640;
-  const dy = 0.17;
+  const dy = 0.318;
   const bec = dy + dh * 0.9;
   // La case est un peu étirée en hauteur (l'image est très large) pour que son multiplicateur reste lisible.
   const wCase = s * 1.12;
   const hCase = wCase * 0.8;
-  const bas = 1.205;
+  const bas = 0.958;
   const v = Math.min(1.15 * s, (bas - hCase - bec) / (n - 1 + 0.9 + 0.62));
   const y0 = bec + 0.9 * v;
   return {
@@ -139,7 +141,7 @@ function trajet(g: Geo, chemin: number[]): Troncon[] {
 
 /** Couleur d'une case selon son multiplicateur : bronze (moins que la mise), or, puis rubis pour les gros. */
 function teinte(x: number, max: number): { fond: string; texte: string } {
-  if (x < 1) return { fond: 'linear-gradient(180deg, #5b3a2a, #2e1a12)', texte: '#e8cfa6' };
+  if (x <= 1) return { fond: 'linear-gradient(180deg, #2c2622, #0c0907)', texte: '#f1dfb8' };
   const t = Math.min(1, Math.log(x) / Math.log(Math.max(2, max)));
   const melange = (a: number[], b: number[], u: number) => a.map((v, i) => Math.round(v + (b[i] - v) * u));
   const or = [233, 173, 91];
@@ -266,7 +268,9 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       const cs = getComputedStyle(el);
       const l = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      setTaille(Math.max(120, Math.floor(Math.min(l, h / RATIO))));
+      // Sur téléphone, on s'approche de la machine : son plateau (53 % du cadre) prend presque toute la largeur, les
+      // côtés du cadre (lanternes, fenêtres) sortent de l'écran.
+      setTaille(Math.max(120, Math.floor(Math.min(l < 600 ? l / 0.66 : l, h / RATIO))));
     };
     mesurer();
     const ro = new ResizeObserver(mesurer);
@@ -475,6 +479,10 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
       <section className="cdc-scene" ref={scene}>
         {W > 0 && (
           <div className="cdc-plateau" ref={plateau} style={{ width: W, height: Math.round(W * RATIO) } as CSSProperties} role="img" aria-label={tr(`Plateau de ${g.n} rangées de clous`, `Board with ${g.n} rows of pegs`)}>
+            {/* le titre, sur la plaque du haut */}
+            <span className="cdc-plaque" aria-hidden="true" style={{ left: px(0.3), top: px(0.068), width: px(0.4), height: px(0.088), fontSize: px(0.03) }}>
+              {tr('La Chute des Écus', 'The Falling Crowns')}
+            </span>
             <img
               ref={distributeur}
               className="cdc-distributeur"
@@ -509,7 +517,7 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
                     else cases.current.delete(k);
                   }}
                   className="cdc-case"
-                  style={{ left: px(xCase(g, k) - g.wCase / 2), top: px(g.yCase - g.hCase / 2), width: px(g.wCase), height: px(g.hCase), '--fond': c.fond, '--texte': c.texte, fontSize: `${Math.max(7, g.s * W * (serre ? 0.44 : 0.34))}px` } as CSSProperties}
+                  style={{ left: px(xCase(g, k) - g.wCase / 2), top: px(g.yCase - g.hCase / 2), width: px(g.wCase), height: px(g.hCase), '--fond': c.fond, '--texte': c.texte, fontSize: `${Math.max(7, g.s * W * (serre ? 0.48 : 0.42))}px` } as CSSProperties}
                 >
                   <span className="cdc-case-x">{court(x, serre)}</span>
                 </div>
@@ -625,13 +633,16 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
         </div>
 
         {erreur && <p className="cas-erreur">{erreur}</p>}
-        <p className="cas-mention">
+      </section>
+      <p className="cas-mention cdc-info">
+        <span className="cdc-info-i" aria-hidden="true">i</span>
+        <span>
           {tr(
             'L’écu rebondit au hasard à chaque clou et tombe dans une case : ta mise × son multiplicateur. Le milieu, où il tombe le plus souvent, rend moins que la mise ; seuls les côtés font gagner. Plus de risque : des bords plus riches (jusqu’à ×1 000) et un milieu plus maigre (×0,2). Mise de 1 000 à 10 000 000 $ par écu.',
             'The coin bounces at random off each peg and lands in a slot: your bet × its multiplier. The middle, where it lands most often, pays back less than the bet; only the sides win. More risk: richer edges (up to ×1,000) and a leaner middle (×0.2). Bets from $1,000 to $10,000,000 per coin.',
           )}
-        </p>
-      </section>
+        </span>
+      </p>
 
     </div>
   );
