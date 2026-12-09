@@ -7,7 +7,7 @@ import { texteMission } from './CasinoMissions';
 import type { IdTrophee } from '../../shared/missions';
 import { DOLLARS_PAR_RUBIS, MISES_PLINKO, MULTI_MAX_PLINKO, MULTIPLICATEURS_PLINKO, RANGEES_PLINKO, type MisePlinko } from '../../shared/plinko';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import {
+import { SANS_FIN_CADEAU,
   CASE_VERTE_SALON,
   CASES_ROUE_SALON,
   formatDollars,
@@ -1456,7 +1456,8 @@ function BandeauCadeau({ cadeau, onRecuperer, onFini }: { cadeau: { montant: num
   }, [fini]);
   if (fini) return null;
   const s = Math.ceil((cadeau.fin - maintenant) / 1000);
-  const reste = urgent ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : longue;
+  // (un cadeau sans fin n'a pas de compte à rebours)
+  const reste = cadeau.fin >= SANS_FIN_CADEAU ? null : urgent ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : longue;
   return (
     <section className={`cas-cadeau ${urgent ? 'urgent' : ''}`}>
       <img src="/cartes/machine-coffre.webp" alt="" />
