@@ -64,12 +64,13 @@ describe('The Baron’s Wheel : les règles', () => {
     for (let i = 0; i < 30; i++) expect(ROUE_BW[i]).not.toBe(ROUE_BW[(i + 1) % 30]);
   });
 
-  it('est un jeu honnête (calcul exact) : chaque case rend environ 97 % de la mise, à toute heure', () => {
+  it('est un jeu honnête (calcul exact) : chaque case rend environ 97 % de la mise, à toute heure (le Rapide de Minuit, plus généreux, environ 106 %)', () => {
     for (const pointe of [false, true]) {
       const r = rtpBW(pointe);
       for (const c of CASES_BW) {
-        expect(r[c]).toBeGreaterThan(0.965);
-        expect(r[c]).toBeLessThan(0.975);
+        const [min, max] = c === 'express' ? [1.05, 1.07] : [0.965, 0.975];
+        expect(r[c]).toBeGreaterThan(min);
+        expect(r[c]).toBeLessThan(max);
       }
     }
   });
