@@ -72,6 +72,8 @@ const GRILLE = 2 ** 48 - 1;
 const hasardCrypto: Hasard = () => randomInt(0, GRILLE) / GRILLE;
 /** Tours complets de la roue avant l'arrêt. */
 const TOURS = 5;
+/** Après un bonus, les résultats durent cette part de leur durée habituelle (la révélation a déjà montré le gain). */
+const RESULTAT_APRES_BONUS_BW = 0.45;
 
 interface Joueur {
   uid: string;
@@ -464,10 +466,12 @@ export function creerBaronWheel(options: {
       journaux.set(j.uid, [ligne, ...(journaux.get(j.uid) ?? [])].slice(0, 20));
       if ((gain >= 10 * mise && gain >= 1_000_000) || gain >= 10_000_000 || (j.jackpot && (j.jackpot === 'major' || j.jackpot === 'grand'))) options.annoncer?.({ nom: j.nom, jeu: 'baronWheel', gain });
     }
+    // Après un bonus, la révélation a déjà montré le gain : les résultats ne s'attardent pas.
+    const dr = estBonusBW(c) ? Math.round(D.resultat * RESULTAT_APRES_BONUS_BW) : D.resultat;
     phase = 'resultat';
-    fin = horloge() + D.resultat;
-    duree = D.resultat;
-    plusTard(ouvrirMises, D.resultat);
+    fin = horloge() + dr;
+    duree = dr;
+    plusTard(ouvrirMises, dr);
     diffuser();
   }
 

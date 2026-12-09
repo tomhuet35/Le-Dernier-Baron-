@@ -111,7 +111,8 @@
   .cti { display: none; }
 }
 /* Pendant le choix et la tournée, le titre du bonus s'efface : le plan et les annonces prennent le haut. */
-.bw-bonus.controleur:has(.ct.compartiments) .bw-bonus-titre, .bw-bonus.controleur:has(.ct.tournee) .bw-bonus-titre { display: none; }
+/* (et à la révélation : le plan de la tournée reste en haut, le résultat s'affiche en bas). */
+.bw-bonus.controleur:has(.ct.compartiments) .bw-bonus-titre, .bw-bonus.controleur:has(.ct.tournee) .bw-bonus-titre, .bw-bonus.controleur:has(.ct.revele) .bw-bonus-titre { display: none; }
 
 /* Le choix : les huit portes, détourées, grandes, sur le même écran (deux rangées de quatre), devant le contrôleur
    qui guette sous sa casquette. --d : la hauteur d'une porte (790 × 1525). */
