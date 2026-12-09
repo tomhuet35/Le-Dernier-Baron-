@@ -51,8 +51,9 @@ export const ROUE_BW: CaseBW[] = (() => {
 /** Ce que paie une case chiffre (mise comprise) : ×2 pour 1 000 $ misés sur le 1X, 2 000 $ reçus. */
 export const GAINS_CHIFFRES_BW: Record<ChiffreBW, number> = { x1: 2, x2: 3, x5: 5, x10: 10 };
 
-/** Les mises : jetons (jusqu'à 10 000 000 $), plafond par case et par manche (1 000 000 000 $). */
-export const JETONS_BW = [1_000, 5_000, 25_000, 100_000, 500_000, 1_000_000, 5_000_000, 10_000_000];
+/** Les mises : jetons (jusqu'à 1 000 000 000 $, le plafond d'une case : on la remplit d'un seul jeton), plafond par case
+ * et par manche (1 000 000 000 $). */
+export const JETONS_BW = [1_000, 5_000, 25_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000];
 export const MAX_CASE_BW = 1_000_000_000;
 export const MAX_MANCHE_BW = 1_000_000_000;
 
