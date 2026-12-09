@@ -241,3 +241,15 @@ export function resultatDefi(d: VueDefi, uid: string): 'gagne' | 'perdu' | 'nul'
   if (d.gagnant === 'nul') return 'nul';
   return (d.gagnant === 'de') === (d.de.uid === uid) ? 'gagne' : 'perdu';
 }
+
+/**
+ * La chance des nouveaux joueurs : dans les jeux solo, chaque coup est tiré jusqu'à `chanceNiveau` fois tant qu'il ne
+ * gagne pas (×3 jusqu'au niveau 14, ×2 du niveau 15 au niveau 99, normal ensuite).
+ */
+export const chanceNiveau = (niveau: number) => (niveau < 15 ? 3 : niveau < 100 ? 2 : 1);
+/** Tire jusqu'à `essais` fois, et garde le premier tirage gagnant (le dernier sinon). */
+export function meilleurTirage<T>(essais: number, tirer: () => T, gagne: (t: T) => boolean): T {
+  let t = tirer();
+  for (let i = 1; i < essais && !gagne(t); i++) t = tirer();
+  return t;
+}

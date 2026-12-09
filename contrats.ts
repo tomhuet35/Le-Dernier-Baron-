@@ -209,6 +209,9 @@ export interface EtatSalonJoueur {
   bonusOffertWG: boolean;
   /** Les bonus de machine à sous offerts déjà joués (« offre:jeu », voir BONUS_OFFERTS dans salonCasino.ts). */
   bonusOfferts: string[];
+  /** L'arrivée du jour (niveau 100 et plus) : la première machine à sous jouée ce jour-là a deux fois plus de chance
+   * pendant 10 minutes. */
+  arriveeMachine: { jour: string; jeu: 'cf' | 'wg'; debut: number } | null;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -270,6 +273,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     wagonsWG: {},
     bonusOffertWG: false,
     bonusOfferts: [],
+    arriveeMachine: null,
   };
 }
 
@@ -636,6 +640,8 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
   }
   e.bonusOffertWG = b.bonusOffertWG === true;
   e.bonusOfferts = Array.isArray(b.bonusOfferts) ? (b.bonusOfferts as unknown[]).filter((x): x is string => typeof x === 'string').slice(-20) : [];
+  const am = b.arriveeMachine as { jour?: unknown; jeu?: unknown; debut?: unknown } | null | undefined;
+  e.arriveeMachine = am && typeof am.jour === 'string' && (am.jeu === 'cf' || am.jeu === 'wg') && typeof am.debut === 'number' ? { jour: am.jour, jeu: am.jeu, debut: am.debut } : null;
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');
   return e;
