@@ -17,7 +17,7 @@ import { jouerEffet, mouvementReduit } from './ui';
 import './expressIntro.css';
 
 /** Les images de l'intro (sans chemin ni extension), préchargées avec celles de l'Express. */
-export const IMAGES_INTRO_EXPRESS = ['exi-facade', 'exi-horloge', 'exi-minute', 'exi-heure', 'exi-tableau', 'exi-quai', 'exi-quai-allume', 'exi-baron', 'exi-vapeur'];
+export const IMAGES_INTRO_EXPRESS = ['exi-facade', 'exi-horloge', 'exi-minute', 'exi-heure', 'exi-tableau', 'exi-tableau-haut', 'exi-quai', 'exi-quai-allume', 'exi-baron', 'exi-vapeur'];
 const IMG = (n: string) => `/cartes/${n}.webp`;
 
 /** Les douze coups : le premier, puis un toutes les 240 ms. */
@@ -117,7 +117,8 @@ export function IntroExpress({ t0: t0Recu, roue, multiplicateur = 1 }: { t0: num
       {/* 2. Le tableau des départs. */}
       <div className="exi-plan exi-p2">
         <div className="exi-cadre exi-approche">
-          <img className="exi-fond" src={IMG('exi-tableau')} alt="" draggable={false} />
+          <img className="exi-fond large" src={IMG('exi-tableau')} alt="" draggable={false} />
+          <img className="exi-fond haut" src={IMG('exi-tableau-haut')} alt="" draggable={false} />
           <div className="exi-panneau">
             {lignes.map((l, r) => (
               <div key={r} className="exi-ligne">
