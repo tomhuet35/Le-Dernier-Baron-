@@ -256,22 +256,27 @@ export function meilleurTirage<T>(essais: number, tirer: () => T, gagne: (t: T) 
 
 /**
  * Les mises se débloquent avec le niveau du casino : la mise la plus haute permise (par mise, par jeton) à chaque palier.
- * Niveau 1 : 10 M $ ; 5 : 25 M $ ; 10 : 50 M $ ; 20 : 100 M $ ; 30 : 250 M $ ; 50 : 1 Md $ ; 75 : 5 Md $ ; 100 : 10 Md $.
+ * Niveau 1 : 10 M $ ; 5 : 25 M $ ; 10 : 50 M $ ; 20 : 100 M $ ; 30 : 150 M $ ; 50 : 250 M $ ; 75 : 500 M $ ; 100 : 1 Md $.
  */
 export const PALIERS_MISES: [number, number][] = [
   [1, 10_000_000],
   [5, 25_000_000],
   [10, 50_000_000],
   [20, 100_000_000],
-  [30, 250_000_000],
-  [50, 1_000_000_000],
-  [75, 5_000_000_000],
-  [100, 10_000_000_000],
+  [30, 150_000_000],
+  [50, 250_000_000],
+  [75, 500_000_000],
+  [100, 1_000_000_000],
 ];
 /** La mise la plus haute permise à ce niveau. */
 export const miseMaxNiveau = (niveau: number) => [...PALIERS_MISES].reverse().find(([n]) => niveau >= n)![1];
 /** Le niveau qui débloque cette mise. */
-export const niveauPourMise = (mise: number) => (PALIERS_MISES.find(([, m]) => mise <= m) ?? PALIERS_MISES[PALIERS_MISES.length - 1])[0];
+export const niveauPourMise = (mise: number): number | null => PALIERS_MISES.find(([, m]) => mise <= m)?.[0] ?? null;
+/** Le message d'une mise refusée : le niveau qui la débloque, ou le plafond de toutes les mises. */
+export const texteMiseRefusee = (mise: number): [string, string] => {
+  const n = niveauPourMise(mise);
+  return n !== null ? [`Cette mise se débloque au niveau ${n}.`, `This bet unlocks at level ${n}.`] : ['Pas plus de 1 Md $ par mise.', 'No more than $1B per bet.'];
+};
 /** Les mises (ou les jetons) d'une liste permises à ce niveau (au moins la première). */
 export const misesPermises = (liste: number[], niveau: number) => {
   const max = miseMaxNiveau(niveau);
