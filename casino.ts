@@ -5,7 +5,7 @@
 import type { VueAffiche } from './afficheCasino';
 import type { ResumeTableBJ } from './blackjack';
 import type { CaseFN } from './folleNuit';
-import { CADEAU_OUVERTURE_BW, DUREE_OUVERTURE_BW, MONTANT_OUVERTURE_BW, type CaseBW } from './baronWheel';
+import type { CaseBW } from './baronWheel';
 import type { ContenuCasse } from './machineASous';
 import type { VueDefi } from './profilCasino';
 import type { VueContrats } from './contrats';
@@ -42,20 +42,8 @@ export interface CadeauSalon {
   fin?: number;
   duree?: number;
 }
-export const CADEAUX_SALON: CadeauSalon[] = [
-  // Grande ouverture de The Baron's Wheel : 20 millions pendant 7 jours, dès la mise en ligne (l'événement dure autant).
-  { id: CADEAU_OUVERTURE_BW, montant: MONTANT_OUVERTURE_BW, duree: DUREE_OUVERTURE_BW },
-  // 50 millions pendant 1 jour, dès la mise en ligne.
-  { id: 'cadeau-50m-1j-2026-12-08', montant: 50_000_000, duree: 24 * 3_600_000 },
-  // 50 millions pendant 30 minutes, dès la mise en ligne.
-  { id: 'cadeau-50m-30min-2026-11-12', montant: 50_000_000, duree: 30 * 60_000 },
-  // 30 millions pendant 30 minutes, dès la mise en ligne.
-  { id: 'cadeau-30m-30min-2026-11-10', montant: 30_000_000, duree: 30 * 60_000 },
-  // 9 millions pendant 30 minutes, dès la mise en ligne.
-  { id: 'cadeau-9m-30min-2026-11-10', montant: 9_000_000, duree: 30 * 60_000 },
-  // 9 millions jusqu'au mardi 10 novembre 2026, minuit à Paris.
-  { id: 'cadeau-9m-2026-11', montant: 9_000_000, fin: Date.UTC(2026, 10, 10, 23, 0, 0) },
-];
+/** Les cadeaux du Baron (saison 4 : aucun, le jeu se gagne au jeu). */
+export const CADEAUX_SALON: CadeauSalon[] = [];
 /** Fin d'un cadeau : sa date fixe, ou son ouverture + sa durée (null tant qu'il n'est pas ouvert). */
 export function finCadeau(c: CadeauSalon, ouvertures: Record<string, number>): number | null {
   if (c.fin !== undefined) return c.fin;

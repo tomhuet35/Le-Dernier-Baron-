@@ -40,7 +40,7 @@ import {
   type VueCasino,
 } from '../shared/casino';
 import { JAUGES_VIDES, jouerWG, MISES_WG, type TourWG } from '../shared/wagon';
-import { BOOST_DEBUTANT_CF, DUREE_DEBUTANT_CF, jouerCF, MISES_CF, partJauge, tempsDebutantCF, type TourCF } from '../shared/chambreForte';
+import { DUREE_DEBUTANT_CF, jouerCF, MISES_CF, partJauge, tempsDebutantCF, type TourCF } from '../shared/chambreForte';
 import { gainCasse, MISES_MACHINE, nouveauCasse, ouvrirCasse, ROUE_BARON, TOURS_GRATUITS_MAX, tirerMachine, type EtatCasse } from '../shared/machineASous';
 import { jourParis, lendemainParis } from '../shared/roulette';
 import {
@@ -85,7 +85,9 @@ import type { ExtraCasino, Identite, ServiceComptes, StatsCompte } from './compt
 import {
   bonusNiveauCasino,
   ENVOI_MAX_JOUR,
+  chanceNiveau,
   estJeuCasino,
+  meilleurTirage,
   JOURNAL_MAX,
   MONTANTS_ENVOI,
   niveauCasino,
@@ -120,11 +122,8 @@ import type { DureesCourse } from '../shared/course';
 import { afficheCasino, BONUS_AFFICHE, PLAFOND_BONUS_AFFICHE, XP_AFFICHE, type AfficheCasino } from '../shared/afficheCasino';
 import type { DureesCouronne } from '../shared/couronne';
 
-/**
- * Le grand spectacle de la roue du Baron (heure de Paris) : dans ce créneau, les premières manches s'arrêtent, une par
- * une et dans l'ordre, sur les cases demandées (avec ×x posé dessus par le Top Slot si x est donné, sinon au hasard ; la
- * Chaudière peut aussi avoir son point d'explosion imposé).
- */
+/** L'arrivée du jour (niveau 100 et plus) : la première machine à sous jouée a ×2 de chance pendant 10 minutes. */
+const DUREE_ARRIVEE_MACHINE = 10 * 60_000;
 /**
  * Le coup de pouce du Baron : dans les jeux solo (les machines à sous, les Coffres, la Chute, Sur les toits, les Tickets),
  * quand le solde est bas, les gains reçoivent un bonus : +50 % sous 100 M $, +25 % sous 1 Md $, +10 % sous 5 Md $ (le
@@ -139,6 +138,11 @@ const PALIERS_COUP_DE_POUCE: [number, number][] = [
 const PLAFOND_COUP_DE_POUCE = 1_000_000_000;
 const tauxCoupDePouce = (solde: number) => PALIERS_COUP_DE_POUCE.find(([s]) => solde < s)?.[1] ?? 0;
 
+/**
+ * Le grand spectacle de la roue du Baron (heure de Paris) : dans ce créneau, les premières manches s'arrêtent, une par
+ * une et dans l'ordre, sur les cases demandées (avec ×x posé dessus par le Top Slot si x est donné, sinon au hasard ; la
+ * Chaudière peut aussi avoir son point d'explosion imposé).
+ */
 const SPECTACLE_BW: { debut: number; fin: number; manches: { c: CaseBW; x?: number; explosion?: number }[] } = {
   debut: Date.parse('2026-12-09T11:05:00+01:00'),
   fin: Date.parse('2026-12-09T14:00:00+01:00'),
@@ -149,12 +153,7 @@ const SPECTACLE_BW: { debut: number; fin: number; manches: { c: CaseBW; x?: numb
  * Les bonus offerts sur les machines à sous : pendant ce créneau, le prochain tour de chaque joueur sur The Golden
  * Heist ouvre la Chambre forte, et sur The Conductor's Gold lance le bonus du Contrôleur (une fois par jeu et par offre).
  */
-const BONUS_OFFERTS: { id: string; fin: number; jeux: ('cf' | 'wg')[] }[] = [
-  { id: 'bonus-machines-2026-12-08-b', fin: Date.parse('2026-12-15T23:59:00+01:00'), jeux: ['cf', 'wg'] },
-  { id: 'bonus-wg-2026-12-08-c', fin: Date.parse('2026-12-15T23:59:00+01:00'), jeux: ['wg'] },
-  { id: 'bonus-machines-2026-12-09', fin: Date.parse('2026-12-16T23:59:00+01:00'), jeux: ['cf', 'wg'] },
-  { id: 'bonus-machines-2026-12-09-b', fin: Date.parse('2026-12-16T23:59:00+01:00'), jeux: ['cf', 'wg'] },
-];
+const BONUS_OFFERTS: { id: string; fin: number; jeux: ('cf' | 'wg')[] }[] = [];
 /** Le premier bonus offert encore à jouer pour ce jeu (sa marque, à garder une fois joué), ou null. */
 const bonusOffertDispo = (deja: string[], jeu: 'cf' | 'wg', t: number) => {
   const o = BONUS_OFFERTS.find((x) => t < x.fin && x.jeux.includes(jeu) && !deja.includes(`${x.id}:${jeu}`));
@@ -437,6 +436,26 @@ export function creerCasino(options: OptionsCasino) {
   }
   const ajouterBilan = (a: BilanDefis | null, b: BilanDefis): BilanDefis => ({ gagnes: (a?.gagnes ?? 0) + b.gagnes, perdus: (a?.perdus ?? 0) + b.perdus, nuls: (a?.nuls ?? 0) + b.nuls });
   const niveauDe = (p: Porte) => niveauCasino(xpDeMises(p.mise + p.bonusXp));
+  /** La chance des nouveaux joueurs (chanceNiveau), d'après leur niveau du casino. */
+  const chanceDe = (uid: string) => {
+    const p = portes.get(uid);
+    return p ? chanceNiveau(niveauDe(p)) : 1;
+  };
+  /**
+   * La chance aux machines à sous : celle des nouveaux joueurs, et pour les joueurs du niveau 100 et plus, l'arrivée du
+   * jour (×2 pendant 10 minutes sur la première machine jouée ce jour-là, à Paris).
+   */
+  const chanceMachine = (p: Porte, jeu: 'cf' | 'wg', t: number) => {
+    const k = chanceNiveau(niveauDe(p));
+    if (k > 1) return k;
+    const jour = jourParis(t);
+    if (p.salonJ.arriveeMachine?.jour !== jour) {
+      p.salonJ.arriveeMachine = { jour, jeu, debut: t };
+      p.salonAEcrire = true;
+    }
+    const a = p.salonJ.arriveeMachine;
+    return a.jeu === jeu && t - a.debut < DUREE_ARRIVEE_MACHINE ? 2 : 1;
+  };
   const majRiche = (uid: string, p: Porte) => riches.set(uid, { nom: p.nom, avatar: p.avatar, solde: p.solde, niveau: niveauDe(p) });
 
   /** Envoie un événement aux téléphones d'un joueur qui sont au salon. */
@@ -733,6 +752,7 @@ export function creerCasino(options: OptionsCasino) {
   const banqueDe = (jeu: JeuCasino, acces: JeuNiveau = jeu): BanqueCasino => ({
     solde: banque.solde,
     joueur: banque.joueur,
+    chance: (uid) => chanceDe(uid),
     debiter: (uid, montant) => {
       // Grand Hôtel : pas de mise dans un jeu dont l'étage n'est pas encore ouvert au joueur.
       const p = portes.get(uid);
@@ -1376,8 +1396,13 @@ export function creerCasino(options: OptionsCasino) {
         // Le premier tour d'un joueur sur la machine lui offre le bonus du Contrôleur (une seule fois).
         // (et les bonus offerts : BONUS_OFFERTS)
         const cadeauWG = bonusOffertDispo(p.salonJ.bonusOfferts, 'wg', t);
-        const offert = !p.salonJ.bonusOffertWG || !!cadeauWG;
-        const r: TourWG = jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000, p.salonJ.wagonsWG[String(mise)] ?? JAUGES_VIDES, { bonus: offert });
+        const offert = !!cadeauWG;
+        // La chance des nouveaux joueurs : jusqu'à 3 tirages (niveau < 15) ou 2 (niveau < 100), le premier gagnant gardé.
+        const r: TourWG = meilleurTirage(
+          chanceMachine(p, 'wg', t),
+          () => jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000, p.salonJ.wagonsWG[String(mise)] ?? JAUGES_VIDES, { bonus: offert }),
+          (x) => x.gain > mise,
+        );
         if (offert) {
           p.salonJ.bonusOffertWG = true;
           if (cadeauWG) p.salonJ.bonusOfferts.push(cadeauWG);
@@ -1442,7 +1467,12 @@ export function creerCasino(options: OptionsCasino) {
           p.salonJ.bonusOfferts.push(cadeauCF);
           p.salonAEcrire = true;
         }
-        const r: TourCF = jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, cadeauCF ? 1e9 : debutant ? BOOST_DEBUTANT_CF : 1, p.salonJ.jaugeCF);
+        // (la chance du débutant d'avant est remplacée par la chance des nouveaux joueurs, selon le niveau)
+        const r: TourCF = meilleurTirage(
+          chanceMachine(p, 'cf', t),
+          () => jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, cadeauCF ? 1e9 : 1, p.salonJ.jaugeCF),
+          (x) => x.gain > mise,
+        );
         // La jauge du coffre (gardée avec le salon du joueur ; son seuil ne part jamais au téléphone).
         const etat = r.jauge.etat;
         delete r.jauge.etat;

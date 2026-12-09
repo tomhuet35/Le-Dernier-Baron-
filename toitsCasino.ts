@@ -8,6 +8,7 @@
  * - Une partie en cours attend le joueur s'il quitte l'écran ou perd le réseau : il la retrouve en revenant.
  */
 import { randomInt } from 'node:crypto';
+import { meilleurTirage } from '../shared/profilCasino';
 import type { Socket } from 'socket.io';
 import { MULTIPLE_GROS_GAIN, type AnnonceCasino } from '../shared/casino';
 import { gainToits, MISES_TOITS, multiplicateurToits, niveauValide, SAUTS_TOITS, sautReussi, type Hasard, type NiveauToits, type ObstacleToits, type VueToits } from '../shared/toits';
@@ -98,7 +99,7 @@ export function creerToits(options: OptionsToits) {
       if (!id) return;
       const p = parties.get(id.uid);
       if (!p || p.etat !== 'enCours') return erreur(rappel, 'Aucune partie en cours.', 'No game in progress.');
-      if (sautReussi(hasard, p.niveau)) {
+      if (meilleurTirage(banque.chance?.(id.uid) ?? 1, () => sautReussi(hasard, p.niveau), (ok) => ok)) {
         p.sauts++;
         // Le fourgon blindé : la partie s'encaisse d'elle-même.
         if (p.sauts >= SAUTS_TOITS) encaisser(id.uid, p);

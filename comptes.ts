@@ -438,7 +438,8 @@ export function normaliserStats(brut: unknown): StatsCompte | null {
 }
 
 /**
- * Saison du jeu. La saison 3 (9 décembre 2026, encore avant la sortie, après les tests des mises à 10 Md) remet de nouveau
+ * Saison du jeu. La saison 4 (9 décembre 2026, sans les cadeaux ni les bonus offerts) et la saison 3 (9 décembre 2026,
+ * après les tests des mises à 10 Md) remettent de nouveau
  * tout à zéro, comme la saison 2 (7 décembre 2026). Une nouvelle saison remet à zéro tout ce qui se gagne, au casino
  * comme au jeu de cartes : niveaux, XP, dollars, rubis, objets, personnages, trophées, missions, contrats, parties,
  * victoires et historique ; les réglages de jeu du serveur (gros lot, plus riches, Salle des ventes, collections, défis,
@@ -448,7 +449,7 @@ export function normaliserStats(brut: unknown): StatsCompte | null {
  * « parametres_saison<n-1> » (rien n'est effacé) ; chaque compte est ensuite remis à zéro à sa première lecture. Un compte
  * réécrit par un serveur d'avant la saison (pendant la mise à jour) perd sa marque et repart donc aussi de zéro.
  */
-export const SAISON = 3;
+export const SAISON = 4;
 /** Les réglages du serveur qui suivent les saisons (les clés des notifications, « vapid », restent). */
 export const PARAMETRES_SAISON = ['casino', 'cercles', 'bourse'];
 
