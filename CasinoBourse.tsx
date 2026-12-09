@@ -117,6 +117,9 @@ export function EcranBourse({ vue, appel, onVue, onRetour }: { vue: VueCasino; a
         <p className="discret cs-centre">{erreur ?? tr('Ouverture de la corbeille…', 'Opening the trading floor…')}</p>
       ) : (
         <>
+          <div className="bo-plaque" aria-hidden="true">
+            <span>{tr('La Bourse de 1929', 'The 1929 Exchange')}</span>
+          </div>
           <div className="bo-telescripteur" aria-label={tr('Téléscripteur', 'Ticker')}>
             <img src="/cartes/telescripteur.webp" alt="" />
             <div className="bo-ruban">
@@ -135,10 +138,16 @@ export function EcranBourse({ vue, appel, onVue, onRetour }: { vue: VueCasino; a
           <Une n={b.nouvelles[0]} />
           <section className="bo-portefeuille">
             <span>
+              <svg className="bo-icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 3h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v4H2V8a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2Zm0 3h6V5H9v1ZM2 13.5h8V15h4v-1.5h8V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.5Z" fill="currentColor" />
+              </svg>
               <small>{tr('Mon portefeuille', 'My portfolio')}</small>
               <strong>{court(valeur)}</strong>
             </span>
             <span>
+              <svg className="bo-icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3h1.5v16.5H21V21H3V3Zm4 12h2.5v3H7v-3Zm4-3h2.5v6H11v-6Zm4-3h2.5v9H15V9Zm4.6-5.6L21 4.8l-5.2 5.3-3.5-2.6-4.8 4.6-1-1.1 5.7-5.5 3.5 2.6 3.9-3.7-1.4-.2V3.4h3.4z" fill="currentColor" />
+              </svg>
               <small>{tr('Plus-value', 'Gain')}</small>
               <strong className={valeur - cout >= 0 ? 'hausse' : 'baisse'}>
                 {valeur - cout >= 0 ? '+' : '−'}
@@ -146,6 +155,9 @@ export function EcranBourse({ vue, appel, onVue, onRetour }: { vue: VueCasino; a
               </strong>
             </span>
             <span>
+              <svg className="bo-icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 3v5.4l3.6 2.1-1 1.7L11 13.6V7h2Z" fill="currentColor" />
+              </svg>
               <small>{tr('Prochaine séance', 'Next session')}</small>
               <strong>{prochaine ?? tr('maintenant', 'now')}</strong>
             </span>
@@ -174,7 +186,10 @@ export function EcranBourse({ vue, appel, onVue, onRetour }: { vue: VueCasino; a
           </ul>
           {b.nouvelles.length > 1 && (
             <section className="bo-nouvelles">
-              <h2>{tr('Les dernières nouvelles', 'Latest news')}</h2>
+              <h2>
+                <span>{tr('Les dernières nouvelles', 'Latest news')}</span>
+              </h2>
+              <img className="bo-nouvelles-journal" src="/cartes/journal-hausse.webp" alt="" draggable={false} />
               <ul>
                 {b.nouvelles.slice(1, 8).map((n) => (
                   <li key={n.t}>

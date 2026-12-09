@@ -1,6 +1,6 @@
 /* La Bourse de 1929 : téléscripteur, une du Petit Baron, portefeuille, titres et ordres. */
 .bo-ecran { position: relative; }
-.bo-ecran::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8, 4, 3, 0.5), rgba(8, 4, 3, 0.92) 50%), url('/cartes/bourse-salle.webp') center top / cover no-repeat, var(--nuit); }
+.bo-ecran::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 60% 75% at 50% 45%, rgba(8, 4, 3, 0.62), rgba(8, 4, 3, 0.2) 75%), url('/cartes/bourse-salle.webp') center top / cover no-repeat, var(--nuit); }
 .hausse { color: #7fdc8a !important; }
 .baisse { color: #ff7a7a !important; }
 
@@ -66,8 +66,68 @@
 @keyframes bo-eclair { from { opacity: 0; scale: 0.6; } }
 @media (prefers-reduced-motion: reduce) { .bo-ruban span { animation: none; padding-left: 0; } .bo-titre, .bo-eclair { animation: none; } }
 @media (max-width: 480px) {
-  .bo-titre { grid-template-columns: 60px minmax(0, 1fr) auto; }
-  .bo-titre > img { width: 60px; }
-  .bo-courbe { display: none; }
   .bo-portefeuille strong { font-size: 15px; }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Habillage Art déco (bordeaux et or) : la plaque du titre, le téléscripteur, la une sur parchemin encadré d'or, les
+ * trois compteurs, les titres en rangées bordeaux, les nouvelles sous leur plaque.
+ */
+.cas-ecran.bo-ecran { width: 100%; max-width: 1000px; gap: 12px; }
+.bo-ecran > .cas-barre > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bo-ecran > .cas-barre { min-height: 0; }
+.bo-plaque { position: relative; justify-self: center; display: grid; place-items: center; width: min(100%, 560px); aspect-ratio: 1100 / 338; margin-bottom: -4px; background: url('/cartes/bj-plaque.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7)); }
+.bo-plaque span { padding-top: 4%; font-family: var(--titre); font-weight: 400; font-size: clamp(20px, 5.6vw, 40px); line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(180deg, #fff1c4, #e9ad5b 55%, #b07a2a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.85)); }
+.bo-telescripteur { border-radius: 8px; border: 2px solid #c8963e; background: linear-gradient(180deg, #3a0b0c, #1c0405); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.6), 0 6px 14px rgba(0, 0, 0, 0.55); }
+.bo-ruban span { color: #f3e2bd; }
+.bo-ruban i { color: inherit; }
+.bo-une { position: relative; border-radius: 6px; border: 3px solid #d9a648; background: radial-gradient(120% 140% at 50% 0%, #fbf0d6, #e9d4a6 70%, #d6bb85); box-shadow: inset 0 0 0 2px #f6e6bf, inset 0 0 0 4px rgba(176, 122, 42, 0.6), 0 12px 24px rgba(0, 0, 0, 0.6); }
+.bo-une > img, .bo-titre > img { aspect-ratio: 2.35 / 1 !important; object-fit: cover; object-position: 50% 42%; border-radius: 6px; border: 2px solid #c8963e; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5); }
+.bo-une { grid-template-columns: 140px 1fr; }
+.bo-une > img { width: 140px; }
+.bo-une > img[src*='journal-'] { aspect-ratio: auto !important; object-fit: contain; border: 0; }
+.bo-une strong { font-style: italic; color: #8e1424; font-size: clamp(17px, 2.6vw, 22px); }
+.bo-portefeuille { gap: 12px; }
+.bo-portefeuille > span { position: relative; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 10px 16px; border-radius: 6px; border: 2px solid #d9a648; background: linear-gradient(180deg, #3d0c0d, #1a0404); box-shadow: inset 0 0 0 3px rgba(18, 3, 3, 0.6), inset 0 0 0 4px rgba(217, 166, 72, 0.45), 0 8px 16px rgba(0, 0, 0, 0.55); text-align: center; }
+.bo-portefeuille > span > small, .bo-portefeuille > span > strong { grid-column: 2; }
+.bo-icone { grid-row: 1 / span 2; width: 34px; height: 34px; color: #e9ad5b; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+.bo-portefeuille small { color: #f3d79a; }
+.bo-portefeuille strong { font-size: clamp(17px, 2.8vw, 24px); color: #ffe3a3; }
+.bo-titres { gap: 6px; }
+.bo-titre { grid-template-columns: 130px minmax(0, 1fr) 150px 120px; gap: 14px; padding: 6px 16px 6px 8px; border-radius: 6px; border: 2px solid #b8862f; background: linear-gradient(180deg, #3a0b0c, #1a0404); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.6), 0 6px 12px rgba(0, 0, 0, 0.5); }
+.bo-titre:hover, .bo-titre.choisi { border-color: #ffe08a; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 210, 110, 0.5); }
+.bo-titre > img { width: 130px; }
+.bo-titre-nom strong { font-size: clamp(16px, 2.2vw, 20px); color: #ffe3a3; }
+.bo-titre-nom small { font-size: 13px; color: #ecd9b4; }
+.bo-titre .bo-courbe { width: 150px; height: 40px; border-radius: 3px; background: rgba(0, 0, 0, 0.45); box-shadow: inset 0 0 0 1px rgba(217, 166, 72, 0.25); }
+.bo-titre-cours b { font-size: clamp(16px, 2.2vw, 20px); color: #fff1d0; }
+.bo-titre-cours small { font-size: 14px; }
+.bo-nouvelles { position: relative; grid-template-columns: 110px minmax(0, 1fr); column-gap: 18px; margin-top: 18px; padding: 30px 20px 16px 16px; border-radius: 6px; border: 2px solid #d9a648; background: linear-gradient(180deg, #3d0c0d, #1a0404); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.6), inset 0 0 0 4px rgba(217, 166, 72, 0.4), 0 10px 22px rgba(0, 0, 0, 0.6); }
+.bo-nouvelles h2 { position: absolute; left: 50%; top: 0; translate: -50% -55%; padding: 4px 34px; border-radius: 6px; border: 2px solid #d9a648; background: linear-gradient(180deg, #4a0f10, #1f0505); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+.bo-nouvelles h2::before, .bo-nouvelles h2::after { content: ''; position: absolute; top: 50%; width: 42px; height: 30px; translate: 0 -50%; background: url('/cartes/fe-panneau-haut.webp') center / contain no-repeat; }
+.bo-nouvelles h2::before { right: 100%; margin-right: -14px; rotate: -90deg; }
+.bo-nouvelles h2::after { left: 100%; margin-left: -14px; rotate: 90deg; }
+.bo-nouvelles h2 span { font-size: clamp(16px, 2.6vw, 22px); letter-spacing: 0.08em; text-transform: uppercase; color: #ffe3a3; }
+.bo-nouvelles-journal { grid-row: 1 / span 2; align-self: center; width: 100%; rotate: -8deg; border-radius: 3px; box-shadow: 0 8px 14px rgba(0, 0, 0, 0.6); }
+.bo-nouvelles ul { gap: 6px; font-size: 14px; color: #f3e2bd; }
+.bo-nouvelles li { position: relative; padding-left: 18px; }
+.bo-nouvelles li::before { content: '◆'; position: absolute; left: 0; color: #e9ad5b; font-size: 10px; top: 0.35em; }
+.bo-nouvelles li small { display: inline-block; min-width: 3.2em; margin-right: 8px; color: #ecd9b4; }
+@media (max-width: 700px) {
+  .bo-titre { grid-template-columns: 70px minmax(0, 1fr) auto; gap: 8px; padding: 6px 10px 6px 6px; }
+  .bo-titre > img { width: 70px; }
+  .bo-titre-nom strong { font-size: 15px; }
+  .bo-titre-nom small { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bo-titre-cours b { font-size: 15px; }
+  .bo-titre .bo-courbe { display: none; }
+  .bo-une { grid-template-columns: 96px 1fr; }
+  .bo-une > img { width: 96px; }
+  .bo-portefeuille { gap: 6px; }
+  .bo-portefeuille > span { grid-template-columns: 1fr; padding: 8px 6px; }
+  .bo-portefeuille > span > small, .bo-portefeuille > span > strong { grid-column: 1; }
+  .bo-icone { grid-row: auto; justify-self: center; width: 22px; height: 22px; }
+  .bo-nouvelles { grid-template-columns: minmax(0, 1fr); }
+  .bo-nouvelles-journal { display: none; }
+  .bo-nouvelles h2 { padding: 4px 18px; }
+  .bo-nouvelles h2::before, .bo-nouvelles h2::after { display: none; }
 }
