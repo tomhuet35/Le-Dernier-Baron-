@@ -135,6 +135,14 @@ function grilleDepart(): GrilleSF {
   ];
   return s.map((col) => col.map((x) => ({ s: x })));
 }
+// « ?test » lu dès le chargement du site (avant que l'appli ne réécrive l'adresse), et retenu pour la session.
+const TEST_A_L_OUVERTURE = typeof location !== 'undefined' && /test/i.test(location.search + location.hash);
+try {
+  if (TEST_A_L_OUVERTURE) sessionStorage.setItem('sf-test-dispo', '1');
+} catch {
+  /* navigation privée : seulement tant que l'adresse garde « ?test » */
+}
+
 // Les symboles qui défilent : ceux du jeu de base, ou ceux des Free Spins (pas de jetons de bonus, pas de bouteille).
 const ALEA: SymboleSF[] = [...PAYANTS_SF, ...PAYANTS_SF, 'wild', 'scatter', 'convoi', 'braquage', 'descente'];
 const ALEA_GRATUITS: SymboleSF[] = [...PAYANTS_SF.filter((s) => s !== 'bouteille'), ...PAYANTS_SF.filter((s) => s !== 'bouteille'), 'wild', 'scatter'];
@@ -711,10 +719,9 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   // après avoir navigué dans le casino) ; le serveur exige de toute façon son code secret.
   const testDispo = useMemo(() => {
     try {
-      if (/test/i.test(location.search + location.hash)) sessionStorage.setItem('sf-test-dispo', '1');
-      return sessionStorage.getItem('sf-test-dispo') === '1';
+      return TEST_A_L_OUVERTURE || sessionStorage.getItem('sf-test-dispo') === '1';
     } catch {
-      return typeof location !== 'undefined' && /test/i.test(location.search + location.hash);
+      return TEST_A_L_OUVERTURE;
     }
   }, []);
   const [codeTest, setCodeTestBrut] = useState(() => {

@@ -10,6 +10,14 @@ import { Garde } from './ui';
 import { enregistrerServiceWorker, suivreVisibilite } from './appli';
 import './styles.css';
 
+// « ?test » dans l'adresse : retenu pour la session avant que l'appli ne réécrive l'adresse (bouton de test des machines ;
+// le serveur exige toujours son code secret).
+try {
+  if (/test/i.test(location.search + location.hash)) sessionStorage.setItem('sf-test-dispo', '1');
+} catch {
+  /* navigation privée */
+}
+
 enregistrerServiceWorker();
 suivreVisibilite();
 
