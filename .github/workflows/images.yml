@@ -28,6 +28,7 @@ jobs:
       - name: Générer
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MAX_PAR_LOT: "30"
         run: python .github/images/generer.py
       - name: Enregistrer les images
         run: |

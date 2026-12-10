@@ -1,1 +1,165 @@
-[]
+[
+ {
+  "nom": "jc-fond-paysage",
+  "taille": "1536x1024",
+  "prompt": "Premium fantasy slot game background, detailed digital painting: a lush tropical jungle at golden hour, an immense ancient overgrown stone temple in the distance, turquoise waterfalls on the sides, giant trees and hanging lianas, two weathered stone tiger statues, sunbeams through the canopy, floating glowing particles, emerald and gold palette with turquoise light. The middle of the image is calmer and slightly darker so a slot machine grid can sit on top. No characters, no text, no letters, no numbers.",
+  "reference": false
+ },
+ {
+  "nom": "jc-fond-portrait",
+  "taille": "1024x1536",
+  "prompt": "Premium fantasy slot game background, vertical composition, detailed digital painting: a lush tropical jungle, an ancient overgrown stone temple at the top, turquoise waterfalls, giant trees and hanging lianas, stone tiger statues, sunbeams through the canopy, floating glowing particles, emerald and gold palette. The middle of the image is calmer and slightly darker so a slot machine grid can sit on top. No characters, no text, no letters, no numbers.",
+  "reference": false
+ },
+ {
+  "nom": "jc-logo",
+  "taille": "1536x1024",
+  "transparent": true,
+  "prompt": "Premium slot machine game logo reading exactly \"JUNGLE CROWN\" in bold carved gold letters with emerald inlays, a majestic royal tiger head wearing a golden ruby crown integrated above the title, jungle leaves behind, sparkles, 3D relief, isolated on a transparent background. Only the words JUNGLE CROWN, no other text.",
+  "reference": false
+ },
+ {
+  "nom": "jc-couronne",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: a royal golden crown encrusted with large rubies. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-emeraude",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: a large faceted glowing emerald gemstone. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-temple",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: a small ancient Mayan jungle step pyramid temple covered with vines, golden accents. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-masque",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: an ancient tribal ceremonial mask covered in gold, emerald eyes. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-fleur",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: a bright red exotic tropical hibiscus flower with green leaves. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-serpent",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: a coiled green and gold jungle snake. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-compas",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: an antique golden explorer compass, open lid. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-tigre",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: a fierce roaring Bengal tiger head, orange and black stripes, glowing amber eyes. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-scatter",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: a round ancient golden temple medallion with a ruby crown engraved in the center, turquoise glow. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-wild",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine WILD symbol: a golden tiger head emblem on a shiny gold and emerald badge, with the word \"WILD\" in bold gold letters on a ruby ribbon below. Centered, isolated on a transparent background. Only the word WILD.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-tigre-course",
+  "taille": "1536x1024",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, detailed digital painting: a majestic Bengal tiger in full side view running and leaping to the right, mid-stride, powerful, golden magical glow and sparkles trailing behind it, whole body visible, isolated on a transparent background. No text.",
+  "reference": false
+ },
+ {
+  "nom": "jc-tigre-yeux",
+  "taille": "1536x1024",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art: a pair of glowing amber tiger eyes peering out between dark jungle leaves, only the eyes and the leaves around them, isolated on a transparent background. No text.",
+  "reference": false
+ },
+ {
+  "nom": "jc-roue-jante",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art: an empty ornate circular golden wheel rim (a ring frame) with metallic relief, small embedded emeralds and light bulbs around it, jungle motifs, perfectly round, seen straight from the front, the inside of the ring completely empty and transparent, isolated on a transparent background. No text, no numbers.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-roue-centre",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: a round faceted ruby gem set in a golden ornamental hub, seen straight from the front. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-roue-pointeur",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: an ornate golden pointer arrow pointing straight down, with a small emerald, seen from the front. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "jc-temple-fond",
+  "taille": "1536x1024",
+  "prompt": "Premium fantasy slot bonus game background, detailed digital painting: inside a grand ancient jungle temple hall, a wall with three tall mysterious closed stone doors side by side in the middle, golden carved inscriptions, burning torches, two stone tiger statues, vines and roots, floating glowing particles, emerald and gold light. No text, no letters, no numbers.",
+  "reference": false
+ },
+ {
+  "nom": "jc-temple-fond-portrait",
+  "taille": "1024x1536",
+  "prompt": "Premium fantasy slot bonus game background, vertical composition, detailed digital painting: inside a grand ancient jungle temple hall, golden carved inscriptions on the walls, burning torches, stone tiger statues, vines and roots, floating glowing particles, emerald and gold light, open empty floor in the middle. No doors, no text, no letters, no numbers.",
+  "reference": false
+ },
+ {
+  "nom": "jc-porte",
+  "taille": "1024x1536",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art: a single tall closed ancient stone temple door with a carved golden tiger emblem and emerald inlays, arched top, framed by carved stone, seen straight from the front, isolated on a transparent background. No text.",
+  "reference": false
+ },
+ {
+  "nom": "jc-porte-ouverte",
+  "taille": "1024x1536",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art: the same kind of tall ancient stone temple doorway with carved stone frame, now open, bright golden light bursting out of the dark opening, seen straight from the front, isolated on a transparent background. No text.",
+  "reference": false
+ },
+ {
+  "nom": "jc-coffre",
+  "transparent": true,
+  "prompt": "Premium fantasy slot game art, highly detailed digital painting, rich emerald green, shiny gold and ruby red, soft glow and rim light, 3D relief look, game-ready icon. Slot machine symbol: an open ancient treasure chest overflowing with gold coins, rubies and emeralds, glowing. Single centered object, fully visible with margin around it, isolated on a transparent background. No text, no letters, no numbers, no frame, no border.",
+  "reference": false,
+  "taille": "1024x1024"
+ },
+ {
+  "nom": "casino-jungle",
+  "prompt": "Premium fantasy slot game cover art, square: a majestic royal tiger wearing a golden ruby crown in front of an ancient overgrown jungle temple with turquoise waterfalls, emeralds and gold coins in the foreground, sunbeams, emerald and gold palette, title area at the top left empty. No text, no letters, no numbers.",
+  "reference": false,
+  "taille": "1024x1024"
+ }
+]

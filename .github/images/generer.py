@@ -11,7 +11,7 @@ from PIL import Image
 
 ICI = pathlib.Path(__file__).parent
 SORTIE = ICI / "sortie"
-MAX_PAR_LOT = 12  # garde-fou de coût
+MAX_PAR_LOT = int(os.environ.get("MAX_PAR_LOT", "12"))  # garde-fou de coût
 # Modèles essayés dans l'ordre (le premier accepté par le compte sert).
 MODELES = ["gpt-image-2.5-sunburst", "gpt-image-2", "gpt-image-1.5", "gpt-image-1"]
 
@@ -39,13 +39,23 @@ for c in commandes:
             donnees = {"model": modele, "prompt": c["prompt"], "size": c.get("taille", "1024x1024"), "quality": c.get("qualite", "high"), "n": "1"}
             if transparent:
                 donnees["background"] = "transparent"
-            r = requests.post(
-                "https://api.openai.com/v1/images/edits",
-                headers={"Authorization": f"Bearer {cle}"},
-                data=donnees,
-                files={"image[]": ("reference.png", ref.getvalue(), "image/png")},
-                timeout=300,
-            )
+            if c.get("reference", True):
+                r = requests.post(
+                    "https://api.openai.com/v1/images/edits",
+                    headers={"Authorization": f"Bearer {cle}"},
+                    data=donnees,
+                    files={"image[]": ("reference.png", ref.getvalue(), "image/png")},
+                    timeout=300,
+                )
+            else:
+                # Sans l'image de référence (un autre style que l'Art Déco du casino).
+                donnees["n"] = 1
+                r = requests.post(
+                    "https://api.openai.com/v1/images/generations",
+                    headers={"Authorization": f"Bearer {cle}"},
+                    json=donnees,
+                    timeout=300,
+                )
             if r.status_code == 200:
                 print(f"  {modele}{' (fond transparent)' if transparent else ''}")
                 break
