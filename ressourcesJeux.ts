@@ -573,7 +573,6 @@ export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
     '/cartes/sf-logo.webp',
     '/cartes/sf-cadre.webp',
     '/cartes/sf-fond-rouleaux.webp',
-    '/cartes/sf-bouton-spin.webp',
     '/cartes/sf-medaillon.webp',
     '/cartes/sf-sym-baron.webp',
     '/cartes/sf-sym-duchesse.webp',

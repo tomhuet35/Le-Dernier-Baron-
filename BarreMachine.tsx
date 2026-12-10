@@ -33,7 +33,6 @@ export function BarreMachine({
   onSon,
   turbo = false,
   onTurbo,
-  imageTourner = '/cartes/cf-bouton-tourner.webp',
 }: {
   mise: number;
   mises: number[];
@@ -60,8 +59,6 @@ export function BarreMachine({
   onSon?: () => void;
   turbo?: boolean;
   onTurbo?: () => void;
-  /** L'image du gros bouton Tourner de la console large (chaque machine peut avoir le sien). */
-  imageTourner?: string;
 }) {
   const [menu, setMenu] = useState<'auto' | 'mises' | null>(null);
   const appui = useRef<number | null>(null);
@@ -185,7 +182,7 @@ export function BarreMachine({
             disabled={!auto.actif && !peutJouer && !occupe}
             aria-label={auto.actif ? tr('Arrêter les tours automatiques', 'Stop auto spins') : tr('Tourner', 'Spin')}
           >
-            <img src={auto.actif ? '/cartes/cf-bouton-stop.webp' : imageTourner} alt="" draggable={false} />
+            <img src={auto.actif ? '/cartes/cf-bouton-stop.webp' : '/cartes/cf-bouton-tourner.webp'} alt="" draggable={false} />
             {auto.actif && <small>{restants}</small>}
           </button>
           <button type="button" className={`bm-l-pilule ${auto.actif ? 'actif' : ''}`} onClick={() => (auto.actif ? onStop() : setMenu((m) => (m === 'auto' ? null : 'auto')))} disabled={!auto.actif && mise > solde}>

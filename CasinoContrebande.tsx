@@ -68,7 +68,7 @@ const IMG = (n: string) => `/cartes/${n}.webp`;
 
 /** Toutes les images du jeu (préchargées à l'arrivée). */
 export const IMAGES_SF = [
-  'sf-fond-paysage', 'sf-fond-portrait', 'sf-fond-free', 'sf-logo', 'sf-cadre', 'sf-fond-rouleaux', 'sf-bouton-spin', 'sf-plaque', 'sf-medaillon',
+  'sf-fond-paysage', 'sf-fond-portrait', 'sf-fond-free', 'sf-logo', 'sf-cadre', 'sf-fond-rouleaux', 'sf-plaque', 'sf-medaillon',
   'sf-sym-baron', 'sf-sym-duchesse', 'sf-sym-docker', 'sf-sym-inspecteur', 'sf-sym-caisse', 'sf-sym-montre', 'sf-sym-automobile', 'sf-sym-bouteille', 'sf-sym-bijoux', 'sf-sym-wild', 'sf-sym-scatter',
   'sf-entrepot', 'sf-voiture', 'sf-baron-pied', 'sf-grande-caisse', 'sf-grande-caisse-ouverte', 'sf-plaque-free-spins',
   'sf-convoi-fond', 'sf-convoi-fond-portrait', 'sf-voiture-noire', 'sf-voiture-bordeaux', 'sf-voiture-verte', 'sf-coffre-voiture', 'sf-plaque-convoi',
@@ -1502,7 +1502,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
         onSon={() => basculer('tout')}
         turbo={turbo}
         onTurbo={basculerTurbo}
-        imageTourner={IMG('sf-bouton-spin')}
       />
       {erreur && <p className="erreur sf-erreur">{erreur}</p>}
       {fete && <PluieLingots key={fete.cle} n={fete.n} objets={['lingot', 'billet']} />}
