@@ -1,7 +1,7 @@
 /**
  * Le retour moyen exact (ou presque) de The Smuggler's Fortune, poste par poste :
  * - lignes et Manifestes : calcul exact (les cases de rouleaux différents sont indépendantes) ;
- * - Convoi et Descente : calcul exact ;
+ * - Descente : calcul exact ;
  * - Free Spins et Braquage : moyenne de millions de parties simulées, multipliée par la chance exacte de les lancer.
  * Lancer : npx tsx rtp-contrebande.ts [parties]
  */
@@ -9,7 +9,6 @@ import {
   BRAQUAGE_SF,
   CHANCE_JETONS_SF,
   CHANCE_SCATTER_SF,
-  CONVOI_SF,
   DESCENTE_SF,
   GAINS_SF,
   JACKPOTS_SF,
@@ -72,13 +71,7 @@ for (const [i, n] of SCATTER_SF.tours.entries()) {
 }
 const gratuits = pScat.reduce((a, x, i) => a + x * fs[i], 0);
 
-// Le Convoi : exact. Chaque voiture : multiplicateur moyen m, arrivée a ; complet (toutes arrivées) : ×2.
-const totM = CONVOI_SF.multis.reduce((a, [, w]) => a + w, 0);
-const m = CONVOI_SF.multis.reduce((a, [x, w]) => a + (x * w) / totM, 0);
-const a = CONVOI_SF.arrivee;
-const convoiDe = (n: number) => n * a * m + (CONVOI_SF.complet - 1) * a ** n * n * m;
 const pJ = (j: JetonSF, k: number) => binom(5, CHANCE_JETONS_SF[j], k);
-const convoi = [3, 4, 5].reduce((s2, k) => s2 + pJ('convoi', k) * convoiDe(k), 0);
 
 // Le Braquage : simulé (jackpots compris).
 const bq = [0, 0, 0];
@@ -102,12 +95,12 @@ const totB = DESCENTE_SF.butins.reduce((x, [, w]) => x + w, 0);
 const butin = DESCENTE_SF.butins.reduce((x, [b, w]) => x + (b * w) / totB, 0);
 const descente = [3, 4, 5].reduce((s2, k, i) => s2 + pJ('descente', k) * butin * DESCENTE_SF.echelle[DESCENTE_SF.depart[i]], 0);
 
-const total = lignes + manifestes + gratuits + convoi + braquage + descente;
+const total = lignes + manifestes + gratuits + braquage + descente;
 const f = (x: number) => `${(x * 100).toFixed(3)} %`;
 const un = (x: number) => `1 sur ${Math.round(1 / x)}`;
 console.log(`RETOUR MOYEN : ${f(total)}`);
-console.log(`  lignes ${f(lignes)} | manifestes ${f(manifestes)} | free spins ${f(gratuits)} | convoi ${f(convoi)} | braquage ${f(braquage)} | descente ${f(descente)}`);
+console.log(`  lignes ${f(lignes)} | manifestes ${f(manifestes)} | free spins ${f(gratuits)} | braquage ${f(braquage)} | descente ${f(descente)}`);
 console.log(`  Free Spins ${un(pScat.reduce((x, y) => x + y))} : 10 tours ${fs[0].toFixed(2)} ×, 12 tours ${fs[1].toFixed(2)} ×, 15 tours ${fs[2].toFixed(2)} ×`);
 const pc = (j: JetonSF) => [3, 4, 5].reduce((x, k) => x + pJ(j, k), 0);
-console.log(`  Convoi ${un(pc('convoi'))} (${convoiDe(3).toFixed(2)} × à 3 voitures) | Braquage ${un(pc('braquage'))} (${bq.map((x) => x.toFixed(2)).join(' / ')} ×, dont jackpots ${jp.toFixed(2)} ×) | Descente ${un(pc('descente'))} (butin moyen ${butin.toFixed(2)} ×)`);
+console.log(`  Braquage ${un(pc('braquage'))} (${bq.map((x) => x.toFixed(2)).join(' / ')} ×, dont jackpots ${jp.toFixed(2)} ×) | Descente ${un(pc('descente'))} (butin moyen ${butin.toFixed(2)} ×)`);
 console.log(`  Jackpots ${JACKPOTS_SF.actifs ? 'actifs' : 'désactivés'} : caisse rare ${BRAQUAGE_SF.rare * 100} % des braquages`);

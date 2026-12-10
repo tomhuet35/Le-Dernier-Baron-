@@ -52,7 +52,7 @@ export const GAIN_MAX_SF = 5_000;
 export const PAYANTS_SF = ['baron', 'duchesse', 'docker', 'inspecteur', 'bijoux', 'automobile', 'montre', 'caisse', 'bouteille'] as const;
 export type PayantSF = (typeof PAYANTS_SF)[number];
 /** Les jetons de bonus : 3 jetons du même bonus (ou plus), n'importe où, le déclenchent. */
-export const JETONS_SF = ['convoi', 'braquage', 'descente'] as const;
+export const JETONS_SF = ['braquage', 'descente'] as const;
 export type JetonSF = (typeof JETONS_SF)[number];
 /** wild : le Médaillon du Baron ; scatter : le Manifeste secret. */
 export type SymboleSF = PayantSF | 'wild' | 'scatter' | JetonSF;
@@ -62,15 +62,15 @@ export type SymboleSF = PayantSF | 'wild' | 'scatter' | JetonSF;
  * mise par ligne (la mise ÷ 20).
  */
 export const GAINS_SF: Record<PayantSF, [number, number, number]> = {
-  baron: [50, 250, 1200],
-  duchesse: [40, 160, 700],
-  docker: [30, 120, 450],
-  inspecteur: [30, 100, 350],
-  bijoux: [20, 60, 250],
-  automobile: [15, 50, 180],
-  montre: [12, 40, 150],
-  caisse: [10, 30, 100],
-  bouteille: [10, 30, 100],
+  baron: [42, 200, 980],
+  duchesse: [32, 130, 570],
+  docker: [24, 98, 370],
+  inspecteur: [24, 82, 285],
+  bijoux: [16, 48, 205],
+  automobile: [13, 42, 150],
+  montre: [10, 33, 122],
+  caisse: [8, 24, 82],
+  bouteille: [8, 24, 82],
 };
 
 /** Les Manifestes (scatters) : 3, 4 ou 5 n'importe où paient (multiples de la mise totale) et donnent des Free Spins. */
@@ -80,12 +80,12 @@ export const SCATTER_SF = { gains: [2, 10, 50] as [number, number, number], tour
  * Le jeu de base : le poids de chaque symbole dans une case, rouleau par rouleau (le Médaillon ne tombe que sur les
  * rouleaux 2 à 5 : une ligne commence toujours par un vrai symbole).
  */
-const BASE: Record<PayantSF, number> = { baron: 4, duchesse: 5, docker: 6, inspecteur: 6, bijoux: 9, automobile: 10, montre: 11, caisse: 12, bouteille: 12 };
-export const POIDS_BASE_SF: Record<PayantSF | 'wild', number>[] = [0, 4, 4, 4, 4].map((wild) => ({ ...BASE, wild }));
+const BASE: Record<PayantSF, number> = { baron: 4, duchesse: 5, docker: 6, inspecteur: 6, bijoux: 9, automobile: 10, montre: 12, caisse: 14, bouteille: 14 };
+export const POIDS_BASE_SF: Record<PayantSF | 'wild', number>[] = [0, 5, 5, 5, 5].map((wild) => ({ ...BASE, wild }));
 /** La chance qu'un rouleau montre un Manifeste (au plus un par rouleau). */
-export const CHANCE_SCATTER_SF = 0.082;
+export const CHANCE_SCATTER_SF = 0.086;
 /** La chance qu'un rouleau montre un jeton de chaque bonus (au plus un jeton par rouleau, jamais sur le Manifeste). */
-export const CHANCE_JETONS_SF: Record<JetonSF, number> = { convoi: 0.088, braquage: 0.074, descente: 0.078 };
+export const CHANCE_JETONS_SF: Record<JetonSF, number> = { braquage: 0.085, descente: 0.088 };
 
 // ---------------------------------------------------------------------------------------------------------------
 // Free Spins
@@ -95,7 +95,7 @@ export const CHANCE_JETONS_SF: Record<JetonSF, number> = { convoi: 0.088, braqua
  * bonus ; les Médaillons sont plus rares qu'au jeu de base, car chacun fait monter le multiplicateur.
  */
 const GRATUITS: Record<PayantSF, number> = { baron: 6, duchesse: 7, docker: 8, inspecteur: 8, bijoux: 10, automobile: 10, montre: 10, caisse: 8, bouteille: 0 };
-export const POIDS_GRATUITS_SF: Record<PayantSF | 'wild', number>[] = [0, 0.4, 0.4, 0.4, 0.4].map((wild) => ({ ...GRATUITS, wild }));
+export const POIDS_GRATUITS_SF: Record<PayantSF | 'wild', number>[] = [0, 0.5, 0.5, 0.5, 0.5].map((wild) => ({ ...GRATUITS, wild }));
 export const CHANCE_SCATTER_GRATUITS_SF = 0.06;
 /** 3 Manifestes ou plus pendant les Free Spins : des tours en plus (jamais plus de TOURS_GRATUITS_MAX_SF en tout). */
 export const RELANCE_GRATUITS_SF = 5;
@@ -113,23 +113,7 @@ export const MULTIS_GRATUITS_SF = [1, 2, 3, 5, 10, 20];
 export const LIVRAISON_SF = { chance: 0.02, ouverture: true, wilds: [[1, 60], [2, 30], [3, 10]] as [number, number][] };
 
 // ---------------------------------------------------------------------------------------------------------------
-// Bonus 1 : le Convoi clandestin
-
-/**
- * Autant de voitures que de jetons (3, 4 ou 5). Chacune transporte une cargaison avec son multiplicateur ; elle arrive à
- * l'entrepôt (chance `arrivee`) ou se fait arrêter en route. Gain = la mise × la somme des multiplicateurs des voitures
- * arrivées ; si toutes arrivent (convoi complet), le gain est doublé.
- */
-export const CONVOI_SF = {
-  multis: [[2, 40], [3, 30], [5, 20], [10, 10]] as [number, number][],
-  arrivee: 0.81,
-  complet: 2,
-};
-export const COULEURS_CONVOI_SF = ['noire', 'bordeaux', 'verte'] as const;
-export type CouleurConvoiSF = (typeof COULEURS_CONVOI_SF)[number];
-
-// ---------------------------------------------------------------------------------------------------------------
-// Bonus 2 : le Braquage du port
+// Bonus 1 : le Braquage du port
 
 /**
  * 9 caisses fermées (3 × 3). Le joueur en ouvre autant que de jetons (3, 4 ou 5) ; une caisse « +1 CHOIX » (le bonus
@@ -149,7 +133,7 @@ export const BRAQUAGE_SF = {
 };
 
 // ---------------------------------------------------------------------------------------------------------------
-// Bonus 3 : la Descente de police
+// Bonus 2 : la Descente de police
 
 /**
  * Le Baron s'enfuit avec un butin (multiples de la mise, tiré dans `butins`), rangé dans sa mallette : il est sécurisé,

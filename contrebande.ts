@@ -6,8 +6,8 @@
  *   Le Médaillon du Baron (Wild) remplace tous les symboles classiques, ni le Manifeste ni les jetons de bonus ; il ne
  *   tombe que sur les rouleaux 2 à 5.
  * - Les Manifestes (scatters) paient n'importe où, à part des lignes ; 3, 4 ou 5 donnent 10, 12 ou 15 Free Spins.
- * - 3 jetons du même bonus ou plus, n'importe où : le Convoi clandestin, le Braquage du port ou la Descente de police.
- * - Le serveur tire le tour d'un coup (Free Spins, Convoi et Braquage compris) avec un hasard cryptographique ; le
+ * - 3 jetons du même bonus ou plus, n'importe où : le Braquage du port ou la Descente de police.
+ * - Le serveur tire le tour d'un coup (Free Spins et Braquage compris) avec un hasard cryptographique ; le
  *   téléphone le rejoue sans rien y changer. La Descente de police se joue ensuite, décision après décision : chaque
  *   étape est tirée par le serveur au moment où le joueur décide de continuer.
  * - Le moteur est pur : le hasard `h` (un nombre de 0 à 1) lui est donné, ce qui le rend rejouable dans les tests.
@@ -17,8 +17,6 @@ import {
   CHANCE_JETONS_SF,
   CHANCE_SCATTER_GRATUITS_SF,
   CHANCE_SCATTER_SF,
-  CONVOI_SF,
-  COULEURS_CONVOI_SF,
   DESCENTE_SF,
   GAINS_SF,
   GAIN_MAX_SF,
@@ -36,7 +34,6 @@ import {
   ROULEAUX_SF,
   SCATTER_SF,
   TOURS_GRATUITS_MAX_SF,
-  type CouleurConvoiSF,
   type JackpotSF,
   type JetonSF,
   type PayantSF,
@@ -144,7 +141,7 @@ export function lignesSF(g: GrilleSF, mise: number): LigneSF[] {
 const cases = (g: GrilleSF, f: (s: SymboleSF) => boolean) => g.flatMap((col, r) => col.flatMap((c, l) => (f(c.s) ? [cleSF(r, l)] : [])));
 export const scattersSF = (g: GrilleSF) => cases(g, (s) => s === 'scatter');
 export const wildsSF = (g: GrilleSF) => cases(g, (s) => s === 'wild');
-export const jetonsSF = (g: GrilleSF): Record<JetonSF, string[]> => ({ convoi: cases(g, (s) => s === 'convoi'), braquage: cases(g, (s) => s === 'braquage'), descente: cases(g, (s) => s === 'descente') });
+export const jetonsSF = (g: GrilleSF): Record<JetonSF, string[]> => ({ braquage: cases(g, (s) => s === 'braquage'), descente: cases(g, (s) => s === 'descente') });
 /** Le gain des Manifestes (3, 4 ou 5), en dollars. */
 export const gainScatterSF = (n: number, mise: number) => (n >= 3 ? Math.round(SCATTER_SF.gains[Math.min(5, n) - 3] * mise) : 0);
 export const toursScatterSF = (n: number) => (n >= 3 ? SCATTER_SF.tours[Math.min(5, n) - 3] : 0);
@@ -212,35 +209,7 @@ export function jouerGratuitsSF(nombre: number, mise: number, h: HasardSF, force
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Bonus 1 : le Convoi clandestin
-
-export interface VoitureSF {
-  couleur: CouleurConvoiSF;
-  multi: number;
-  /** Arrivée à l'entrepôt (sinon arrêtée en route par la police). */
-  arrive: boolean;
-}
-export interface ConvoiSF {
-  voitures: VoitureSF[];
-  /** La somme des multiplicateurs des voitures arrivées. */
-  somme: number;
-  /** Toutes les voitures sont arrivées : le gain est doublé. */
-  complet: boolean;
-  /** Le multiplicateur final (somme, doublée si le convoi est complet), en multiples de la mise. */
-  x: number;
-  gain: number;
-}
-
-export function jouerConvoiSF(n: number, mise: number, h: HasardSF): ConvoiSF {
-  const voitures = Array.from({ length: n }, (_, i): VoitureSF => ({ couleur: COULEURS_CONVOI_SF[i % COULEURS_CONVOI_SF.length], multi: tirer(CONVOI_SF.multis, h), arrive: h() < CONVOI_SF.arrivee }));
-  const somme = voitures.reduce((s, v) => s + (v.arrive ? v.multi : 0), 0);
-  const complet = voitures.every((v) => v.arrive);
-  const x = somme * (complet ? CONVOI_SF.complet : 1);
-  return { voitures, somme, complet, x, gain: Math.round(x * mise) };
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Bonus 2 : le Braquage du port
+// Bonus 1 : le Braquage du port
 
 export type ContenuCaisseSF =
   | { type: 'gain'; x: number }
@@ -307,7 +276,7 @@ export function jouerBraquageSF(n: number, mise: number, h: HasardSF, forcer: { 
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Bonus 3 : la Descente de police
+// Bonus 2 : la Descente de police
 
 export interface DescenteSF {
   /** Le nombre de sirènes qui l'ont lancée (3, 4 ou 5). */
@@ -350,7 +319,6 @@ export interface ForcerSF {
   /** 3, 4 ou 5 Manifestes : les Free Spins. */
   scatters?: number;
   /** 3, 4 ou 5 jetons d'un bonus. */
-  convoi?: number;
   braquage?: number;
   descente?: number;
   /** Le jackpot de la caisse rare (avec un Braquage forcé). */
@@ -367,7 +335,6 @@ export interface TourSF {
   gainScatter: number;
   jetons: Record<JetonSF, string[]>;
   gratuits: GratuitsSF | null;
-  convoi: ConvoiSF | null;
   braquage: BraquageSF | null;
   /** La Descente à jouer après le tour (null : pas de Descente). */
   descente: DescenteSF | null;
@@ -408,12 +375,11 @@ export function jouerSF(mise: number, h: HasardSF, forcer: ForcerSF = {}): TourS
   const gainScatter = gainScatterSF(scatters.length, mise);
   const jetons = jetonsSF(grille);
   const gratuits = scatters.length >= 3 ? jouerGratuitsSF(toursScatterSF(scatters.length), mise, h, { livraison: forcer.livraison }) : null;
-  const convoi = jetons.convoi.length >= 3 ? jouerConvoiSF(Math.min(5, jetons.convoi.length), mise, h) : null;
   const braquage = jetons.braquage.length >= 3 ? jouerBraquageSF(Math.min(5, jetons.braquage.length), mise, h, { jackpot: forcer.jackpot }) : null;
   const descente = jetons.descente.length >= 3 ? tirerDescenteSF(Math.min(5, jetons.descente.length), h) : null;
-  const brut = gainLignes + gainScatter + (gratuits?.gain ?? 0) + (convoi?.gain ?? 0) + (braquage?.gain ?? 0);
+  const brut = gainLignes + gainScatter + (gratuits?.gain ?? 0) + (braquage?.gain ?? 0);
   const max = GAIN_MAX_SF * mise;
-  return { grille, lignes, gainLignes, scatters, gainScatter, jetons, gratuits, convoi, braquage, descente, gain: Math.min(brut, max), plafonne: brut > max };
+  return { grille, lignes, gainLignes, scatters, gainScatter, jetons, gratuits, braquage, descente, gain: Math.min(brut, max), plafonne: brut > max };
 }
 
 /** Ce que la Descente peut encore rapporter sans dépasser le plafond du tour (en dollars). */
@@ -440,7 +406,7 @@ export interface HistoriqueSF {
   t: number;
   mise: number;
   gain: number;
-  /** Ce qui s'est passé : free spins, convoi, braquage, descente, jackpot. */
+  /** Ce qui s'est passé : free spins, braquage, descente, jackpot. */
   bonus: string[];
   test?: boolean;
 }

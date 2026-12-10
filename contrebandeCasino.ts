@@ -1,8 +1,8 @@
 /**
  * The Smuggler's Fortune (Salon privé, au Bar) : le serveur est seul maître du jeu et de l'argent.
  *
- * - Un tour : la mise est vérifiée et débitée, le serveur tire tout le tour (crypto.randomInt), Free Spins, Convoi
- *   clandestin et Braquage du port compris, verse le gain et renvoie le tour (avec son identifiant unique) ; le
+ * - Un tour : la mise est vérifiée et débitée, le serveur tire tout le tour (crypto.randomInt), Free Spins
+ *   et Braquage du port compris, verse le gain et renvoie le tour (avec son identifiant unique) ; le
  *   téléphone le rejoue sans rien y changer.
  * - La Descente de police se joue ensuite, décision après décision : SÉCURISER verse le butin × le multiplicateur
  *   atteint ; CONTINUER fait tirer l'étape suivante par le serveur, au moment de la décision (jamais à l'avance : le
@@ -100,7 +100,6 @@ export function creerContrebande(options: OptionsContrebande) {
     if (f.gros === true) out.gros = true;
     if (f.livraison === true) out.livraison = true;
     if (n(f.scatters)) out.scatters = n(f.scatters);
-    if (n(f.convoi)) out.convoi = n(f.convoi);
     if (n(f.braquage)) out.braquage = n(f.braquage);
     if (n(f.descente)) out.descente = n(f.descente);
     if (typeof f.jackpot === 'string' && (JACKPOTS_LISTE_SF as readonly string[]).includes(f.jackpot)) out.jackpot = f.jackpot as JackpotSF;
@@ -135,7 +134,7 @@ export function creerContrebande(options: OptionsContrebande) {
 
   /** La durée de l'animation d'un tour chez le joueur (pour annoncer un gros gain sans le lui gâcher). */
   const dureeAnimation = (r: TourSF) =>
-    6000 + (r.gratuits ? 9000 + r.gratuits.tours.length * 3200 : 0) + (r.convoi ? 14000 : 0) + (r.braquage ? 18000 + r.braquage.ouvertes * 2500 : 0);
+    6000 + (r.gratuits ? 9000 + r.gratuits.tours.length * 3200 : 0) + (r.braquage ? 18000 + r.braquage.ouvertes * 2500 : 0);
 
   function brancher(socket: Socket, ctx: { acces: (rappel: unknown) => Promise<Identite | null>; enSalon: (uid: string) => boolean; L: (fr: string, en: string) => string }) {
     const { L } = ctx;
@@ -192,7 +191,7 @@ export function creerContrebande(options: OptionsContrebande) {
         const tourId = randomUUID();
         if (!test) {
           if (r.gain > 0) banque.crediter(uid, r.gain);
-          if (r.gratuits || r.convoi || r.braquage || r.descente) options.evenement?.(uid, 'bonusMachine');
+          if (r.gratuits || r.braquage || r.descente) options.evenement?.(uid, 'bonusMachine');
           if (r.braquage?.jackpot === 'major' || r.braquage?.jackpot === 'grand') options.evenement?.(uid, 'jackpot');
           if (r.gain >= MULTIPLE_GROS_GAIN * mise) {
             const nom = banque.joueur(uid)?.nom ?? '';
@@ -205,7 +204,7 @@ export function creerContrebande(options: OptionsContrebande) {
           t,
           mise,
           gain: r.gain,
-          bonus: [...(r.gratuits ? ['gratuits'] : []), ...(r.convoi ? ['convoi'] : []), ...(r.braquage ? ['braquage'] : []), ...(r.descente ? ['descente'] : []), ...(r.braquage?.jackpot ? [`jackpot-${r.braquage.jackpot}`] : [])],
+          bonus: [...(r.gratuits ? ['gratuits'] : []), ...(r.braquage ? ['braquage'] : []), ...(r.descente ? ['descente'] : []), ...(r.braquage?.jackpot ? [`jackpot-${r.braquage.jackpot}`] : [])],
           ...(test ? { test: true } : {}),
         });
         const tour: TourServeurSF = { ...r, id: tourId, mise, test };

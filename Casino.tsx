@@ -1286,7 +1286,7 @@ const MACHINES: { id: 'machine' | 'wagon' | 'contrebande'; nom: [string, string]
     id: 'contrebande',
     nom: ['The Smuggler’s Fortune', 'The Smuggler’s Fortune'],
     image: '/cartes/casino-contrebande.webp',
-    texte: ['5 rouleaux, 20 lignes. Free Spins à multiplicateur, Convoi clandestin, Braquage du port, Descente de police et 4 jackpots.', '5 reels, 20 lines. Multiplier Free Spins, Smugglers’ Convoy, Harbour Heist, Police Raid and 4 jackpots.'],
+    texte: ['5 rouleaux, 20 lignes. Free Spins à multiplicateur, Braquage du port, Descente de police et 4 jackpots.', '5 reels, 20 lines. Multiplier Free Spins, Harbour Heist, Police Raid and 4 jackpots.'],
   },
 ];
 
@@ -1618,13 +1618,13 @@ const vignetteOuverte = (id: IdVignette, niveau: number, joues: JeuCasino[]) => 
  * affiches gardent leur format ; les autres jeux sont des cartes carrées, deux par colonne.
  */
 const RANGEE: { id: IdVignette; grand?: true }[] = [
-  // La nouvelle machine, en grande affiche en tête de l'accueil.
-  { id: 'contrebande', grand: true },
   { id: 'baronWheel', grand: true },
   { id: 'machine' },
   { id: 'wagon' },
   { id: 'blackjack' },
   { id: 'roulette' },
+  // La nouvelle machine, en grande affiche, après les 5 jeux ouverts dès le départ.
+  { id: 'contrebande', grand: true },
   { id: 'festin', grand: true },
   { id: 'tickets' },
   { id: 'toits' },

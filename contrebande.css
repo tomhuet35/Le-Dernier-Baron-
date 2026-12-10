@@ -50,6 +50,8 @@
 .sf-rond { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; border: 0; color: #ffd76e; font: 700 20px/1 'Limelight', var(--titre), serif; background: radial-gradient(circle at 50% 35%, #7a1622, #2a0509 72%); box-shadow: inset 0 0 0 2px #e0ad4c, inset 0 0 0 3.5px #6a3a0c, 0 4px 10px rgba(0, 0, 0, 0.6); cursor: pointer; }
 .sf-rond svg { width: 58%; height: 58%; }
 .sf-rond.test { color: #9cf5b8; }
+.sf-regles-acces { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.sf-regles-acces button { min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1.5px solid #c8963e; background: linear-gradient(180deg, #5a0d16, #2a0509); color: #ffe7b0; font-weight: 700; cursor: pointer; }
 .sf-rond:active { transform: scale(0.93); }
 
 /* ---------- La scène : jackpots, légende, cadre (et le Baron sur grand écran) ---------- */
@@ -218,7 +220,6 @@
 .sf-bonus-fond { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6, 2, 4, 0.35), rgba(6, 2, 4, 0.15) 40%, rgba(6, 2, 4, 0.75)), var(--fond-p) center / cover no-repeat, #0a0507; animation: sf-zoom 14s ease-out both; }
 @media (min-aspect-ratio: 5 / 4) { .sf-bonus-fond { background: linear-gradient(180deg, rgba(6, 2, 4, 0.35), rgba(6, 2, 4, 0.1) 40%, rgba(6, 2, 4, 0.7)), var(--fond) center / cover no-repeat, #0a0507; } }
 @keyframes sf-zoom { from { transform: scale(1.08); } }
-.sf-convoi { --fond: url('/cartes/sf-convoi-fond.webp'); --fond-p: url('/cartes/sf-convoi-fond-portrait.webp'); }
 .sf-braquage { --fond: url('/cartes/sf-braquage-fond.webp'); --fond-p: url('/cartes/sf-braquage-fond-portrait.webp'); }
 .sf-descente { --fond: url('/cartes/sf-descente-fond.webp'); --fond-p: url('/cartes/sf-descente-fond-portrait.webp'); }
 .sf-bonus-plaque { width: min(78vw, 46vh, 520px); height: auto; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8)); animation: sf-plaque 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
@@ -229,33 +230,7 @@
 .sf-complet { font: 400 clamp(18px, 4vw, 28px) / 1.1 'Limelight', var(--titre), serif; color: #9cf5b8; text-shadow: 0 0 12px rgba(80, 230, 140, 0.8); animation: sf-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .sf-complet.rouge { color: #ff8a8a; text-shadow: 0 0 12px rgba(255, 60, 60, 0.85); }
 
-/* Le Convoi : les voitures traversent la ville jusqu'à l'entrepôt ; les cargaisons livrées s'additionnent. */
-.sf-convoi-compte { display: grid; justify-items: center; gap: 4px; padding: 8px 16px; border-radius: 14px; background: rgba(10, 3, 5, 0.78); border: 1.5px solid rgba(224, 173, 76, 0.8); }
-.sf-convoi-compte > span { font-size: 13px; letter-spacing: 0.08em; color: #e9b84a; text-transform: uppercase; }
-.sf-convoi-livres { display: flex; gap: 6px; min-height: calc(var(--ch) * 0.8); align-items: center; }
-.sf-convoi-livres .sf-medaillon { --m: calc(var(--ch) * 0.8); }
-.sf-convoi-livres em { color: #a08a6a; font-style: normal; }
-.sf-convoi-compte strong { font: 400 clamp(16px, 3vw, 22px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; }
-.sf-route { position: absolute; left: 0; right: 0; bottom: 18%; height: 34%; pointer-events: none; }
-.sf-entrepot-porte { position: absolute; right: 0; bottom: 0; width: 22%; height: 130%; background: radial-gradient(60% 70% at 85% 70%, rgba(255, 200, 110, 0.55), transparent 70%); animation: sf-phare 3s ease-in-out infinite; }
-.sf-voiture-convoi { --w: min(62vw, 420px); position: absolute; bottom: 4%; left: calc(var(--w) * -1.2); width: var(--w); transition: left 2.3s cubic-bezier(0.45, 0.05, 0.35, 1), opacity 0.5s, filter 0.6s; }
-.sf-voiture-img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.8)); }
-.sf-voiture-convoi.route .sf-voiture-img { animation: sf-cahot 0.22s ease-in-out infinite alternate; }
-@keyframes sf-cahot { to { transform: translateY(-1.5%) rotate(-0.4deg); } }
-.sf-voiture-convoi.route, .sf-voiture-convoi.arrivee { left: calc(96% - var(--w)); }
-.sf-voiture-convoi.partie { left: 110%; opacity: 0; transition-duration: 0.7s; }
-.sf-voiture-convoi.arretee { left: calc(34% - var(--w) / 2); transition-duration: 1.3s; transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); filter: grayscale(0.55) brightness(0.75); }
-.sf-phares { position: absolute; right: -32%; top: 22%; width: 48%; height: 40%; background: radial-gradient(70% 50% at 0% 50%, rgba(255, 235, 180, 0.55), transparent 75%); mix-blend-mode: screen; }
-.sf-voiture-convoi.arretee .sf-phares, .sf-voiture-convoi.attente .sf-phares { opacity: 0.3; }
-.sf-echappement { position: absolute; left: -6%; bottom: 14%; width: 16%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(220, 210, 200, 0.5), transparent); animation: sf-fumee-pot 0.6s ease-out infinite; }
-@keyframes sf-fumee-pot { from { transform: scale(0.4); opacity: 0.9; } to { transform: translate(-60%, -40%) scale(1.6); opacity: 0; } }
-.sf-cargaison { position: absolute; left: 50%; bottom: 72%; translate: -50% 0; display: grid; justify-items: center; animation: sf-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.sf-cargaison > img { width: calc(var(--w) * 0.42); height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.8)); }
-.sf-cargaison .sf-medaillon { --m: calc(var(--w) * 0.24); margin-top: calc(var(--w) * -0.14); }
-.sf-gyrophare { position: absolute; inset: -40% -10%; background: radial-gradient(40% 50% at 30% 40%, rgba(255, 30, 40, 0.65), transparent 70%), radial-gradient(40% 50% at 70% 40%, rgba(40, 90, 255, 0.6), transparent 70%); mix-blend-mode: screen; animation: sf-gyro-flash 0.5s steps(2) infinite; }
 @keyframes sf-gyro-flash { 50% { filter: hue-rotate(180deg); opacity: 0.6; } }
-.sf-tampon { position: absolute; left: 50%; top: 10%; translate: -50% 0; rotate: -10deg; padding: 4px 12px; border: 3px solid #ff3b3b; border-radius: 6px; color: #ff5b5b; background: rgba(20, 0, 0, 0.6); font: 400 clamp(16px, 3.4vw, 26px) / 1 'Limelight', var(--titre), serif; letter-spacing: 0.06em; animation: sf-tamponne 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-@keyframes sf-tamponne { from { transform: scale(2.4); opacity: 0; } }
 
 /* Le Braquage : 9 caisses. */
 .sf-braquage-compteurs { display: flex; align-items: center; gap: 14px; padding: 6px 16px; border-radius: 14px; background: rgba(10, 3, 5, 0.8); border: 1.5px solid rgba(224, 173, 76, 0.8); }

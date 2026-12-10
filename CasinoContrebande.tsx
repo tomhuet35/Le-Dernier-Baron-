@@ -1,6 +1,6 @@
 /**
  * The Smuggler's Fortune (shared/contrebande.ts) : le port de nuit en 1929, la machine du Baron (5 rouleaux × 3 rangées,
- * 20 lignes fixes), ses Free Spins (multiplicateur et Livraison du Baron) et ses trois bonus : le Convoi clandestin, le
+ * 20 lignes fixes), ses Free Spins (multiplicateur et Livraison du Baron) et ses deux bonus : le
  * Braquage du port et la Descente de police, avec quatre jackpots.
  *
  * Le serveur tire tout le tour (bonus compris) avant la moindre animation : l'écran le rejoue sans jamais rien y changer.
@@ -11,7 +11,6 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import {
   BRAQUAGE_SF,
   cleSF,
-  CONVOI_SF,
   DESCENTE_SF,
   estJetonSF,
   GAIN_MAX_SF,
@@ -34,7 +33,6 @@ import {
   valeurDescenteSF,
   type BraquageSF,
   type ContenuCaisseSF,
-  type ConvoiSF,
   type ForcerSF,
   type GratuitsSF,
   type GrilleSF,
@@ -46,7 +44,6 @@ import {
   type PayantSF,
   type SymboleSF,
   type TourServeurSF,
-  type VoitureSF,
   type VueDescenteSF,
 } from '../../shared/contrebande';
 import type { VueCasino } from '../../shared/casino';
@@ -71,7 +68,6 @@ export const IMAGES_SF = [
   'sf-fond-paysage', 'sf-fond-portrait', 'sf-fond-free', 'sf-logo', 'sf-cadre', 'sf-fond-rouleaux', 'sf-plaque', 'sf-medaillon',
   'sf-sym-baron', 'sf-sym-duchesse', 'sf-sym-docker', 'sf-sym-inspecteur', 'sf-sym-caisse', 'sf-sym-montre', 'sf-sym-automobile', 'sf-sym-bouteille', 'sf-sym-bijoux', 'sf-sym-wild', 'sf-sym-scatter',
   'sf-entrepot', 'sf-voiture', 'sf-baron-pied', 'sf-grande-caisse', 'sf-grande-caisse-ouverte', 'sf-plaque-free-spins',
-  'sf-convoi-fond', 'sf-convoi-fond-portrait', 'sf-voiture-noire', 'sf-voiture-bordeaux', 'sf-voiture-verte', 'sf-coffre-voiture', 'sf-plaque-convoi',
   'sf-braquage-fond', 'sf-braquage-fond-portrait', 'sf-caisse-fermee', 'sf-caisse-ouverte', 'sf-caisse-vide', 'sf-caisse-rare', 'sf-plaque-braquage',
   'sf-descente-fond', 'sf-descente-fond-portrait', 'sf-policiers', 'sf-baron-fuite', 'sf-sirene', 'sf-coffre-securise', 'sf-plaque-descente',
   'sf-jp-mini', 'sf-jp-minor', 'sf-jp-major', 'sf-jp-grand', 'sf-pieces', 'sf-jackpot-fond',
@@ -89,7 +85,6 @@ const IMAGE_SYMBOLE: Record<SymboleSF, string> = {
   bouteille: 'sf-sym-bouteille',
   wild: 'sf-sym-wild',
   scatter: 'sf-sym-scatter',
-  convoi: 'sf-coffre-voiture',
   braquage: 'sf-caisse-rare',
   descente: 'sf-sirene',
 };
@@ -104,8 +99,8 @@ const NOMS: Record<PayantSF, [string, string]> = {
   caisse: ['Caisse', 'Crate'],
   bouteille: ['Bouteille', 'Bottle'],
 };
-const NOMS_BONUS: Record<JetonSF, [string, string]> = { convoi: ['Convoi clandestin', 'Smugglers’ Convoy'], braquage: ['Braquage du port', 'Harbour Heist'], descente: ['Descente de police', 'Police Raid'] };
-const COURTS_BONUS: Record<JetonSF | 'scatter', [string, string]> = { scatter: ['FREE SPINS', 'FREE SPINS'], convoi: ['CONVOI', 'CONVOY'], braquage: ['BRAQUAGE', 'HEIST'], descente: ['DESCENTE', 'RAID'] };
+const NOMS_BONUS: Record<JetonSF, [string, string]> = { braquage: ['Braquage du port', 'Harbour Heist'], descente: ['Descente de police', 'Police Raid'] };
+const COURTS_BONUS: Record<JetonSF | 'scatter', [string, string]> = { scatter: ['FREE SPINS', 'FREE SPINS'], braquage: ['BRAQUAGE', 'HEIST'], descente: ['DESCENTE', 'RAID'] };
 const NOMS_JP: Record<JackpotSF, string> = { mini: 'MINI', minor: 'MINOR', major: 'MAJOR', grand: 'GRAND' };
 const LIEUX_DESCENTE: [string, string][] = [
   ['Le quai', 'The quay'],
@@ -121,7 +116,7 @@ const court = (n: number) => dollarsCourt(n);
 
 type Defile = { bandes: SymboleSF[][]; durees: number[]; cle: number };
 type Pastilles = Record<JetonSF | 'scatter', number>;
-const ZERO: Pastilles = { scatter: 0, convoi: 0, braquage: 0, descente: 0 };
+const ZERO: Pastilles = { scatter: 0, braquage: 0, descente: 0 };
 /** Le symbole montré sur une case où la Livraison du Baron va poser un Médaillon. */
 const SUBSTITUT: SymboleSF = 'caisse';
 
@@ -144,7 +139,7 @@ try {
 }
 
 // Les symboles qui défilent : ceux du jeu de base, ou ceux des Free Spins (pas de jetons de bonus, pas de bouteille).
-const ALEA: SymboleSF[] = [...PAYANTS_SF, ...PAYANTS_SF, 'wild', 'scatter', 'convoi', 'braquage', 'descente'];
+const ALEA: SymboleSF[] = [...PAYANTS_SF, ...PAYANTS_SF, 'wild', 'scatter', 'braquage', 'descente'];
 const ALEA_GRATUITS: SymboleSF[] = [...PAYANTS_SF.filter((s) => s !== 'bouteille'), ...PAYANTS_SF.filter((s) => s !== 'bouteille'), 'wild', 'scatter'];
 const auHasard = (gratuit = false) => {
   const l = gratuit ? ALEA_GRATUITS : ALEA;
@@ -267,14 +262,6 @@ function Decor({ gratuits }: { gratuits: boolean }) {
 // ---------------------------------------------------------------------------------------------------------------
 // Les scènes des bonus
 
-interface VueConvoi {
-  voitures: VoitureSF[];
-  etats: ('attente' | 'route' | 'arrivee' | 'partie' | 'arretee')[];
-  /** Les multiplicateurs déjà livrés (dans l'ordre). */
-  livres: number[];
-  fin: ConvoiSF | null;
-  cle: number;
-}
 interface VueBraquage {
   b: BraquageSF;
   /** Ce que montre chaque caisse (null : fermée), l'ordre des caisses ouvertes, et celles montrées à la fin. */
@@ -299,62 +286,6 @@ interface VueDescente {
   phase: PhaseDescente;
   gain: number;
   erreur: string | null;
-}
-
-function SceneConvoi({ v, mise, onFin }: { v: VueConvoi; mise: number; onFin: () => void }) {
-  const somme = v.livres.reduce((a, b) => a + b, 0);
-  return (
-    <div className="sf-scene-bonus sf-convoi" onClick={v.fin ? onFin : undefined}>
-      <div className="sf-bonus-fond" />
-      <img className="sf-bonus-plaque" src={IMG('sf-plaque-convoi')} alt={tr('Le Convoi clandestin', 'The Smugglers’ Convoy')} />
-      <div className="sf-convoi-compte">
-        <span>{tr('Cargaisons livrées', 'Cargo delivered')}</span>
-        <div className="sf-convoi-livres">
-          {v.livres.map((m, i) => (
-            <Medaillon key={i} texte={`×${m}`} className="pop" />
-          ))}
-          {!v.livres.length && <em>—</em>}
-        </div>
-        <strong>
-          {tr('Total', 'Total')} ×{somme} = {court(somme * mise)}
-        </strong>
-      </div>
-      <div className="sf-route">
-        <span className="sf-entrepot-porte" />
-        {v.voitures.map((c, i) => (
-          <div key={`${v.cle}-${i}`} className={`sf-voiture-convoi ${v.etats[i]}`} style={{ '--i': i } as CSSProperties}>
-            <img className="sf-voiture-img" src={IMG(`sf-voiture-${c.couleur}`)} alt="" draggable={false} />
-            <span className="sf-phares" />
-            <span className="sf-echappement" />
-            {v.etats[i] === 'arrivee' && (
-              <span className="sf-cargaison">
-                <img src={IMG('sf-coffre-voiture')} alt="" />
-                <Medaillon texte={`×${c.multi}`} />
-              </span>
-            )}
-            {v.etats[i] === 'arretee' && (
-              <>
-                <span className="sf-gyrophare" />
-                <b className="sf-tampon">{tr('ARRÊTÉE !', 'STOPPED!')}</b>
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-      {v.fin && (
-        <div className="sf-bonus-fin">
-          {v.fin.complet && <b className="sf-complet">{tr(`CONVOI COMPLET ! ×${CONVOI_SF.complet}`, `FULL CONVOY! ×${CONVOI_SF.complet}`)}</b>}
-          <p className="sf-calcul">
-            {v.fin.somme ? `(${v.voitures.filter((x) => x.arrive).map((x) => `×${x.multi}`).join(' + ')})${v.fin.complet ? ` × ${CONVOI_SF.complet}` : ''} × ${court(mise)}` : tr('Aucune cargaison livrée', 'No cargo delivered')}
-          </p>
-          <strong className="sf-bonus-gain">{dollars(v.fin.gain)}</strong>
-          <button type="button" className="sf-bouton-or" onClick={onFin}>
-            {tr('Continuer', 'Continue')}
-          </button>
-        </div>
-      )}
-    </div>
-  );
 }
 
 function ContenuCaisse({ c, mise }: { c: ContenuCaisseSF; mise: number }) {
@@ -494,11 +425,20 @@ function SceneDescente({ v, onChoix, onFin }: { v: VueDescente; onChoix: (c: 'se
 // ---------------------------------------------------------------------------------------------------------------
 // Les fenêtres : règles et gains, réglages, historique, test
 
-function Regles({ mise, onFermer }: { mise: number; onFermer: () => void }) {
+function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; onFermer: () => void; onReglages: () => void; onHistorique: () => void }) {
   const pl = mise / LIGNES_SF.length;
   return (
     <Fenetre titre={tr('Règles et gains', 'Rules and payouts')} onFermer={onFermer} large>
       <div className="sf-regles">
+        {/* Les paramètres et l'historique s'ouvrent d'ici (bouton « i » de la console). */}
+        <div className="sf-regles-acces">
+          <button type="button" onClick={onReglages}>
+            {tr('⚙ Paramètres', '⚙ Settings')}
+          </button>
+          <button type="button" onClick={onHistorique}>
+            {tr('Historique des tours', 'Spin history')}
+          </button>
+        </div>
         <p>
           {tr(
             `5 rouleaux, 3 rangées, ${LIGNES_SF.length} lignes fixes. Une ligne paie dès 3 symboles identiques qui se suivent depuis le rouleau de gauche. Gains pour ta mise de ${dollars(mise)} (seul le plus gros gain de chaque ligne compte).`,
@@ -528,15 +468,6 @@ function Regles({ mise, onFermer }: { mise: number; onFermer: () => void }) {
             {tr(
               `JETON FREE GAMES (scatter) : 3, 4 ou 5 n'importe où paient ${SCATTER_SF.gains.join(', ')} fois la mise et donnent ${SCATTER_SF.tours.join(', ')} FREE SPINS. Pendant les Free Spins, chaque Médaillon fait monter le multiplicateur (×${MULTIS_GRATUITS_SF.slice(1).join(', ×')}) qui multiplie les gains des lignes et ne redescend pas. La Livraison du Baron ouvre les Free Spins${LIVRAISON_SF.chance ? ' et peut revenir à chaque tour' : ''} : sa voiture dépose des Médaillons. 3 jetons Free Games de plus : +${RELANCE_GRATUITS_SF} tours (${TOURS_GRATUITS_MAX_SF} au plus).`,
               `FREE GAMES CHIP (scatter): 3, 4 or 5 anywhere pay ${SCATTER_SF.gains.join(', ')} times the bet and award ${SCATTER_SF.tours.join(', ')} FREE SPINS. During Free Spins, every Medallion raises the multiplier (×${MULTIS_GRATUITS_SF.slice(1).join(', ×')}), which multiplies line wins and never goes down. The Baron’s Delivery opens the Free Spins${LIVRAISON_SF.chance ? ' and may come back on any spin' : ''}: his car drops Medallions. 3 more Free Games chips: +${RELANCE_GRATUITS_SF} spins (${TOURS_GRATUITS_MAX_SF} at most).`,
-            )}
-          </p>
-        </div>
-        <div className="sf-regle">
-          <Symbole s="convoi" />
-          <p>
-            {tr(
-              `CONVOI CLANDESTIN : 3 jetons ou plus. Une voiture par jeton, chacune avec une cargaison ×2, ×3, ×5 ou ×10. Celles qui arrivent à l'entrepôt ajoutent leur multiplicateur : gain = mise × somme. Si toutes arrivent : ×${CONVOI_SF.complet}.`,
-              `SMUGGLERS’ CONVOY: 3 tokens or more. One car per token, each carrying ×2, ×3, ×5 or ×10 cargo. Cars that reach the warehouse add their multiplier: win = bet × sum. If every car arrives: ×${CONVOI_SF.complet}.`,
             )}
           </p>
         </div>
@@ -593,7 +524,7 @@ function Regles({ mise, onFermer }: { mise: number; onFermer: () => void }) {
 }
 
 function Historique({ liste, onFermer }: { liste: HistoriqueSF[]; onFermer: () => void }) {
-  const noms: Record<string, [string, string]> = { gratuits: ['Free Spins', 'Free Spins'], convoi: ['Convoi', 'Convoy'], braquage: ['Braquage', 'Heist'], descente: ['Descente', 'Raid'] };
+  const noms: Record<string, [string, string]> = { gratuits: ['Free Spins', 'Free Spins'], braquage: ['Braquage', 'Heist'], descente: ['Descente', 'Raid'] };
   return (
     <Fenetre titre={tr('Historique des tours', 'Spin history')} onFermer={onFermer}>
       {!liste.length && <p>{tr('Aucun tour pour le moment.', 'No spins yet.')}</p>}
@@ -651,11 +582,6 @@ function PanneauTest({ code, setCode, appel, onLancer, onFermer }: { code: strin
         ))}
         <B f={{ scatters: 3, livraison: true }}>{tr('Free Spins + Livraison', 'Free Spins + Delivery')}</B>
         {[3, 4, 5].map((n) => (
-          <B key={`c${n}`} f={{ convoi: n }}>
-            {tr('Convoi', 'Convoy')} ({n})
-          </B>
-        ))}
-        {[3, 4, 5].map((n) => (
           <B key={`b${n}`} f={{ braquage: n }}>
             {tr('Braquage', 'Heist')} ({n})
           </B>
@@ -670,7 +596,7 @@ function PanneauTest({ code, setCode, appel, onLancer, onFermer }: { code: strin
             {tr('Descente', 'Raid')} ({n})
           </B>
         ))}
-        <B f={{ scatters: 3, convoi: 3, braquage: 3 }}>{tr('Tout à la fois', 'Everything at once')}</B>
+        <B f={{ scatters: 3, braquage: 3, descente: 3 }}>{tr('Tout à la fois', 'Everything at once')}</B>
       </div>
     </Fenetre>
   );
@@ -707,7 +633,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   const [livraison, setLivraison] = useState<{ cle: number; posees: Set<string> } | null>(null);
   const [intro, setIntro] = useState<{ n: number; cle: number; fin: boolean } | null>(null);
   const [finFs, setFinFs] = useState<{ gain: number; cle: number } | null>(null);
-  const [convoi, setConvoi] = useState<VueConvoi | null>(null);
   const [braquage, setBraquage] = useState<VueBraquage | null>(null);
   const [descente, setDescente] = useState<VueDescente | null>(null);
   const [jackpot, setJackpot] = useState<{ j: JackpotSF | null; montant: number; cle: number } | null>(null);
@@ -1047,45 +972,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     return total;
   };
 
-  // ----- Le Convoi clandestin -----
-
-  const jouerConvoi = async (c: ConvoiSF) => {
-    effacer();
-    const v: VueConvoi = { voitures: c.voitures, etats: c.voitures.map(() => 'attente'), livres: [], fin: null, cle: cle.current++ };
-    setConvoi(v);
-    jouerEffet('casino_annonce');
-    await attendre(1500);
-    const etat = (i: number, e: VueConvoi['etats'][number]) => setConvoi((x) => (x ? { ...x, etats: x.etats.map((y, k) => (k === i ? e : y)) } : x));
-    for (const [i, voiture] of c.voitures.entries()) {
-      if (!vivant.current) return;
-      etat(i, 'route');
-      jouerEffet('br_moteur');
-      if (voiture.arrive) {
-        await attendre(2300);
-        etat(i, 'arrivee');
-        jouerEffet('ex_freins');
-        await attendre(450);
-        jouerEffet('cf_ouvre');
-        await attendre(600);
-        setConvoi((x) => (x ? { ...x, livres: [...x.livres, voiture.multi] } : x));
-        jouerEffet('bw_multi');
-        await attendre(900);
-        etat(i, 'partie');
-        await attendre(500);
-      } else {
-        await attendre(1300);
-        etat(i, 'arretee');
-        jouerEffet('bw_sirene');
-        await attendre(1700);
-      }
-    }
-    if (!vivant.current) return;
-    setConvoi((x) => (x ? { ...x, fin: c } : x));
-    jouerEffet(c.complet ? 'bw_jackpot' : c.gain > 0 ? 'bandit_gain' : 'cf_perdu');
-    await attendreClic(rapide() ? 2500 : 6000);
-    setConvoi(null);
-  };
-
   // ----- Le Braquage du port -----
 
   const attendreCaisse = () =>
@@ -1251,7 +1137,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     miseTour.current = t.mise;
     if (!t.test) setMasque(t.gain);
     if (r.casino) onVue(r.casino);
-    setHistorique((h) => [{ id: t.id, t: Date.now(), mise: t.mise, gain: t.gain, bonus: [...(t.gratuits ? ['gratuits'] : []), ...(t.convoi ? ['convoi'] : []), ...(t.braquage ? ['braquage'] : []), ...(t.descente ? ['descente'] : []), ...(t.braquage?.jackpot ? [`jackpot-${t.braquage.jackpot}`] : [])], ...(t.test ? { test: true } : {}) }, ...h].slice(0, 30));
+    setHistorique((h) => [{ id: t.id, t: Date.now(), mise: t.mise, gain: t.gain, bonus: [...(t.gratuits ? ['gratuits'] : []), ...(t.braquage ? ['braquage'] : []), ...(t.descente ? ['descente'] : []), ...(t.braquage?.jackpot ? [`jackpot-${t.braquage.jackpot}`] : [])], ...(t.test ? { test: true } : {}) }, ...h].slice(0, 30));
     await tourner(t.grille);
     if (!vivant.current) return;
     let cumul = 0;
@@ -1278,10 +1164,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     }
     if (t.gratuits) cumul += await jouerGratuits(t.gratuits, cumul);
     if (!vivant.current) return;
-    if (t.convoi) {
-      await jouerConvoi(t.convoi);
-      cumul += t.convoi.gain;
-    }
     if (!vivant.current) return;
     if (t.braquage) {
       await jouerBraquage(t.braquage);
@@ -1314,7 +1196,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const enScene = !!(intro || convoi || braquage || descente || jackpot || finFs);
+  const enScene = !!(intro || braquage || descente || jackpot || finFs);
   const tours = useToursAuto({ pret: !occupe && !enScene, gratuits: 0, lancer: () => void lancer(), delai: () => delaiAuto.current, fete: false, fermerFete: fermerAnnonceGain });
 
   // Espace ou Entrée : lancer (ordinateur), ou passer l'animation qui attend.
@@ -1447,14 +1329,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
               T
             </button>
           )}
-          <button type="button" className="sf-rond" onClick={() => setPanneau('regles')} aria-label={tr('Règles et gains', 'Rules and payouts')}>
-            ?
-          </button>
-          <button type="button" className="sf-rond" onClick={() => setPanneau('reglages')} aria-label={tr('Paramètres', 'Settings')}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5ZM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7Z" />
-            </svg>
-          </button>
         </div>
       </header>
 
@@ -1530,15 +1404,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
           <strong>{dollars(finFs.gain)}</strong>
         </div>
       )}
-      {convoi && (
-        <SceneConvoi
-          v={convoi}
-          mise={miseTour.current ?? mise}
-          onFin={() => {
-            toucher();
-          }}
-        />
-      )}
       {braquage && <SceneBraquage v={braquage} mise={miseTour.current ?? mise} onCaisse={choisirCaisse} onFin={toucher} />}
       {descente && <SceneDescente v={descente} onChoix={(c) => reveilDecision.current?.(c)} onFin={toucher} />}
       {jackpot && (
@@ -1552,7 +1417,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
         </div>
       )}
 
-      {panneau === 'regles' && <Regles mise={mise} onFermer={() => setPanneau(null)} />}
+      {panneau === 'regles' && <Regles mise={mise} onFermer={() => setPanneau(null)} onReglages={() => setPanneau('reglages')} onHistorique={() => setPanneau('historique')} />}
       {panneau === 'historique' && <Historique liste={historique} onFermer={() => setPanneau(null)} />}
       {panneau === 'test' && (
         <PanneauTest

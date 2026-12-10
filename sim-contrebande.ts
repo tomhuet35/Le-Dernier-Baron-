@@ -25,14 +25,14 @@ const h = () => {
 const entierH = (n: number) => Math.min(n - 1, Math.floor(h() * n));
 
 const mise = 1000;
-const t = { lignes: 0, scatter: 0, gratuits: 0, convoi: 0, braquage: 0, descente: 0, jackpots: 0 };
-const nb = { gagnants: 0, gratuits: 0, convoi: 0, braquage: 0, descente: 0, plafond: 0, jackpot: { mini: 0, minor: 0, major: 0, grand: 0 } as Record<string, number>, livraisons: 0, toursGratuits: 0, relances: 0 };
+const t = { lignes: 0, scatter: 0, gratuits: 0, braquage: 0, descente: 0, jackpots: 0 };
+const nb = { gagnants: 0, gratuits: 0, braquage: 0, descente: 0, plafond: 0, jackpot: { mini: 0, minor: 0, major: 0, grand: 0 } as Record<string, number>, livraisons: 0, toursGratuits: 0, relances: 0 };
 let somme = 0;
 let somme2 = 0;
 let max = 0;
 const seuils = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000];
 const auDessus = seuils.map(() => 0);
-const gainsBonus = { convoi: [] as number[], braquage: [] as number[], descente: [] as number[], gratuits: [] as number[] };
+const gainsBonus = { braquage: [] as number[], descente: [] as number[], gratuits: [] as number[] };
 // Descente : la valeur attendue (équilibrée) et trois façons de jouer, pour vérifier qu'elles rapportent pareil.
 const strat = { toujoursSecuriser: 0, toujoursContinuer: 0, auHasard: 0, attendue: 0 };
 const jouerDescente = (d0: DescenteSF, choisir: (d: DescenteSF) => boolean) => {
@@ -59,11 +59,6 @@ for (let i = 0; i < N; i++) {
     nb.toursGratuits += r.gratuits.tours.length;
     nb.livraisons += r.gratuits.tours.filter((x) => x.livraison).length;
     nb.relances += r.gratuits.tours.filter((x) => x.plus > 0).length;
-  }
-  if (r.convoi) {
-    nb.convoi++;
-    t.convoi += r.convoi.gain;
-    gainsBonus.convoi.push(r.convoi.x);
   }
   if (r.braquage) {
     nb.braquage++;
@@ -103,10 +98,10 @@ const rtp = somme / mises;
 const ecart = Math.sqrt(somme2 / N - rtp * rtp);
 console.log(`Tours simulés : ${N.toLocaleString('fr-FR')}`);
 console.log(`RETOUR MOYEN : ${(rtp * 100).toFixed(3)} %  (± ${((1.96 * ecart) / Math.sqrt(N) * 100).toFixed(3)} % à 95 %)`);
-console.log(`  lignes ${pc(t.lignes)} | manifestes ${pc(t.scatter)} | free spins ${pc(t.gratuits)} | convoi ${pc(t.convoi)} | braquage ${pc(t.braquage)} (dont jackpots ${pc(t.jackpots)}) | descente ${pc(t.descente)}`);
+console.log(`  lignes ${pc(t.lignes)} | manifestes ${pc(t.scatter)} | free spins ${pc(t.gratuits)} | braquage ${pc(t.braquage)} (dont jackpots ${pc(t.jackpots)}) | descente ${pc(t.descente)}`);
 console.log(`Tours gagnants : ${((nb.gagnants / N) * 100).toFixed(2)} %   écart type par tour : ${ecart.toFixed(2)} × la mise`);
 console.log(`Free Spins : ${un(nb.gratuits)} (gain moyen ${moy(gainsBonus.gratuits).toFixed(1)} ×, ${(nb.toursGratuits / Math.max(1, nb.gratuits)).toFixed(1)} tours, livraisons ${((nb.livraisons / Math.max(1, nb.toursGratuits)) * 100).toFixed(1)} % des tours, relances ${nb.relances})`);
-console.log(`Convoi : ${un(nb.convoi)} (moyenne ${moy(gainsBonus.convoi).toFixed(1)} ×) | Braquage : ${un(nb.braquage)} (moyenne ${moy(gainsBonus.braquage).toFixed(1)} ×) | Descente : ${un(nb.descente)} (moyenne ${moy(gainsBonus.descente).toFixed(1)} ×)`);
+console.log(`Braquage : ${un(nb.braquage)} (moyenne ${moy(gainsBonus.braquage).toFixed(1)} ×) | Descente : ${un(nb.descente)} (moyenne ${moy(gainsBonus.descente).toFixed(1)} ×)`);
 console.log(`Jackpots : MINI ${un(nb.jackpot.mini)}, MINOR ${un(nb.jackpot.minor)}, MAJOR ${un(nb.jackpot.major)}, GRAND ${un(nb.jackpot.grand)}`);
 console.log(`Descente, 3 façons de jouer (moyenne par descente) : attendue ${(strat.attendue / Math.max(1, nb.descente)).toFixed(2)} | toujours sécuriser ${(strat.toujoursSecuriser / Math.max(1, nb.descente)).toFixed(2)} | toujours continuer ${(strat.toujoursContinuer / Math.max(1, nb.descente)).toFixed(2)} | au hasard ${(strat.auHasard / Math.max(1, nb.descente)).toFixed(2)}`);
 console.log(`Plus gros gain : ${(max / mise).toFixed(0)} × la mise ; plafond atteint ${nb.plafond} fois`);

@@ -7,7 +7,6 @@ import {
   BRAQUAGE_SF,
   CHANCE_JETONS_SF,
   CHANCE_SCATTER_SF,
-  CONVOI_SF,
   DESCENTE_SF,
   GAINS_SF,
   GAIN_MAX_SF,
@@ -24,7 +23,6 @@ import {
   etapeDescenteSF,
   jetonsSF,
   jouerBraquageSF,
-  jouerConvoiSF,
   jouerGratuitsSF,
   jouerSF,
   lignesSF,
@@ -82,7 +80,7 @@ describe('The Smuggler’s Fortune : les lignes', () => {
   it('ni le Manifeste ni les jetons ne paient sur les lignes, et ils coupent une ligne', () => {
     const g = G([
       ['scatter', 'baron', 'baron', 'baron', 'baron'],
-      ['baron', 'baron', 'convoi', 'baron', 'baron'],
+      ['baron', 'baron', 'braquage', 'baron', 'baron'],
       ['inspecteur', 'inspecteur', 'inspecteur', 'scatter', 'inspecteur'],
     ]);
     const l = lignesSF(g, MISE);
@@ -90,7 +88,7 @@ describe('The Smuggler’s Fortune : les lignes', () => {
     expect(l.find((x) => x.ligne === 1)).toBeUndefined(); // coupée au 3e rouleau par un jeton
     expect(l.find((x) => x.ligne === 3)).toMatchObject({ symbole: 'inspecteur', nombre: 3 });
     expect(scattersSF(g)).toEqual(['0-0', '3-2']);
-    expect(jetonsSF(g).convoi).toEqual(['2-1']);
+    expect(jetonsSF(g).braquage).toEqual(['2-1']);
   });
 
   it('le Médaillon ne tombe jamais sur le premier rouleau ; au plus un Manifeste et un jeton par rouleau', () => {
@@ -100,10 +98,10 @@ describe('The Smuggler’s Fortune : les lignes', () => {
       expect(g[0].some((c) => c.s === 'wild')).toBe(false);
       for (const col of g) {
         expect(col.filter((c) => c.s === 'scatter').length).toBeLessThanOrEqual(1);
-        expect(col.filter((c) => c.s === 'convoi' || c.s === 'braquage' || c.s === 'descente').length).toBeLessThanOrEqual(1);
+        expect(col.filter((c) => c.s === 'braquage' || c.s === 'descente').length).toBeLessThanOrEqual(1);
       }
       // Pas de jeton pendant les Free Spins, et pas de bouteille.
-      if (i % 4 === 0) expect(g.flat().some((c) => c.s === 'convoi' || c.s === 'braquage' || c.s === 'descente' || c.s === 'bouteille')).toBe(false);
+      if (i % 4 === 0) expect(g.flat().some((c) => c.s === 'braquage' || c.s === 'descente' || c.s === 'bouteille')).toBe(false);
     }
   });
 });
@@ -144,21 +142,7 @@ describe('The Smuggler’s Fortune : Manifestes et Free Spins', () => {
   });
 });
 
-describe('The Smuggler’s Fortune : les trois bonus', () => {
-  it('le Convoi : une voiture par jeton ; la somme des voitures arrivées × la mise, doublée si toutes arrivent', () => {
-    const h = graine(29);
-    for (let k = 0; k < 2000; k++) {
-      const n = 3 + (k % 3);
-      const c = jouerConvoiSF(n, MISE, h);
-      expect(c.voitures).toHaveLength(n);
-      for (const v of c.voitures) expect(CONVOI_SF.multis.map(([x]) => x)).toContain(v.multi);
-      const somme = c.voitures.filter((v) => v.arrive).reduce((s, v) => s + v.multi, 0);
-      expect(c.somme).toBe(somme);
-      expect(c.complet).toBe(c.voitures.every((v) => v.arrive));
-      expect(c.gain).toBe(somme * (c.complet ? CONVOI_SF.complet : 1) * MISE);
-    }
-  });
-
+describe('The Smuggler’s Fortune : les bonus', () => {
   it('le Braquage : 9 caisses, autant de choix que de jetons, +1 CHOIX en donne un de plus, multiplicateurs additionnés', () => {
     const h = graine(31);
     for (let k = 0; k < 3000; k++) {
@@ -214,11 +198,10 @@ describe('The Smuggler’s Fortune : un tour', () => {
     for (let k = 0; k < 30_000; k++) {
       const t = jouerSF(MISE, h);
       const n = (j: JetonSF) => t.jetons[j].length;
-      expect(!!t.convoi).toBe(n('convoi') >= 3);
       expect(!!t.braquage).toBe(n('braquage') >= 3);
       expect(!!t.descente).toBe(n('descente') >= 3);
       expect(!!t.gratuits).toBe(t.scatters.length >= 3);
-      const brut = t.gainLignes + t.gainScatter + (t.gratuits?.gain ?? 0) + (t.convoi?.gain ?? 0) + (t.braquage?.gain ?? 0);
+      const brut = t.gainLignes + t.gainScatter + (t.gratuits?.gain ?? 0) + (t.braquage?.gain ?? 0);
       expect(t.gain).toBe(Math.min(brut, GAIN_MAX_SF * MISE));
       expect(t.plafonne).toBe(brut > GAIN_MAX_SF * MISE);
     }
@@ -227,11 +210,11 @@ describe('The Smuggler’s Fortune : un tour', () => {
   it('les tours imposés de l’interface de test', () => {
     const g = jouerSF(MISE, graine(3), { gros: true });
     expect(g.lignes.filter((l) => l.symbole === 'baron' && l.nombre === 5).length).toBeGreaterThanOrEqual(5);
-    for (const j of ['convoi', 'braquage', 'descente'] as const) for (const n of [3, 4, 5]) expect(jouerSF(MISE, graine(n), { [j]: n }).jetons[j]).toHaveLength(n);
+    for (const j of ['braquage', 'descente'] as const) for (const n of [3, 4, 5]) expect(jouerSF(MISE, graine(n), { [j]: n }).jetons[j]).toHaveLength(n);
     expect(jouerSF(MISE, graine(9), { scatters: 3, livraison: true }).gratuits?.tours[0].livraison?.length).toBeGreaterThan(0);
   });
 
-  it('retour moyen entre 95,7 % et 96,8 % (calcul exact des lignes, des Manifestes, du Convoi et de la Descente ; Free Spins et Braquage simulés)', () => {
+  it('retour moyen entre 95,7 % et 96,8 % (calcul exact des lignes, des Manifestes et de la Descente ; Free Spins et Braquage simulés)', () => {
     const C = (n: number, k: number) => {
       let r = 1;
       for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1);
@@ -261,10 +244,6 @@ describe('The Smuggler’s Fortune : un tour', () => {
     });
     const gratuits = pScat.reduce((a, x, i) => a + x * fs[i], 0);
     const pJ = (j: JetonSF, k: number) => binom(CHANCE_JETONS_SF[j], k);
-    const totM = CONVOI_SF.multis.reduce((a, [, w]) => a + w, 0);
-    const m = CONVOI_SF.multis.reduce((a, [x, w]) => a + (x * w) / totM, 0);
-    const a = CONVOI_SF.arrivee;
-    const convoi = [3, 4, 5].reduce((s, k) => s + pJ('convoi', k) * (k * a * m + (CONVOI_SF.complet - 1) * a ** k * k * m), 0);
     const braquage = [3, 4, 5].reduce((s, k) => {
       let tot = 0;
       for (let j = 0; j < 60_000; j++) tot += jouerBraquageSF(k, 1, h).x;
@@ -273,13 +252,13 @@ describe('The Smuggler’s Fortune : un tour', () => {
     const totB = DESCENTE_SF.butins.reduce((x, [, w]) => x + w, 0);
     const butin = DESCENTE_SF.butins.reduce((x, [b, w]) => x + (b * w) / totB, 0);
     const descente = [3, 4, 5].reduce((s, k, i) => s + pJ('descente', k) * butin * DESCENTE_SF.echelle[DESCENTE_SF.depart[i]], 0);
-    const rtp = lignes + manifestes + gratuits + convoi + braquage + descente;
+    const rtp = lignes + manifestes + gratuits + braquage + descente;
     expect(rtp).toBeGreaterThan(0.957);
     expect(rtp).toBeLessThan(0.968);
     // Les lignes rapportent environ la moitié ; chaque bonus a sa part.
     expect(lignes).toBeGreaterThan(0.48);
     expect(lignes).toBeLessThan(0.53);
-    for (const x of [gratuits, convoi, braquage, descente]) expect(x).toBeGreaterThan(0.07);
+    for (const x of [gratuits, braquage, descente]) expect(x).toBeGreaterThan(0.1);
   }, 120_000);
 });
 
