@@ -116,6 +116,7 @@ import { creerVolCouronne } from './couronneCasino';
 import { creerChute } from './chuteCasino';
 import { creerTickets } from './ticketsCasino';
 import { creerToits } from './toitsCasino';
+import { creerContrebande } from './contrebandeCasino';
 import { creerCourse } from './courseCasino';
 import { creerBaronWheel } from './baronWheelCasino';
 import { creerBalWheel } from './balWheelCasino';
@@ -188,6 +189,13 @@ export interface OptionsCasino {
   /** Les Coffres du Baron : hasard, et positions des badges de police imposées (tests, démonstration). */
   hasardCoffres?: (n: number) => number;
   placerBadgesCoffres?: (badges: number) => number[] | undefined;
+  /**
+   * The Smuggler's Fortune : le code secret de son interface de test (variable CODE_TEST_CASINO ; sans code, elle est
+   * fermée), et son hasard (tests).
+   */
+  codeTestCasino?: string | null;
+  hasardContrebande?: () => number;
+  entierContrebande?: (n: number) => number;
   /** Le hasard des sauts de « Sur les toits » (tests, démonstration) ; au hasard sinon. */
   hasardToits?: (n: number) => number;
   /** Le Vol de la Couronne : délais, vitesse de montée et point de la pie imposé (tests, démonstration). */
@@ -431,7 +439,7 @@ export function creerCasino(options: OptionsCasino) {
    * La chance aux machines à sous : celle des nouveaux joueurs, et pour les joueurs du niveau 100 et plus, l'arrivée du
    * jour (×2 pendant 10 minutes sur la première machine jouée ce jour-là, à Paris).
    */
-  const chanceMachine = (p: Porte, jeu: 'cf' | 'wg', t: number) => {
+  const chanceMachine = (p: Porte, jeu: 'cf' | 'wg' | 'sf', t: number) => {
     const k = chanceNiveau(niveauDe(p));
     if (k > 1) return k;
     const jour = jourParis(t);
@@ -994,6 +1002,21 @@ export function creerCasino(options: OptionsCasino) {
 
   const tickets = creerTickets({ banque: banqueDe('tickets'), horloge, annoncer: (a) => annoncer(a) });
   const toits = creerToits({ banque: banqueDe('toits'), hasard: options.hasardToits, annoncer: (a) => annoncer(a) });
+  // The Smuggler's Fortune : une machine à sous (elle compte comme les autres machines pour l'XP, les niveaux et les contrats).
+  const contrebande = creerContrebande({
+    banque: banqueDe('machine'),
+    annoncer: (a) => annoncer(a),
+    vue: (uid) => vue(uid),
+    chance: (uid) => {
+      const p = portes.get(uid);
+      return p ? chanceMachine(p, 'sf', horloge()) : 1;
+    },
+    evenement: (uid, nom) => evenementContrat(uid, nom),
+    codeTest: options.codeTestCasino ?? null,
+    hasard: options.hasardContrebande,
+    entier: options.entierContrebande,
+    horloge,
+  });
   const chute = creerChute({ banque: banqueDe('chute'), horloge, hasard: options.hasardChute, chemin: options.cheminChute, delaiAnnonce: options.delaiAnnonceChute, annoncer: (a) => annoncer(a) });
 
   function vue(uid: string): VueCasino {
@@ -1021,6 +1044,7 @@ export function creerCasino(options: OptionsCasino) {
       folleNuit: show.resume(),
       coffres: { enCours: coffres.enCours(uid) },
       toits: { enCours: toits.enCours(uid) },
+      contrebande: { enCours: contrebande.enCours(uid) },
       couronne: couronne.resume(),
       course: course.resume(),
       baronWheel: roueBW.resume(),
@@ -1036,7 +1060,7 @@ export function creerCasino(options: OptionsCasino) {
       nuits: p ? { gratuits: p.nuits.gratuits, miseGratuite: p.nuits.miseGratuite, collantes: p.nuits.collantes } : { gratuits: 0, miseGratuite: 0, collantes: null },
       cadeau: (() => {
         const c = p ? cadeauDisponible(cadeaux, ouvertures, p.cadeaux, t) : null;
-        return c ? { montant: c.cadeau.montant, fin: c.fin } : null;
+        return c ? { montant: c.cadeau.montant, ...(c.cadeau.rubis ? { rubis: c.cadeau.rubis } : {}), fin: c.fin } : null;
       })(),
     };
   }
@@ -1184,6 +1208,7 @@ export function creerCasino(options: OptionsCasino) {
     chute.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     tickets.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     toits.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
+    contrebande.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     course.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     roueBW.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     roueBal.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
@@ -1268,9 +1293,15 @@ export function creerCasino(options: OptionsCasino) {
         }
         p.solde = r.casino?.solde ?? p.solde + cadeau.montant;
         p.cadeaux = r.casino?.cadeaux ?? [...p.cadeaux, cadeau.id];
+        // Les rubis du cadeau : dans le portefeuille du salon (gardé avec l'état du joueur).
+        if (cadeau.rubis) {
+          p.salonJ.rubis = Math.min(RUBIS_MAX, p.salonJ.rubis + cadeau.rubis);
+          p.salonAEcrire = true;
+          planifier(id.uid, p);
+        }
         majRiche(id.uid, p);
         sauverSalon();
-        repondre(rappel, { ok: true, cadeau: cadeau.montant, casino: vue(id.uid) });
+        repondre(rappel, { ok: true, cadeau: cadeau.montant, rubis: cadeau.rubis ?? 0, casino: vue(id.uid) });
       } catch (e) {
         console.error('Casino : cadeau impossible :', e);
         repondre(rappel, { ok: false, erreur: L('Le cadeau est indisponible pour le moment, réessaie plus tard.', 'The gift is unavailable right now, try again later.') });
@@ -2074,7 +2105,7 @@ export function creerCasino(options: OptionsCasino) {
    * une mise dont le coup ne sera jamais joué.
    */
   async function vider() {
-    for (const jeu of [tables, roulettes, show, couronne, course, roueBW, roueBal, coffres, toits]) {
+    for (const jeu of [tables, roulettes, show, couronne, course, roueBW, roueBal, coffres, toits, contrebande]) {
       try {
         jeu.rendreMisesEnCours();
       } catch (e) {

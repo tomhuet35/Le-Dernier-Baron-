@@ -18,6 +18,7 @@ const NOM_DU_JEU: Record<JeuACharger, JeuCasino> = {
   machine: 'machine',
   nuits: 'nuits',
   wagon: 'machine',
+  contrebande: 'machine',
   folleNuit: 'folleNuit',
   festin: 'coffres',
   couronne: 'couronne',
@@ -34,6 +35,7 @@ const NOM_DU_JEU: Record<JeuACharger, JeuCasino> = {
 /** Les jeux qui ont un logo dessiné : il remplace la vignette et le nom pendant le chargement. */
 const LOGOS: Partial<Record<JeuACharger, [string, string]>> = {
   wagon: ['/cartes/wg-logo.webp', 'The Conductor’s Gold'],
+  contrebande: ['/cartes/sf-logo.webp', 'The Smuggler’s Fortune'],
   folleNuit: ['/cartes/fn-logo.webp', 'La Folle Nuit'],
   baronWheel: ['/cartes/bw-logo.webp', 'Le Baron Express'],
   balWheel: ['/cartes/bal-logo.webp', 'Le Bal du Grand Hôtel'],
@@ -119,11 +121,11 @@ export function ChargementJeu({ jeu, children }: { jeu: JeuACharger; children: R
   if (pret) return <>{children}</>;
   const id = NOM_DU_JEU[jeu];
   // The Conductor's Gold a son propre décor et son nom (le jeu compte comme une machine à sous).
-  const wagon = jeu === 'wagon';
+  const decor = jeu === 'wagon' ? 'wg-fond-portrait' : jeu === 'contrebande' ? 'sf-fond-portrait' : null;
   const logo = LOGOS[jeu];
   const part = liste.length ? Math.round((faits / liste.length) * 100) : 100;
   return (
-    <div className="chj" role="status" aria-live="polite" style={wagon ? { background: "linear-gradient(180deg, rgba(10,2,4,.4), rgba(10,2,4,.85)), url('/cartes/wg-fond-portrait.webp') center / cover no-repeat" } : undefined}>
+    <div className="chj" role="status" aria-live="polite" style={decor ? { background: `linear-gradient(180deg, rgba(10,2,4,.4), rgba(10,2,4,.85)), url('/cartes/${decor}.webp') center / cover no-repeat` } : undefined}>
       <div className="chj-rayons" aria-hidden="true" />
       {logo ? (
         <h1 className="chj-titre">

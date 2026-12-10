@@ -1,0 +1,382 @@
+/* The Smuggler's Fortune : le port de nuit en 1929, la machine du Baron et ses trois bonus.
+   Les mesures suivent --ch et --cw (hauteur et largeur d'une case), calculées par le jeu d'après la place de la scène ;
+   --dw et --dh : la boîte du décor (son image « cover »), pour poser les lueurs des lampes au bon endroit. */
+.cas-ecran.sf-ecran { --hc: clamp(100px, min(17dvh, 8.6vw), 170px); --ch: 60px; --cw: 57px; --or: #e9b84a; --or-clair: #ffe9a8; --bordeaux: #5a0d16; position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 6px; padding: 4px 10px max(10px, env(safe-area-inset-bottom)); overflow-x: clip; }
+#racine:has(.sf-ecran) { max-width: none; }
+@media (min-width: 601px) { .cas-ecran.sf-ecran { min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); } }
+.sf-ecran img { -webkit-user-drag: none; user-select: none; }
+
+/* ---------- Le décor ---------- */
+.sf-decor { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: #0a0507; }
+.sf-decor-boite { position: absolute; left: 50%; top: 50%; width: var(--dw, 100vw); height: var(--dh, 100vh); translate: -50% -50%; background: url('/cartes/sf-fond-portrait.webp') center / 100% 100% no-repeat; transition: filter 0.6s; }
+.sf-decor-boite::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 3, 5, 0.15), rgba(8, 3, 5, 0.05) 40%, rgba(8, 3, 5, 0.55)); }
+@media (min-aspect-ratio: 5 / 4) { .sf-decor-boite { background-image: url('/cartes/sf-fond-paysage.webp'); } }
+.sf-decor.gratuits .sf-decor-boite { filter: sepia(0.35) saturate(1.35) brightness(1.08); }
+@media (min-aspect-ratio: 5 / 4) { .sf-decor.gratuits .sf-decor-boite { background-image: url('/cartes/sf-fond-free.webp'); filter: none; } }
+.sf-decor.gratuits .sf-lampe { display: none; }
+/* Les lampes du port qui vacillent (positions en % de l'image). */
+.sf-lampe { position: absolute; z-index: 1; width: 16%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 205, 120, 0.5), rgba(255, 170, 80, 0.15) 55%, transparent); mix-blend-mode: screen; animation: sf-vacille 3.9s infinite; }
+.sf-lampe.l1 { left: 14.6%; top: 6.2%; }
+.sf-lampe.l2 { left: 58.4%; top: 4.2%; animation-delay: -1.3s; }
+.sf-lampe.l3 { left: 78%; top: 6.2%; width: 22%; background: radial-gradient(closest-side, rgba(255, 90, 90, 0.4), transparent); animation: sf-neon 5.3s infinite; }
+.sf-lampe.phare { width: 9%; animation: sf-phare 6s ease-in-out infinite; }
+.sf-lampe.p1 { left: 61.5%; top: 75.5%; }
+.sf-lampe.p2 { left: 71.8%; top: 75.5%; }
+@media (min-aspect-ratio: 5 / 4) {
+  .sf-lampe { width: 9%; }
+  .sf-lampe.l1 { left: 64.6%; top: 13.6%; }
+  .sf-lampe.l2 { left: 8.1%; top: 15.9%; }
+  .sf-lampe.l3 { left: 83%; top: 16%; width: 14%; }
+  .sf-lampe.phare { width: 5%; }
+  .sf-lampe.p1 { left: 79.2%; top: 51.2%; }
+  .sf-lampe.p2 { left: 85.2%; top: 51.2%; }
+}
+@keyframes sf-vacille { 0%, 100% { opacity: 0.85; } 7% { opacity: 0.55; } 9% { opacity: 0.9; } 48% { opacity: 1; } 52% { opacity: 0.7; } 55% { opacity: 0.95; } }
+@keyframes sf-neon { 0%, 100% { opacity: 0.9; } 31% { opacity: 0.9; } 32% { opacity: 0.2; } 34% { opacity: 0.85; } 36% { opacity: 0.3; } 38% { opacity: 0.9; } }
+@keyframes sf-phare { 50% { opacity: 0.6; transform: scale(1.15); } }
+/* La fumée et le brouillard qui passent, la poussière dans la lumière. */
+.sf-fumee { position: absolute; left: -20%; width: 140%; height: 34%; bottom: -6%; background: radial-gradient(50% 50% at 30% 60%, rgba(210, 180, 170, 0.13), transparent 70%), radial-gradient(40% 45% at 75% 50%, rgba(200, 160, 150, 0.1), transparent 70%); animation: sf-derive 38s ease-in-out infinite alternate; }
+.sf-fumee.f2 { bottom: 18%; height: 26%; opacity: 0.7; animation-duration: 52s; animation-direction: alternate-reverse; }
+.sf-fumee.f3 { bottom: 42%; height: 22%; opacity: 0.45; animation-duration: 66s; }
+@keyframes sf-derive { from { transform: translateX(-6%); } to { transform: translateX(8%); } }
+.sf-grain { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 225, 160, 0.75); box-shadow: 0 0 6px rgba(255, 200, 110, 0.9); animation: sf-grain 12s linear infinite; }
+@keyframes sf-grain { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 0.9; } 85% { opacity: 0.6; } 100% { transform: translate(30px, -140px); opacity: 0; } }
+
+/* ---------- Le haut : logo, règles, paramètres ---------- */
+.sf-haut { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 0; }
+.sf-logo { height: clamp(46px, 10dvh, 104px); width: auto; max-width: 74%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)); animation: sf-logo 7s ease-in-out infinite; pointer-events: none; }
+@keyframes sf-logo { 0%, 80%, 100% { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)); } 88% { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)) brightness(1.25); } }
+.sf-boutons-haut { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: flex; gap: 6px; }
+.sf-rond { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; border: 0; color: #ffd76e; font: 700 20px/1 'Limelight', var(--titre), serif; background: radial-gradient(circle at 50% 35%, #7a1622, #2a0509 72%); box-shadow: inset 0 0 0 2px #e0ad4c, inset 0 0 0 3.5px #6a3a0c, 0 4px 10px rgba(0, 0, 0, 0.6); cursor: pointer; }
+.sf-rond svg { width: 58%; height: 58%; }
+.sf-rond.test { color: #9cf5b8; }
+.sf-rond:active { transform: scale(0.93); }
+
+/* ---------- La scène : jackpots, légende, cadre (et le Baron sur grand écran) ---------- */
+/* contain: size — la scène prend la place libre sans que son contenu (dimensionné d'après elle) ne la pousse : pas de boucle de mesure. */
+.sf-scene { position: relative; width: 100%; min-width: 0; min-height: 0; justify-self: stretch; align-self: stretch; contain: size; display: grid; place-items: center; }
+.sf-machine { display: grid; grid-template-areas: 'jackpots' 'centre'; justify-items: center; align-items: center; row-gap: calc(var(--ch) * 0.1); }
+.sf-centre { grid-area: centre; display: grid; justify-items: center; row-gap: calc(var(--ch) * 0.08); }
+
+.sf-jackpots { grid-area: jackpots; display: flex; justify-content: center; align-items: flex-start; gap: calc(var(--ch) * 0.12); }
+.sf-jackpot { position: relative; display: grid; justify-items: center; width: calc(var(--ch) * 1.12); line-height: 1; }
+.sf-jackpot img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65)); animation: sf-jp-brille 5s ease-in-out infinite; }
+.sf-jackpot.major img { animation-delay: -1.2s; }
+.sf-jackpot.minor img { animation-delay: -2.4s; }
+.sf-jackpot.mini img { animation-delay: -3.6s; }
+@keyframes sf-jp-brille { 0%, 85%, 100% { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65)); } 92% { filter: drop-shadow(0 0 calc(var(--ch) * 0.18) rgba(255, 220, 130, 0.9)) brightness(1.2); } }
+.sf-jackpot b { position: relative; z-index: 1; display: grid; justify-items: center; margin-top: calc(var(--ch) * -0.2); padding: calc(var(--ch) * 0.03) calc(var(--ch) * 0.1); border-radius: 99px; background: linear-gradient(180deg, #2a1410, #0d0605); border: 1.5px solid #c8963e; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6); font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--ch) * 0.17); color: #fff6dc; text-shadow: 0 0 4px rgba(255, 190, 80, 0.7); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sf-jackpot b small { font-size: 0.62em; letter-spacing: 0.08em; color: var(--or); }
+.sf-jackpot.grand b { color: #ffe9a8; }
+
+/* La légende : comment lancer chaque bonus (3 symboles), et les jetons déjà tombés pendant le tour. */
+.sf-legende, .sf-hud-fs { display: flex; justify-content: center; gap: calc(var(--ch) * 0.1); height: calc(var(--ch) * 0.62); }
+.sf-puce { display: flex; align-items: center; gap: calc(var(--ch) * 0.05); padding: 0 calc(var(--ch) * 0.1) 0 calc(var(--ch) * 0.03); border-radius: 99px; background: linear-gradient(180deg, rgba(48, 12, 16, 0.92), rgba(14, 4, 6, 0.92)); border: 1.5px solid rgba(200, 150, 62, 0.75); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5); transition: box-shadow 0.25s, border-color 0.25s, transform 0.25s; }
+.sf-puce-icone { display: grid; place-items: center; width: calc(var(--ch) * 0.56); height: calc(var(--ch) * 0.56); }
+.sf-puce-icone img { width: 100%; height: 100%; object-fit: contain; }
+.sf-puce-icone .sf-jeton { width: 100%; height: 100%; }
+.sf-puce-icone .sf-jeton b { display: none; }
+.sf-puce-texte { display: grid; gap: 2px; line-height: 1; }
+.sf-puce-texte b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: max(9px, calc(var(--ch) * 0.15)); color: #ffe7b0; letter-spacing: 0.03em; white-space: nowrap; }
+.sf-puce-texte i { display: flex; gap: 3px; }
+.sf-puce-texte s { width: max(5px, calc(var(--ch) * 0.08)); aspect-ratio: 1; border-radius: 50%; background: rgba(255, 230, 180, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 220, 150, 0.4); text-decoration: none; }
+.sf-puce-texte s.on { background: radial-gradient(circle at 40% 35%, #fff3c4, #e9b84a 60%, #a2661a); box-shadow: 0 0 6px rgba(255, 210, 110, 0.9); }
+.sf-puce.chaude { border-color: #ffd76e; box-shadow: 0 0 calc(var(--ch) * 0.18) rgba(255, 200, 90, 0.75); animation: sf-chaud 0.7s ease-in-out infinite alternate; }
+.sf-puce.pleine { border-color: #fff1b0; box-shadow: 0 0 calc(var(--ch) * 0.3) rgba(255, 220, 130, 1); transform: scale(1.06); animation: none; }
+/* Téléphone : les 4 pastilles tiennent dans la largeur (icône plus petite, texte serré, pastilles qui rétrécissent). */
+.sf-legende { max-width: calc(100vw - 16px); }
+.sf-puce { min-width: 0; flex: 0 1 auto; }
+@media (max-width: 480px) {
+  .sf-legende { gap: 4px; }
+  .sf-puce { padding: 0 6px 0 2px; gap: 3px; }
+  .sf-puce-icone { width: calc(var(--ch) * 0.46); height: calc(var(--ch) * 0.46); }
+  .sf-puce-texte b { font-size: max(8.5px, calc(var(--ch) * 0.14)); letter-spacing: 0; }
+}
+@keyframes sf-chaud { to { transform: scale(1.05); } }
+/* Free Spins : les tours, le multiplicateur, le gain. */
+.sf-hud-fs { align-items: center; gap: calc(var(--ch) * 0.25); }
+.sf-hud-tours { position: relative; display: grid; justify-items: center; padding: calc(var(--ch) * 0.04) calc(var(--ch) * 0.2); border-radius: 12px; background: linear-gradient(180deg, rgba(60, 14, 18, 0.95), rgba(16, 4, 6, 0.95)); border: 2px solid #e0ad4c; line-height: 1; }
+.sf-hud-tours small { font-size: calc(var(--ch) * 0.13); letter-spacing: 0.1em; color: var(--or); }
+.sf-hud-tours b { font-family: 'Limelight', var(--titre), serif; font-weight: 400; font-size: calc(var(--ch) * 0.26); color: #fff3d0; font-variant-numeric: tabular-nums; }
+.sf-hud-tours em { position: absolute; right: -10px; top: -12px; font-style: normal; font-weight: 800; color: #9cf5b8; animation: sf-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.sf-hud-multi { --m: calc(var(--ch) * 0.82); }
+.sf-hud-multi.monte { animation: sf-monte 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes sf-monte { 0% { transform: scale(1); filter: brightness(1); } 40% { transform: scale(1.35); filter: brightness(1.6) drop-shadow(0 0 14px #ffd76e); } 100% { transform: scale(1); } }
+
+/* ---------- Le cadre des rouleaux (9 tranches de l'image : il garde ses coins à toutes les tailles) ---------- */
+.sf-cadre { --fwin: calc(var(--cw) * 5); --k: calc(var(--fwin) / 1122); position: relative; border-style: solid; border-color: transparent; border-width: calc(var(--k) * 174) calc(var(--k) * 139) calc(var(--k) * 134) calc(var(--k) * 139); border-image: url('/cartes/sf-cadre.webp') 174 139 134 139 stretch; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.75)); transition: filter 0.4s; }
+.sf-cadre.gratuits { filter: drop-shadow(0 0 calc(var(--ch) * 0.3) rgba(255, 190, 80, 0.75)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.75)); }
+.sf-cadre.brille { animation: sf-cadre-brille 0.9s ease-in-out 3; }
+@keyframes sf-cadre-brille { 50% { filter: drop-shadow(0 0 calc(var(--ch) * 0.35) rgba(255, 215, 120, 0.95)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.75)) brightness(1.12); } }
+.sf-fenetre { position: relative; display: grid; grid-template-columns: repeat(5, var(--cw)); height: calc(var(--ch) * 3); overflow: hidden; border-radius: calc(var(--ch) * 0.06); background: url('/cartes/sf-fond-rouleaux.webp') center / 100% 100% no-repeat, #2a0509; box-shadow: inset 0 0 calc(var(--ch) * 0.35) rgba(0, 0, 0, 0.85); }
+.sf-rouleau { position: relative; height: 100%; overflow: hidden; }
+.sf-rouleau.attente { animation: sf-attente 0.45s ease-in-out infinite alternate; }
+@keyframes sf-attente { from { box-shadow: inset 0 0 calc(var(--ch) * 0.2) rgba(255, 205, 100, 0.6); } to { box-shadow: inset 0 0 calc(var(--ch) * 0.55) rgba(255, 215, 120, 1); background: rgba(255, 200, 90, 0.08); } }
+.sf-bande { display: grid; grid-auto-rows: var(--ch); }
+.sf-bande.cachee { visibility: hidden; }
+.sf-bande.tourne { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--n) * var(--ch)); transition-property: transform; transition-timing-function: cubic-bezier(0.15, 0.6, 0.25, 1.04); will-change: transform; }
+.sf-rouleau.pose > .sf-bande:not(.tourne) { animation: sf-rebond 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+@keyframes sf-rebond { from { transform: translateY(-5%); } }
+.sf-case { position: relative; display: grid; place-items: center; width: var(--cw); height: var(--ch); }
+.sf-symbole { width: 94%; height: 92%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+.sf-case.s-wild .sf-symbole { animation: sf-wild 2.8s ease-in-out infinite; }
+@keyframes sf-wild { 50% { filter: drop-shadow(0 0 calc(var(--ch) * 0.1) rgba(255, 215, 110, 0.9)) brightness(1.15); } }
+.sf-case.s-scatter .sf-symbole { animation: sf-papier 3.2s ease-in-out infinite; }
+@keyframes sf-papier { 50% { transform: rotate(-3deg) scale(1.03); } }
+.sf-case.gagne .sf-symbole, .sf-case.gagne .sf-jeton { animation: sf-gagne 0.55s ease-in-out infinite alternate; }
+@keyframes sf-gagne { to { transform: scale(1.1); filter: drop-shadow(0 0 calc(var(--ch) * 0.14) rgba(255, 220, 130, 1)) brightness(1.22); } }
+.sf-case.eteinte { opacity: 0.35; filter: grayscale(0.6); transition: opacity 0.25s; }
+.sf-case.a-livrer .sf-symbole { opacity: 0.5; }
+.sf-case.livree .sf-symbole { animation: sf-livre 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes sf-livre { from { transform: translateY(-140%) scale(0.6); opacity: 0; } 60% { opacity: 1; } to { transform: none; filter: drop-shadow(0 0 calc(var(--ch) * 0.2) #ffd76e) brightness(1.3); } }
+/* Un jeton de bonus : son icône dans un médaillon doré, son nom dessous. */
+.sf-jeton { position: relative; display: grid; place-items: center; width: min(var(--cw), var(--ch)); height: min(var(--cw), var(--ch)); scale: 0.92; }
+.sf-jeton-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)); }
+.sf-jeton-icone { position: relative; width: 62%; height: 62%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)); }
+.sf-jeton.descente .sf-jeton-icone { animation: sf-gyro 1.6s ease-in-out infinite; }
+@keyframes sf-gyro { 50% { filter: drop-shadow(0 0 8px rgba(255, 40, 40, 0.95)) brightness(1.2); } }
+.sf-jeton b { position: absolute; bottom: 2%; left: 50%; translate: -50% 0; padding: 1px 5px; border-radius: 4px; background: linear-gradient(180deg, #7a1622, #3a070d); border: 1px solid #e0ad4c; font-size: max(7px, calc(var(--ch) * 0.11)); line-height: 1.1; font-weight: 800; letter-spacing: 0.04em; color: #ffe7b0; white-space: nowrap; }
+/* Les lignes gagnantes. */
+.sf-lignes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.9)); }
+.sf-lignes polyline { fill: none; stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.2s; animation: sf-trace 0.5s ease-out both; stroke-dasharray: 3000; }
+.sf-lignes polyline.off { opacity: 0.12; }
+@keyframes sf-trace { from { stroke-dashoffset: 3000; } to { stroke-dashoffset: 0; } }
+/* La Livraison du Baron : sa voiture traverse le haut des rouleaux. */
+.sf-livraison { position: absolute; left: 0; right: 0; top: 0; height: 38%; z-index: 4; pointer-events: none; overflow: visible; }
+.sf-livraison img { position: absolute; top: 0; left: -40%; width: 38%; height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.8)); animation: sf-traverse 1.8s linear both; }
+.sf-ecran.turbo .sf-livraison img { animation-duration: 0.9s; }
+@keyframes sf-traverse { to { left: 102%; } }
+.sf-ruban-test { position: absolute; left: 50%; top: 0; translate: -50% -60%; z-index: 5; padding: 2px 10px; border-radius: 6px; background: #0e3b24; border: 1px solid #9cf5b8; color: #c9ffe0; font-size: 12px; font-weight: 800; white-space: nowrap; }
+
+/* ---------- Le résultat du tour ---------- */
+.sf-resultat { position: absolute; left: 50%; bottom: calc(var(--k) * -67); translate: -50% 50%; z-index: 6; width: max-content; animation: sf-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both; pointer-events: none; min-height: 30px; max-width: min(94vw, calc(var(--cw) * 5.6)); display: grid; place-items: center; padding: 5px 26px; border-radius: 10px; background: linear-gradient(180deg, rgba(20, 8, 8, 0.96), rgba(6, 2, 3, 0.96)); border: 2px solid #c8963e; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 0 0 3px rgba(0, 0, 0, 0.85), inset 0 0 0 4px rgba(200, 150, 62, 0.55), 0 6px 14px rgba(0, 0, 0, 0.55); color: #fff1d6; font-weight: 800; font-size: clamp(12.5px, 3.4vw, 17px); text-align: center; }
+.sf-erreur { position: fixed; left: 50%; bottom: calc(var(--hc) + 14px); translate: -50% 0; z-index: 8; }
+
+/* ---------- Grand écran : le Baron à gauche, les jackpots en colonne à droite, la console en bas ---------- */
+.sf-baron-place { grid-area: baron; display: grid; place-items: end center; height: calc(var(--ch) * 5.1); }
+.sf-baron { height: 100%; width: auto; max-width: none; transform-origin: 50% 100%; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.75)); animation: sf-respire 4.6s ease-in-out infinite; pointer-events: none; }
+@keyframes sf-respire { 50% { transform: scale(1.012) rotate(-0.5deg); } }
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
+  .cas-ecran.sf-ecran { grid-template-rows: auto minmax(0, 1fr); padding-bottom: calc(var(--hc) + 8px); }
+  .sf-ecran.grand .sf-machine { grid-template-areas: 'baron centre jackpots'; grid-template-columns: calc(var(--ch) * 2) auto calc(var(--ch) * 1.7); column-gap: calc(var(--ch) * 0.15); }
+  /* Le Baron déborde de sa colonne vers le bord de l'écran, pas sur le cadre. */
+  .sf-ecran.grand .sf-baron-place { justify-items: end; overflow: visible; }
+  .sf-ecran.grand .sf-baron { margin-right: calc(var(--ch) * 0.05); }
+  .sf-ecran.grand .sf-jackpots { flex-direction: column; align-items: center; gap: calc(var(--ch) * 0.06); }
+  .sf-ecran.grand .sf-jackpot { width: calc(var(--ch) * 1.02); }
+  .sf-ecran.grand .sf-jackpot.grand { width: calc(var(--ch) * 1.22); }
+  .sf-logo { height: clamp(50px, 11dvh, 120px); }
+}
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) and (max-height: 700px) {
+  .sf-ecran { --hc: clamp(76px, min(15dvh, 8.6vw), 170px); }
+}
+
+/* ---------- Les boutons dorés et rouges ---------- */
+.sf-bouton-or, .sf-bouton-rouge { display: grid; justify-items: center; gap: 2px; min-width: 170px; padding: 10px 22px; border-radius: 12px; border: 0; cursor: pointer; font: 400 clamp(16px, 2.6vw, 22px) / 1.1 'Limelight', var(--titre), serif; letter-spacing: 0.04em; color: #2a0f02; background: linear-gradient(180deg, #fff1b0, #e9b84a 45%, #a8701c); box-shadow: inset 0 0 0 2px #fff3c9, inset 0 -3px 0 rgba(0, 0, 0, 0.25), 0 6px 16px rgba(0, 0, 0, 0.6); }
+.sf-bouton-rouge { color: #fff0e0; background: linear-gradient(180deg, #c42a35, #7a1622 55%, #3e070d); box-shadow: inset 0 0 0 2px #e0ad4c, inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.6); }
+.sf-bouton-or small, .sf-bouton-rouge small { font: 700 13px/1.2 var(--texte, system-ui), sans-serif; letter-spacing: 0; opacity: 0.9; }
+.sf-bouton-or:active, .sf-bouton-rouge:active { transform: scale(0.96); }
+
+/* ---------- Le médaillon doré (multiplicateurs) et l'éclat ---------- */
+.sf-medaillon { --m: calc(var(--ch, 60px) * 0.9); position: relative; display: inline-grid; place-items: center; width: var(--m); aspect-ratio: 356 / 360; flex: none; }
+.sf-medaillon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6)); }
+.sf-medaillon b { position: relative; font: 400 calc(var(--m) * 0.3) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 2px 0 #2a0508, 0 0 8px rgba(255, 200, 90, 0.8); }
+.sf-medaillon.pop { animation: sf-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes sf-pop { from { transform: scale(0.2); opacity: 0; } }
+.sf-eclat { position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; z-index: 0; }
+.sf-eclat.grand { width: 260%; }
+.sf-eclat i { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 220, 130, 0.55) 0deg 6deg, transparent 6deg 18deg); -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 100%); mask-image: radial-gradient(closest-side, #000 20%, transparent 100%); animation: sf-rayons 9s linear infinite; }
+.sf-eclat img { position: absolute; inset: 14%; width: 72%; height: 72%; object-fit: contain; mix-blend-mode: screen; animation: sf-eclat-tourne 14s linear infinite, sf-lueur 1.6s ease-in-out infinite alternate; }
+@keyframes sf-eclat-tourne { to { rotate: 1turn; } }
+.sf-eclat s { position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 245, 210, 0.95), rgba(255, 200, 90, 0.55) 45%, transparent); text-decoration: none; animation: sf-lueur 1.6s ease-in-out infinite alternate; }
+@keyframes sf-rayons { to { transform: rotate(360deg); } }
+@keyframes sf-lueur { to { transform: scale(1.15); opacity: 0.8; } }
+
+/* ---------- Les scènes des bonus (plein écran) ---------- */
+.sf-scene-bonus { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; justify-items: center; align-items: start; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); overflow: hidden; color: #fff1d6; animation: sf-entree 0.5s ease-out both; --ch: min(11vw, 9vh, 90px); }
+@keyframes sf-entree { from { opacity: 0; } }
+.sf-bonus-fond { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6, 2, 4, 0.35), rgba(6, 2, 4, 0.15) 40%, rgba(6, 2, 4, 0.75)), var(--fond-p) center / cover no-repeat, #0a0507; animation: sf-zoom 14s ease-out both; }
+@media (min-aspect-ratio: 5 / 4) { .sf-bonus-fond { background: linear-gradient(180deg, rgba(6, 2, 4, 0.35), rgba(6, 2, 4, 0.1) 40%, rgba(6, 2, 4, 0.7)), var(--fond) center / cover no-repeat, #0a0507; } }
+@keyframes sf-zoom { from { transform: scale(1.08); } }
+.sf-convoi { --fond: url('/cartes/sf-convoi-fond.webp'); --fond-p: url('/cartes/sf-convoi-fond-portrait.webp'); }
+.sf-braquage { --fond: url('/cartes/sf-braquage-fond.webp'); --fond-p: url('/cartes/sf-braquage-fond-portrait.webp'); }
+.sf-descente { --fond: url('/cartes/sf-descente-fond.webp'); --fond-p: url('/cartes/sf-descente-fond-portrait.webp'); }
+.sf-bonus-plaque { width: min(78vw, 46vh, 520px); height: auto; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8)); animation: sf-plaque 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes sf-plaque { from { transform: translateY(-40px) scale(0.6); opacity: 0; } }
+.sf-bonus-fin { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 6; display: grid; justify-items: center; gap: 8px; width: min(94vw, 560px); padding: 16px 18px; border-radius: 16px; background: linear-gradient(180deg, rgba(48, 10, 14, 0.96), rgba(10, 3, 5, 0.97)); border: 2px solid #e0ad4c; box-shadow: 0 0 0 1px #000, 0 16px 40px rgba(0, 0, 0, 0.8); text-align: center; animation: sf-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.sf-calcul { margin: 0; font-weight: 700; color: #f2dfb6; font-variant-numeric: tabular-nums; }
+.sf-bonus-gain { font: 400 clamp(30px, 7vw, 54px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 0 18px rgba(255, 200, 90, 0.8), 0 3px 0 #3a0a0a; }
+.sf-complet { font: 400 clamp(18px, 4vw, 28px) / 1.1 'Limelight', var(--titre), serif; color: #9cf5b8; text-shadow: 0 0 12px rgba(80, 230, 140, 0.8); animation: sf-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.sf-complet.rouge { color: #ff8a8a; text-shadow: 0 0 12px rgba(255, 60, 60, 0.85); }
+
+/* Le Convoi : les voitures traversent la ville jusqu'à l'entrepôt ; les cargaisons livrées s'additionnent. */
+.sf-convoi-compte { display: grid; justify-items: center; gap: 4px; padding: 8px 16px; border-radius: 14px; background: rgba(10, 3, 5, 0.78); border: 1.5px solid rgba(224, 173, 76, 0.8); }
+.sf-convoi-compte > span { font-size: 13px; letter-spacing: 0.08em; color: #e9b84a; text-transform: uppercase; }
+.sf-convoi-livres { display: flex; gap: 6px; min-height: calc(var(--ch) * 0.8); align-items: center; }
+.sf-convoi-livres .sf-medaillon { --m: calc(var(--ch) * 0.8); }
+.sf-convoi-livres em { color: #a08a6a; font-style: normal; }
+.sf-convoi-compte strong { font: 400 clamp(16px, 3vw, 22px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; }
+.sf-route { position: absolute; left: 0; right: 0; bottom: 18%; height: 34%; pointer-events: none; }
+.sf-entrepot-porte { position: absolute; right: 0; bottom: 0; width: 22%; height: 130%; background: radial-gradient(60% 70% at 85% 70%, rgba(255, 200, 110, 0.55), transparent 70%); animation: sf-phare 3s ease-in-out infinite; }
+.sf-voiture-convoi { --w: min(62vw, 420px); position: absolute; bottom: 4%; left: calc(var(--w) * -1.2); width: var(--w); transition: left 2.3s cubic-bezier(0.45, 0.05, 0.35, 1), opacity 0.5s, filter 0.6s; }
+.sf-voiture-img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.8)); }
+.sf-voiture-convoi.route .sf-voiture-img { animation: sf-cahot 0.22s ease-in-out infinite alternate; }
+@keyframes sf-cahot { to { transform: translateY(-1.5%) rotate(-0.4deg); } }
+.sf-voiture-convoi.route, .sf-voiture-convoi.arrivee { left: calc(96% - var(--w)); }
+.sf-voiture-convoi.partie { left: 110%; opacity: 0; transition-duration: 0.7s; }
+.sf-voiture-convoi.arretee { left: calc(34% - var(--w) / 2); transition-duration: 1.3s; transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); filter: grayscale(0.55) brightness(0.75); }
+.sf-phares { position: absolute; right: -32%; top: 22%; width: 48%; height: 40%; background: radial-gradient(70% 50% at 0% 50%, rgba(255, 235, 180, 0.55), transparent 75%); mix-blend-mode: screen; }
+.sf-voiture-convoi.arretee .sf-phares, .sf-voiture-convoi.attente .sf-phares { opacity: 0.3; }
+.sf-echappement { position: absolute; left: -6%; bottom: 14%; width: 16%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(220, 210, 200, 0.5), transparent); animation: sf-fumee-pot 0.6s ease-out infinite; }
+@keyframes sf-fumee-pot { from { transform: scale(0.4); opacity: 0.9; } to { transform: translate(-60%, -40%) scale(1.6); opacity: 0; } }
+.sf-cargaison { position: absolute; left: 50%; bottom: 72%; translate: -50% 0; display: grid; justify-items: center; animation: sf-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.sf-cargaison > img { width: calc(var(--w) * 0.42); height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.8)); }
+.sf-cargaison .sf-medaillon { --m: calc(var(--w) * 0.24); margin-top: calc(var(--w) * -0.14); }
+.sf-gyrophare { position: absolute; inset: -40% -10%; background: radial-gradient(40% 50% at 30% 40%, rgba(255, 30, 40, 0.65), transparent 70%), radial-gradient(40% 50% at 70% 40%, rgba(40, 90, 255, 0.6), transparent 70%); mix-blend-mode: screen; animation: sf-gyro-flash 0.5s steps(2) infinite; }
+@keyframes sf-gyro-flash { 50% { filter: hue-rotate(180deg); opacity: 0.6; } }
+.sf-tampon { position: absolute; left: 50%; top: 10%; translate: -50% 0; rotate: -10deg; padding: 4px 12px; border: 3px solid #ff3b3b; border-radius: 6px; color: #ff5b5b; background: rgba(20, 0, 0, 0.6); font: 400 clamp(16px, 3.4vw, 26px) / 1 'Limelight', var(--titre), serif; letter-spacing: 0.06em; animation: sf-tamponne 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes sf-tamponne { from { transform: scale(2.4); opacity: 0; } }
+
+/* Le Braquage : 9 caisses. */
+.sf-braquage-compteurs { display: flex; align-items: center; gap: 14px; padding: 6px 16px; border-radius: 14px; background: rgba(10, 3, 5, 0.8); border: 1.5px solid rgba(224, 173, 76, 0.8); }
+.sf-braquage-compteurs > span { display: grid; justify-items: center; line-height: 1.05; }
+.sf-braquage-compteurs small { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #e9b84a; }
+.sf-braquage-compteurs b { font: 400 clamp(16px, 3vw, 24px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; }
+.sf-braquage-compteurs .sf-medaillon { --m: 52px; opacity: 0.65; }
+.sf-braquage-compteurs .sf-medaillon.actif { opacity: 1; animation: sf-monte 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.sf-caisses { --c: min(28vw, 18vh, 150px); align-self: center; display: grid; grid-template-columns: repeat(3, var(--c)); gap: calc(var(--c) * 0.08); }
+.sf-caisse { position: relative; width: var(--c); height: var(--c); min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+.sf-caisse > img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.75)); transition: transform 0.15s; }
+.sf-caisse:not(:disabled):hover > img { transform: translateY(-3%) scale(1.04); filter: drop-shadow(0 0 12px rgba(255, 210, 110, 0.75)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.75)); }
+.sf-caisse:disabled { cursor: default; }
+.sf-caisse.ouverte > img { animation: sf-ouvre 0.45s ease-out; }
+@keyframes sf-ouvre { 0% { transform: rotate(0); } 20% { transform: rotate(-5deg) scale(1.05); } 40% { transform: rotate(5deg) scale(1.08); } 60% { transform: rotate(-3deg); } 100% { transform: none; } }
+.sf-caisse.revelee { opacity: 0.55; filter: grayscale(0.5); }
+.sf-caisse.revelee > img { animation: none; }
+.sf-caisse .sf-eclat { z-index: 0; width: 140%; }
+.sf-caisse-contenu { position: absolute; z-index: 2; left: 50%; top: 40%; translate: -50% -50%; animation: sf-pop 0.5s 0.15s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.sf-caisse-gain, .sf-caisse-choix, .sf-caisse-videmot { display: block; padding: 3px 9px; border-radius: 8px; background: rgba(14, 4, 6, 0.85); border: 1.5px solid #e0ad4c; font: 400 calc(var(--c) * 0.16) / 1.1 'Limelight', var(--titre), serif; color: #ffe9a8; white-space: nowrap; text-shadow: 0 0 8px rgba(255, 200, 90, 0.7); }
+.sf-caisse-gain.rare { font-size: calc(var(--c) * 0.2); }
+.sf-caisse-choix { color: #9cf5b8; border-color: #9cf5b8; }
+.sf-caisse-videmot { color: #b8a78a; border-color: #7a6a52; text-shadow: none; }
+.sf-caisse-multi { --m: calc(var(--c) * 0.5); }
+.sf-caisse-jp { width: calc(var(--c) * 0.62); height: auto; filter: drop-shadow(0 0 12px rgba(255, 220, 130, 0.9)); }
+.sf-braquage-aide { margin: 0; font-weight: 700; text-shadow: 0 2px 4px #000; }
+
+/* La Descente : les sirènes, les torches, la police qui approche, l'échelle des multiplicateurs. */
+.sf-descente { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+.sf-sirene-coin { position: absolute; top: 8px; width: min(16vw, 90px); height: auto; filter: drop-shadow(0 0 18px rgba(255, 30, 30, 0.9)); animation: sf-sirene 0.9s ease-in-out infinite alternate; }
+.sf-sirene-coin.gauche { left: 8px; }
+.sf-sirene-coin.droite { right: 8px; transform: scaleX(-1); animation-delay: -0.45s; }
+@keyframes sf-sirene { to { filter: drop-shadow(0 0 32px rgba(255, 30, 30, 1)) brightness(1.35); } }
+.sf-descente .sf-bonus-fond::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 40% at 10% 0%, rgba(255, 20, 30, 0.35), transparent), radial-gradient(60% 40% at 90% 0%, rgba(40, 80, 255, 0.3), transparent); animation: sf-gyro-flash 1s steps(2) infinite; mix-blend-mode: screen; }
+.sf-torche { position: absolute; top: 30%; width: 70vmax; height: 26vmax; background: conic-gradient(from 80deg at 0% 50%, transparent 0deg, rgba(255, 245, 210, 0.18) 10deg, transparent 22deg); transform-origin: 0% 50%; pointer-events: none; animation: sf-balaye 5s ease-in-out infinite alternate; }
+.sf-torche.t1 { left: -6%; }
+.sf-torche.t2 { right: -64vmax; transform: scaleX(-1); animation-delay: -2.5s; }
+@keyframes sf-balaye { from { rotate: -14deg; } to { rotate: 16deg; } }
+.sf-descente.phase-attente .sf-torche { animation-duration: 1.1s; }
+.sf-policiers-img { position: absolute; left: 50%; bottom: -4%; width: min(110vw, 900px); height: auto; translate: -50% 0; transform-origin: 50% 100%; scale: var(--pres, 0.6); opacity: 0.85; transition: scale 1s cubic-bezier(0.3, 1.2, 0.5, 1); pointer-events: none; }
+.sf-descente.phase-pris .sf-policiers-img { opacity: 1; }
+.sf-echelle { position: relative; z-index: 2; align-self: center; display: flex; flex-direction: column-reverse; gap: 6px; width: min(92vw, 460px); }
+.sf-etape { position: relative; display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 6px; border-radius: 12px; background: rgba(10, 3, 5, 0.72); border: 1.5px solid rgba(224, 173, 76, 0.4); transition: background 0.3s, border-color 0.3s, transform 0.3s; }
+.sf-etape .sf-medaillon { --m: min(11vw, 7vh, 60px); }
+.sf-etape > span { display: grid; line-height: 1.1; }
+.sf-etape small { font-size: 12px; color: #d9c6a1; }
+.sf-etape b { font: 400 clamp(15px, 2.6vw, 20px) / 1.1 'Limelight', var(--titre), serif; color: #ffe9a8; }
+.sf-etape.passee { opacity: 0.55; }
+.sf-etape.avenir { opacity: 0.8; }
+.sf-etape.actuelle { background: linear-gradient(90deg, rgba(120, 20, 30, 0.92), rgba(40, 8, 12, 0.92)); border-color: #ffd76e; box-shadow: 0 0 18px rgba(255, 210, 110, 0.55); transform: scale(1.04); }
+.sf-baron-fuyant { position: absolute; right: -6px; bottom: -6px; height: 150%; width: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.8)); animation: sf-court 0.5s ease-in-out infinite alternate; }
+@keyframes sf-court { to { transform: translateY(-4%) rotate(2deg); } }
+.sf-mallette { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 6px; border-radius: 12px; background: rgba(10, 3, 5, 0.85); border: 1.5px solid #e0ad4c; }
+.sf-mallette img { width: 64px; height: auto; }
+.sf-mallette span { display: grid; line-height: 1.1; }
+.sf-mallette small { font-size: 12px; color: #e9b84a; }
+.sf-mallette b { font: 400 clamp(16px, 3vw, 22px) / 1 'Limelight', var(--titre), serif; color: #fff1d6; }
+.sf-decision { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(94vw, 520px); }
+.sf-decision > button:only-of-type { grid-column: 1 / -1; }
+.sf-decision-aide { grid-column: 1 / -1; margin: 0; padding: 3px 8px; border-radius: 8px; background: rgba(8, 2, 4, 0.7); text-align: center; font-size: 13px; color: #e8d5b0; text-shadow: 0 1px 3px #000; }
+.sf-descente-titre { position: absolute; left: 50%; top: 46%; translate: -50% -50%; z-index: 5; margin: 0; padding: 8px 18px; border-radius: 12px; background: rgba(10, 2, 4, 0.85); border: 2px solid #ff5b5b; width: max-content; max-width: 88vw; font: 400 clamp(18px, 3.6vw, 28px) / 1.15 'Limelight', var(--titre), serif; text-align: center; color: #ffd0d0; animation: sf-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.sf-descente-titre.suspense { border-color: #e0ad4c; color: #ffe9a8; animation: sf-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both, sf-tremble 0.18s linear infinite; }
+.sf-descente-titre.ok { border-color: #9cf5b8; color: #c9ffe0; }
+@keyframes sf-tremble { 25% { translate: -51% -50%; } 75% { translate: -49% -50%; } }
+.sf-descente.phase-pris .sf-bonus-fond { filter: saturate(1.4) hue-rotate(-10deg); }
+
+/* ---------- Free Spins : l'arrivée à l'entrepôt, puis le total ---------- */
+.sf-intro { --v: 1; position: fixed; inset: 0; z-index: 50; overflow: hidden; display: grid; place-items: center; cursor: pointer; animation: sf-entree 0.5s ease-out both; }
+.sf-intro.vite { --v: 0.42; }
+.sf-intro.fin { animation: sf-sortie 0.45s ease-in both; }
+@keyframes sf-sortie { to { opacity: 0; transform: scale(1.06); } }
+.sf-intro-fond { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 40%, rgba(0, 0, 0, 0.6)), url('/cartes/sf-entrepot.webp') center / cover no-repeat, #000; animation: sf-zoom 9s ease-out both; }
+.sf-intro-voiture { position: absolute; left: -60%; bottom: 10%; width: min(70vw, 760px); height: auto; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.85)); animation: sf-arrive calc(var(--v) * 1.5s) calc(var(--v) * 0.4s) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes sf-arrive { from { left: -70%; } to { left: -4%; } }
+.sf-intro-baron { position: absolute; left: 30%; bottom: 6%; height: min(64vh, 620px); width: auto; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.85)); animation: sf-sort calc(var(--v) * 0.8s) calc(var(--v) * 2.1s) ease-out both; }
+@keyframes sf-sort { from { opacity: 0; transform: translateX(-30%) scale(0.92); } }
+.sf-intro-caisse { position: absolute; right: 6%; bottom: 8%; width: min(36vw, 340px); aspect-ratio: 1; display: grid; place-items: center; animation: sf-pop calc(var(--v) * 0.6s) calc(var(--v) * 2.6s) cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.sf-intro-caisse > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85)); }
+.sf-intro-caisse .fermee { animation: sf-ferme calc(var(--v) * 0.4s) calc(var(--v) * 3.5s) ease-in both, sf-ouvre calc(var(--v) * 0.6s) calc(var(--v) * 2.9s) ease-in-out; }
+@keyframes sf-ferme { to { opacity: 0; } }
+.sf-intro-caisse .ouverte { opacity: 0; animation: sf-revele calc(var(--v) * 0.4s) calc(var(--v) * 3.5s) ease-out both; }
+@keyframes sf-revele { to { opacity: 1; } }
+.sf-intro-caisse .sf-eclat { opacity: 0; animation: sf-revele calc(var(--v) * 0.5s) calc(var(--v) * 3.6s) ease-out both; }
+.sf-intro-titre { position: absolute; left: 50%; top: 10%; translate: -50% 0; display: grid; justify-items: center; gap: 6px; animation: sf-plaque calc(var(--v) * 0.8s) calc(var(--v) * 4.2s) cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.sf-intro-titre img { width: min(80vw, 560px); height: auto; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85)); }
+.sf-intro-titre b { font: 400 clamp(22px, 5vw, 44px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 0 18px rgba(255, 200, 90, 0.9), 0 3px 0 #3a0a0a; }
+.sf-fin-fs, .sf-jackpot-fete { position: fixed; inset: 0; z-index: 55; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 20px; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(80, 30, 6, 0.85), rgba(6, 2, 3, 0.94) 70%); cursor: pointer; animation: sf-entree 0.4s ease-out both; overflow: hidden; }
+.sf-fin-fs > img { position: relative; width: min(80vw, 520px); height: auto; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85)); animation: sf-plaque 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.sf-fin-fs small { position: relative; color: #e9b84a; letter-spacing: 0.08em; text-transform: uppercase; }
+.sf-fin-fs strong, .sf-jackpot-fete strong { position: relative; font: 400 clamp(34px, 8vw, 70px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 0 22px rgba(255, 200, 90, 0.9), 0 4px 0 #3a0a0a; animation: sf-pop 0.6s 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.sf-fin-fs .sf-eclat, .sf-jackpot-fete .sf-eclat { width: min(130vw, 1100px); }
+
+/* ---------- La fête d'un jackpot : sa couleur, son médaillon, la pluie ---------- */
+.sf-jackpot-fete { --jp: 255, 205, 110; z-index: 60; }
+.sf-jackpot-fete.mini { --jp: 220, 140, 80; }
+.sf-jackpot-fete.minor { --jp: 80, 230, 140; }
+.sf-jackpot-fete.major { --jp: 255, 70, 90; }
+.sf-jackpot-fete.grand { --jp: 255, 225, 140; }
+.sf-jackpot-fete-fond { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(var(--jp), 0.35), transparent 60%), linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.7)), url('/cartes/sf-jackpot-fond.webp') center / cover no-repeat; }
+.sf-jackpot-fete > img { position: relative; width: min(56vw, 46vh, 360px); height: auto; filter: drop-shadow(0 0 30px rgba(var(--jp), 0.95)); animation: sf-jp-arrive 1s cubic-bezier(0.3, 1.4, 0.5, 1) both, sf-jp-pulse 1.2s 1s ease-in-out infinite alternate; }
+@keyframes sf-jp-arrive { from { transform: scale(0.1) rotate(-200deg); opacity: 0; } }
+@keyframes sf-jp-pulse { to { transform: scale(1.06); filter: drop-shadow(0 0 50px rgba(var(--jp), 1)) brightness(1.15); } }
+.sf-jackpot-fete > b { position: relative; font: 400 clamp(26px, 6vw, 52px) / 1 'Limelight', var(--titre), serif; color: rgb(var(--jp)); text-shadow: 0 0 20px rgba(var(--jp), 0.9), 0 3px 0 #1a0505; letter-spacing: 0.05em; animation: sf-pop 0.6s 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+
+/* ---------- Les fenêtres : règles, historique, test, paramètres ---------- */
+.sf-regles { display: grid; gap: 12px; }
+.sf-regles p { margin: 0; line-height: 1.45; }
+.sf-regles h3 { margin: 6px 0 0; color: var(--or); }
+.sf-table-gains { display: grid; gap: 6px; }
+.sf-gain-ligne { display: grid; grid-template-columns: 52px 1fr repeat(3, auto); align-items: center; gap: 8px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+.sf-gain-ligne img { width: 52px; height: 52px; object-fit: contain; }
+.sf-gain-ligne span { font-size: 13px; white-space: nowrap; }
+.sf-gain-ligne em { font-style: normal; font-weight: 800; color: #ffe9a8; }
+.sf-regle { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; }
+.sf-regle > img, .sf-regle > .sf-jeton { width: 64px; height: 64px; object-fit: contain; --ch: 64px; --cw: 64px; }
+.sf-jackpots-regle { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.sf-jackpots-regle span { display: grid; justify-items: center; font-size: 13px; }
+.sf-jackpots-regle img { width: 56px; height: auto; }
+.sf-lignes-mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+.sf-lignes-mini svg { width: 100%; height: auto; background: #1a0507; border-radius: 6px; }
+.sf-lignes-mini rect { fill: rgba(255, 255, 255, 0.08); }
+.sf-lignes-mini rect.on { fill: #e9b84a; }
+.sf-lignes-mini text { font-size: 0.6px; fill: #fff; font-weight: 800; }
+.sf-petit { font-size: 13px; opacity: 0.85; }
+.sf-historique { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sf-historique li { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'heure mise gain' 'bonus bonus bonus'; gap: 2px 10px; padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); font-size: 13px; }
+.sf-historique li > span:first-child { grid-area: heure; display: grid; }
+.sf-historique small { opacity: 0.6; font-family: ui-monospace, monospace; }
+.sf-histo-gain { grid-area: gain; font-weight: 800; }
+.sf-historique li.gagne .sf-histo-gain { color: #ffe9a8; }
+.sf-histo-bonus { grid-area: bonus; display: flex; flex-wrap: wrap; gap: 4px; }
+.sf-histo-bonus i { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: #5a0d16; border: 1px solid #c8963e; }
+.sf-histo-bonus i.test { background: #0e3b24; border-color: #9cf5b8; }
+.sf-test-code { display: flex; gap: 8px; }
+.sf-test-code input { flex: 1; }
+.sf-test-boutons { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.sf-reglages { display: grid; gap: 12px; }
+.sf-reglages label { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.sf-reglages input { width: 20px; height: 20px; accent-color: #c8963e; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-ecran *, .sf-intro *, .sf-scene-bonus * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+:root[data-animations='reduites'] .sf-ecran * { animation-iteration-count: 1 !important; }

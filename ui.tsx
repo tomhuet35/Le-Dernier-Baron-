@@ -1223,12 +1223,14 @@ export function musiqueDuSalon(actif: boolean) {
 }
 
 /** Où l'on est dans le Salon privé : le salon lui-même, ou l'un de ses jeux. */
-export type LieuCasino = 'salon' | 'machine' | 'nuits' | 'blackjack' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'express';
+export type LieuCasino = 'salon' | 'machine' | 'contrebande' | 'nuits' | 'blackjack' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'express';
 
 /** Chaque jeu du salon a sa musique (boucle d'environ une minute), le salon garde son jazz de cabaret. */
 const MUSIQUES_CASINO: Record<LieuCasino, string> = {
   salon: '/cartes/musique-casino.mp3',
   machine: '/cartes/musique-bandit.mp3',
+  // The Smuggler's Fortune : le jazz de nuit (celui des Nuits du Baron, machine retirée).
+  contrebande: '/cartes/musique-nuits.mp3',
   nuits: '/cartes/musique-nuits.mp3',
   blackjack: '/cartes/musique-blackjack.mp3',
   roulette: '/cartes/musique-roulette.mp3',
@@ -1248,6 +1250,7 @@ const MUSIQUES_CASINO: Record<LieuCasino, string> = {
 const SONS_DES_JEUX: Record<LieuCasino, EffetSonore[]> = {
   salon: [],
   machine: ['bandit_gain', 'bandit_jackpot'],
+  contrebande: ['machine_levier', 'machine_arret', 'machine_pieces', 'bandit_gain', 'bandit_jackpot', 'fc_ting', 'bw_poincon', 'suspense', 'casino_annonce', 'br_moteur', 'ex_freins', 'entree_portes', 'coffre_ouvre', 'bw_jackpot', 'jeton', 'bw_multi', 'cf_ouvre', 'cf_butin', 'bw_cloche', 'cf_perdu', 'bw_sirene', 'bw_evade', 'bw_menottes', 'cf_encaisse', 'lingots_pluie'],
   nuits: ['nuits_lancer', 'nuits_arret', 'nuits_gain', 'nuits_gros'],
   blackjack: ['bj_carte', 'bj_tour', 'bj_gain', 'bj_blackjack', 'bj_perdu'],
   roulette: ['rl_gain', 'rl_gros', 'rl_perdu'],

@@ -223,7 +223,7 @@ function useGrandEcran() {
 
 /**
  * Grand écran : la mise en page de la maquette (1672 × 941), en pixels. La zone de jeu va du bas de la barre du haut au
- * haut du marbre de la console ; sur la maquette, elle fait 1672 × 750 (le repère, en « px de maquette ») :
+ * haut du marbre de la console ; sur la maquette, elle fait 1672 × 700 (le repère, en « px de maquette ») :
  * - le logo en (cL − 200, 5), 323 de large ; le Contrôleur debout, 442 × 610, sa main ouverte sur le bord gauche du
  *   cadre (cL + 75), le bas derrière la console ;
  * - les trois wagons (30 % de la largeur du cadre), au-dessus des rouleaux 1, 3 et 5, le bas (roues et rails) caché
@@ -231,14 +231,17 @@ function useGrandEcran() {
  *   rétrécit s'il le faut ;
  * - le cadre des rouleaux en (cL, 160), cw × ch (930 × 517) ; la colonne des jackpots à 21 à sa droite, jw de large
  *   (336), de 8,7 % à 93,2 % de sa hauteur ; une marge mr (90) à droite ;
- * - le résultat du tour sous le cadre, centré 65 à droite de son milieu, 320 × 43 (plus large si son texte l'est).
+ * - le message d'un gain ou d'un bonus posé à cheval sur le bas du cadre, au milieu (pas de ligne réservée dessous).
  * L'échelle s suit la hauteur de la zone. Sur un écran plus large que la maquette, le cadre s'élargit un peu (jusqu'à
  * 960) et le tout reste centré. Sur un écran moins large, on serre dans l'ordre la marge de droite (12), le cadre (jusqu'à
- * 838 : ses proportions), sa place à gauche (280) et les jackpots (300) ; puis l'échelle suit la largeur, et la hauteur
+ * 838 : ses proportions), sa place à gauche (240) et les jackpots (250) ; puis l'échelle suit la largeur, et la hauteur
  * qui reste agrandit le cadre (jusqu'à des cases carrées) avant d'être partagée en haut et en bas.
  */
+/** La hauteur de la zone sur la maquette : le cadre (160 + 517) et une petite marge (plus de ligne de résultat dessous). */
+const HAUT_WG = 700;
+
 export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
-  const sh = Hz / 750;
+  const sh = Hz / HAUT_WG;
   const Wr = Wz / sh;
   let cL = 295;
   let cw = 930;
@@ -255,17 +258,17 @@ export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
     };
     mr = serrer(mr, 12);
     cw = serrer(cw, 838);
-    cL = serrer(cL, 280);
-    jw = serrer(jw, 300);
+    cL = serrer(cL, 240);
+    jw = serrer(jw, 250);
     if (manque > 0) s = Wz / (cL + cw + 21 + jw + mr);
   }
   const Wc = cL + cw + 21 + jw + mr;
   // La hauteur qui reste agrandit le cadre (des cases au plus carrées : 0,87 cw / 5 = 0,7 ch / 3).
-  const reste = Math.max(0, Hz / s - 750);
+  const reste = Math.max(0, Hz / s - HAUT_WG);
   const dh = Math.min(reste * 0.7, Math.max(0, (0.87 * cw * 3) / (5 * 0.699) - 517));
   const ch = 517 + dh;
   const ox = (Wz - Wc * s) / 2;
-  const oy = Math.max(0, (Hz - (750 + dh) * s) / 2);
+  const oy = Math.max(0, (Hz - (HAUT_WG + dh) * s) / 2);
   const X = (x: number) => `${Math.round(ox + x * s)}px`;
   const Y = (y: number) => `${Math.round(oy + y * s)}px`;
   const L = (l: number) => `${Math.round(l * s * 10) / 10}px`;
@@ -293,7 +296,7 @@ export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
     '--lg-y': Y(5),
     '--lg-w': L(logoW),
     '--ct-x': X(cL + 75 - ctH * 0.725),
-    '--ct-y': Y(750 + dh + 10 - ctH),
+    '--ct-y': Y(HAUT_WG + dh + 10 - ctH),
     '--ct-w': L(ctH * 0.725),
     '--wa-x': X(x1 - pas / 2),
     '--wa-y': Y(wy),
@@ -307,7 +310,7 @@ export function miseEnPageWG(Wz: number, Hz: number): Record<string, string> {
     '--jp-w': L(jw),
     '--jp-h': L(jh),
     '--jp-i': L(Math.min(jw * 0.86, (jh / 4) * 2.5)),
-    '--re-x': X(cL + cw / 2 + 65),
+    '--re-x': X(cL + cw / 2),
     '--re-y': Y(160 + ch),
     '--re-w': L(320),
     '--re-h': L(43),
@@ -889,7 +892,8 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     if (gainVoies > 0) {
       setGagnantes(new Set(t.voies.flatMap((v) => v.cases)));
       const meilleure = [...t.voies].sort((a, b) => b.gain - a.gain)[0];
-      setResultat({ gain: gainVoies, texte: t.voies.length > 1 ? tr(`${t.voies.length} symboles gagnants`, `${t.voies.length} winning symbols`) : tr(`${NOMS_SYMBOLES[meilleure.symbole][0]} sur ${meilleure.rouleaux} rouleaux · ${meilleure.voies} voie${meilleure.voies > 1 ? 's' : ''}`, `${NOMS_SYMBOLES[meilleure.symbole][1]} on ${meilleure.rouleaux} reels · ${meilleure.voies} way${meilleure.voies > 1 ? 's' : ''}`) });
+      // Les voies gagnantes brillent ; le montant est dans la case Gain (pas de message sous la grille).
+      setResultat({ gain: gainVoies, texte: '' });
       jouerEffet(gainVoies >= 5 * m ? 'bandit_gain' : 'machine_pieces');
       await pause(t.pierres.length ? 900 : 300);
     }
@@ -1218,19 +1222,16 @@ export function JeuWagon({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
             ))}
           </div>
         )}
+        {/* Le message d'un gain ou d'un bonus, posé sur le bas du cadre (il ne prend pas de place à la grille). */}
+        {!enBonus && resultat?.texte && (
+          <div className="wg-resultat" aria-live="polite">
+            <span>{resultat.texte}</span>
+          </div>
+        )}
       </section>
 
       {!enBonus && (
         <>
-          <div className={`wg-resultat ${!resultat?.texte && !occupe ? 'repos' : ''}`} aria-live="polite">
-            {resultat?.texte ? (
-              <span>{resultat.texte}</span>
-            ) : occupe ? (
-              <span>{tours.auto.actif ? tr('Tours automatiques…', 'Auto spins…') : tr('Les rouleaux tournent…', 'Reels spinning…')}</span>
-            ) : (
-              <span>{tr('243 voies · remplis les wagons', '243 ways · fill the wagons')}</span>
-            )}
-          </div>
           <BarreMachine
             mise={mise}
             mises={misesDuJoueur(MISES_WG)}

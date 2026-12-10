@@ -39,13 +39,21 @@ export const GROS_GAIN_ROUE = 500_000;
 export interface CadeauSalon {
   id: string;
   montant: number;
+  /** Des rubis en plus (ou à la place) des dollars. */
+  rubis?: number;
   fin?: number;
   duree?: number;
 }
 /** Sans date de fin : un cadeau qui attend d'être récupéré (le salon n'affiche pas de compte à rebours). */
 export const SANS_FIN_CADEAU = Date.UTC(2100, 0, 1);
-/** Les cadeaux du Baron (saison 4 : seulement 50 millions pour tout le monde, à récupérer quand on veut). */
-export const CADEAUX_SALON: CadeauSalon[] = [{ id: 'cadeau-50m-saison4', montant: 50_000_000, fin: SANS_FIN_CADEAU }];
+/**
+ * Les cadeaux du Baron : 50 millions pour tout le monde (saison 4, à récupérer quand on veut), et 50 rubis pour la
+ * sortie de The Smuggler's Fortune, à récupérer dans l'heure qui suit la mise en ligne (le salon le montre en premier).
+ */
+export const CADEAUX_SALON: CadeauSalon[] = [
+  { id: 'cadeau-50m-saison4', montant: 50_000_000, fin: SANS_FIN_CADEAU },
+  { id: 'cadeau-50-rubis-smuggler', montant: 0, rubis: 50, duree: 60 * 60 * 1000 },
+];
 /** Fin d'un cadeau : sa date fixe, ou son ouverture + sa durée (null tant qu'il n'est pas ouvert). */
 export function finCadeau(c: CadeauSalon, ouvertures: Record<string, number>): number | null {
   if (c.fin !== undefined) return c.fin;
@@ -114,13 +122,15 @@ export interface VueCasino {
   /** Bonus de la machine à sous à jouer (casse ou roue), ou null. */
   bonus: VueBonusMachine | null;
   /** Cadeau du Baron encore à récupérer (montant et fin), ou null. */
-  cadeau: { montant: number; fin: number } | null;
+  cadeau: { montant: number; rubis?: number; fin: number } | null;
   /** La Folle Nuit : en direct ou non, combien regardent, et les derniers résultats. */
   folleNuit?: { enDirect: boolean; spectateurs: number; historique: { case: CaseFN; x: number }[] };
   /** Les Coffres du Baron : une partie attend-elle le joueur ? */
   coffres?: { enCours: boolean };
   /** Sur les toits : une partie attend-elle le joueur ? */
   toits?: { enCours: boolean };
+  /** The Smuggler's Fortune : une Descente de police attend-elle le joueur ? */
+  contrebande?: { enCours: boolean };
   /** Mon profil du casino, en bref : niveau et XP, demandes d'amis et invitations à un défi, défi en cours. */
   profil?: { niveau: number; xp: number; xpNiveau: number; xpSuivant: number | null; bonusSuivant: number | null; demandes: number; invitations: number; defi: VueDefi | null };
   /** Le Vol de la Couronne : en direct ou non, combien regardent, les derniers envols. */
@@ -143,7 +153,7 @@ export interface VueCasino {
 
 export interface AnnonceCasino {
   nom: string;
-  jeu: 'machine' | 'roue' | 'casse' | 'roueBaron' | 'roulette' | 'nuits' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'plinko' | 'wagon' | 'defi';
+  jeu: 'machine' | 'roue' | 'casse' | 'roueBaron' | 'roulette' | 'nuits' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'plinko' | 'wagon' | 'contrebande' | 'defi';
   /** Défi gagné : contre qui. */
   contre?: string;
   gain: number;

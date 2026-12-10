@@ -20,12 +20,14 @@ const joueursFictifs = process.env.JOUEURS_FICTIFS !== 'non';
 // En attendant que le site du casino soit créé, Le Dernier Baron garde le Salon privé (badge Créateur) ;
 // CASINO_SEPARE=oui sur le service du Dernier Baron le retire, une fois Baron's Fortune en ligne.
 const espace = process.env.APPLI?.trim().toLowerCase() === 'casino' ? 'casino' : process.env.CASINO_SEPARE?.trim().toLowerCase() === 'oui' ? 'baron' : 'tout';
+// The Smuggler's Fortune : le code secret de l'interface de test (réglé sur Render, jamais dans le code ; sans lui, fermée).
+const codeTestCasino = process.env.CODE_TEST_CASINO?.trim() || null;
 
 // Une erreur imprévue est notée, sans faire tomber le serveur (et avec lui toutes les parties et le casino en cours).
 process.on('unhandledRejection', (e) => console.error('Erreur non rattrapée (promesse) :', e));
 process.on('uncaughtException', (e) => console.error('Erreur non rattrapée :', e));
 
-demarrerServeur({ port, delaiRobot, delaiFinDePli, attentePublique, comptes, notifications, contact, joueursFictifs, espace }).then(({ port: p, fermer }) => {
+demarrerServeur({ port, delaiRobot, delaiFinDePli, attentePublique, comptes, notifications, contact, joueursFictifs, espace, casino: { codeTestCasino } }).then(({ port: p, fermer }) => {
   console.log(`${espace === 'casino' ? "Baron's Fortune" : 'Le Dernier Baron'} est en ligne sur http://localhost:${p}`);
   garderEveille();
   // Render arrête le serveur (SIGTERM) à chaque mise à jour du site : les soldes du casino sont écrits et les mises
