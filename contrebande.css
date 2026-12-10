@@ -8,8 +8,8 @@
 
 /* ---------- Le décor ---------- */
 .sf-decor { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: #0a0507; }
-.sf-decor-boite { position: absolute; left: 50%; top: 50%; width: var(--dw, 100vw); height: var(--dh, 100vh); translate: -50% -50%; background: url('/cartes/sf-fond-portrait.webp') center / 100% 100% no-repeat; transition: filter 0.6s; }
-.sf-decor-boite::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 3, 5, 0.15), rgba(8, 3, 5, 0.05) 40%, rgba(8, 3, 5, 0.55)); }
+.sf-decor-boite { position: absolute; left: 50%; top: 50%; width: var(--dw, 100vw); height: var(--dh, 100vh); translate: -50% -50%; background: url('/cartes/sf-fond-portrait.webp') center / 100% 100% no-repeat; filter: brightness(1.08) saturate(1.08); transition: filter 0.6s; }
+.sf-decor-boite::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 3, 5, 0.08), rgba(8, 3, 5, 0) 40%, rgba(8, 3, 5, 0.4)); }
 @media (min-aspect-ratio: 5 / 4) { .sf-decor-boite { background-image: url('/cartes/sf-fond-paysage.webp'); } }
 .sf-decor.gratuits .sf-decor-boite { filter: sepia(0.35) saturate(1.35) brightness(1.08); }
 @media (min-aspect-ratio: 5 / 4) { .sf-decor.gratuits .sf-decor-boite { background-image: url('/cartes/sf-fond-free.webp'); filter: none; } }
@@ -44,7 +44,7 @@
 
 /* ---------- Le haut : logo, règles, paramètres ---------- */
 .sf-haut { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 0; }
-.sf-logo { height: clamp(46px, 10dvh, 104px); width: auto; max-width: 74%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)); animation: sf-logo 7s ease-in-out infinite; pointer-events: none; }
+.sf-logo { position: relative; z-index: 1; height: clamp(46px, 10dvh, 104px); width: auto; max-width: 74%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)); animation: sf-logo 7s ease-in-out infinite; pointer-events: none; }
 @keyframes sf-logo { 0%, 80%, 100% { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)); } 88% { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)) brightness(1.25); } }
 .sf-boutons-haut { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: flex; gap: 6px; }
 .sf-rond { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; border: 0; color: #ffd76e; font: 700 20px/1 'Limelight', var(--titre), serif; background: radial-gradient(circle at 50% 35%, #7a1622, #2a0509 72%); box-shadow: inset 0 0 0 2px #e0ad4c, inset 0 0 0 3.5px #6a3a0c, 0 4px 10px rgba(0, 0, 0, 0.6); cursor: pointer; }
@@ -71,7 +71,8 @@
 
 /* La légende : comment lancer chaque bonus (3 symboles), et les jetons déjà tombés pendant le tour. */
 .sf-legende, .sf-hud-fs { display: flex; justify-content: center; gap: calc(var(--ch) * 0.1); height: calc(var(--ch) * 0.62); }
-.sf-puce { display: flex; align-items: center; gap: calc(var(--ch) * 0.05); padding: 0 calc(var(--ch) * 0.1) 0 calc(var(--ch) * 0.03); border-radius: 99px; background: linear-gradient(180deg, rgba(48, 12, 16, 0.92), rgba(14, 4, 6, 0.92)); border: 1.5px solid rgba(200, 150, 62, 0.75); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5); transition: box-shadow 0.25s, border-color 0.25s, transform 0.25s; }
+/* La pastille dorée (image sf-pastille, 900 × 235), étirée à la taille de chaque bonus. */
+.sf-puce { display: flex; align-items: center; justify-content: center; gap: calc(var(--ch) * 0.05); padding: 0 calc(var(--ch) * 0.24) 0 calc(var(--ch) * 0.12); border-radius: 99px; background: url('/cartes/sf-pastille.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55)); transition: filter 0.25s, transform 0.25s; }
 .sf-puce-icone { display: grid; place-items: center; width: calc(var(--ch) * 0.56); height: calc(var(--ch) * 0.56); }
 .sf-puce-icone img { width: 100%; height: 100%; object-fit: contain; }
 .sf-puce-icone .sf-jeton { width: 100%; height: 100%; }
@@ -81,8 +82,8 @@
 .sf-puce-texte i { display: flex; gap: 3px; }
 .sf-puce-texte s { width: max(5px, calc(var(--ch) * 0.08)); aspect-ratio: 1; border-radius: 50%; background: rgba(255, 230, 180, 0.18); box-shadow: inset 0 0 0 1px rgba(255, 220, 150, 0.4); text-decoration: none; }
 .sf-puce-texte s.on { background: radial-gradient(circle at 40% 35%, #fff3c4, #e9b84a 60%, #a2661a); box-shadow: 0 0 6px rgba(255, 210, 110, 0.9); }
-.sf-puce.chaude { border-color: #ffd76e; box-shadow: 0 0 calc(var(--ch) * 0.18) rgba(255, 200, 90, 0.75); animation: sf-chaud 0.7s ease-in-out infinite alternate; }
-.sf-puce.pleine { border-color: #fff1b0; box-shadow: 0 0 calc(var(--ch) * 0.3) rgba(255, 220, 130, 1); transform: scale(1.06); animation: none; }
+.sf-puce.chaude { filter: drop-shadow(0 0 calc(var(--ch) * 0.12) rgba(255, 200, 90, 0.9)); animation: sf-chaud 0.7s ease-in-out infinite alternate; }
+.sf-puce.pleine { filter: drop-shadow(0 0 calc(var(--ch) * 0.2) rgba(255, 225, 140, 1)) brightness(1.15); transform: scale(1.06); animation: none; }
 /* Téléphone : les 4 pastilles tiennent dans la largeur (icône plus petite, texte serré, pastilles qui rétrécissent). */
 .sf-legende { max-width: calc(100vw - 16px); }
 .sf-puce { min-width: 0; flex: 0 1 auto; }
@@ -104,7 +105,8 @@
 @keyframes sf-monte { 0% { transform: scale(1); filter: brightness(1); } 40% { transform: scale(1.35); filter: brightness(1.6) drop-shadow(0 0 14px #ffd76e); } 100% { transform: scale(1); } }
 
 /* ---------- Le cadre des rouleaux (9 tranches de l'image : il garde ses coins à toutes les tailles) ---------- */
-.sf-cadre { --fwin: calc(var(--cw) * 5); --k: calc(var(--fwin) / 1122); position: relative; border-style: solid; border-color: transparent; border-width: calc(var(--k) * 174) calc(var(--k) * 139) calc(var(--k) * 134) calc(var(--k) * 139); border-image: url('/cartes/sf-cadre.webp') 174 139 134 139 stretch; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.75)); transition: filter 0.4s; }
+/* Le cadre à piliers (1480 × 907, ouverture de 1088 de large) en 9 parties, un peu affiné (0,8) pour laisser de la place aux rouleaux. */
+.sf-cadre { --fwin: calc(var(--cw) * 5); --k: calc(var(--fwin) / 1088 * 0.8); position: relative; border-style: solid; border-color: transparent; border-width: calc(var(--k) * 213) calc(var(--k) * 196) calc(var(--k) * 182) calc(var(--k) * 196); border-image: url('/cartes/sf-cadre.webp') 213 196 182 196 stretch; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.75)); transition: filter 0.4s; }
 .sf-cadre.gratuits { filter: drop-shadow(0 0 calc(var(--ch) * 0.3) rgba(255, 190, 80, 0.75)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.75)); }
 .sf-cadre.brille { animation: sf-cadre-brille 0.9s ease-in-out 3; }
 @keyframes sf-cadre-brille { 50% { filter: drop-shadow(0 0 calc(var(--ch) * 0.35) rgba(255, 215, 120, 0.95)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.75)) brightness(1.12); } }
@@ -121,8 +123,8 @@
 .sf-symbole { width: 94%; height: 92%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
 .sf-case.s-wild .sf-symbole { animation: sf-wild 2.8s ease-in-out infinite; }
 @keyframes sf-wild { 50% { filter: drop-shadow(0 0 calc(var(--ch) * 0.1) rgba(255, 215, 110, 0.9)) brightness(1.15); } }
-.sf-case.s-scatter .sf-symbole { animation: sf-papier 3.2s ease-in-out infinite; }
-@keyframes sf-papier { 50% { transform: rotate(-3deg) scale(1.03); } }
+.sf-case.s-scatter .sf-symbole { animation: sf-jeton-fg 3.2s ease-in-out infinite; }
+@keyframes sf-jeton-fg { 50% { transform: scale(1.05); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)) brightness(1.18); } }
 .sf-case.gagne .sf-symbole, .sf-case.gagne .sf-jeton { animation: sf-gagne 0.55s ease-in-out infinite alternate; }
 @keyframes sf-gagne { to { transform: scale(1.1); filter: drop-shadow(0 0 calc(var(--ch) * 0.14) rgba(255, 220, 130, 1)) brightness(1.22); } }
 .sf-case.eteinte { opacity: 0.35; filter: grayscale(0.6); transition: opacity 0.25s; }
@@ -149,7 +151,7 @@
 .sf-ruban-test { position: absolute; left: 50%; top: 0; translate: -50% -60%; z-index: 5; padding: 2px 10px; border-radius: 6px; background: #0e3b24; border: 1px solid #9cf5b8; color: #c9ffe0; font-size: 12px; font-weight: 800; white-space: nowrap; }
 
 /* ---------- Le résultat du tour ---------- */
-.sf-resultat { position: absolute; left: 50%; bottom: calc(var(--k) * -67); translate: -50% 50%; z-index: 6; width: max-content; animation: sf-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both; pointer-events: none; min-height: 30px; max-width: min(94vw, calc(var(--cw) * 5.6)); display: grid; place-items: center; padding: 5px 26px; border-radius: 10px; background: linear-gradient(180deg, rgba(20, 8, 8, 0.96), rgba(6, 2, 3, 0.96)); border: 2px solid #c8963e; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 0 0 3px rgba(0, 0, 0, 0.85), inset 0 0 0 4px rgba(200, 150, 62, 0.55), 0 6px 14px rgba(0, 0, 0, 0.55); color: #fff1d6; font-weight: 800; font-size: clamp(12.5px, 3.4vw, 17px); text-align: center; }
+.sf-resultat { position: absolute; left: 50%; bottom: calc(var(--k) * -91); translate: -50% 50%; z-index: 6; width: max-content; animation: sf-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both; pointer-events: none; min-height: 30px; max-width: min(94vw, calc(var(--cw) * 5.6)); display: grid; place-items: center; padding: 5px 26px; border-radius: 10px; background: linear-gradient(180deg, rgba(20, 8, 8, 0.96), rgba(6, 2, 3, 0.96)); border: 2px solid #c8963e; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 0 0 3px rgba(0, 0, 0, 0.85), inset 0 0 0 4px rgba(200, 150, 62, 0.55), 0 6px 14px rgba(0, 0, 0, 0.55); color: #fff1d6; font-weight: 800; font-size: clamp(12.5px, 3.4vw, 17px); text-align: center; }
 .sf-erreur { position: fixed; left: 50%; bottom: calc(var(--hc) + 14px); translate: -50% 0; z-index: 8; }
 
 /* ---------- Grand écran : le Baron à gauche, les jackpots en colonne à droite, la console en bas ---------- */
@@ -158,14 +160,32 @@
 @keyframes sf-respire { 50% { transform: scale(1.012) rotate(-0.5deg); } }
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) {
   .cas-ecran.sf-ecran { grid-template-rows: auto minmax(0, 1fr); padding-bottom: calc(var(--hc) + 8px); }
-  .sf-ecran.grand .sf-machine { grid-template-areas: 'baron centre jackpots'; grid-template-columns: calc(var(--ch) * 2) auto calc(var(--ch) * 1.7); column-gap: calc(var(--ch) * 0.15); }
+  .sf-ecran.grand .sf-machine { grid-template-areas: 'baron centre jackpots'; grid-template-columns: calc(var(--ch) * 2) auto calc(var(--ch) * 1.75); column-gap: calc(var(--ch) * 0.15); }
   /* Le Baron déborde de sa colonne vers le bord de l'écran, pas sur le cadre. */
   .sf-ecran.grand .sf-baron-place { justify-items: end; overflow: visible; }
   .sf-ecran.grand .sf-baron { margin-right: calc(var(--ch) * 0.05); }
-  .sf-ecran.grand .sf-jackpots { flex-direction: column; align-items: center; gap: calc(var(--ch) * 0.06); }
-  .sf-ecran.grand .sf-jackpot { width: calc(var(--ch) * 1.02); }
-  .sf-ecran.grand .sf-jackpot.grand { width: calc(var(--ch) * 1.22); }
-  .sf-logo { height: clamp(50px, 11dvh, 120px); }
+  /* Comme la maquette : les jackpots en grande colonne de la hauteur de la machine (pastilles + cadre). */
+  .sf-ecran.grand .sf-jackpots { flex-direction: column; align-items: center; justify-content: space-between; align-self: stretch; gap: 0; margin-top: calc(var(--ch) * -1); padding: 0; }
+  .sf-ecran.grand .sf-jackpot { width: calc(var(--ch) * 1.3); }
+  .sf-ecran.grand .sf-jackpot.grand { width: calc(var(--ch) * 1.45); }
+  .sf-ecran.grand .sf-jackpot b { margin-top: calc(var(--ch) * -0.24); padding: calc(var(--ch) * 0.04) calc(var(--ch) * 0.16); border-width: 2px; font-size: calc(var(--ch) * 0.19); }
+  /* Le Baron en pied, de la console jusqu'à hauteur des pastilles. */
+  .sf-ecran.grand .sf-baron-place { height: calc(var(--ch) * 5.3); align-self: end; }
+  .sf-ecran.grand .sf-baron { height: calc(var(--ch) * 6.5); }
+  /* Les pastilles des bonus : sur toute la largeur du cadre, plus grandes. */
+  .sf-ecran.grand .sf-legende { width: calc(var(--cw) * 5 * 1.288); max-width: none; gap: calc(var(--ch) * 0.12); }
+  .sf-ecran.grand .sf-puce { flex: 1 1 0; padding: 0 calc(var(--ch) * 0.2) 0 calc(var(--ch) * 0.14); }
+  /* La lanterne sur son tonneau, au premier plan à gauche (comme la maquette). */
+  .sf-premier-plan { position: fixed; z-index: 1; left: max(0px, calc(50vw - var(--ch) * 6.3)); bottom: calc(var(--hc) * 0.55); height: calc(var(--ch) * 2.2); width: auto; pointer-events: none; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.7)); }
+  .sf-ecran.grand .sf-puce-icone { width: calc(var(--ch) * 0.6); height: calc(var(--ch) * 0.6); }
+  .sf-ecran.grand .sf-puce-texte b { font-size: calc(var(--ch) * 0.17); }
+  .sf-ecran.grand .sf-puce-texte s { width: calc(var(--ch) * 0.1); }
+  /* Les boutons ? et réglages à gauche : la colonne des jackpots monte à droite jusqu'au logo. */
+  .sf-ecran.grand .sf-boutons-haut { left: 0; right: auto; }
+  /* Le logo, grand, avec l'éclat doré derrière. */
+  .sf-logo { height: clamp(56px, 15dvh, 170px); max-width: 46%; }
+  .sf-ecran.grand .sf-haut::before { content: ''; position: absolute; left: 50%; top: 52%; width: min(62%, 720px); height: 150%; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255, 196, 90, 0.5), rgba(255, 170, 60, 0.18) 55%, transparent), repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 214, 120, 0.3) 0deg 2.5deg, transparent 2.5deg 9deg); -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 100%); mask-image: radial-gradient(closest-side, #000 25%, transparent 100%); mix-blend-mode: screen; pointer-events: none; animation: sf-rayons-logo 6s ease-in-out infinite alternate; }
+  @keyframes sf-rayons-logo { to { opacity: 0.7; } }
 }
 @media (min-aspect-ratio: 5 / 4) and (min-width: 900px) and (max-height: 700px) {
   .sf-ecran { --hc: clamp(76px, min(15dvh, 8.6vw), 170px); }

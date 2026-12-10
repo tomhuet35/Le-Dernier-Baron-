@@ -584,6 +584,8 @@ export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
     '/cartes/sf-sym-automobile.webp',
     '/cartes/sf-sym-bouteille.webp',
     '/cartes/sf-eclat.webp',
+    '/cartes/sf-pastille.webp',
+    '/cartes/sf-premier-plan.webp',
     '/cartes/sf-sym-bijoux.webp',
     '/cartes/sf-sym-wild.webp',
     '/cartes/sf-sym-scatter.webp',

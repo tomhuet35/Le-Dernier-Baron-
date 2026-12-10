@@ -180,10 +180,10 @@ function useMiseEnPage(ecran: RefObject<HTMLDivElement | null>, scene: RefObject
       const W = sc.clientWidth;
       const H = sc.clientHeight;
       if (W > 0 && H > 0) {
-        // Grand écran : le Baron, le cadre et les jackpots côte à côte (11,1 cases de large), la légende au-dessus du
-        // cadre (5,25 cases de haut). Téléphone : jackpots, légende et cadre les uns sous les autres.
+        // Grand écran : le Baron, le cadre et les jackpots côte à côte (11,3 cases de large), la légende au-dessus du
+        // cadre (5,35 cases de haut). Téléphone : jackpots, légende et cadre les uns sous les autres.
         const r = grand ? 1.12 : 0.95;
-        const ch = Math.max(30, Math.floor(grand ? Math.min(H / 5.25, W / 11.1) : Math.min(H / 6.15, W / 6.02)));
+        const ch = Math.max(30, Math.floor(grand ? Math.min(H / 5.35, W / 11.3) : Math.min(H / 6.5, W / 6.2)));
         ec.style.setProperty('--ch', `${ch}px`);
         ec.style.setProperty('--cw', `${Math.floor(ch * r)}px`);
       }
@@ -219,7 +219,7 @@ function Symbole({ s }: { s: SymboleSF }) {
         <b>{tr(COURTS_BONUS[s][0], COURTS_BONUS[s][1])}</b>
       </span>
     );
-  return <img className="sf-symbole" src={IMG(IMAGE_SYMBOLE[s])} alt={s === 'wild' ? 'Wild' : s === 'scatter' ? tr('Manifeste', 'Manifest') : nomSymbole(s)} draggable={false} />;
+  return <img className="sf-symbole" src={IMG(IMAGE_SYMBOLE[s])} alt={s === 'wild' ? 'Wild' : s === 'scatter' ? tr('Jeton Free Games', 'Free Games chip') : nomSymbole(s)} draggable={false} />;
 }
 
 /** Un médaillon doré avec sa valeur (×5, ×10…). */
@@ -520,14 +520,14 @@ function Regles({ mise, onFermer }: { mise: number; onFermer: () => void }) {
         </div>
         <div className="sf-regle">
           <img src={IMG('sf-sym-wild')} alt="" />
-          <p>{tr('WILD, le Médaillon du Baron : remplace tous les symboles classiques (pas le Manifeste ni les jetons de bonus). Il ne tombe que sur les rouleaux 2 à 5.', 'WILD, the Baron’s Medallion: replaces every regular symbol (not the Manifest nor the bonus tokens). It only lands on reels 2 to 5.')}</p>
+          <p>{tr('WILD, le Médaillon du Baron : remplace tous les symboles classiques (pas le jeton Free Games ni les jetons de bonus). Il ne tombe que sur les rouleaux 2 à 5.', 'WILD, the Baron’s Medallion: replaces every regular symbol (not the Free Games chip nor the bonus tokens). It only lands on reels 2 to 5.')}</p>
         </div>
         <div className="sf-regle">
           <img src={IMG('sf-sym-scatter')} alt="" />
           <p>
             {tr(
-              `MANIFESTE (scatter) : 3, 4 ou 5 n'importe où paient ${SCATTER_SF.gains.join(', ')} fois la mise et donnent ${SCATTER_SF.tours.join(', ')} FREE SPINS. Pendant les Free Spins, chaque Médaillon fait monter le multiplicateur (×${MULTIS_GRATUITS_SF.slice(1).join(', ×')}) qui multiplie les gains des lignes et ne redescend pas. La Livraison du Baron ouvre les Free Spins${LIVRAISON_SF.chance ? ' et peut revenir à chaque tour' : ''} : sa voiture dépose des Médaillons. 3 Manifestes de plus : +${RELANCE_GRATUITS_SF} tours (${TOURS_GRATUITS_MAX_SF} au plus).`,
-              `MANIFEST (scatter): 3, 4 or 5 anywhere pay ${SCATTER_SF.gains.join(', ')} times the bet and award ${SCATTER_SF.tours.join(', ')} FREE SPINS. During Free Spins, every Medallion raises the multiplier (×${MULTIS_GRATUITS_SF.slice(1).join(', ×')}), which multiplies line wins and never goes down. The Baron’s Delivery opens the Free Spins${LIVRAISON_SF.chance ? ' and may come back on any spin' : ''}: his car drops Medallions. 3 more Manifests: +${RELANCE_GRATUITS_SF} spins (${TOURS_GRATUITS_MAX_SF} at most).`,
+              `JETON FREE GAMES (scatter) : 3, 4 ou 5 n'importe où paient ${SCATTER_SF.gains.join(', ')} fois la mise et donnent ${SCATTER_SF.tours.join(', ')} FREE SPINS. Pendant les Free Spins, chaque Médaillon fait monter le multiplicateur (×${MULTIS_GRATUITS_SF.slice(1).join(', ×')}) qui multiplie les gains des lignes et ne redescend pas. La Livraison du Baron ouvre les Free Spins${LIVRAISON_SF.chance ? ' et peut revenir à chaque tour' : ''} : sa voiture dépose des Médaillons. 3 jetons Free Games de plus : +${RELANCE_GRATUITS_SF} tours (${TOURS_GRATUITS_MAX_SF} au plus).`,
+              `FREE GAMES CHIP (scatter): 3, 4 or 5 anywhere pay ${SCATTER_SF.gains.join(', ')} times the bet and award ${SCATTER_SF.tours.join(', ')} FREE SPINS. During Free Spins, every Medallion raises the multiplier (×${MULTIS_GRATUITS_SF.slice(1).join(', ×')}), which multiplies line wins and never goes down. The Baron’s Delivery opens the Free Spins${LIVRAISON_SF.chance ? ' and may come back on any spin' : ''}: his car drops Medallions. 3 more Free Games chips: +${RELANCE_GRATUITS_SF} spins (${TOURS_GRATUITS_MAX_SF} at most).`,
             )}
           </p>
         </div>
@@ -871,7 +871,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
       await pause(150);
       return;
     }
-    // L'attente : quand 2 Manifestes (ou 2 jetons du même bonus) sont déjà là, les rouleaux suivants tournent plus longtemps.
+    // L'attente : quand 2 jetons Free Games (ou 2 jetons du même bonus) sont déjà là, les rouleaux suivants tournent plus longtemps.
     const durees: number[] = [];
     const chauds: number[] = [];
     let fin = turbo ? 420 : opts.gratuit ? 720 : 860;
@@ -1263,7 +1263,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
       setGagnantes(new Set(t.scatters));
       setLignes([]);
       cumul += t.gainScatter;
-      setResultat({ gain: cumul, texte: tr(`${t.scatters.length} Manifestes : +${court(t.gainScatter)}`, `${t.scatters.length} Manifests: +${court(t.gainScatter)}`) });
+      setResultat({ gain: cumul, texte: tr(`${t.scatters.length} jetons Free Games : +${court(t.gainScatter)}`, `${t.scatters.length} Free Games chips: +${court(t.gainScatter)}`) });
       jouerEffet('fc_ting');
       await attendre(1300);
     }
@@ -1365,9 +1365,11 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     </div>
   ) : (
     <div className="sf-legende" aria-label={tr('Comment lancer les bonus', 'How to trigger the bonuses')}>
-      {(['scatter', ...JETONS_SF] as const).map((k) => (
+      {JETONS_SF.map((k) => (
         <span key={k} className={`sf-puce ${k} ${pastilles[k] >= 2 ? 'chaude' : ''} ${pastilles[k] >= 3 ? 'pleine' : ''}`}>
-          <span className="sf-puce-icone">{k === 'scatter' ? <img src={IMG('sf-sym-scatter')} alt="" /> : <Symbole s={k} />}</span>
+          <span className="sf-puce-icone">
+            <Symbole s={k} />
+          </span>
           <span className="sf-puce-texte">
             <b>{tr(COURTS_BONUS[k][0], COURTS_BONUS[k][1])}</b>
             <i aria-label={`${pastilles[k]} / 3`}>
@@ -1436,6 +1438,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     <div ref={ecranRef} className={`cas-ecran sf-ecran ${grand ? 'grand' : ''} ${fs ? 'gratuits' : ''} ${turbo ? 'turbo' : ''}`}>
       <SoldeJeu solde={solde} />
       <Decor gratuits={!!fs} />
+      {grand && <img className="sf-premier-plan" src={IMG('sf-premier-plan')} alt="" draggable={false} />}
       <header className="sf-haut">
         <img className="sf-logo" src={IMG('sf-logo')} alt="The Smuggler's Fortune" draggable={false} />
         <div className="sf-boutons-haut">
