@@ -1256,7 +1256,7 @@ const JEUX: { id: 'baronWheel' | 'balWheel' | 'folleNuit' | 'machines' | 'machin
   { id: 'machines', nom: ['Machines à sous', 'Slot machines'], image: '/cartes/casino-machines-affiche.webp', repli: '/cartes/casino-machines.webp' },
   { id: 'machine', nom: ['The Golden Heist', 'The Golden Heist'], image: '/cartes/casino-machine.webp', repli: '/cartes/casino-machines.webp' },
   { id: 'wagon', nom: ['The Conductor’s Gold', 'The Conductor’s Gold'], image: '/cartes/casino-wagon.webp', repli: '/cartes/casino-machines.webp' },
-  { id: 'contrebande', nom: ['The Smuggler’s Fortune', 'The Smuggler’s Fortune'], image: '/cartes/casino-contrebande.webp', repli: '/cartes/casino-machines.webp' },
+  { id: 'contrebande', nom: ['The Smuggler’s Fortune', 'The Smuggler’s Fortune'], image: '/cartes/casino-contrebande-affiche.webp', repli: '/cartes/casino-contrebande.webp' },
   { id: 'roulette', nom: ['Roulette', 'Roulette'], image: '/cartes/casino-roulette.webp', repli: '/cartes/croupier.webp' },
   { id: 'blackjack', nom: ['Blackjack', 'Blackjack'], image: '/cartes/casino-blackjack.webp', repli: '/cartes/billets_05.webp' },
   { id: 'couronne', nom: ['Le Vol de la Couronne', 'The Flight of the Crown'], image: '/cartes/casino-couronne.webp', repli: '/cartes/baron.webp' },
@@ -1618,10 +1618,11 @@ const vignetteOuverte = (id: IdVignette, niveau: number, joues: JeuCasino[]) => 
  * affiches gardent leur format ; les autres jeux sont des cartes carrées, deux par colonne.
  */
 const RANGEE: { id: IdVignette; grand?: true }[] = [
+  // La nouvelle machine, en grande affiche en tête de l'accueil.
+  { id: 'contrebande', grand: true },
   { id: 'baronWheel', grand: true },
   { id: 'machine' },
   { id: 'wagon' },
-  { id: 'contrebande' },
   { id: 'blackjack' },
   { id: 'roulette' },
   { id: 'festin', grand: true },

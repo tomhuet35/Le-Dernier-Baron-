@@ -17,6 +17,7 @@ export const IMAGES_SALON = [
   '/cartes/barre-bas-dock.webp',
   '/cartes/barre-bas-eventail.webp',
   '/cartes/casino-machines-affiche.webp',
+  '/cartes/casino-contrebande-affiche.webp',
   '/cartes/casino-baron-wheel-affiche.webp',
   '/cartes/casino-folle-nuit-affiche.webp',
   '/cartes/icone-riches.webp',
