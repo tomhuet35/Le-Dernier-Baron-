@@ -350,6 +350,8 @@ function SceneForeuse({ v, onFin }: { v: VueForeuse; onFin: () => void }) {
       long: dollars,
       solo: true,
       icone: IMG('sf-jeton-foreuse'),
+      plaqueJackpot: (j: JackpotSF) => IMG(`sf-jp-${j}`),
+      medaillon: true,
     }),
     [v.mise],
   );

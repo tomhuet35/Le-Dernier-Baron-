@@ -36,8 +36,11 @@ export interface ReglagesCasse {
   long: (x: number) => string;
   solo: boolean;
   icone: string;
+  /** L'image du jackpot (plaque du Baron's Wheel, ou médaillon du jeu solo) et sa forme. */
+  plaqueJackpot: (j: JackpotBW) => string;
+  medaillon: boolean;
 }
-const CASSE_DU_SALON: ReglagesCasse = { etages: ETAGES_BRAQUAGE, jackpots: VALEUR_JACKPOT_BW, court: (x) => `×${x}`, long: fx, solo: false, icone: '/cartes/bw-sym-braquage2.webp' };
+const CASSE_DU_SALON: ReglagesCasse = { etages: ETAGES_BRAQUAGE, jackpots: VALEUR_JACKPOT_BW, court: (x) => `×${x}`, long: fx, solo: false, icone: '/cartes/bw-sym-braquage2.webp', plaqueJackpot: (j) => `/cartes/bw-plaque-${j}.webp`, medaillon: false };
 export const ReglagesCasseCtx = createContext(CASSE_DU_SALON);
 /** Toutes les images du Braquage (sans chemin ni extension), préchargées avant le bonus. */
 export const IMAGES_BRAQUAGE_NOMS = [
@@ -764,8 +767,8 @@ export function BonusBraquage({ v, b, nom }: { v: VueBW; b: VueBonusBW; nom: str
       {siecle && ts >= SIECLE.tresor && <PluieLingots n={22} />}
       {siecle && jackpot && ts >= SIECLE.jackpot && (
         <div className="brq-jackpot" role="status">
-          <span className="brq-jackpot-plaque">
-            <img src={`/cartes/bw-plaque-${jackpot}.webp`} alt="" draggable={false} />
+          <span className={`brq-jackpot-plaque ${R.medaillon ? 'medaillon' : ''}`}>
+            <img src={R.plaqueJackpot(jackpot)} alt="" draggable={false} />
             <b>{NOMS_JACKPOTS[jackpot]}</b>
           </span>
           <strong>
