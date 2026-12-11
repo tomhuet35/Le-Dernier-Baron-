@@ -268,23 +268,10 @@
 .sf-foreuse-fin { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 9; }
 
 /* ---------- Free Spins : l'arrivée à l'entrepôt, puis le total ---------- */
-.sf-intro { --v: 1; position: fixed; inset: 0; z-index: 50; overflow: hidden; display: grid; place-items: center; cursor: pointer; animation: sf-entree 0.5s ease-out both; }
+.sf-intro { --v: 1; position: fixed; inset: 0; z-index: 50; overflow: hidden; display: grid; place-items: center; cursor: pointer; background: radial-gradient(circle at 50% 50%, rgba(40, 10, 4, 0.55), rgba(6, 2, 3, 0.78) 70%); animation: sf-entree 0.5s ease-out both; }
 .sf-intro.vite { --v: 0.42; }
 .sf-intro.fin { animation: sf-sortie 0.45s ease-in both; }
-@keyframes sf-sortie { to { opacity: 0; transform: scale(1.06); } }
-.sf-intro-fond { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 40%, rgba(0, 0, 0, 0.6)), url('/cartes/sf-entrepot.webp') center / cover no-repeat, #000; animation: sf-zoom 9s ease-out both; }
-.sf-intro-voiture { position: absolute; left: -60%; bottom: 10%; width: min(70vw, 760px); height: auto; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.85)); animation: sf-arrive calc(var(--v) * 1.5s) calc(var(--v) * 0.4s) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
-@keyframes sf-arrive { from { left: -70%; } to { left: -4%; } }
-.sf-intro-baron { position: absolute; left: 30%; bottom: 6%; height: min(64vh, 620px); width: auto; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.85)); animation: sf-sort calc(var(--v) * 0.8s) calc(var(--v) * 2.1s) ease-out both; }
-@keyframes sf-sort { from { opacity: 0; transform: translateX(-30%) scale(0.92); } }
-.sf-intro-caisse { position: absolute; right: 6%; bottom: 8%; width: min(36vw, 340px); aspect-ratio: 1; display: grid; place-items: center; animation: sf-pop calc(var(--v) * 0.6s) calc(var(--v) * 2.6s) cubic-bezier(0.3, 1.5, 0.5, 1) both; }
-.sf-intro-caisse > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85)); }
-.sf-intro-caisse .fermee { animation: sf-ferme calc(var(--v) * 0.4s) calc(var(--v) * 3.5s) ease-in both, sf-ouvre calc(var(--v) * 0.6s) calc(var(--v) * 2.9s) ease-in-out; }
-@keyframes sf-ferme { to { opacity: 0; } }
-.sf-intro-caisse .ouverte { opacity: 0; animation: sf-revele calc(var(--v) * 0.4s) calc(var(--v) * 3.5s) ease-out both; }
-@keyframes sf-revele { to { opacity: 1; } }
-.sf-intro-caisse .sf-eclat { opacity: 0; animation: sf-revele calc(var(--v) * 0.5s) calc(var(--v) * 3.6s) ease-out both; }
-.sf-intro-titre { position: absolute; left: 50%; top: 10%; translate: -50% 0; display: grid; justify-items: center; gap: 6px; animation: sf-plaque calc(var(--v) * 0.8s) calc(var(--v) * 4.2s) cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.sf-intro-titre { position: relative; display: grid; justify-items: center; gap: 6px; animation: sf-plaque 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
 .sf-intro-titre img { width: min(80vw, 560px); height: auto; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85)); }
 .sf-intro-titre b { font: 400 clamp(22px, 5vw, 44px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 0 18px rgba(255, 200, 90, 0.9), 0 3px 0 #3a0a0a; }
 .sf-fin-fs, .sf-jackpot-fete { position: fixed; inset: 0; z-index: 55; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 20px; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(80, 30, 6, 0.85), rgba(6, 2, 3, 0.94) 70%); cursor: pointer; animation: sf-entree 0.4s ease-out both; overflow: hidden; }

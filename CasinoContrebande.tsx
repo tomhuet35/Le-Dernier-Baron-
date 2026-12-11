@@ -64,7 +64,7 @@ const IMG = (n: string) => `/cartes/${n}.webp`;
 export const IMAGES_SF = [
   'sf-fond-paysage', 'sf-fond-portrait', 'sf-fond-free', 'sf-logo', 'sf-cadre', 'sf-fond-rouleaux', 'sf-plaque', 'sf-medaillon',
   'sf-sym-baron', 'sf-sym-duchesse', 'sf-sym-docker', 'sf-sym-inspecteur', 'sf-sym-caisse', 'sf-sym-montre', 'sf-sym-automobile', 'sf-sym-bouteille', 'sf-sym-bijoux', 'sf-sym-wild', 'sf-sym-scatter',
-  'sf-entrepot', 'sf-voiture', 'sf-contrebandiere', 'sf-jeton-coffre', 'sf-jeton-foreuse', 'sf-grande-caisse', 'sf-grande-caisse-ouverte', 'sf-plaque-free-spins',
+  'sf-voiture', 'sf-contrebandiere', 'sf-jeton-coffre', 'sf-jeton-foreuse', 'sf-plaque-free-spins',
   'sf-braquage-fond', 'sf-braquage-fond-portrait', 'sf-caisse-fermee', 'sf-caisse-ouverte', 'sf-caisse-vide', 'sf-caisse-rare', 'sf-plaque-braquage',
   ...IMAGES_BRAQUAGE_NOMS.map((n) => `bw-br-${n}`),
   'sf-jp-mini', 'sf-jp-minor', 'sf-jp-major', 'sf-jp-grand', 'sf-pieces', 'sf-jackpot-fond',
@@ -858,19 +858,10 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   const jouerGratuits = async (g: GratuitsSF, avant: number) => {
     effacer();
     setResultat({ gain: avant, texte: tr(`${g.depart} FREE SPINS !`, `${g.depart} FREE SPINS!`) });
-    // L'arrivée : la voiture entre dans l'entrepôt, le Baron en descend, la grande caisse s'ouvre.
-    jouerEffet('casino_annonce');
+    // L'annonce : le logo FREE SPINS au milieu de l'écran, et le nombre de tours.
+    jouerEffet('bw_jackpot');
     setIntro({ n: g.depart, cle: cle.current++, fin: false });
-    const sons: [number, Parameters<typeof jouerEffet>[0]][] = [
-      [500, 'br_moteur'],
-      [1700, 'ex_freins'],
-      [2500, 'entree_portes'],
-      [3500, 'coffre_ouvre'],
-      [4300, 'bw_jackpot'],
-    ];
-    const minuteries = rapide() ? [] : sons.map(([t, s]) => window.setTimeout(() => vivant.current && jouerEffet(s), t));
-    await attendreClic(rapide() ? 2600 : 6400);
-    minuteries.forEach((m) => window.clearTimeout(m));
+    await attendreClic(rapide() ? 1500 : 2600);
     if (!vivant.current) return 0;
     setIntro((x) => (x ? { ...x, fin: true } : x));
     await pause(450);
@@ -1308,14 +1299,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
 
       {intro && (
         <div className={`sf-intro ${intro.fin ? 'fin' : ''} ${rapide() ? 'vite' : ''}`} key={intro.cle} onClick={toucher}>
-          <div className="sf-intro-fond" />
-          <img className="sf-intro-voiture" src={IMG('sf-voiture')} alt="" />
-          <img className="sf-intro-baron" src={IMG('sf-contrebandiere')} alt="" />
-          <div className="sf-intro-caisse">
-            <Eclat className="grand" />
-            <img className="fermee" src={IMG('sf-grande-caisse')} alt="" />
-            <img className="ouverte" src={IMG('sf-grande-caisse-ouverte')} alt="" />
-          </div>
           <div className="sf-intro-titre">
             <img src={IMG('sf-plaque-free-spins')} alt="FREE SPINS" />
             <b>{tr(`${intro.n} TOURS GRATUITS`, `${intro.n} FREE SPINS`)}</b>
