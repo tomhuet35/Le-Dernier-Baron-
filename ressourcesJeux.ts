@@ -184,7 +184,7 @@ export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
   chute: [
     '/cartes/lg-cdc.webp',
     '/cartes/chute-case.webp',
-    '/cartes/chute-clou.webp',
+    '/cartes/chute-clou-ombre.webp',
     '/cartes/chute-distributeur.webp',
     '/cartes/chute-ecu.webp',
     '/cartes/chute-scene-paysage.webp',
