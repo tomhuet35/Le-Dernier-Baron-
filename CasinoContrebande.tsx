@@ -228,6 +228,24 @@ function Eclat({ className = '' }: { className?: string }) {
   );
 }
 
+/** Un montant qui défile de 0 à sa valeur (vite, puis de plus en plus lentement). */
+function Compteur({ valeur, duree }: { valeur: number; duree: number }) {
+  const [vu, setVu] = useState(mouvementReduit() ? valeur : 0);
+  useEffect(() => {
+    if (mouvementReduit()) return setVu(valeur);
+    const debut = performance.now();
+    let id = 0;
+    const pas = () => {
+      const t = Math.min(1, (performance.now() - debut) / duree);
+      setVu(Math.round(valeur * (1 - (1 - t) ** 3)));
+      if (t < 1) id = requestAnimationFrame(pas);
+    };
+    id = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(id);
+  }, [valeur, duree]);
+  return <strong className="sf-compteur">{dollars(vu)}</strong>;
+}
+
 /** Le décor : l'image, sa fumée, ses lampes qui vacillent (et s'affolent pendant un bonus), la poussière dans la lumière. */
 function Decor({ gratuits, alerte }: { gratuits: boolean; alerte: boolean }) {
   const grains = useMemo(() => Array.from({ length: 16 }, (_, i) => ({ x: (i * 37) % 100, y: 20 + ((i * 53) % 70), d: 9 + (i % 5) * 3, t: -((i * 1.7) % 12) })), []);
@@ -265,12 +283,16 @@ interface VueBraquage {
   attend: boolean;
   fin: boolean;
   dernier: number | null;
+  /** L'entrée (le jeton qui s'ouvre, les caisses qui tombent) et la sortie (1 : le butin s'envole vers le compteur ;
+   * 2 : le rideau de fer tombe avec le montant). */
+  entree: boolean;
+  sortie: 0 | 1 | 2;
 }
 /** La Foreuse en cours : l'étape du casse (l'intro, la descente, la fin). */
 interface VueForeuse {
   f: ForeuseSF;
   mise: number;
-  etape: 'intro' | 'descente' | 'revele';
+  etape: 'intro' | 'descente' | 'fuite';
   cle: number;
 }
 
@@ -285,8 +307,36 @@ function ContenuCaisse({ c, mise }: { c: ContenuCaisseSF; mise: number }) {
 function SceneBraquage({ v, mise, onCaisse, onFin }: { v: VueBraquage; mise: number; onCaisse: (i: number) => void; onFin: () => void }) {
   const multi = v.multis.length ? v.multis.reduce((a, b) => a + b, 0) : 1;
   const total = v.gains * multi + (v.rare?.x ?? 0);
+  const gain = Math.round(total * mise);
+  // La sortie : chaque caisse ouverte qui a rapporté envoie son butin vers le compteur, au milieu de l'écran.
+  const grille = useRef<HTMLDivElement>(null);
+  const compteur = useRef<HTMLDivElement>(null);
+  const [vols, setVols] = useState<{ i: number; x: number; y: number; dx: number; dy: number }[]>([]);
+  useEffect(() => {
+    if (v.sortie !== 1 || !grille.current || !compteur.current) return;
+    const c = compteur.current.getBoundingClientRect();
+    const cx = c.left + c.width / 2;
+    const cy = c.top + c.height / 2;
+    const boutons = [...grille.current.querySelectorAll<HTMLElement>('.sf-caisse')];
+    setVols(
+      v.ouvertes
+        .filter((i) => v.contenus[i] && v.contenus[i]!.type !== 'vide' && v.contenus[i]!.type !== 'choix')
+        .map((i) => {
+          const r = boutons[i].getBoundingClientRect();
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height / 2;
+          return { i, x, y, dx: cx - x, dy: cy - y };
+        }),
+    );
+  }, [v.sortie]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="sf-scene-bonus sf-braquage">
+    <div className={`sf-scene-bonus sf-braquage ${v.entree ? 'entree' : ''} ${v.sortie ? `sortie-${v.sortie}` : ''}`}>
+      {v.entree && (
+        <div className="sf-bq-entree" aria-hidden="true">
+          <img className="moitie g" src={IMG('sf-jeton-coffre')} alt="" />
+          <img className="moitie d" src={IMG('sf-jeton-coffre')} alt="" />
+        </div>
+      )}
       <div className="sf-bonus-fond" />
       <img className="sf-bonus-plaque" src={IMG('sf-plaque-braquage')} alt={tr('Le Braquage du port', 'The Harbour Heist')} />
       <div className="sf-braquage-compteurs">
@@ -300,13 +350,13 @@ function SceneBraquage({ v, mise, onCaisse, onFin }: { v: VueBraquage; mise: num
         </span>
         <Medaillon texte={`×${multi}`} className={v.multis.length ? 'actif' : ''} />
       </div>
-      <div className="sf-caisses">
+      <div className="sf-caisses" ref={grille}>
         {v.contenus.map((c, i) => {
           const ouverte = v.ouvertes.includes(i);
           const revelee = v.revelees.includes(i);
           const image = !c ? 'sf-caisse-fermee' : c.type === 'rare' ? 'sf-caisse-rare' : c.type === 'vide' ? 'sf-caisse-vide' : 'sf-caisse-ouverte';
           return (
-            <button key={i} type="button" className={`sf-caisse ${c ? 'ouverte' : ''} ${revelee ? 'revelee' : ''} ${c?.type ?? ''} ${v.dernier === i ? 'derniere' : ''}`} disabled={!!c || !v.attend} onClick={() => onCaisse(i)} aria-label={tr(`Caisse ${i + 1}`, `Crate ${i + 1}`)}>
+            <button key={i} type="button" style={{ '--i': i } as CSSProperties} className={`sf-caisse ${c ? 'ouverte' : ''} ${revelee ? 'revelee' : ''} ${c?.type ?? ''} ${v.dernier === i ? 'derniere' : ''}`} disabled={!!c || !v.attend} onClick={() => onCaisse(i)} aria-label={tr(`Caisse ${i + 1}`, `Crate ${i + 1}`)}>
               {ouverte && c && c.type !== 'vide' && <Eclat className={c.type === 'rare' ? 'grand' : ''} />}
               <img src={IMG(image)} alt="" draggable={false} />
               {c && (
@@ -321,16 +371,28 @@ function SceneBraquage({ v, mise, onCaisse, onFin }: { v: VueBraquage; mise: num
       <p className="sf-braquage-aide">
         {v.fin ? '' : v.attend ? tr(`Choisis une caisse (encore ${v.restants})`, `Pick a crate (${v.restants} left)`) : '…'}
       </p>
-      {v.fin && (
-        <div className="sf-bonus-fin">
-          <p className="sf-calcul">
-            {court(v.gains * mise)} × {multi}
-            {v.rare ? ` + ${v.rare.jackpot ? `JACKPOT ${NOMS_JP[v.rare.jackpot]}` : tr('caisse rare', 'rare crate')} ${court(v.rare.x * mise)}` : ''}
-          </p>
-          <strong className="sf-bonus-gain">{dollars(Math.round(total * mise))}</strong>
-          <button type="button" className="sf-bouton-or" onClick={onFin}>
-            {tr('Encaisser', 'Collect')}
-          </button>
+      {v.sortie >= 1 && (
+        <>
+          {vols.map((x) =>
+            [0, 1, 2].map((k) => (
+              <img key={`${x.i}-${k}`} className="sf-vol" src={k === 1 ? '/cartes/machine-lingot.webp' : '/cartes/butin-billet.webp'} alt="" style={{ '--x': `${x.x}px`, '--y': `${x.y}px`, '--dx': `${x.dx}px`, '--dy': `${x.dy}px`, '--k': k, '--j': vols.indexOf(x) } as CSSProperties} />
+            )),
+          )}
+          <div className="sf-bq-compteur" ref={compteur} role="status">
+            <small>
+              {court(v.gains * mise)} × {multi}
+              {v.rare ? ` + ${v.rare.jackpot ? `JACKPOT ${NOMS_JP[v.rare.jackpot]}` : tr('caisse rare', 'rare crate')}` : ''}
+            </small>
+            <Compteur valeur={gain} duree={1700} />
+          </div>
+        </>
+      )}
+      {v.sortie === 2 && (
+        <div className="sf-rideau" onClick={onFin} role="status">
+          <span className="sf-rideau-texte">
+            <small>{tr('Butin de l’entrepôt', 'Warehouse loot')}</small>
+            <b>{dollars(gain)}</b>
+          </span>
         </div>
       )}
     </div>
@@ -355,26 +417,48 @@ function SceneForeuse({ v, onFin }: { v: VueForeuse; onFin: () => void }) {
     }),
     [v.mise],
   );
-  const etape = v.etape === 'intro' ? 0 : v.etape === 'descente' ? 1 : 2;
+  const etape = v.etape === 'intro' ? 0 : 1;
   const vue = { numero: v.cle, phase: 'bonus', duree: 1, reste: 1 } as unknown as VueBW;
   const bonus = { multiplicateur: 1, etape, casse: { etage: v.f.etage, jackpot: v.f.jackpot } } as unknown as VueBonusBW;
   return (
     <div className="sf-scene-bonus sf-foreuse">
-      <ReglagesCasseCtx.Provider value={reglages}>
-        <BonusBraquage v={vue} b={bonus} nom={v.etape} />
-      </ReglagesCasseCtx.Provider>
+      {v.etape !== 'fuite' && (
+        <ReglagesCasseCtx.Provider value={reglages}>
+          <BonusBraquage v={vue} b={bonus} nom={v.etape} />
+        </ReglagesCasseCtx.Provider>
+      )}
+      {/* L'entrée : la banque la nuit, le jeton tombe du ciel, se plante dans le trottoir et devient la foreuse ; la caméra plonge. */}
       {v.etape === 'intro' && (
-        <div className="sf-foreuse-intro" role="status">
-          <img src={IMG('sf-jeton-foreuse')} alt="" />
-          <strong>{tr('LA FOREUSE', 'THE DRILL')}</strong>
-          <span>{tr(`${v.f.jetons} jetons · chaque étage percé paie, le Coffre final cache un jackpot`, `${v.f.jetons} tokens · every floor drilled pays, the final Vault hides a jackpot`)}</span>
+        <div className="sf-fo-entree" aria-hidden="true">
+          <i className="sf-fo-faisceau a" />
+          <i className="sf-fo-faisceau b" />
+          <span className="sf-fo-impact" />
+          <img className="sf-fo-jeton" src={IMG('sf-jeton-foreuse')} alt="" />
+          <img className="sf-fo-machine" src="/cartes/bw-br-perceuse.webp" alt="" />
+          <strong className="sf-fo-titre">{tr('LA FOREUSE', 'THE DRILL')}</strong>
         </div>
       )}
-      {v.etape === 'revele' && (
-        <div className="sf-foreuse-fin">
-          <button type="button" className="sf-bouton-or" onClick={onFin}>
-            {tr('Encaisser', 'Collect')} · {dollars(v.f.gain)}
-          </button>
+      {/* La fuite : la foreuse remonte, la voiture de la Contrebandière arrive, le butin tombe dans son coffre, elle file ; la plaque claque. */}
+      {v.etape === 'fuite' && (
+        <div className="sf-fo-fuite" onClick={onFin} role="status">
+          <span className="sf-fo-trou" />
+          <img className="sf-fo-remonte" src="/cartes/bw-br-perceuse.webp" alt="" />
+          <div className="sf-fo-voiture">
+            <i className="sf-fo-phares" />
+            <img src={IMG('sf-voiture')} alt="" />
+          </div>
+          {Array.from({ length: 12 }, (_, k) => (
+            <img key={k} className="sf-fo-billet" src="/cartes/butin-billet.webp" alt="" style={{ '--k': k } as CSSProperties} />
+          ))}
+          <div className="sf-fo-plaque">
+            <img src={IMG('sf-plaque')} alt="" />
+            <b>{dollars(v.f.gain)}</b>
+          </div>
+          <p className="sf-fo-detail">
+            {tr(`Étage ${v.f.etage} : ${court(v.f.palier * v.mise)}`, `Floor ${v.f.etage}: ${court(v.f.palier * v.mise)}`)}
+            {v.f.jackpot ? ` + JACKPOT ${NOMS_JP[v.f.jackpot]} ${court(v.f.rare * v.mise)}` : ''}
+          </p>
+          {v.f.jackpot && <img className="sf-fo-jackpot" src={IMG(`sf-jp-${v.f.jackpot}`)} alt={`JACKPOT ${NOMS_JP[v.f.jackpot]}`} />}
         </div>
       )}
     </div>
@@ -947,9 +1031,24 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   const jouerBraquage = async (b: BraquageSF) => {
     effacer();
     tours.arreter();
-    setBraquage({ b, contenus: Array(BRAQUAGE_SF.caisses).fill(null), ouvertes: [], revelees: [], restants: b.choix, gains: 0, multis: [], rare: null, attend: false, fin: false, dernier: null });
-    jouerEffet('casino_annonce');
-    await attendre(1400);
+    setBraquage({ b, contenus: Array(BRAQUAGE_SF.caisses).fill(null), ouvertes: [], revelees: [], restants: b.choix, gains: 0, multis: [], rare: null, attend: false, fin: false, dernier: null, entree: !rapide(), sortie: 0 });
+    if (!rapide()) {
+      // L'entrée : le jeton coffre tourne et s'ouvre comme deux portes, les 9 caisses tombent de la grue, le titre se pose.
+      jouerEffet('bw_coffre');
+      const sons: [number, () => void][] = [
+        [1200, () => jouerEffet('cf_ouvre')],
+        ...Array.from({ length: BRAQUAGE_SF.caisses }, (_, i): [number, () => void] => [2050 + i * 140, () => jouerEffet('tt_atterrit', { volume: 0.55, vitesse: 0.9 + (i % 3) * 0.08 })]),
+        [2900, () => jouerEffet('casino_annonce')],
+      ];
+      const minuteries = sons.map(([t, f]) => window.setTimeout(() => vivant.current && f(), t));
+      await pause(3500);
+      minuteries.forEach((m) => window.clearTimeout(m));
+      if (!vivant.current) return;
+      setBraquage((x) => (x ? { ...x, entree: false } : x));
+    } else {
+      jouerEffet('casino_annonce');
+      await attendre(1400);
+    }
     let restants = b.choix;
     for (let n = 0; n < b.ouvertes; n++) {
       if (!vivant.current) return;
@@ -996,7 +1095,17 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
       return { ...x, contenus, revelees: fermees, fin: true };
     });
     jouerEffet(b.gain > 0 ? 'bandit_gain' : 'cf_perdu');
-    await attendreClic();
+    await attendre(1100);
+    if (!vivant.current) return;
+    // La sortie : le butin s'envole vers le compteur, puis le rideau de fer de l'entrepôt tombe avec le montant.
+    setBraquage((x) => (x ? { ...x, sortie: 1 } : x));
+    if (b.gain > 0) jouerEffet('machine_pieces');
+    await attendre(2100);
+    if (!vivant.current) return;
+    setBraquage((x) => (x ? { ...x, sortie: 2 } : x));
+    window.setTimeout(() => vivant.current && jouerEffet('ev_fracas', { volume: 0.7 }), rapide() ? 250 : 550);
+    window.setTimeout(() => vivant.current && b.gain > 0 && jouerEffet('cf_encaisse'), rapide() ? 500 : 900);
+    await attendreClic(rapide() ? 1800 : 3200);
     setBraquage(null);
   };
   const miseTour = useRef<number | null>(null);
@@ -1016,16 +1125,34 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     effacer();
     tours.arreter();
     const n = cle.current++;
+    const plus = (sons: [number, () => void][]) => sons.map(([t, fn]) => window.setTimeout(() => vivant.current && fn(), t));
+    // L'entrée : sirène au loin, le jeton tombe, l'impact, la foreuse démarre, la caméra plonge.
     setForeuse({ f, mise: m, etape: 'intro', cle: n });
-    jouerEffet('casino_annonce');
-    await pause(2600);
+    let minuteries = plus([
+      [0, () => jouerEffet('bw_sirene', { volume: 0.3 })],
+      [1150, () => jouerEffet('ev_fracas', { volume: 0.8 })],
+      [2000, () => jouerEffet('br_moteur')],
+    ]);
+    await pause(3300);
+    minuteries.forEach((x) => window.clearTimeout(x));
     if (!vivant.current) return;
     setForeuse({ f, mise: m, etape: 'descente', cle: n });
     // La durée de la descente suit l'étage atteint (le casse a ses horloges : on ne l'accélère pas).
     await pause(descenteCasseBW(f.etage) + (f.etage >= FOREUSE_SF.paliers.length ? 1500 : 600));
     if (!vivant.current) return;
-    setForeuse({ f, mise: m, etape: 'revele', cle: n });
-    await attendreClic(rapide() ? 4000 : 9000);
+    // La fuite : la foreuse remonte, la voiture arrive, le butin tombe dans son coffre, elle file ; la plaque claque.
+    setForeuse({ f, mise: m, etape: 'fuite', cle: n });
+    minuteries = plus([
+      [0, () => jouerEffet('br_moteur', { volume: 0.6, vitesse: 1.2 })],
+      [1000, () => jouerEffet('ev_moteur')],
+      [2000, () => jouerEffet('lingots_pluie')],
+      [3400, () => jouerEffet('ev_passage')],
+      [4050, () => jouerEffet('cf_encaisse')],
+      ...(f.jackpot ? ([[4600, () => jouerEffet('bw_jackpot')]] as [number, () => void][]) : []),
+    ]);
+    await pause(4300);
+    await attendreClic(f.jackpot ? 6000 : 4000);
+    minuteries.forEach((x) => window.clearTimeout(x));
     setForeuse(null);
   };
 

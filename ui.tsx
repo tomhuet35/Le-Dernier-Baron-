@@ -1250,7 +1250,7 @@ const MUSIQUES_CASINO: Record<LieuCasino, string> = {
 const SONS_DES_JEUX: Record<LieuCasino, EffetSonore[]> = {
   salon: [],
   machine: ['bandit_gain', 'bandit_jackpot'],
-  contrebande: ['machine_levier', 'machine_arret', 'machine_pieces', 'bandit_gain', 'bandit_jackpot', 'fc_ting', 'bw_poincon', 'suspense', 'casino_annonce', 'br_moteur', 'ex_freins', 'entree_portes', 'coffre_ouvre', 'bw_jackpot', 'jeton', 'bw_multi', 'cf_ouvre', 'cf_butin', 'bw_cloche', 'cf_perdu', 'bw_sirene', 'bw_evade', 'bw_menottes', 'cf_encaisse', 'lingots_pluie'],
+  contrebande: ['machine_levier', 'machine_arret', 'machine_pieces', 'bandit_gain', 'bandit_jackpot', 'fc_ting', 'bw_poincon', 'suspense', 'casino_annonce', 'br_moteur', 'ex_freins', 'entree_portes', 'coffre_ouvre', 'bw_jackpot', 'jeton', 'bw_multi', 'cf_ouvre', 'cf_butin', 'bw_cloche', 'cf_perdu', 'bw_sirene', 'bw_evade', 'bw_menottes', 'cf_encaisse', 'lingots_pluie', 'tt_atterrit', 'ev_fracas', 'ev_moteur', 'ev_passage', 'bw_coffre', 'bw_cadran', 'br_meule', 'br_meule_long', 'br_percee', 'br_alarme', 'br_sifflet'],
   nuits: ['nuits_lancer', 'nuits_arret', 'nuits_gain', 'nuits_gros'],
   blackjack: ['bj_carte', 'bj_tour', 'bj_gain', 'bj_blackjack', 'bj_perdu'],
   roulette: ['rl_gain', 'rl_gros', 'rl_perdu'],
