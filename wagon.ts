@@ -474,16 +474,19 @@ export interface TourWG {
 const arrondi = (x: number) => Math.round(x * 10_000) / 10_000;
 
 /**
- * Un tour. `forcer.bonus` : une pépite tombe et remplit d'un coup le wagon d'or (le bonus du Contrôleur offert au
- * premier tour d'un joueur sur la machine, pour la découvrir).
+ * Un tour. `forcer.bonus` : une pépite tombe et remplit d'un coup le wagon d'or (le bonus du Contrôleur offert).
+ * `forcer.wagons` : la pierre de chacun de ces wagons tombe et le remplit d'un coup (les bonus offerts aux premiers tours).
  */
-export function jouerWG(mise: number, h: () => number, jauges: JaugesWG = JAUGES_VIDES, forcer: { bonus?: boolean } = {}): TourWG {
+export function jouerWG(mise: number, h: () => number, jauges: JaugesWG = JAUGES_VIDES, forcer: { bonus?: boolean; wagons?: WagonWG[] } = {}): TourWG {
   const grille = tirerGrilleWG(h);
-  if (forcer.bonus && !grille.flat().some((c) => c.s === 'pepite')) {
+  const forces = new Set<WagonWG>([...(forcer.wagons ?? []), ...(forcer.bonus ? (['or'] as WagonWG[]) : [])]);
+  for (const w of forces) {
+    const pierre = PIERRES_WG.find((p) => WAGON_DE[p] === w)!;
+    if (grille.flat().some((c) => c.s === pierre)) continue;
     const libres: [number, number][] = [];
     grille.forEach((col, r) => col.forEach((c, k) => c.s !== 'piece' && !PIERRES_WG.includes(c.s as PierreWG) && libres.push([r, k])));
     const [r, k] = libres[Math.floor(h() * libres.length)];
-    grille[r][k] = { s: 'pepite' };
+    grille[r][k] = { s: pierre };
   }
   const voies = voiesWG(grille, mise);
   const cles: string[] = [];
@@ -503,7 +506,7 @@ export function jouerWG(mise: number, h: () => number, jauges: JaugesWG = JAUGES
   const pleins = [...avant] as JaugesWG;
   for (const p of pierres) {
     const i = WAGONS_WG.indexOf(p.wagon);
-    const x = forcer.bonus && p.wagon === 'or' ? 1 : arrondi(pleins[i] + (0.5 + h()) / PIERRES_POUR_REMPLIR[p.wagon]);
+    const x = forces.has(p.wagon) ? 1 : arrondi(pleins[i] + (0.5 + h()) / PIERRES_POUR_REMPLIR[p.wagon]);
     pleins[i] = x >= 1 ? 1 : Math.min(0.999, x);
   }
   // Un wagon qui n'est pas plein peut exploser quand même (surprise).

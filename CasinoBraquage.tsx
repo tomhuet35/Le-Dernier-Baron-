@@ -15,7 +15,7 @@
  * Les sons et les panneaux suivent l'horloge de l'étape (10 fois par seconde).
  */
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { CASSE_BW, ETAGES_BRAQUAGE, perceeCasseBW, VALEUR_JACKPOT_BW, type JackpotBW, type VueBonusBW, type VueBW } from '../../shared/baronWheel';
+import { CASSE_BW, descenteCasseBW, ETAGES_BRAQUAGE, perceeCasseBW, VALEUR_JACKPOT_BW, type JackpotBW, type VueBonusBW, type VueBW } from '../../shared/baronWheel';
 import { fx, ValeurMultipliee } from './CasinoBaronExpress';
 import { PluieLingots } from './casinoOutils';
 import { tr } from './traduction';
@@ -121,6 +121,8 @@ const meule = (k: number) => percee(k) - GRIND;
 const alarmeA = (F: number) => perceeCasseBW(F) + CASSE_BW.alarme;
 /** Après l'alarme : la sirène, les gendarmes (qui déboulent pendant `course`), la bande qui file. */
 const ALARME = { sirene: 300, gendarmes: 900, course: 1900, fuite: 3800 };
+/** Jeu solo : la fin du casse à l'écran (l'alarme et les gendarmes, ou le Coffre et son jackpot), avant la sortie du jeu. */
+export const finCasseSolo = (etage: number) => (etage >= ETAGES_BRAQUAGE.length ? descenteCasseBW(etage) + 1500 : alarmeA(etage) + ALARME.fuite);
 /** Au Coffre du Siècle (depuis la percée de la dernière dalle) : la porte, qui tremble, s'ouvre ; le trésor ; le jackpot. */
 const SIECLE = { porte: 2300, ouvre: 3900, tresor: 4500, jackpot: 5500 };
 
@@ -746,7 +748,7 @@ export function BonusBraquage({ v, b, nom }: { v: VueBW; b: VueBonusBW; nom: str
       )}
 
       {/* L'alarme : la bande hissée par le trou, avec le butin. */}
-      {fuite && (
+      {fuite && !R.solo && (
         <div className="brq-fuite" role="status">
           <div className="brq-fuite-cadre">
             <img src={IMG('fuite')} alt="" draggable={false} />

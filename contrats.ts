@@ -215,6 +215,9 @@ export interface EtatSalonJoueur {
   /** The Smuggler's Fortune : les tours joués parmi les 20 premiers, et le tour où chaque bonus est offert
    * (0 : pas encore tiré ; -1 : déjà eu). */
   debutSF: { tours: number; braquage: number; foreuse: number };
+  /** Les autres machines (cf : The Golden Heist, wg : The Conductor's Gold) : leurs bonus offerts pendant les 20 premiers
+   * tours (les tours joués, et le tour où chaque bonus tombe ; -1 : déjà eu). */
+  debutMachines: Record<string, { tours: number; cibles: Record<string, number> }>;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -278,6 +281,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     bonusOfferts: [],
     arriveeMachine: null,
     debutSF: { tours: 0, braquage: 0, foreuse: 0 },
+    debutMachines: {},
   };
 }
 
@@ -649,6 +653,14 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
     const d = (b.debutSF && typeof b.debutSF === 'object' ? b.debutSF : {}) as Record<string, unknown>;
     const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(-1, Math.min(100, Math.floor(x))) : 0);
     e.debutSF = { tours: Math.max(0, n(d.tours)), braquage: n(d.braquage), foreuse: n(d.foreuse) };
+    const m = (b.debutMachines && typeof b.debutMachines === 'object' ? b.debutMachines : {}) as Record<string, { tours?: unknown; cibles?: unknown }>;
+    e.debutMachines = {};
+    for (const [jeu, v] of Object.entries(m)) {
+      if (!v || typeof v !== 'object') continue;
+      const cibles: Record<string, number> = {};
+      for (const [k, x] of Object.entries((v.cibles && typeof v.cibles === 'object' ? v.cibles : {}) as Record<string, unknown>)) cibles[k] = n(x);
+      e.debutMachines[jeu] = { tours: Math.max(0, n(v.tours)), cibles };
+    }
   }
   e.arriveeMachine = am && typeof am.jour === 'string' && (am.jeu === 'cf' || am.jeu === 'wg' || am.jeu === 'sf') && typeof am.debut === 'number' ? { jour: am.jour, jeu: am.jeu, debut: am.debut } : null;
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
