@@ -20,7 +20,7 @@ import { avancerMissions, avatarGagne, type MancheMission } from '../shared/miss
 import { estMisePlinko, lacherBille, MULTI_MAX_PLINKO } from '../shared/plinko';
 import { compterPub, DOLLARS_PUB, DUREE_PUB_MS, estTypePub, pubsRestantes, RUBIS_PUB, type TypePub } from '../shared/pubs';
 import { lotLuxe, POIDS_TOTAL_LUXE, PRIX_ROUE_LUXE, tirerCaseLuxe } from '../shared/roueLuxe';
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import type { Server, Socket } from 'socket.io';
 import {
   cadeauDisponible,
@@ -40,6 +40,7 @@ import {
   type VueCasino,
 } from '../shared/casino';
 import { JAUGES_VIDES, jouerWG, MISES_WG, type TourWG } from '../shared/wagon';
+import { CONFIG_JC, jouerJC, MISES_JC, type TourJC } from '../shared/jungle';
 import { DUREE_DEBUTANT_CF, jouerCF, MISES_CF, partJauge, tempsDebutantCF, type TourCF } from '../shared/chambreForte';
 import { gainCasse, MISES_MACHINE, nouveauCasse, ouvrirCasse, ROUE_BARON, TOURS_GRATUITS_MAX, tirerMachine, type EtatCasse } from '../shared/machineASous';
 import { jourParis, lendemainParis } from '../shared/roulette';
@@ -245,6 +246,8 @@ interface Porte {
   /** Un tour à la fois : un double appui ne débite jamais deux fois. */
   occupe: boolean;
   dernierTour: number;
+  /** Jungle Crown : la dernière demande de tour (sa clé) et sa réponse : une demande renvoyée n'est jamais débitée deux fois. */
+  dernierJC?: { cle: string; reponse: { ok: true; id: string; jungle: TourJC & { mise: number } } };
   /** Profil du casino : premier passage, totaux misé et gagné (l'XP en découle), par jeu, plus gros gain écrit. */
   depuis: number;
   mise: number;
@@ -439,7 +442,7 @@ export function creerCasino(options: OptionsCasino) {
    * La chance aux machines à sous : celle des nouveaux joueurs, et pour les joueurs du niveau 100 et plus, l'arrivée du
    * jour (×2 pendant 10 minutes sur la première machine jouée ce jour-là, à Paris).
    */
-  const chanceMachine = (p: Porte, jeu: 'cf' | 'wg' | 'sf', t: number) => {
+  const chanceMachine = (p: Porte, jeu: 'cf' | 'wg' | 'sf' | 'jc', t: number) => {
     const k = chanceNiveau(niveauDe(p));
     if (k > 1) return k;
     const jour = jourParis(t);
@@ -1455,6 +1458,89 @@ export function creerCasino(options: OptionsCasino) {
       } finally {
         p.occupe = false;
       }
+    });
+
+    // Jungle Crown : un tour, tigre, roue, tours gratuits et temple compris, tiré d'un coup et payé d'un coup ; le
+    // téléphone le rejoue. La clé de la demande (choisie par le téléphone) : une demande renvoyée rend le même tour.
+    socket.on('casino_jungle', async (data: { mise?: unknown; cle?: unknown } = {}, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      const cle = typeof data?.cle === 'string' ? data.cle.slice(0, 64) : '';
+      if (cle && p.dernierJC?.cle === cle) return repondre(rappel, { ...p.dernierJC.reponse, casino: vue(id.uid) });
+      const t = horloge();
+      if (p.occupe || t - p.dernierTour < ECART_TOURS_MS) return repondre(rappel, { ok: false, erreur: L('Patiente une seconde.', 'Wait a second.') });
+      const mise = Number(data?.mise);
+      if (!ouvertPour(p, 'machine')) return repondre(rappel, { ok: false, erreur: L(ETAGE_FERME[0], ETAGE_FERME[1]) });
+      if (!MISES_JC.includes(mise)) return repondre(rappel, { ok: false, erreur: L('Mise impossible.', 'Invalid bet.') });
+      if (mise > miseMaxNiveau(niveauDe(p))) return repondre(rappel, { ok: false, erreur: L(...texteMiseRefusee(mise)) });
+      if (p.solde < mise) return repondre(rappel, { ok: false, erreur: L('Solde insuffisant pour cette mise.', 'Not enough money for this bet.') });
+      p.occupe = true;
+      p.dernierTour = t;
+      try {
+        mouvement(id.uid, p, -mise);
+        suivre(id.uid, 'machine', mise, 0);
+        // La chance des nouveaux joueurs et l'arrivée du jour (comme les autres machines) : plus de combinaisons et de
+        // bonus, jamais un gain assuré.
+        const r: TourJC = meilleurTirage(
+          chanceMachine(p, 'jc', t),
+          () => jouerJC(mise, () => randomInt(1_000_000_000) / 1_000_000_000),
+          (x) => x.base.voies.length > 0 || !!x.roue || !!x.temple,
+        );
+        if (r.gain > 0) {
+          mouvement(id.uid, p, r.gain);
+          p.record = Math.max(p.record, r.gain);
+          suivre(id.uid, 'machine', 0, r.gain);
+        }
+        const tourId = randomUUID();
+        if (r.roue || r.temple) evenementContrat(id.uid, 'bonusMachine');
+        if (r.temple?.jackpots.some((j) => j === 'major' || j === 'grand')) evenementContrat(id.uid, 'jackpot');
+        // Le bonus déjà payé est gardé jusqu'à ce que l'écran l'ait montré (reprise après une déconnexion).
+        p.salonJ.enCoursJC = r.roue || r.temple ? { id: tourId, mise, t, tour: r } : null;
+        p.salonJ.journalJC = [...p.salonJ.journalJC, { id: tourId, t, mise, gain: r.gain }].slice(-50);
+        p.salonAEcrire = true;
+        if (r.gain >= MULTIPLE_GROS_GAIN * mise) {
+          const nom = p.nom;
+          const d = CONFIG_JC.durees;
+          const duree = 6000 + (r.base.tigre ? d.tigreRoyal : 0) + (r.roue ? d.roue + (r.gratuits?.tours.length ?? 0) * 2600 : 0) + (r.temple ? 3 * d.porte + 6000 : 0);
+          setTimeout(() => annoncer({ nom, jeu: 'jungle', gain: r.gain }), duree).unref?.();
+        }
+        planifier(id.uid, p);
+        sauverSalon();
+        const reponse = { ok: true as const, id: tourId, jungle: { ...r, mise } };
+        if (cle) p.dernierJC = { cle, reponse };
+        repondre(rappel, { ...reponse, casino: vue(id.uid) });
+      } catch (e) {
+        console.error('casino_jungle', e);
+        repondre(rappel, { ok: false, erreur: L('La machine a eu un hoquet, réessaie.', 'The machine hiccuped, try again.'), casino: vue(id.uid) });
+      } finally {
+        p.occupe = false;
+      }
+    });
+
+    // Jungle Crown : le bonus payé mais pas encore montré (après une déconnexion), pour le rejouer.
+    socket.on('casino_jungle_etat', async (_data: unknown, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p) return repondre(rappel, INTROUVABLE);
+      const e = p.salonJ.enCoursJC;
+      repondre(rappel, { ok: true, enCours: e ? { id: e.id, jungle: { ...e.tour, mise: e.mise } } : null });
+    });
+
+    // Jungle Crown : l'écran a fini de montrer le bonus.
+    socket.on('casino_jungle_vu', async (data: { id?: unknown } = {}, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p) return repondre(rappel, INTROUVABLE);
+      if (p.salonJ.enCoursJC && p.salonJ.enCoursJC.id === data?.id) {
+        p.salonJ.enCoursJC = null;
+        p.salonAEcrire = true;
+        planifier(id.uid, p);
+      }
+      repondre(rappel, { ok: true });
     });
 
     // The Golden Heist (la Chambre forte) : un tour, bonus compris, tiré d'un coup ; le téléphone le rejoue.

@@ -22,6 +22,7 @@ import { CADRES_MARCHE, normaliserMarche, type EtatMarche } from './marche';
 import { estTenue, normaliserTenues } from './tailleur';
 import { normaliserPubs, pubsVides, type EtatPubs, type TypePub } from './pubs';
 import { JAUGE_SEUIL_MAX_CF, type EtatJaugeCF } from './chambreForte';
+import type { TourJC } from './jungle';
 import { MISES_WG, type JaugesWG } from './wagon';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -211,7 +212,19 @@ export interface EtatSalonJoueur {
   bonusOfferts: string[];
   /** L'arrivée du jour (niveau 100 et plus) : la première machine à sous jouée ce jour-là a deux fois plus de chance
    * pendant 10 minutes. */
-  arriveeMachine: { jour: string; jeu: 'cf' | 'wg' | 'sf'; debut: number } | null;
+  arriveeMachine: { jour: string; jeu: 'cf' | 'wg' | 'sf' | 'jc'; debut: number } | null;
+  /** Jungle Crown : le dernier tour avec un bonus, déjà payé, tant que l'écran ne l'a pas fini de montrer (reprise
+   * après une déconnexion). */
+  enCoursJC: EnCoursJC | null;
+  /** Jungle Crown : les 50 derniers tours (identifiant, heure, mise, gain), pour vérifier un tour. */
+  journalJC: { id: string; t: number; mise: number; gain: number }[];
+}
+
+export interface EnCoursJC {
+  id: string;
+  mise: number;
+  t: number;
+  tour: TourJC;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -274,6 +287,8 @@ export function etatSalonVide(): EtatSalonJoueur {
     bonusOffertWG: false,
     bonusOfferts: [],
     arriveeMachine: null,
+    enCoursJC: null,
+    journalJC: [],
   };
 }
 
@@ -641,7 +656,15 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
   e.bonusOffertWG = b.bonusOffertWG === true;
   e.bonusOfferts = Array.isArray(b.bonusOfferts) ? (b.bonusOfferts as unknown[]).filter((x): x is string => typeof x === 'string').slice(-20) : [];
   const am = b.arriveeMachine as { jour?: unknown; jeu?: unknown; debut?: unknown } | null | undefined;
-  e.arriveeMachine = am && typeof am.jour === 'string' && (am.jeu === 'cf' || am.jeu === 'wg' || am.jeu === 'sf') && typeof am.debut === 'number' ? { jour: am.jour, jeu: am.jeu, debut: am.debut } : null;
+  e.arriveeMachine = am && typeof am.jour === 'string' && (am.jeu === 'cf' || am.jeu === 'wg' || am.jeu === 'sf' || am.jeu === 'jc') && typeof am.debut === 'number' ? { jour: am.jour, jeu: am.jeu, debut: am.debut } : null;
+  const jc = b.enCoursJC as Partial<EnCoursJC> | null | undefined;
+  e.enCoursJC = jc && typeof jc.id === 'string' && typeof jc.mise === 'number' && typeof jc.t === 'number' && jc.tour && typeof jc.tour === 'object' && (jc.tour as TourJC).base ? { id: jc.id, mise: jc.mise, t: jc.t, tour: jc.tour as TourJC } : null;
+  e.journalJC = Array.isArray(b.journalJC)
+    ? (b.journalJC as { id?: unknown; t?: unknown; mise?: unknown; gain?: unknown }[])
+        .filter((x) => x && typeof x.id === 'string' && typeof x.t === 'number' && typeof x.mise === 'number' && typeof x.gain === 'number')
+        .map((x) => ({ id: x.id as string, t: x.t as number, mise: x.mise as number, gain: x.gain as number }))
+        .slice(-50)
+    : [];
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');
   return e;
