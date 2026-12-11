@@ -1364,9 +1364,7 @@ function rubanJeu(id: (typeof JEUX)[number]['id'], vue: VueCasino): string | und
                       ? tr('En cours', 'In play')
                       : tr('Nouveau', 'New')
                   : id === 'contrebande'
-                    ? vue.contrebande?.enCours
-                      ? tr('En cours', 'In play')
-                      : tr('Nouveau', 'New')
+                    ? tr('Nouveau', 'New')
                   : id === 'chute' || id === 'tickets'
                     ? tr('Nouveau', 'New')
                     : id === 'baronWheel'

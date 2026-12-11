@@ -6,10 +6,10 @@
  *   Le Médaillon du Baron (Wild) remplace tous les symboles classiques, ni le Manifeste ni les jetons de bonus ; il ne
  *   tombe que sur les rouleaux 2 à 5.
  * - Les Manifestes (scatters) paient n'importe où, à part des lignes ; 3, 4 ou 5 donnent 10, 12 ou 15 Free Spins.
- * - 3 jetons du même bonus ou plus, n'importe où : le Braquage du port ou la Descente de police.
- * - Le serveur tire le tour d'un coup (Free Spins et Braquage compris) avec un hasard cryptographique ; le
- *   téléphone le rejoue sans rien y changer. La Descente de police se joue ensuite, décision après décision : chaque
- *   étape est tirée par le serveur au moment où le joueur décide de continuer.
+ * - 3 jetons du même bonus ou plus, n'importe où : le Braquage du port (les caisses de l'entrepôt) ou la Foreuse
+ *   (elle perce les étages jusqu'au Coffre final).
+ * - Le serveur tire le tour d'un coup (Free Spins et bonus compris) avec un hasard cryptographique ; le téléphone le
+ *   rejoue sans rien y changer.
  * - Le moteur est pur : le hasard `h` (un nombre de 0 à 1) lui est donné, ce qui le rend rejouable dans les tests.
  */
 import {
@@ -17,7 +17,7 @@ import {
   CHANCE_JETONS_SF,
   CHANCE_SCATTER_GRATUITS_SF,
   CHANCE_SCATTER_SF,
-  DESCENTE_SF,
+  FOREUSE_SF,
   GAINS_SF,
   GAIN_MAX_SF,
   JACKPOTS_SF,
@@ -141,7 +141,7 @@ export function lignesSF(g: GrilleSF, mise: number): LigneSF[] {
 const cases = (g: GrilleSF, f: (s: SymboleSF) => boolean) => g.flatMap((col, r) => col.flatMap((c, l) => (f(c.s) ? [cleSF(r, l)] : [])));
 export const scattersSF = (g: GrilleSF) => cases(g, (s) => s === 'scatter');
 export const wildsSF = (g: GrilleSF) => cases(g, (s) => s === 'wild');
-export const jetonsSF = (g: GrilleSF): Record<JetonSF, string[]> => ({ braquage: cases(g, (s) => s === 'braquage'), descente: cases(g, (s) => s === 'descente') });
+export const jetonsSF = (g: GrilleSF): Record<JetonSF, string[]> => ({ braquage: cases(g, (s) => s === 'braquage'), foreuse: cases(g, (s) => s === 'foreuse') });
 /** Le gain des Manifestes (3, 4 ou 5), en dollars. */
 export const gainScatterSF = (n: number, mise: number) => (n >= 3 ? Math.round(SCATTER_SF.gains[Math.min(5, n) - 3] * mise) : 0);
 export const toursScatterSF = (n: number) => (n >= 3 ? SCATTER_SF.tours[Math.min(5, n) - 3] : 0);
@@ -276,37 +276,37 @@ export function jouerBraquageSF(n: number, mise: number, h: HasardSF, forcer: { 
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Bonus 2 : la Descente de police
+// Bonus 2 : la Foreuse
 
-export interface DescenteSF {
-  /** Le nombre de sirènes qui l'ont lancée (3, 4 ou 5). */
+export interface ForeuseSF {
+  /** Le nombre de jetons qui l'ont lancée (3, 4 ou 5). */
   jetons: number;
-  /** Le butin de la mallette (sécurisé), en multiples de la mise. */
-  butin: number;
-  /** Le cran atteint dans l'échelle (indice dans DESCENTE_SF.echelle). */
-  cran: number;
+  /** L'étage où elle s'arrête (1 à 5 ; 5 : le Coffre final). */
+  etage: number;
+  /** Le jackpot du Coffre final (seulement au 5e étage, jackpots actifs). */
+  jackpot: JackpotSF | null;
+  /** Le palier de l'étage atteint (multiples de la mise). */
+  palier: number;
+  /** Le jackpot en multiples de la mise (0 sans jackpot). */
+  rare: number;
+  /** Tout ce qu'elle rapporte, en multiples de la mise, et en dollars. */
+  x: number;
+  gain: number;
 }
 
-export function tirerDescenteSF(n: number, h: HasardSF): DescenteSF {
-  return { jetons: n, butin: tirer(DESCENTE_SF.butins, h), cran: DESCENTE_SF.depart[Math.max(0, Math.min(2, n - 3))] };
-}
-/** Le multiplicateur d'un cran, et la valeur de la Descente à ce cran (en multiples de la mise). */
-export const multiDescenteSF = (cran: number) => DESCENTE_SF.echelle[Math.max(0, Math.min(DESCENTE_SF.echelle.length - 1, cran))];
-export const valeurDescenteSF = (d: Pick<DescenteSF, 'butin' | 'cran'>) => d.butin * multiDescenteSF(d.cran);
-/** La chance de réussir le passage au cran suivant ([numérateur, dénominateur]) ; null au sommet. */
-export const reussiteDescenteSF = (cran: number): [number, number] | null => DESCENTE_SF.reussite[cran] ?? null;
-/** Le risque de se faire prendre en continuant, en pour cent arrondis (null au sommet). */
-export function risqueDescenteSF(cran: number): number | null {
-  const r = reussiteDescenteSF(cran);
-  return r ? Math.round((1 - r[0] / r[1]) * 100) : null;
-}
-export const sommetDescenteSF = (cran: number) => cran >= DESCENTE_SF.echelle.length - 1;
-/** Une étape de la Descente : le passage au cran suivant réussit-il ? (`entierAuHasard(n)` : entier de 0 à n − 1) */
-export function etapeDescenteSF(d: DescenteSF, entierAuHasard: (n: number) => number): { reussi: boolean; descente: DescenteSF } {
-  const r = reussiteDescenteSF(d.cran);
-  if (!r) return { reussi: true, descente: d };
-  const reussi = entierAuHasard(r[1]) < r[0];
-  return { reussi, descente: reussi ? { ...d, cran: d.cran + 1 } : d };
+export function jouerForeuseSF(n: number, mise: number, h: HasardSF, forcer: { etage?: number; jackpot?: JackpotSF } = {}): ForeuseSF {
+  const poids = FOREUSE_SF.arret[Math.max(0, Math.min(2, n - 3))];
+  const etage = forcer.etage ?? (forcer.jackpot ? 5 : tirer(poids.map((p, i) => [i + 1, p] as const), h));
+  const palier = FOREUSE_SF.paliers[etage - 1];
+  let jackpot: JackpotSF | null = null;
+  let rare = 0;
+  if (etage >= FOREUSE_SF.paliers.length) {
+    const j = forcer.jackpot ?? tirer(JACKPOTS_SF.poids, h);
+    rare = JACKPOTS_SF.montants[j];
+    if (JACKPOTS_SF.actifs) jackpot = j;
+  }
+  const x = palier + rare;
+  return { jetons: n, etage, jackpot, palier, rare, x, gain: Math.round(x * mise) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -320,9 +320,11 @@ export interface ForcerSF {
   scatters?: number;
   /** 3, 4 ou 5 jetons d'un bonus. */
   braquage?: number;
-  descente?: number;
-  /** Le jackpot de la caisse rare (avec un Braquage forcé). */
+  foreuse?: number;
+  /** Le jackpot de la caisse rare (avec un Braquage forcé), ou du Coffre final (avec une Foreuse forcée). */
   jackpot?: JackpotSF;
+  /** L'étage où s'arrête la Foreuse (avec une Foreuse forcée). */
+  etage?: number;
   /** Une Livraison du Baron au premier tour des Free Spins. */
   livraison?: boolean;
 }
@@ -336,9 +338,8 @@ export interface TourSF {
   jetons: Record<JetonSF, string[]>;
   gratuits: GratuitsSF | null;
   braquage: BraquageSF | null;
-  /** La Descente à jouer après le tour (null : pas de Descente). */
-  descente: DescenteSF | null;
-  /** Ce que le tour rapporte tout de suite (Descente à part), en dollars, plafonné. */
+  foreuse: ForeuseSF | null;
+  /** Ce que le tour rapporte, bonus compris, en dollars, plafonné. */
   gain: number;
   /** Le plafond (5 000 fois la mise) a coupé le gain. */
   plafonne: boolean;
@@ -361,66 +362,39 @@ function poser(g: GrilleSF, s: SymboleSF, n: number, h: HasardSF) {
   }
 }
 
-/** Un tour de la machine, tout compris (sauf les décisions de la Descente). */
+/** Un tour de la machine, tout compris. */
 export function jouerSF(mise: number, h: HasardSF, forcer: ForcerSF = {}): TourSF {
   const grille = tirerGrilleSF(h);
   if (forcer.gros) {
     for (let r = 0; r < ROULEAUX_SF; r++) for (const l of [0, 1]) grille[r][l] = { s: r === 0 ? 'baron' : 'wild' };
   }
   poser(grille, 'scatter', borne(forcer.scatters), h);
-  for (const j of JETONS_SF) poser(grille, j, borne(forcer[j] ?? (j === 'braquage' && forcer.jackpot ? 3 : undefined)), h);
+  for (const j of JETONS_SF) poser(grille, j, borne(forcer[j] ?? (j === 'braquage' && forcer.jackpot && !forcer.foreuse ? 3 : undefined)), h);
   const lignes = lignesSF(grille, mise);
   const gainLignes = lignes.reduce((s, x) => s + x.gain, 0);
   const scatters = scattersSF(grille);
   const gainScatter = gainScatterSF(scatters.length, mise);
   const jetons = jetonsSF(grille);
   const gratuits = scatters.length >= 3 ? jouerGratuitsSF(toursScatterSF(scatters.length), mise, h, { livraison: forcer.livraison }) : null;
-  const braquage = jetons.braquage.length >= 3 ? jouerBraquageSF(Math.min(5, jetons.braquage.length), mise, h, { jackpot: forcer.jackpot }) : null;
-  const descente = jetons.descente.length >= 3 ? tirerDescenteSF(Math.min(5, jetons.descente.length), h) : null;
-  const brut = gainLignes + gainScatter + (gratuits?.gain ?? 0) + (braquage?.gain ?? 0);
+  const braquage = jetons.braquage.length >= 3 ? jouerBraquageSF(Math.min(5, jetons.braquage.length), mise, h, { jackpot: forcer.foreuse ? undefined : forcer.jackpot }) : null;
+  const foreuse = jetons.foreuse.length >= 3 ? jouerForeuseSF(Math.min(5, jetons.foreuse.length), mise, h, { etage: forcer.etage, jackpot: forcer.foreuse ? forcer.jackpot : undefined }) : null;
+  const brut = gainLignes + gainScatter + (gratuits?.gain ?? 0) + (braquage?.gain ?? 0) + (foreuse?.gain ?? 0);
   const max = GAIN_MAX_SF * mise;
-  return { grille, lignes, gainLignes, scatters, gainScatter, jetons, gratuits, braquage, descente, gain: Math.min(brut, max), plafonne: brut > max };
+  return { grille, lignes, gainLignes, scatters, gainScatter, jetons, gratuits, braquage, foreuse, gain: Math.min(brut, max), plafonne: brut > max };
 }
-
-/** Ce que la Descente peut encore rapporter sans dépasser le plafond du tour (en dollars). */
-export const plafondDescenteSF = (mise: number, dejaGagne: number) => Math.max(0, GAIN_MAX_SF * mise - dejaGagne);
-/** Le gain de la Descente en dollars, plafonné. */
-export const gainDescenteSF = (x: number, mise: number, dejaGagne: number) => Math.min(Math.round(x * mise), plafondDescenteSF(mise, dejaGagne));
 
 // ---------------------------------------------------------------------------------------------------------------
 // Ce que le serveur envoie au téléphone
 
-/** Ce que le téléphone voit d'une Descente en cours. */
-export interface VueDescenteSF {
-  id: string;
-  mise: number;
-  jetons: number;
-  butin: number;
-  cran: number;
-  deja: number;
-  test: boolean;
-}
 /** Une ligne de l'historique des tours. */
 export interface HistoriqueSF {
   id: string;
   t: number;
   mise: number;
   gain: number;
-  /** Ce qui s'est passé : free spins, braquage, descente, jackpot. */
+  /** Ce qui s'est passé : free spins, braquage, foreuse, jackpot. */
   bonus: string[];
   test?: boolean;
 }
 /** Le tour renvoyé au téléphone. */
 export type TourServeurSF = TourSF & { id: string; mise: number; test: boolean };
-/** L'issue d'une décision de la Descente. */
-export interface IssueDescenteSF {
-  /** enCours : il a réussi et peut encore choisir ; securise : il a encaissé ; echappe : il a atteint le sommet ;
-   * pris : la police l'a arrêté (il garde le butin de la mallette). */
-  etat: 'enCours' | 'securise' | 'echappe' | 'pris';
-  /** Pour CONTINUER : l'étape a-t-elle réussi ? */
-  reussi: boolean | null;
-  cran: number;
-  butin: number;
-  gain: number;
-}
-

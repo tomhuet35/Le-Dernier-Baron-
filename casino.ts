@@ -47,12 +47,14 @@ export interface CadeauSalon {
 /** Sans date de fin : un cadeau qui attend d'être récupéré (le salon n'affiche pas de compte à rebours). */
 export const SANS_FIN_CADEAU = Date.UTC(2100, 0, 1);
 /**
- * Les cadeaux du Baron : 50 millions pour tout le monde (saison 4, à récupérer quand on veut), et 50 rubis pour la
- * sortie de The Smuggler's Fortune, à récupérer dans l'heure qui suit la mise en ligne (le salon le montre en premier).
+ * Les cadeaux du Baron : 50 millions pour tout le monde (saison 4, à récupérer quand on veut), 50 rubis pour la
+ * sortie de The Smuggler's Fortune (une heure), et 50 rubis pour l'arrivée de la Contrebandière et de la Foreuse, à
+ * récupérer dans les 5 heures qui suivent la mise en ligne (le salon montre d'abord celui qui finit le plus tôt).
  */
 export const CADEAUX_SALON: CadeauSalon[] = [
   { id: 'cadeau-50m-saison4', montant: 50_000_000, fin: SANS_FIN_CADEAU },
   { id: 'cadeau-50-rubis-smuggler', montant: 0, rubis: 50, duree: 60 * 60 * 1000 },
+  { id: 'cadeau-50-rubis-contrebandiere', montant: 0, rubis: 50, duree: 5 * 60 * 60 * 1000 },
 ];
 /** Fin d'un cadeau : sa date fixe, ou son ouverture + sa durée (null tant qu'il n'est pas ouvert). */
 export function finCadeau(c: CadeauSalon, ouvertures: Record<string, number>): number | null {
@@ -130,7 +132,6 @@ export interface VueCasino {
   /** Sur les toits : une partie attend-elle le joueur ? */
   toits?: { enCours: boolean };
   /** The Smuggler's Fortune : une Descente de police attend-elle le joueur ? */
-  contrebande?: { enCours: boolean };
   /** Mon profil du casino, en bref : niveau et XP, demandes d'amis et invitations à un défi, défi en cours. */
   profil?: { niveau: number; xp: number; xpNiveau: number; xpSuivant: number | null; bonusSuivant: number | null; demandes: number; invitations: number; defi: VueDefi | null };
   /** Le Vol de la Couronne : en direct ou non, combien regardent, les derniers envols. */

@@ -282,6 +282,8 @@ type BonusMachine = { type: 'casse'; mise: number; etat: EtatCasse } | { type: '
 const SALLE = 'casino';
 const INTROUVABLE: Reponse = { ok: false, erreur: 'Introuvable.' };
 /** Délai minimal entre deux tours de machine (les rouleaux tournent bien plus longtemps à l'écran). */
+/** The Smuggler's Fortune : les premiers tours de chaque joueur, pendant lesquels ses deux bonus lui sont offerts. */
+const TOURS_DEBUT_SF = 20;
 const ECART_TOURS_MS = 350;
 const ETAGE_FERME: [string, string] = ['Ce jeu n’est pas encore ouvert pour toi : monte de niveau !', 'This game isn’t open to you yet: level up!'];
 
@@ -1013,6 +1015,35 @@ export function creerCasino(options: OptionsCasino) {
     },
     evenement: (uid, nom) => evenementContrat(uid, nom),
     codeTest: options.codeTestCasino ?? null,
+    // Les 20 premiers tours de chaque joueur : le Braquage du port et la Foreuse, chacun à un tour tiré au hasard
+    // (s'il ne tombe pas de lui-même avant).
+    debutant: {
+      avant: (uid) => {
+        const p = portes.get(uid);
+        if (!p) return {};
+        const d = p.salonJ.debutSF;
+        if (d.tours >= TOURS_DEBUT_SF) return {};
+        if (d.tours === 0 && d.braquage === 0 && d.foreuse === 0) {
+          d.braquage = 2 + randomInt(TOURS_DEBUT_SF - 2);
+          do d.foreuse = 2 + randomInt(TOURS_DEBUT_SF - 2);
+          while (d.foreuse === d.braquage);
+        }
+        const n = d.tours + 1;
+        // Le dernier tour offert rattrape un bonus pas encore venu.
+        const du = (x: number) => x > 0 && (x <= n || n >= TOURS_DEBUT_SF);
+        return { ...(du(d.braquage) ? { braquage: 3 } : {}), ...(du(d.foreuse) ? { foreuse: 3 } : {}) };
+      },
+      apres: (uid, r) => {
+        const p = portes.get(uid);
+        if (!p) return;
+        const d = p.salonJ.debutSF;
+        if (d.tours >= TOURS_DEBUT_SF) return;
+        d.tours++;
+        if (r.braquage) d.braquage = -1;
+        if (r.foreuse) d.foreuse = -1;
+        p.salonAEcrire = true;
+      },
+    },
     hasard: options.hasardContrebande,
     entier: options.entierContrebande,
     horloge,
@@ -1044,7 +1075,6 @@ export function creerCasino(options: OptionsCasino) {
       folleNuit: show.resume(),
       coffres: { enCours: coffres.enCours(uid) },
       toits: { enCours: toits.enCours(uid) },
-      contrebande: { enCours: contrebande.enCours(uid) },
       couronne: couronne.resume(),
       course: course.resume(),
       baronWheel: roueBW.resume(),

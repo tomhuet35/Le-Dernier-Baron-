@@ -1,7 +1,7 @@
 /**
  * Le retour moyen exact (ou presque) de The Smuggler's Fortune, poste par poste :
  * - lignes et Manifestes : calcul exact (les cases de rouleaux différents sont indépendantes) ;
- * - Descente : calcul exact ;
+ * - Foreuse : calcul exact ;
  * - Free Spins et Braquage : moyenne de millions de parties simulées, multipliée par la chance exacte de les lancer.
  * Lancer : npx tsx rtp-contrebande.ts [parties]
  */
@@ -9,7 +9,7 @@ import {
   BRAQUAGE_SF,
   CHANCE_JETONS_SF,
   CHANCE_SCATTER_SF,
-  DESCENTE_SF,
+  FOREUSE_SF,
   GAINS_SF,
   JACKPOTS_SF,
   LIGNES_SF,
@@ -90,17 +90,21 @@ for (const [i, n] of [3, 4, 5].entries()) {
 }
 const braquage = [3, 4, 5].reduce((s2, k, i) => s2 + pJ('braquage', k) * bq[i], 0);
 
-// La Descente : exact (équilibrée : elle vaut le butin × le multiplicateur de départ, quelle que soit la façon de jouer).
-const totB = DESCENTE_SF.butins.reduce((x, [, w]) => x + w, 0);
-const butin = DESCENTE_SF.butins.reduce((x, [b, w]) => x + (b * w) / totB, 0);
-const descente = [3, 4, 5].reduce((s2, k, i) => s2 + pJ('descente', k) * butin * DESCENTE_SF.echelle[DESCENTE_SF.depart[i]], 0);
+// La Foreuse : exact (le palier de l'étage d'arrêt, plus le jackpot moyen au 5e).
+const totJ = JACKPOTS_SF.poids.reduce((x, [, w]) => x + w, 0);
+const jpMoyen = JACKPOTS_SF.poids.reduce((x, [j, w]) => x + (JACKPOTS_SF.montants[j] * w) / totJ, 0);
+const valeurForeuse = FOREUSE_SF.arret.map((poids) => {
+  const t = poids.reduce((x, y) => x + y, 0);
+  return poids.reduce((x, w, i) => x + (w / t) * (FOREUSE_SF.paliers[i] + (i === poids.length - 1 ? jpMoyen : 0)), 0);
+});
+const foreuse = [3, 4, 5].reduce((s2, k, i) => s2 + pJ('foreuse', k) * valeurForeuse[i], 0);
 
-const total = lignes + manifestes + gratuits + braquage + descente;
+const total = lignes + manifestes + gratuits + braquage + foreuse;
 const f = (x: number) => `${(x * 100).toFixed(3)} %`;
 const un = (x: number) => `1 sur ${Math.round(1 / x)}`;
 console.log(`RETOUR MOYEN : ${f(total)}`);
-console.log(`  lignes ${f(lignes)} | manifestes ${f(manifestes)} | free spins ${f(gratuits)} | braquage ${f(braquage)} | descente ${f(descente)}`);
+console.log(`  lignes ${f(lignes)} | manifestes ${f(manifestes)} | free spins ${f(gratuits)} | braquage ${f(braquage)} | foreuse ${f(foreuse)}`);
 console.log(`  Free Spins ${un(pScat.reduce((x, y) => x + y))} : 10 tours ${fs[0].toFixed(2)} ×, 12 tours ${fs[1].toFixed(2)} ×, 15 tours ${fs[2].toFixed(2)} ×`);
 const pc = (j: JetonSF) => [3, 4, 5].reduce((x, k) => x + pJ(j, k), 0);
-console.log(`  Braquage ${un(pc('braquage'))} (${bq.map((x) => x.toFixed(2)).join(' / ')} ×, dont jackpots ${jp.toFixed(2)} ×) | Descente ${un(pc('descente'))} (butin moyen ${butin.toFixed(2)} ×)`);
+console.log(`  Braquage ${un(pc('braquage'))} (${bq.map((x) => x.toFixed(2)).join(' / ')} ×, dont jackpots ${jp.toFixed(2)} ×) | Foreuse ${un(pc('foreuse'))} (${valeurForeuse.map((x) => x.toFixed(2)).join(' / ')} ×)`);
 console.log(`  Jackpots ${JACKPOTS_SF.actifs ? 'actifs' : 'désactivés'} : caisse rare ${BRAQUAGE_SF.rare * 100} % des braquages`);
