@@ -29,7 +29,9 @@
 }
 .cdc-plaque { position: absolute; z-index: 2; display: grid; place-items: center; text-align: center; font-family: var(--titre); font-weight: 400; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.03em; color: #ffd98a; background: linear-gradient(180deg, #fff1c4, #e9ad5b 55%, #b07a2a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.85)); pointer-events: none; padding: 0 6%; }
 .cdc-distributeur { position: absolute; z-index: 2; height: auto; transform-origin: 50% 0; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55)); }
-.cdc-clou { position: absolute; z-index: 1; height: auto; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.75)); }
+/* L'ombre des clous est peinte dans l'image (chute-clou-ombre.webp) : pas de filtre à recalculer quand les écus passent. */
+.cdc-clou { position: absolute; z-index: 1; height: auto; transform: translate(-50%, -50%); pointer-events: none; }
+.cdc-clou.brille { z-index: 2; filter: brightness(1.9) drop-shadow(0 0 6px #ffd27a); }
 .cdc-ecu {
   position: absolute; left: 0; top: 0; z-index: 4; height: auto; will-change: transform; pointer-events: none;
   filter: brightness(1.18) saturate(1.1) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 5px rgba(255, 210, 120, 0.6));

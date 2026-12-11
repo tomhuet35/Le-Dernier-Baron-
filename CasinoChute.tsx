@@ -157,8 +157,9 @@ function teinte(x: number, max: number): { fond: string; texte: string } {
 // l'annonce commune à tous les jeux.
 
 type Palier = 'eclat' | 'belle' | 'grosse' | 'royale' | 'tresor';
+/** Les animations de gain (éclat, plateau qui tremble, annonce) : à partir de ×100 seulement. */
 function palierDe(x: number): Palier | null {
-  return x >= 1000 ? 'tresor' : x >= 200 ? 'royale' : x >= 50 ? 'grosse' : x >= 10 ? 'belle' : x >= 5 ? 'eclat' : null;
+  return x >= 1000 ? 'tresor' : x >= 200 ? 'royale' : x >= 100 ? 'grosse' : null;
 }
 
 /** Des écus qui jaillissent de la case et retombent (position en pixels sur le plateau). */
@@ -283,13 +284,30 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
 
   // ---------- L'animation des écus (une seule boucle pour tous) ----------
 
+  const lueurs = useRef(new Map<HTMLElement, number>());
   const toucherClou = (r: number, i: number, son: boolean) => {
     const el = clous.current.get(`${r}-${i}`);
-    el?.animate?.([{ transform: 'translate(-50%, -50%) scale(1.9)', filter: 'brightness(1.9) drop-shadow(0 0 6px #ffd27a)' }, { transform: 'translate(-50%, -50%) scale(1)', filter: 'none' }], { duration: 260, easing: 'ease-out' });
+    if (el) {
+      // La lueur est une classe (peinte une fois, sans recalcul à chaque image) ; l'animation ne bouge que la taille,
+      // que le téléphone fait sans effort.
+      el.classList.add('brille');
+      const avant = lueurs.current.get(el);
+      if (avant) window.clearTimeout(avant);
+      lueurs.current.set(
+        el,
+        window.setTimeout(() => {
+          el.classList.remove('brille');
+          lueurs.current.delete(el);
+        }, 200),
+      );
+      el.animate?.([{ transform: 'translate(-50%, -50%) scale(1.9)' }, { transform: 'translate(-50%, -50%) scale(1)' }], { duration: 260, easing: 'ease-out' });
+    }
+    // Le son : un « tic » toutes les 80 ms au plus, plus espacés et plus doux quand beaucoup d'écus tombent.
     const t = performance.now();
-    if (son && t - dernierTic.current > 32) {
+    const nombre = enVol.current.size;
+    if (son && t - dernierTic.current > (nombre > 4 ? 150 : 80)) {
       dernierTic.current = t;
-      jouerEffet('chute_clou', { vitesse: 0.85 + Math.random() * 0.35 + (r / RANGEES_MAX) * 0.25, volume: 0.8 + Math.random() * 0.3 });
+      jouerEffet('chute_clou', { vitesse: 0.85 + Math.random() * 0.35 + (r / RANGEES_MAX) * 0.25, volume: (0.8 + Math.random() * 0.3) * (nombre > 4 ? 0.6 : 1) });
     }
   };
 
@@ -300,7 +318,11 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
     c?.classList.remove('touchee');
     void c?.offsetWidth;
     c?.classList.add('touchee');
-    setEcus((l) => l.filter((x) => x.id !== r.id));
+    // L'écu arrivé disparaît tout de suite ; la liste ne se nettoie (un seul rendu) que quand plus rien ne tombe.
+    const img = elements.current.get(r.id);
+    if (img) img.style.visibility = 'hidden';
+    if (!enVol.current.size) setEcus([]);
+    else if (elements.current.size > 24) setEcus((l) => l.filter((x) => enVol.current.has(x.id)));
     setHistorique((h) => [{ id: r.id, x: r.x, gain: r.gain, mise: r.mise }, ...h].slice(0, 12));
     const palier = palierDe(r.x);
     const fete = palier === 'grosse' || palier === 'royale' || palier === 'tresor';
@@ -460,6 +482,47 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
   const serre = g.s * W < 26;
   const rangees = Array.from({ length: g.n }, (_, r) => r);
   const derniers = historique.slice(0, 8);
+  // Les clous et les cases ne changent qu'avec la taille ou les réglages : on ne les redessine pas à chaque écu.
+  const plateauFixe = useMemo(
+    () => (
+      <>
+            {rangees.map((r) =>
+                Array.from({ length: r + 3 }, (_, i) => (
+                  <img
+                    key={`${g.n}-${r}-${i}`}
+                    ref={(el) => {
+                      if (el) clous.current.set(`${r}-${i}`, el);
+                      else clous.current.delete(`${r}-${i}`);
+                    }}
+                    className="cdc-clou"
+                    src="/cartes/chute-clou-ombre.webp"
+                    alt=""
+                    draggable={false}
+                    style={{ left: px(xClou(g, r, i)), top: px(yRangee(g, r)), width: px(g.rp * 2.15 * (96 / 72)) }}
+                  />
+                )),
+              )}
+              {xs.map((x, k) => {
+                const c = teinte(x, xMax);
+                return (
+                  <div
+                    key={`${g.n}-${reglages.risque}-${k}`}
+                    ref={(el) => {
+                      if (el) cases.current.set(k, el);
+                      else cases.current.delete(k);
+                    }}
+                    className="cdc-case"
+                    style={{ left: px(xCase(g, k) - g.wCase / 2), top: px(g.yCase - g.hCase / 2), width: px(g.wCase), height: px(g.hCase), '--fond': c.fond, '--texte': c.texte, fontSize: `${Math.max(7, g.s * W * (serre ? 0.48 : 0.42))}px` } as CSSProperties}
+                  >
+                    <span className="cdc-case-x">{court(x, serre)}</span>
+                  </div>
+                );
+              })}
+      </>
+    ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [g, xs, W, reglages.risque, serre],
+  );
 
   return (
     <div className="cas-ecran cdc-ecran">
@@ -496,38 +559,7 @@ export function JeuChute({ vue, appel, onVue, onRetour }: { vue: VueCasino; appe
               draggable={false}
               style={{ left: px(g.distrib.x), top: px(g.distrib.y), width: px(g.distrib.w) }}
             />
-            {rangees.map((r) =>
-              Array.from({ length: r + 3 }, (_, i) => (
-                <img
-                  key={`${g.n}-${r}-${i}`}
-                  ref={(el) => {
-                    if (el) clous.current.set(`${r}-${i}`, el);
-                    else clous.current.delete(`${r}-${i}`);
-                  }}
-                  className="cdc-clou"
-                  src="/cartes/chute-clou.webp"
-                  alt=""
-                  draggable={false}
-                  style={{ left: px(xClou(g, r, i)), top: px(yRangee(g, r)), width: px(g.rp * 2.15) }}
-                />
-              )),
-            )}
-            {xs.map((x, k) => {
-              const c = teinte(x, xMax);
-              return (
-                <div
-                  key={`${g.n}-${reglages.risque}-${k}`}
-                  ref={(el) => {
-                    if (el) cases.current.set(k, el);
-                    else cases.current.delete(k);
-                  }}
-                  className="cdc-case"
-                  style={{ left: px(xCase(g, k) - g.wCase / 2), top: px(g.yCase - g.hCase / 2), width: px(g.wCase), height: px(g.hCase), '--fond': c.fond, '--texte': c.texte, fontSize: `${Math.max(7, g.s * W * (serre ? 0.48 : 0.42))}px` } as CSSProperties}
-                >
-                  <span className="cdc-case-x">{court(x, serre)}</span>
-                </div>
-              );
-            })}
+            {plateauFixe}
             {ecus.map((e) => (
               <img
                 key={e.id}
