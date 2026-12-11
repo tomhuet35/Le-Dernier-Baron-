@@ -49,8 +49,8 @@ import { abonnerReglages, changerReglages, lireReglages } from './reglages';
 import { dollars, dollarsCourt, misesDuJoueur, misesVerrouillees, PluieLingots, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { tr } from './traduction';
 import { Fenetre, jouerEffet, mouvementReduit } from './ui';
-import { BonusBraquage, IMAGES_BRAQUAGE_NOMS, ReglagesCasseCtx } from './CasinoBraquage';
-import { descenteCasseBW, type VueBonusBW, type VueBW } from '../../shared/baronWheel';
+import { BonusBraquage, finCasseSolo, IMAGES_BRAQUAGE_NOMS, ReglagesCasseCtx } from './CasinoBraquage';
+import type { VueBonusBW, VueBW } from '../../shared/baronWheel';
 import './contrebande.css';
 
 const CLE_MISE = 'baron-sf-mise';
@@ -1138,7 +1138,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     if (!vivant.current) return;
     setForeuse({ f, mise: m, etape: 'descente', cle: n });
     // La durée de la descente suit l'étage atteint (le casse a ses horloges : on ne l'accélère pas).
-    await pause(descenteCasseBW(f.etage) + (f.etage >= FOREUSE_SF.paliers.length ? 1500 : 600));
+    await pause(finCasseSolo(f.etage));
     if (!vivant.current) return;
     // La fuite : la foreuse remonte, la voiture arrive, le butin tombe dans son coffre, elle file ; la plaque claque.
     setForeuse({ f, mise: m, etape: 'fuite', cle: n });

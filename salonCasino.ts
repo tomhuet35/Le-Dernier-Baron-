@@ -39,7 +39,7 @@ import {
   type VueBonusMachine,
   type VueCasino,
 } from '../shared/casino';
-import { JAUGES_VIDES, jouerWG, MISES_WG, type TourWG } from '../shared/wagon';
+import { JAUGES_VIDES, jouerWG, MISES_WG, type TourWG, type WagonWG } from '../shared/wagon';
 import { DUREE_DEBUTANT_CF, jouerCF, MISES_CF, partJauge, tempsDebutantCF, type TourCF } from '../shared/chambreForte';
 import { gainCasse, MISES_MACHINE, nouveauCasse, ouvrirCasse, ROUE_BARON, TOURS_GRATUITS_MAX, tirerMachine, type EtatCasse } from '../shared/machineASous';
 import { jourParis, lendemainParis } from '../shared/roulette';
@@ -284,6 +284,8 @@ const INTROUVABLE: Reponse = { ok: false, erreur: 'Introuvable.' };
 /** Délai minimal entre deux tours de machine (les rouleaux tournent bien plus longtemps à l'écran). */
 /** The Smuggler's Fortune : les premiers tours de chaque joueur, pendant lesquels ses deux bonus lui sont offerts. */
 const TOURS_DEBUT_SF = 20;
+/** Les bonus de chaque autre machine offerts pendant ses 20 premiers tours. */
+const BONUS_DEBUT: Record<'cf' | 'wg', string[]> = { cf: ['chambre'], wg: ['rubis', 'or', 'emeraude'] };
 const ECART_TOURS_MS = 350;
 const ETAGE_FERME: [string, string] = ['Ce jeu n’est pas encore ouvert pour toi : monte de niveau !', 'This game isn’t open to you yet: level up!'];
 
@@ -441,6 +443,25 @@ export function creerCasino(options: OptionsCasino) {
    * La chance aux machines à sous : celle des nouveaux joueurs, et pour les joueurs du niveau 100 et plus, l'arrivée du
    * jour (×2 pendant 10 minutes sur la première machine jouée ce jour-là, à Paris).
    */
+  /** Les premiers tours d'une machine : les bonus à offrir à ce tour (chacun à un tour tiré au hasard, rattrapé au 20e). */
+  const debutAvant = (p: Porte, jeu: 'cf' | 'wg'): string[] => {
+    const d = (p.salonJ.debutMachines[jeu] ??= { tours: 0, cibles: {} });
+    if (d.tours >= TOURS_DEBUT_SF) return [];
+    if (!Object.keys(d.cibles).length) {
+      const libres = Array.from({ length: TOURS_DEBUT_SF - 1 }, (_, i) => i + 2);
+      for (const b of BONUS_DEBUT[jeu]) d.cibles[b] = libres.splice(randomInt(libres.length), 1)[0];
+      p.salonAEcrire = true;
+    }
+    const n = d.tours + 1;
+    return BONUS_DEBUT[jeu].filter((b) => d.cibles[b] > 0 && (d.cibles[b] <= n || n >= TOURS_DEBUT_SF));
+  };
+  const debutApres = (p: Porte, jeu: 'cf' | 'wg', obtenus: string[]) => {
+    const d = p.salonJ.debutMachines[jeu];
+    if (!d || d.tours >= TOURS_DEBUT_SF) return;
+    d.tours++;
+    for (const b of obtenus) if (b in d.cibles) d.cibles[b] = -1;
+    p.salonAEcrire = true;
+  };
   const chanceMachine = (p: Porte, jeu: 'cf' | 'wg' | 'sf', t: number) => {
     const k = chanceNiveau(niveauDe(p));
     if (k > 1) return k;
@@ -1449,11 +1470,14 @@ export function creerCasino(options: OptionsCasino) {
         const offert = !!cadeauWG;
         // La chance des nouveaux joueurs : jusqu'à 3 tirages (niveau < 15) ou 2 (niveau < 100) ; le premier qui fait une
         // combinaison ou un bonus est gardé (plus de combinaisons et de bonus, pas un gain assuré).
+        // Les 20 premiers tours : les trois wagons (free games, Contrôleur, jackpots) tombent chacun à leur tour.
+        const debutWG = debutAvant(p, 'wg') as WagonWG[];
         const r: TourWG = meilleurTirage(
           chanceMachine(p, 'wg', t),
-          () => jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000, p.salonJ.wagonsWG[String(mise)] ?? JAUGES_VIDES, { bonus: offert }),
+          () => jouerWG(mise, () => randomInt(1_000_000_000) / 1_000_000_000, p.salonJ.wagonsWG[String(mise)] ?? JAUGES_VIDES, { bonus: offert, wagons: debutWG }),
           (x) => x.voies.length > 0 || !!x.bonus || !!x.gratuits || !!x.choix,
         );
+        debutApres(p, 'wg', r.explosent);
         if (offert) {
           p.salonJ.bonusOffertWG = true;
           if (cadeauWG) p.salonJ.bonusOfferts.push(cadeauWG);
@@ -1520,11 +1544,14 @@ export function creerCasino(options: OptionsCasino) {
           p.salonAEcrire = true;
         }
         // (la chance du débutant d'avant est remplacée par la chance des nouveaux joueurs, selon le niveau)
+        // Les 20 premiers tours : la Chambre forte s'ouvre à un tour tiré au hasard.
+        const debutCF = debutAvant(p, 'cf').length > 0;
         const r: TourCF = meilleurTirage(
           chanceMachine(p, 'cf', t),
-          () => jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, cadeauCF ? 1e9 : 1, p.salonJ.jaugeCF),
+          () => jouerCF(mise, () => randomInt(1_000_000_000) / 1_000_000_000, cadeauCF || debutCF ? 1e9 : 1, p.salonJ.jaugeCF),
           (x) => x.voies.length > 0 || !!x.collecte || !!x.bonus || x.jauge.pleine,
         );
+        debutApres(p, 'cf', r.bonus ? ['chambre'] : []);
         // La jauge du coffre (gardée avec le salon du joueur ; son seuil ne part jamais au téléphone).
         const etat = r.jauge.etat;
         delete r.jauge.etat;
