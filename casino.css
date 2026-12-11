@@ -948,3 +948,23 @@
 .bj-jeton.verrouille > img { filter: grayscale(1) brightness(0.6) !important; }
 .bj-jeton.verrouille > span:not(.cas-verrou) { display: none; }
 .cas-prochaine-mise img { width: 16px !important; height: 16px !important; max-width: none; flex: none; }
+
+/* Le boost des machines à sous (payé en rubis) : un bouton sous la barre du haut, et son panneau. */
+.cas-boost { position: fixed; left: max(8px, env(safe-area-inset-left)); top: calc(var(--barre-sup, 56px) + 10px); z-index: 30; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; border: 2px solid #e0ad4c; background: linear-gradient(180deg, #6d1020, #300409); color: #ffe7a8; font-weight: 800; font-size: 13px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); cursor: pointer; font-variant-numeric: tabular-nums; }
+.cas-boost span { font-size: 15px; }
+.cas-boost.actif { background: linear-gradient(180deg, #e2a325, #8c5410); color: #fff; border-color: #fff0b8; animation: cas-boost-pulse 1.6s ease-in-out infinite; }
+@keyframes cas-boost-pulse { 50% { box-shadow: 0 0 18px rgba(255, 210, 100, 0.9), 0 4px 12px rgba(0, 0, 0, 0.6); } }
+.cas-boost-fond { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(6, 2, 3, 0.75); }
+.cas-boost-carte { position: relative; display: grid; gap: 10px; width: min(420px, 100%); padding: 20px 18px 16px; border-radius: 18px; border: 2px solid #e0ad4c; background: linear-gradient(180deg, #3a0a12, #150306); color: #f6e6c4; text-align: center; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7); }
+.cas-boost-carte h3 { margin: 0; color: #ffd76e; font-size: 20px; }
+.cas-boost-carte p { margin: 0; font-size: 14px; line-height: 1.4; }
+.cas-boost-reste { color: #ffd76e; font-weight: 800; }
+.cas-boost-offres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cas-boost-offres button { display: grid; justify-items: center; gap: 4px; padding: 12px 6px; border-radius: 12px; border: 2px solid #c99a3a; background: linear-gradient(180deg, #5a1420, #2a060c); color: #fff; cursor: pointer; }
+.cas-boost-offres button:disabled { opacity: 0.45; cursor: not-allowed; }
+.cas-boost-offres b { font-size: 17px; color: #ffe7a8; }
+.cas-boost-offres span { display: flex; align-items: center; gap: 4px; font-weight: 800; }
+.cas-boost-offres img { width: 18px; height: 18px; object-fit: contain; }
+.cas-boost-solde b { color: #ff8fa0; }
+.cas-boost-erreur { color: #ffb0b0; }
+.cas-boost-fermer { position: absolute; right: 8px; top: 6px; width: 32px; height: 32px; border: 0; background: none; color: #f6e6c4; font-size: 24px; cursor: pointer; }

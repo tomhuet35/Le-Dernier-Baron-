@@ -101,6 +101,13 @@ export interface RicheSalon {
 }
 
 /** Ce que le téléphone d'un créateur reçoit en entrant au salon (et à chaque changement). */
+/** Le boost des machines à sous, payé en rubis : sa durée (minutes) et son prix. */
+export const BOOSTS_MACHINE: { minutes: number; rubis: number }[] = [
+  { minutes: 10, rubis: 15 },
+  { minutes: 30, rubis: 35 },
+  { minutes: 60, rubis: 60 },
+];
+
 export interface VueCasino {
   /** Pseudo et avatar du joueur (en-tête du salon). */
   nom: string;
@@ -108,6 +115,8 @@ export interface VueCasino {
   /** Le personnage habituel du compte (celui qu'on retrouve en ôtant sa tenue du Tailleur). */
   avatarCompte?: number;
   solde: number;
+  /** Le boost des machines à sous : sa fin (ms), ou null. */
+  boostMachine?: number | null;
   /** Prochaine roulette du salon (minuit à Paris), ou null si elle est disponible. */
   roueProchaine: number | null;
   grosLot: number;

@@ -38,8 +38,8 @@ export const NB_LIGNES_SF = LIGNES_SF.length;
 
 /** Les mises du casino (en dollars fictifs), de la mise minimale à la mise maximale réglées ici. */
 export const MISE_MIN_SF = 1_000;
-export const MISE_MAX_SF = 10_000_000_000;
-const TOUTES_LES_MISES = [1_000, 2_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000, 100_000_000, 250_000_000, 500_000_000, 1_000_000_000, 2_500_000_000, 5_000_000_000, 10_000_000_000];
+export const MISE_MAX_SF = 100_000_000_000;
+const TOUTES_LES_MISES = [1_000, 2_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000, 100_000_000, 250_000_000, 500_000_000, 1_000_000_000, 2_500_000_000, 5_000_000_000, 10_000_000_000, 25_000_000_000, 50_000_000_000, 100_000_000_000];
 export const MISES_SF = TOUTES_LES_MISES.filter((m) => m >= MISE_MIN_SF && m <= MISE_MAX_SF);
 
 /** Plafond de ce qu'un tour peut rapporter, bonus compris, en multiples de la mise. */

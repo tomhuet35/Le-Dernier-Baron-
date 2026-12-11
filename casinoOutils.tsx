@@ -281,9 +281,9 @@ export const miseVoisine = (mise: number, liste: number[], d: number): number | 
 /** La plus haute mise qu'un niveau débloque un jour. */
 const MISE_DEBLOCABLE = PALIERS_MISES[PALIERS_MISES.length - 1][1];
 /** Les mises (ou jetons) d'une liste encore verrouillées pour le joueur (celles qu'un niveau débloquera). */
-export const misesVerrouillees = (liste: number[]) => liste.filter((m) => m > miseMaxNiveau(niveauDuJoueur) && m <= MISE_DEBLOCABLE);
-/** Une mise est-elle encore verrouillée ? */
-export const estVerrouillee = (m: number) => m > miseMaxNiveau(niveauDuJoueur) && m <= MISE_DEBLOCABLE;
+/** Les mises (ou jetons) d'une liste encore verrouillées : les deux plus proches seulement (les 25, 50, 100 Md ne
+ * s'affichent pas tous au niveau 1). */
+export const misesVerrouillees = (liste: number[]) => liste.filter((m) => m > miseMaxNiveau(niveauDuJoueur) && m <= MISE_DEBLOCABLE).slice(0, 2);
 /** Le cadenas d'une mise verrouillée, avec le niveau qui la débloque. */
 export function Verrou({ mise }: { mise: number }) {
   return (
