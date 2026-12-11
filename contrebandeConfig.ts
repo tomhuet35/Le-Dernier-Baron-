@@ -85,7 +85,7 @@ export const POIDS_BASE_SF: Record<PayantSF | 'wild', number>[] = [0, 5, 5, 5, 5
 /** La chance qu'un rouleau montre un Manifeste (au plus un par rouleau). */
 export const CHANCE_SCATTER_SF = 0.086;
 /** La chance qu'un rouleau montre un jeton de chaque bonus (au plus un jeton par rouleau, jamais sur le Manifeste). */
-export const CHANCE_JETONS_SF: Record<JetonSF, number> = { braquage: 0.085, foreuse: 0.088 };
+export const CHANCE_JETONS_SF: Record<JetonSF, number> = { braquage: 0.085, foreuse: 0.076 };
 
 // ---------------------------------------------------------------------------------------------------------------
 // Free Spins
@@ -143,7 +143,7 @@ export const BRAQUAGE_SF = {
  * joueur n'a rien à choisir.
  */
 export const FOREUSE_SF = {
-  paliers: [4, 7, 14, 28, 55],
+  paliers: [6, 12, 24, 45, 90],
   arret: [
     [25, 27, 24, 15, 9],
     [15, 22, 27, 21, 15],
