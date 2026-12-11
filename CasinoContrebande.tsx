@@ -471,8 +471,8 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
         </div>
         <p className="sf-petit">
           {tr(
-            `Retour moyen au joueur : 97,7 % (calculé, et vérifié sur 12 millions de tours simulés). Gain plafonné à ${GAIN_MAX_SF.toLocaleString('fr-FR')} fois la mise par tour. Tous les résultats sont tirés par le serveur avant l'animation. Argent fictif : rien ne se gagne ni ne se perd pour de vrai.`,
-            `Return to player: 97.7% (computed, and checked over 12 million simulated spins). Wins are capped at ${GAIN_MAX_SF.toLocaleString('en-US')} times the bet per spin. Every result is drawn by the server before the animation. Play money: nothing is won or lost for real.`,
+            `Retour moyen au joueur : 98 % (calculé, et vérifié sur 12 millions de tours simulés). Gain plafonné à ${GAIN_MAX_SF.toLocaleString('fr-FR')} fois la mise par tour. Tous les résultats sont tirés par le serveur avant l'animation. Argent fictif : rien ne se gagne ni ne se perd pour de vrai.`,
+            `Return to player: 98% (computed, and checked over 12 million simulated spins). Wins are capped at ${GAIN_MAX_SF.toLocaleString('en-US')} times the bet per spin. Every result is drawn by the server before the animation. Play money: nothing is won or lost for real.`,
           )}
         </p>
       </div>
