@@ -53,10 +53,10 @@ export const GAINS_CHIFFRES_BW: Record<ChiffreBW, number> = { x1: 2, x2: 3, x5: 
 
 /** Les mises : jetons (jusqu'à 10 000 000 000 $, le plafond d'une case : on la remplit d'un seul jeton), plafond par case
  * et par manche (10 000 000 000 $). Les anciens jetons (5 000, 25 000) restent acceptés. */
-export const JETONS_BW = [1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000, 10_000_000_000];
+export const JETONS_BW = [1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000, 10_000_000_000, 25_000_000_000, 50_000_000_000, 100_000_000_000];
 export const JETONS_VALIDES_BW = [...JETONS_BW, 5_000, 25_000];
-export const MAX_CASE_BW = 10_000_000_000;
-export const MAX_MANCHE_BW = 10_000_000_000;
+export const MAX_CASE_BW = 100_000_000_000;
+export const MAX_MANCHE_BW = 100_000_000_000;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Les multiplicateurs : le Top Slot, une fois les mises fermées

@@ -218,6 +218,8 @@ export interface EtatSalonJoueur {
   /** Les autres machines (cf : The Golden Heist, wg : The Conductor's Gold) : leurs bonus offerts pendant les 20 premiers
    * tours (les tours joués, et le tour où chaque bonus tombe ; -1 : déjà eu). */
   debutMachines: Record<string, { tours: number; cibles: Record<string, number> }>;
+  /** Le boost des machines à sous payé en rubis : sa fin (ms ; 0 : aucun). */
+  boostMachine: number;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -282,6 +284,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     arriveeMachine: null,
     debutSF: { tours: 0, braquage: 0, foreuse: 0 },
     debutMachines: {},
+    boostMachine: 0,
   };
 }
 
@@ -662,6 +665,7 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
       e.debutMachines[jeu] = { tours: Math.max(0, n(v.tours)), cibles };
     }
   }
+  e.boostMachine = typeof b.boostMachine === 'number' && Number.isFinite(b.boostMachine) ? Math.max(0, b.boostMachine) : 0;
   e.arriveeMachine = am && typeof am.jour === 'string' && (am.jeu === 'cf' || am.jeu === 'wg' || am.jeu === 'sf') && typeof am.debut === 'number' ? { jour: am.jour, jeu: am.jeu, debut: am.debut } : null;
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');

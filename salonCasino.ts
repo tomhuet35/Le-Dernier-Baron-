@@ -23,6 +23,7 @@ import { lotLuxe, POIDS_TOTAL_LUXE, PRIX_ROUE_LUXE, tirerCaseLuxe } from '../sha
 import { randomInt } from 'node:crypto';
 import type { Server, Socket } from 'socket.io';
 import {
+  BOOSTS_MACHINE,
   cadeauDisponible,
   CADEAUX_SALON,
   formatDollars,
@@ -463,15 +464,17 @@ export function creerCasino(options: OptionsCasino) {
     p.salonAEcrire = true;
   };
   const chanceMachine = (p: Porte, jeu: 'cf' | 'wg' | 'sf', t: number) => {
+    // Le boost payé en rubis : un tirage de plus (plus de combinaisons et de bonus), en plus de tout le reste.
+    const boost = p.salonJ.boostMachine > t ? 1 : 0;
     const k = chanceNiveau(niveauDe(p));
-    if (k > 1) return k;
+    if (k > 1) return k + boost;
     const jour = jourParis(t);
     if (p.salonJ.arriveeMachine?.jour !== jour) {
       p.salonJ.arriveeMachine = { jour, jeu, debut: t };
       p.salonAEcrire = true;
     }
     const a = p.salonJ.arriveeMachine;
-    return a.jeu === jeu && t - a.debut < DUREE_ARRIVEE_MACHINE ? 2 : 1;
+    return (a.jeu === jeu && t - a.debut < DUREE_ARRIVEE_MACHINE ? 2 : 1) + boost;
   };
   const majRiche = (uid: string, p: Porte) => riches.set(uid, { nom: p.nom, avatar: p.avatar, solde: p.solde, niveau: niveauDe(p) });
 
@@ -1085,6 +1088,7 @@ export function creerCasino(options: OptionsCasino) {
       avatar: p?.avatar ?? 1,
       avatarCompte: p?.avatarCompte ?? 1,
       solde: p?.solde ?? 0,
+      boostMachine: p && p.salonJ.boostMachine > t ? p.salonJ.boostMachine : null,
       roueProchaine: p?.roue === jourParis(t) ? lendemainParis(t) : null,
       grosLot,
       toursGratuits: p?.toursGratuits ?? 0,
@@ -1710,6 +1714,23 @@ export function creerCasino(options: OptionsCasino) {
         };
         return repondre(rappel, { ok: false, erreur: L(...msg[r]), casino: vue(id.uid) });
       }
+      p.salonAEcrire = true;
+      planifier(id.uid, p);
+      repondre(rappel, { ok: true, casino: vue(id.uid) });
+    });
+
+    // Le boost des machines à sous : 10, 30 ou 60 minutes contre des rubis (prolonge un boost en cours).
+    socket.on('casino_boost_machine', async (data: { minutes?: unknown } = {}, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      const offre = BOOSTS_MACHINE.find((b) => b.minutes === Number(data?.minutes));
+      if (!offre) return repondre(rappel, { ok: false, erreur: L('Boost inconnu.', 'Unknown boost.') });
+      if (p.salonJ.rubis < offre.rubis) return repondre(rappel, { ok: false, erreur: L(`Il faut ${offre.rubis} rubis pour ce boost.`, `You need ${offre.rubis} rubies for this boost.`), casino: vue(id.uid) });
+      const t = horloge();
+      p.salonJ.rubis -= offre.rubis;
+      p.salonJ.boostMachine = Math.max(t, p.salonJ.boostMachine) + offre.minutes * 60_000;
       p.salonAEcrire = true;
       planifier(id.uid, p);
       repondre(rappel, { ok: true, casino: vue(id.uid) });

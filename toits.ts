@@ -22,7 +22,7 @@ export const NOMS_NIVEAUX_TOITS: Record<NiveauToits, [string, string]> = {
 };
 /** Le nombre de sauts jusqu'au fourgon blindé (le dernier saut y mène). */
 export const SAUTS_TOITS = 10;
-export const MISES_TOITS = [1_000, 2_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000, 100_000_000, 250_000_000, 500_000_000, 1_000_000_000, 2_500_000_000, 5_000_000_000, 10_000_000_000];
+export const MISES_TOITS = [1_000, 2_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000, 100_000_000, 250_000_000, 500_000_000, 1_000_000_000, 2_500_000_000, 5_000_000_000, 10_000_000_000, 25_000_000_000, 50_000_000_000, 100_000_000_000];
 /** Ce que le jeu rend en moyenne. */
 export const RTP_TOITS = 0.97;
 /** Les obstacles qui font chuter : un tunnel trop bas, l'attelage qui casse. */

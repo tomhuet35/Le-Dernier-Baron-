@@ -35,7 +35,7 @@ import { jouerEffet, mouvementReduit } from './ui';
 import './course.css';
 
 const court = (n: number) => (n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${+(n / 1000).toFixed(n % 1000 ? 1 : 0)}k` : String(n));
-const imageJeton = (v: number) => (v >= 10_000_000_000 ? 'or' : v >= 1_000_000_000 ? 'argent' : v >= 100_000_000 ? 'violet' : v >= 10_000_000 ? 'bleu' : v >= 1_000_000 ? 'noir' : v >= 100_000 ? 'vert' : v >= 10_000 ? 'rouge' : 'ivoire');
+const imageJeton = (v: number) => (v >= 100_000_000_000 ? 'diamant' : v >= 50_000_000_000 ? 'emeraude' : v >= 25_000_000_000 ? 'rubis' : v >= 10_000_000_000 ? 'or' : v >= 1_000_000_000 ? 'argent' : v >= 100_000_000 ? 'violet' : v >= 10_000_000 ? 'bleu' : v >= 1_000_000 ? 'noir' : v >= 100_000 ? 'vert' : v >= 10_000 ? 'rouge' : 'ivoire');
 const cote = (x: number, decimales: number) => `×${x.toLocaleString(EN ? 'en-US' : 'fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })}`;
 const CLE_JETON = 'ldb-course-jeton';
 /** « Casaque bleue », « Blue silks ». */

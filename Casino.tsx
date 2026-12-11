@@ -7,7 +7,7 @@ import { texteMission } from './CasinoMissions';
 import type { IdTrophee } from '../../shared/missions';
 import { DOLLARS_PAR_RUBIS, MISES_PLINKO, MULTI_MAX_PLINKO, MULTIPLICATEURS_PLINKO, RANGEES_PLINKO, type MisePlinko } from '../../shared/plinko';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { SANS_FIN_CADEAU,
+import { BOOSTS_MACHINE, SANS_FIN_CADEAU,
   CASE_VERTE_SALON,
   CASES_ROUE_SALON,
   formatDollars,
@@ -1320,7 +1320,7 @@ function ChoixMachines({ vue, onMachine, onRetour }: { vue: VueCasino; onMachine
                   {tr('Gros lot', 'Jackpot')} : <b>{dollars(vue.grosLot)}</b>
                 </em>
               ) : (
-                <em>{tr('Mise jusqu’à 10 Md $ · gains jusqu’à ×5 000', 'Bets up to $10B · wins up to ×5,000')}</em>
+                <em>{tr('Mise jusqu’à 100 Md $ · gains jusqu’à ×5 000', 'Bets up to $100B · wins up to ×5,000')}</em>
               )}
             </span>
           </button>
@@ -1568,8 +1568,8 @@ function FenetreTables({ jeu, vip, vue, appel, onTable, onVue, onFermer }: { jeu
             ? tr('Table VIP : mises de 10 000 $ à 100 Md $.', 'VIP table: bets from $10,000 to $100B.')
             : tr('Table VIP : jetons de 10 000 $ à 100 Md $, 100 Md $ au plus par tour.', 'VIP table: chips from $10,000 to $100B, $100B at most per spin.')
           : jeu === 'blackjack'
-          ? tr('Mises de 1 000 $ à 10 Md $ (100 Md $ en VIP). Tes amis créateurs voient ta table ici, et tu peux les inviter depuis la table.', 'Bets from $1,000 to $10B ($100B at VIP tables). Your creator friends see your table here, and you can invite them from the table.')
-          : tr('Roulette européenne, un seul zéro. Jetons de 1 000 $ à 10 Md $, 10 Md $ au plus par tour (100 Md $ en VIP). Invite tes amis créateurs depuis la table.', 'European roulette, single zero. Chips from $1,000 to $10B, $10B at most per spin ($100B at VIP tables). Invite your creator friends from the table.')}
+          ? tr('Mises de 1 000 $ à 100 Md $ (1 000 Md $ en VIP). Tes amis créateurs voient ta table ici, et tu peux les inviter depuis la table.', 'Bets from $1,000 to $100B ($1T at VIP tables). Your creator friends see your table here, and you can invite them from the table.')
+          : tr('Roulette européenne, un seul zéro. Jetons de 1 000 $ à 100 Md $, 100 Md $ au plus par tour (1 000 Md $ en VIP). Invite tes amis créateurs depuis la table.', 'European roulette, single zero. Chips from $1,000 to $100B, $100B at most per spin ($1T at VIP tables). Invite your creator friends from the table.')}
       </p>
       {erreur && <p className="cas-erreur">{erreur}</p>}
     </Fenetre>
@@ -2557,6 +2557,80 @@ function FenetreRiches({ vue, onFermer, onProfil }: { vue: VueCasino; onFermer: 
 
 // ---------------------------------------------------------------------------------------------------------------
 
+/**
+ * Le boost des machines à sous (The Golden Heist, The Conductor's Gold, The Smuggler's Fortune) : 10, 30 ou 60 minutes
+ * contre des rubis. Un tirage de plus à chaque tour (plus de combinaisons et de bonus) ; le bouton montre le temps qui
+ * reste.
+ */
+function BoostMachine({ vue, appel, onVue }: { vue: VueCasino; appel: Appel; onVue: (v: VueCasino) => void }) {
+  const [ouvert, setOuvert] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [occupe, setOccupe] = useState(false);
+  const [maintenant, setMaintenant] = useState(() => Date.now());
+  const fin = vue.boostMachine ?? 0;
+  const reste = Math.max(0, fin - maintenant);
+  useEffect(() => {
+    if (!fin) return;
+    const m = window.setInterval(() => setMaintenant(Date.now()), 1000);
+    return () => window.clearInterval(m);
+  }, [fin]);
+  const rubis = vue.contrats?.rubis ?? 0;
+  const mmss = (ms: number) => {
+    const s = Math.ceil(ms / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+  const acheter = async (minutes: number) => {
+    setOccupe(true);
+    setErreur(null);
+    const r = (await appel('casino_boost_machine', { minutes })) as { ok: boolean; erreur?: string; casino?: VueCasino };
+    setOccupe(false);
+    if (r.casino) onVue(r.casino);
+    if (!r.ok) return setErreur(r.erreur ?? tr('Action impossible.', 'Action not allowed.'));
+    jouerEffet('bw_multi');
+    setMaintenant(Date.now());
+    setOuvert(false);
+  };
+  return (
+    <>
+      <button type="button" className={`cas-boost ${reste > 0 ? 'actif' : ''}`} onClick={() => setOuvert(true)} aria-label={tr('Boost des machines', 'Machine boost')}>
+        <span aria-hidden="true">⚡</span>
+        {reste > 0 ? mmss(reste) : tr('Boost', 'Boost')}
+      </button>
+      {ouvert && (
+        <div className="cas-boost-fond" role="dialog" aria-label={tr('Boost des machines', 'Machine boost')} onClick={() => setOuvert(false)}>
+          <div className="cas-boost-carte" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="cas-boost-fermer" onClick={() => setOuvert(false)} aria-label={tr('Fermer', 'Close')}>
+              ×
+            </button>
+            <h3>⚡ {tr('Boost des machines', 'Machine boost')}</h3>
+            <p>
+              {tr(
+                'Plus de combinaisons et de bonus sur The Golden Heist, The Conductor’s Gold et The Smuggler’s Fortune, pendant la durée choisie. Un boost en cours est prolongé.',
+                'More combinations and bonuses on The Golden Heist, The Conductor’s Gold and The Smuggler’s Fortune, for the chosen time. A running boost is extended.',
+              )}
+            </p>
+            {reste > 0 && <p className="cas-boost-reste">{tr(`Boost actif encore ${mmss(reste)}`, `Boost active for ${mmss(reste)}`)}</p>}
+            <div className="cas-boost-offres">
+              {BOOSTS_MACHINE.map((b) => (
+                <button key={b.minutes} type="button" disabled={occupe || rubis < b.rubis} onClick={() => void acheter(b.minutes)}>
+                  <b>{b.minutes < 60 ? `${b.minutes} min` : tr('1 heure', '1 hour')}</b>
+                  <span>
+                    <img src="/cartes/rubis-icone.webp" alt="" /> {b.rubis}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="cas-boost-solde">
+              {tr('Tes rubis', 'Your rubies')} : <b>{rubis}</b>
+            </p>
+            {erreur && <p className="cas-boost-erreur">{erreur}</p>}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function Casino({
   appel,
   compte,
@@ -3048,6 +3122,7 @@ export default function Casino({
       <Garde key={ecran} onRetour={retourSalon} libelleRetour={tr('Retour au salon', 'Back to the lounge')}>
         {contenu}
       </Garde>
+      {vue && (ecran === 'machine' || ecran === 'wagon' || ecran === 'contrebande') && !jeuACharger && <BoostMachine vue={vue} appel={appel} onVue={setVue} />}
       {calque && vue && (
         <div className="cas cas-calque">
           {calque.ecran === 'profil' && (

@@ -51,7 +51,7 @@ import { BonusDraisines, IMAGES_DRAISINES_NOMS } from './CasinoDraisines';
 import './baronWheel.css';
 
 const court = (n: number) => (n >= 1_000_000_000 ? `${+(n / 1_000_000_000).toFixed(1)}${tr('Md', 'B')}` : n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${+(n / 1000).toFixed(n % 1000 ? 1 : 0)}k` : String(n));
-const imageJeton = (v: number) => (v >= 10_000_000_000 ? 'or' : v >= 1_000_000_000 ? 'argent' : v >= 100_000_000 ? 'violet' : v >= 10_000_000 ? 'bleu' : v >= 1_000_000 ? 'noir' : v >= 100_000 ? 'vert' : v >= 10_000 ? 'rouge' : 'ivoire');
+const imageJeton = (v: number) => (v >= 100_000_000_000 ? 'diamant' : v >= 50_000_000_000 ? 'emeraude' : v >= 25_000_000_000 ? 'rubis' : v >= 10_000_000_000 ? 'or' : v >= 1_000_000_000 ? 'argent' : v >= 100_000_000 ? 'violet' : v >= 10_000_000 ? 'bleu' : v >= 1_000_000 ? 'noir' : v >= 100_000 ? 'vert' : v >= 10_000 ? 'rouge' : 'ivoire');
 const fx = (x: number) => `×${x.toLocaleString(EN ? 'en-US' : 'fr-FR', { maximumFractionDigits: 2 })}`;
 const CLE_JETON = 'ldb-bw-jeton';
 
