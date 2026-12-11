@@ -13,7 +13,7 @@
 @media (min-aspect-ratio: 5 / 4) { .sf-decor-boite { background-image: url('/cartes/sf-fond-paysage.webp'); } }
 .sf-decor.gratuits .sf-decor-boite { filter: sepia(0.35) saturate(1.35) brightness(1.08); }
 @media (min-aspect-ratio: 5 / 4) { .sf-decor.gratuits .sf-decor-boite { background-image: url('/cartes/sf-fond-free.webp'); filter: none; } }
-.sf-decor.gratuits .sf-lampe { display: none; }
+@media (min-aspect-ratio: 5 / 4) { .sf-decor.gratuits .sf-lampe { display: none; } }
 /* Les lampes du port qui vacillent (positions en % de l'image). */
 .sf-lampe { position: absolute; z-index: 1; width: 16%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 205, 120, 0.5), rgba(255, 170, 80, 0.15) 55%, transparent); mix-blend-mode: screen; animation: sf-vacille 3.9s infinite; }
 .sf-lampe.l1 { left: 14.6%; top: 6.2%; }
@@ -34,6 +34,15 @@
 @keyframes sf-vacille { 0%, 100% { opacity: 0.85; } 7% { opacity: 0.55; } 9% { opacity: 0.9; } 48% { opacity: 1; } 52% { opacity: 0.7; } 55% { opacity: 0.95; } }
 @keyframes sf-neon { 0%, 100% { opacity: 0.9; } 31% { opacity: 0.9; } 32% { opacity: 0.2; } 34% { opacity: 0.85; } 36% { opacity: 0.3; } 38% { opacity: 0.9; } }
 @keyframes sf-phare { 50% { opacity: 0.6; transform: scale(1.15); } }
+/* Un bonus : les lampes clignotent comme des sirènes, les phares de la voiture s'allument l'un après l'autre. */
+.sf-decor.alerte .sf-lampe { background: radial-gradient(closest-side, rgba(255, 240, 190, 0.95), rgba(255, 190, 90, 0.45) 45%, transparent); animation: sf-affole 0.36s steps(1) infinite; }
+.sf-decor.alerte .sf-lampe.l3 { background: radial-gradient(closest-side, rgba(255, 70, 70, 0.85), rgba(255, 40, 40, 0.3) 50%, transparent); }
+.sf-decor.alerte .sf-lampe.l2 { animation-duration: 0.29s; animation-delay: -0.1s; }
+.sf-decor.alerte .sf-lampe.l3 { animation-duration: 0.47s; }
+.sf-decor.alerte .sf-lampe.phare { animation: sf-appel 0.5s steps(1) infinite; }
+.sf-decor.alerte .sf-lampe.p2 { animation-delay: -0.25s; }
+@keyframes sf-affole { 0% { opacity: 1; transform: scale(1.7); } 30% { opacity: 0.05; transform: scale(0.8); } 55% { opacity: 0.95; transform: scale(1.5); } 70% { opacity: 0.2; transform: scale(1); } }
+@keyframes sf-appel { 0% { opacity: 1; transform: scale(2.6); } 50% { opacity: 0.05; transform: scale(0.9); } }
 /* La fumée et le brouillard qui passent, la poussière dans la lumière. */
 .sf-fumee { position: absolute; left: -20%; width: 140%; height: 34%; bottom: -6%; background: radial-gradient(50% 50% at 30% 60%, rgba(210, 180, 170, 0.13), transparent 70%), radial-gradient(40% 45% at 75% 50%, rgba(200, 160, 150, 0.1), transparent 70%); animation: sf-derive 38s ease-in-out infinite alternate; }
 .sf-fumee.f2 { bottom: 18%; height: 26%; opacity: 0.7; animation-duration: 52s; animation-direction: alternate-reverse; }

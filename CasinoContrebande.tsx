@@ -228,11 +228,11 @@ function Eclat({ className = '' }: { className?: string }) {
   );
 }
 
-/** Le décor : l'image, sa fumée, ses lampes qui vacillent, la poussière dans la lumière. */
-function Decor({ gratuits }: { gratuits: boolean }) {
+/** Le décor : l'image, sa fumée, ses lampes qui vacillent (et s'affolent pendant un bonus), la poussière dans la lumière. */
+function Decor({ gratuits, alerte }: { gratuits: boolean; alerte: boolean }) {
   const grains = useMemo(() => Array.from({ length: 16 }, (_, i) => ({ x: (i * 37) % 100, y: 20 + ((i * 53) % 70), d: 9 + (i % 5) * 3, t: -((i * 1.7) % 12) })), []);
   return (
-    <div className={`sf-decor ${gratuits ? 'gratuits' : ''}`} aria-hidden="true">
+    <div className={`sf-decor ${gratuits ? 'gratuits' : ''} ${alerte && !mouvementReduit() ? 'alerte' : ''}`} aria-hidden="true">
       <div className="sf-decor-boite">
         <span className="sf-lampe l1" />
         <span className="sf-lampe l2" />
@@ -604,6 +604,8 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   const [finFs, setFinFs] = useState<{ gain: number; cle: number } | null>(null);
   const [braquage, setBraquage] = useState<VueBraquage | null>(null);
   const [foreuse, setForeuse] = useState<VueForeuse | null>(null);
+  /** Un bonus est lancé : les lampes du décor et les phares de la voiture s'affolent jusqu'à sa fin. */
+  const [alerte, setAlerte] = useState(false);
   const [jackpot, setJackpot] = useState<{ j: JackpotSF | null; montant: number; cle: number } | null>(null);
   const [fete, setFete] = useState<{ cle: number; n: number } | null>(null);
   const [panneau, setPanneau] = useState<'regles' | 'reglages' | 'historique' | 'test' | null>(null);
@@ -1073,6 +1075,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     }
     // Les jetons qui lancent un bonus brillent un instant.
     const declencheurs = JETONS_SF.filter((j) => t.jetons[j].length >= 3);
+    if (declencheurs.length || t.gratuits) setAlerte(true);
     if (declencheurs.length) {
       setLignes([]);
       setGagnantes(new Set(declencheurs.flatMap((j) => t.jetons[j])));
@@ -1093,6 +1096,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
       cumul += t.foreuse.gain;
     }
     if (!vivant.current) return;
+    setAlerte(false);
     effacer();
     setMasque(0);
     setResultat(t.gain > 0 ? { gain: t.gain, texte: t.plafonne ? tr(`Gain plafonné à ${GAIN_MAX_SF} fois la mise`, `Win capped at ${GAIN_MAX_SF}× the bet`) : '' } : null);
@@ -1236,7 +1240,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   return (
     <div ref={ecranRef} className={`cas-ecran sf-ecran ${grand ? 'grand' : ''} ${fs ? 'gratuits' : ''} ${turbo ? 'turbo' : ''}`}>
       <SoldeJeu solde={solde} />
-      <Decor gratuits={!!fs} />
+      <Decor gratuits={!!fs} alerte={alerte} />
       {grand && <img className="sf-premier-plan" src={IMG('sf-premier-plan')} alt="" draggable={false} />}
       <header className="sf-haut">
         <img className="sf-logo" src={IMG('sf-logo')} alt="The Smuggler's Fortune" draggable={false} />
