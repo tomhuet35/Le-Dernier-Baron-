@@ -221,7 +221,6 @@
 @media (min-aspect-ratio: 5 / 4) { .sf-bonus-fond { background: linear-gradient(180deg, rgba(6, 2, 4, 0.35), rgba(6, 2, 4, 0.1) 40%, rgba(6, 2, 4, 0.7)), var(--fond) center / cover no-repeat, #0a0507; } }
 @keyframes sf-zoom { from { transform: scale(1.08); } }
 .sf-braquage { --fond: url('/cartes/sf-braquage-fond.webp'); --fond-p: url('/cartes/sf-braquage-fond-portrait.webp'); }
-.sf-descente { --fond: url('/cartes/sf-descente-fond.webp'); --fond-p: url('/cartes/sf-descente-fond-portrait.webp'); }
 .sf-bonus-plaque { width: min(78vw, 46vh, 520px); height: auto; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8)); animation: sf-plaque 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
 @keyframes sf-plaque { from { transform: translateY(-40px) scale(0.6); opacity: 0; } }
 .sf-bonus-fin { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 6; display: grid; justify-items: center; gap: 8px; width: min(94vw, 560px); padding: 16px 18px; border-radius: 16px; background: linear-gradient(180deg, rgba(48, 10, 14, 0.96), rgba(10, 3, 5, 0.97)); border: 2px solid #e0ad4c; box-shadow: 0 0 0 1px #000, 0 16px 40px rgba(0, 0, 0, 0.8); text-align: center; animation: sf-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
@@ -258,44 +257,15 @@
 .sf-caisse-jp { width: calc(var(--c) * 0.62); height: auto; filter: drop-shadow(0 0 12px rgba(255, 220, 130, 0.9)); }
 .sf-braquage-aide { margin: 0; font-weight: 700; text-shadow: 0 2px 4px #000; }
 
-/* La Descente : les sirènes, les torches, la police qui approche, l'échelle des multiplicateurs. */
-.sf-descente { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
-.sf-sirene-coin { position: absolute; top: 8px; width: min(16vw, 90px); height: auto; filter: drop-shadow(0 0 18px rgba(255, 30, 30, 0.9)); animation: sf-sirene 0.9s ease-in-out infinite alternate; }
-.sf-sirene-coin.gauche { left: 8px; }
-.sf-sirene-coin.droite { right: 8px; transform: scaleX(-1); animation-delay: -0.45s; }
-@keyframes sf-sirene { to { filter: drop-shadow(0 0 32px rgba(255, 30, 30, 1)) brightness(1.35); } }
-.sf-descente .sf-bonus-fond::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 40% at 10% 0%, rgba(255, 20, 30, 0.35), transparent), radial-gradient(60% 40% at 90% 0%, rgba(40, 80, 255, 0.3), transparent); animation: sf-gyro-flash 1s steps(2) infinite; mix-blend-mode: screen; }
-.sf-torche { position: absolute; top: 30%; width: 70vmax; height: 26vmax; background: conic-gradient(from 80deg at 0% 50%, transparent 0deg, rgba(255, 245, 210, 0.18) 10deg, transparent 22deg); transform-origin: 0% 50%; pointer-events: none; animation: sf-balaye 5s ease-in-out infinite alternate; }
-.sf-torche.t1 { left: -6%; }
-.sf-torche.t2 { right: -64vmax; transform: scaleX(-1); animation-delay: -2.5s; }
-@keyframes sf-balaye { from { rotate: -14deg; } to { rotate: 16deg; } }
-.sf-descente.phase-attente .sf-torche { animation-duration: 1.1s; }
-.sf-policiers-img { position: absolute; left: 50%; bottom: -4%; width: min(110vw, 900px); height: auto; translate: -50% 0; transform-origin: 50% 100%; scale: var(--pres, 0.6); opacity: 0.85; transition: scale 1s cubic-bezier(0.3, 1.2, 0.5, 1); pointer-events: none; }
-.sf-descente.phase-pris .sf-policiers-img { opacity: 1; }
-.sf-echelle { position: relative; z-index: 2; align-self: center; display: flex; flex-direction: column-reverse; gap: 6px; width: min(92vw, 460px); }
-.sf-etape { position: relative; display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 6px; border-radius: 12px; background: rgba(10, 3, 5, 0.72); border: 1.5px solid rgba(224, 173, 76, 0.4); transition: background 0.3s, border-color 0.3s, transform 0.3s; }
-.sf-etape .sf-medaillon { --m: min(11vw, 7vh, 60px); }
-.sf-etape > span { display: grid; line-height: 1.1; }
-.sf-etape small { font-size: 12px; color: #d9c6a1; }
-.sf-etape b { font: 400 clamp(15px, 2.6vw, 20px) / 1.1 'Limelight', var(--titre), serif; color: #ffe9a8; }
-.sf-etape.passee { opacity: 0.55; }
-.sf-etape.avenir { opacity: 0.8; }
-.sf-etape.actuelle { background: linear-gradient(90deg, rgba(120, 20, 30, 0.92), rgba(40, 8, 12, 0.92)); border-color: #ffd76e; box-shadow: 0 0 18px rgba(255, 210, 110, 0.55); transform: scale(1.04); }
-.sf-baron-fuyant { position: absolute; right: -6px; bottom: -6px; height: 150%; width: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.8)); animation: sf-court 0.5s ease-in-out infinite alternate; }
-@keyframes sf-court { to { transform: translateY(-4%) rotate(2deg); } }
-.sf-mallette { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 6px; border-radius: 12px; background: rgba(10, 3, 5, 0.85); border: 1.5px solid #e0ad4c; }
-.sf-mallette img { width: 64px; height: auto; }
-.sf-mallette span { display: grid; line-height: 1.1; }
-.sf-mallette small { font-size: 12px; color: #e9b84a; }
-.sf-mallette b { font: 400 clamp(16px, 3vw, 22px) / 1 'Limelight', var(--titre), serif; color: #fff1d6; }
-.sf-decision { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(94vw, 520px); }
-.sf-decision > button:only-of-type { grid-column: 1 / -1; }
-.sf-decision-aide { grid-column: 1 / -1; margin: 0; padding: 3px 8px; border-radius: 8px; background: rgba(8, 2, 4, 0.7); text-align: center; font-size: 13px; color: #e8d5b0; text-shadow: 0 1px 3px #000; }
-.sf-descente-titre { position: absolute; left: 50%; top: 46%; translate: -50% -50%; z-index: 5; margin: 0; padding: 8px 18px; border-radius: 12px; background: rgba(10, 2, 4, 0.85); border: 2px solid #ff5b5b; width: max-content; max-width: 88vw; font: 400 clamp(18px, 3.6vw, 28px) / 1.15 'Limelight', var(--titre), serif; text-align: center; color: #ffd0d0; animation: sf-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.sf-descente-titre.suspense { border-color: #e0ad4c; color: #ffe9a8; animation: sf-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both, sf-tremble 0.18s linear infinite; }
-.sf-descente-titre.ok { border-color: #9cf5b8; color: #c9ffe0; }
-@keyframes sf-tremble { 25% { translate: -51% -50%; } 75% { translate: -49% -50%; } }
-.sf-descente.phase-pris .sf-bonus-fond { filter: saturate(1.4) hue-rotate(-10deg); }
+/* La Foreuse : le casse du Baron's Wheel en plein écran (braquage.css), avec son intro et le bouton d'encaissement. */
+.sf-foreuse { display: block; padding: 0; background: #07040a; }
+.sf-foreuse .brq { position: absolute; inset: 0; }
+.sf-foreuse-intro { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 8; display: grid; justify-items: center; gap: 8px; width: min(92vw, 560px); padding: 18px 22px; border-radius: 18px; border: 2px solid #e0ad4c; background: linear-gradient(180deg, rgba(90, 13, 22, 0.94), rgba(30, 4, 8, 0.94)); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); text-align: center; animation: sf-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.sf-foreuse-intro img { width: min(34vw, 200px); height: auto; filter: drop-shadow(0 0 18px rgba(255, 200, 90, 0.7)); animation: sf-foreuse-tourne 2.4s ease-in-out infinite; }
+@keyframes sf-foreuse-tourne { 50% { transform: scale(1.06) rotate(4deg); } }
+.sf-foreuse-intro strong { font: 400 clamp(28px, 7vw, 48px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 0 16px rgba(255, 200, 90, 0.8), 0 3px 0 #3a0a0a; }
+.sf-foreuse-intro span { font-weight: 700; color: #f2dfb6; }
+.sf-foreuse-fin { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 9; }
 
 /* ---------- Free Spins : l'arrivée à l'entrepôt, puis le total ---------- */
 .sf-intro { --v: 1; position: fixed; inset: 0; z-index: 50; overflow: hidden; display: grid; place-items: center; cursor: pointer; animation: sf-entree 0.5s ease-out both; }

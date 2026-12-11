@@ -7,7 +7,8 @@ import {
   BRAQUAGE_SF,
   CHANCE_JETONS_SF,
   CHANCE_SCATTER_SF,
-  DESCENTE_SF,
+  FOREUSE_SF,
+  JACKPOTS_SF,
   GAINS_SF,
   GAIN_MAX_SF,
   LIGNES_SF,
@@ -20,25 +21,20 @@ import {
   RELANCE_GRATUITS_SF,
   SCATTER_SF,
   TOURS_GRATUITS_MAX_SF,
-  etapeDescenteSF,
   jetonsSF,
   jouerBraquageSF,
+  jouerForeuseSF,
   jouerGratuitsSF,
   jouerSF,
   lignesSF,
-  risqueDescenteSF,
   scattersSF,
-  tirerDescenteSF,
   tirerGrilleSF,
-  valeurDescenteSF,
   type CaseSF,
   type GrilleSF,
   type HistoriqueSF,
-  type IssueDescenteSF,
   type JetonSF,
   type SymboleSF,
   type TourServeurSF,
-  type VueDescenteSF,
 } from '../shared/contrebande';
 
 /** Un hasard reproductible (xorshift). */
@@ -98,10 +94,10 @@ describe('The Smuggler’s Fortune : les lignes', () => {
       expect(g[0].some((c) => c.s === 'wild')).toBe(false);
       for (const col of g) {
         expect(col.filter((c) => c.s === 'scatter').length).toBeLessThanOrEqual(1);
-        expect(col.filter((c) => c.s === 'braquage' || c.s === 'descente').length).toBeLessThanOrEqual(1);
+        expect(col.filter((c) => c.s === 'braquage' || c.s === 'foreuse').length).toBeLessThanOrEqual(1);
       }
       // Pas de jeton pendant les Free Spins, et pas de bouteille.
-      if (i % 4 === 0) expect(g.flat().some((c) => c.s === 'braquage' || c.s === 'descente' || c.s === 'bouteille')).toBe(false);
+      if (i % 4 === 0) expect(g.flat().some((c) => c.s === 'braquage' || c.s === 'foreuse' || c.s === 'bouteille')).toBe(false);
     }
   });
 });
@@ -173,22 +169,31 @@ describe('The Smuggler’s Fortune : les bonus', () => {
     }
   });
 
-  it('la Descente : chaque étape est équilibrée (continuer rapporte autant que sécuriser)', () => {
-    const e = DESCENTE_SF.echelle;
-    DESCENTE_SF.reussite.forEach(([a, b], i) => {
-      // p × suivant + (1 − p) × 1 = actuel, exactement.
-      expect(a * e[i + 1] + (b - a) * 1).toBe(e[i] * b);
-    });
-    expect(risqueDescenteSF(0)).toBe(50);
-    expect(risqueDescenteSF(2)).toBe(56);
-    expect(risqueDescenteSF(4)).toBeNull();
-    expect(tirerDescenteSF(3, graine(1)).cran).toBe(0);
-    expect(tirerDescenteSF(4, graine(1)).cran).toBe(1);
-    expect(tirerDescenteSF(5, graine(1)).cran).toBe(2);
-    const d = { jetons: 3, butin: 10, cran: 0 };
-    expect(etapeDescenteSF(d, () => 0)).toMatchObject({ reussi: true, descente: { cran: 1 } });
-    expect(etapeDescenteSF(d, () => 1)).toMatchObject({ reussi: false, descente: { cran: 0 } });
-    expect(valeurDescenteSF({ butin: 10, cran: 3 })).toBe(100);
+  it('la Foreuse : le palier de l’étage atteint, et au 5e le Coffre final avec son jackpot', () => {
+    const h = graine(5);
+    const vus = new Set<number>();
+    for (let k = 0; k < 20_000; k++) {
+      const n = 3 + (k % 3);
+      const f = jouerForeuseSF(n, MISE, h);
+      vus.add(f.etage);
+      expect(f.etage).toBeGreaterThanOrEqual(1);
+      expect(f.etage).toBeLessThanOrEqual(5);
+      expect(f.palier).toBe(FOREUSE_SF.paliers[f.etage - 1]);
+      expect(!!f.jackpot).toBe(f.etage === 5);
+      expect(f.rare).toBe(f.jackpot ? JACKPOTS_SF.montants[f.jackpot] : 0);
+      expect(f.gain).toBe(Math.round((f.palier + f.rare) * MISE));
+    }
+    expect(vus.size).toBe(5);
+    // Plus de jetons, plus profond en moyenne.
+    const moyenne = (n: number) => {
+      let t = 0;
+      for (let k = 0; k < 20_000; k++) t += jouerForeuseSF(n, 1, h).etage;
+      return t / 20_000;
+    };
+    expect(moyenne(4)).toBeGreaterThan(moyenne(3));
+    expect(moyenne(5)).toBeGreaterThan(moyenne(4));
+    expect(jouerForeuseSF(3, MISE, h, { etage: 2 })).toMatchObject({ etage: 2, jackpot: null, gain: FOREUSE_SF.paliers[1] * MISE });
+    expect(jouerForeuseSF(3, MISE, h, { jackpot: 'grand' })).toMatchObject({ etage: 5, jackpot: 'grand' });
   });
 });
 
@@ -199,9 +204,9 @@ describe('The Smuggler’s Fortune : un tour', () => {
       const t = jouerSF(MISE, h);
       const n = (j: JetonSF) => t.jetons[j].length;
       expect(!!t.braquage).toBe(n('braquage') >= 3);
-      expect(!!t.descente).toBe(n('descente') >= 3);
+      expect(!!t.foreuse).toBe(n('foreuse') >= 3);
       expect(!!t.gratuits).toBe(t.scatters.length >= 3);
-      const brut = t.gainLignes + t.gainScatter + (t.gratuits?.gain ?? 0) + (t.braquage?.gain ?? 0);
+      const brut = t.gainLignes + t.gainScatter + (t.gratuits?.gain ?? 0) + (t.braquage?.gain ?? 0) + (t.foreuse?.gain ?? 0);
       expect(t.gain).toBe(Math.min(brut, GAIN_MAX_SF * MISE));
       expect(t.plafonne).toBe(brut > GAIN_MAX_SF * MISE);
     }
@@ -210,11 +215,11 @@ describe('The Smuggler’s Fortune : un tour', () => {
   it('les tours imposés de l’interface de test', () => {
     const g = jouerSF(MISE, graine(3), { gros: true });
     expect(g.lignes.filter((l) => l.symbole === 'baron' && l.nombre === 5).length).toBeGreaterThanOrEqual(5);
-    for (const j of ['braquage', 'descente'] as const) for (const n of [3, 4, 5]) expect(jouerSF(MISE, graine(n), { [j]: n }).jetons[j]).toHaveLength(n);
+    for (const j of ['braquage', 'foreuse'] as const) for (const n of [3, 4, 5]) expect(jouerSF(MISE, graine(n), { [j]: n }).jetons[j]).toHaveLength(n);
     expect(jouerSF(MISE, graine(9), { scatters: 3, livraison: true }).gratuits?.tours[0].livraison?.length).toBeGreaterThan(0);
   });
 
-  it('retour moyen entre 95,7 % et 96,8 % (calcul exact des lignes, des Manifestes et de la Descente ; Free Spins et Braquage simulés)', () => {
+  it('retour moyen entre 97,2 % et 98,3 % (calcul exact des lignes, des Manifestes et de la Foreuse ; Free Spins et Braquage simulés)', () => {
     const C = (n: number, k: number) => {
       let r = 1;
       for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1);
@@ -249,16 +254,20 @@ describe('The Smuggler’s Fortune : un tour', () => {
       for (let j = 0; j < 60_000; j++) tot += jouerBraquageSF(k, 1, h).x;
       return s + pJ('braquage', k) * (tot / 60_000);
     }, 0);
-    const totB = DESCENTE_SF.butins.reduce((x, [, w]) => x + w, 0);
-    const butin = DESCENTE_SF.butins.reduce((x, [b, w]) => x + (b * w) / totB, 0);
-    const descente = [3, 4, 5].reduce((s, k, i) => s + pJ('descente', k) * butin * DESCENTE_SF.echelle[DESCENTE_SF.depart[i]], 0);
-    const rtp = lignes + manifestes + gratuits + braquage + descente;
-    expect(rtp).toBeGreaterThan(0.957);
-    expect(rtp).toBeLessThan(0.968);
+    const totJ = JACKPOTS_SF.poids.reduce((x, [, w]) => x + w, 0);
+    const jp = JACKPOTS_SF.poids.reduce((x, [j, w]) => x + (JACKPOTS_SF.montants[j] * w) / totJ, 0);
+    const foreuse = [3, 4, 5].reduce((s, k, i) => {
+      const poids = FOREUSE_SF.arret[i];
+      const t = poids.reduce((x, y) => x + y, 0);
+      return s + pJ('foreuse', k) * poids.reduce((x, w, e) => x + (w / t) * (FOREUSE_SF.paliers[e] + (e === 4 ? jp : 0)), 0);
+    }, 0);
+    const rtp = lignes + manifestes + gratuits + braquage + foreuse;
+    expect(rtp).toBeGreaterThan(0.972);
+    expect(rtp).toBeLessThan(0.983);
     // Les lignes rapportent environ la moitié ; chaque bonus a sa part.
     expect(lignes).toBeGreaterThan(0.48);
     expect(lignes).toBeLessThan(0.53);
-    for (const x of [gratuits, braquage, descente]) expect(x).toBeGreaterThan(0.1);
+    for (const x of [gratuits, braquage, foreuse]) expect(x).toBeGreaterThan(0.1);
   }, 120_000);
 });
 
@@ -268,8 +277,6 @@ const identites = { 'jeton-sf': { uid: 'uid-sf', nom: 'Lucas', email: 'sf@gmail.
 const stockage = stockageMemoire();
 const service = creerServiceComptes({ configWeb: { apiKey: 'cle', authDomain: 'test.firebaseapp.com', projectId: 'test' }, authentification: authentificationTest(identites), stockage });
 let serveur: Awaited<ReturnType<typeof demarrerServeur>>;
-/** Les prochaines étapes de la Descente (entiers tirés), puis le hasard du tour. */
-let etapes: number[] = [];
 const connecter = () => io(`http://localhost:${serveur.port}`, { transports: ['websocket'], forceNew: true });
 function emettre(s: Socket, evt: string, data?: unknown): Promise<any> {
   return new Promise((ok) => s.emit(evt, data, ok));
@@ -283,7 +290,7 @@ beforeAll(async () => {
     port: 0,
     servirClient: false,
     comptes: service,
-    casino: { jeuALaffiche: () => null, delaiEcriture: 30, codeTestCasino: CODE, hasardContrebande: graine(77), entierContrebande: (n) => Math.min(n - 1, etapes.shift() ?? n - 1) },
+    casino: { jeuALaffiche: () => null, delaiEcriture: 30, codeTestCasino: CODE, hasardContrebande: graine(77) },
   });
 });
 afterAll(async () => {
@@ -299,6 +306,7 @@ describe('The Smuggler’s Fortune en direct', () => {
     expect((await emettre(a, 'casino_contrebande', { mise: 1234 })).erreur).toMatch(/Mise/);
     let solde = avant;
     const ids = new Set<string>();
+    const bonus = new Set<string>();
     for (let i = 0; i < 25; i++) {
       await new Promise((ok) => setTimeout(ok, 360));
       const r = await emettre(a, 'casino_contrebande', { mise: 10_000 });
@@ -312,18 +320,16 @@ describe('The Smuggler’s Fortune en direct', () => {
       expect(ecart).toBeGreaterThanOrEqual(0);
       expect(ecart).toBeLessThan(5_000_000);
       solde = r.casino.solde;
-      if (t.descente) {
-        const d = await emettre(a, 'casino_contrebande_descente', { choix: 'securiser' });
-        const issue = d.descente as IssueDescenteSF;
-        expect(issue.gain).toBe(valeurDescenteSF(t.descente) * 10_000);
-        expect(d.casino.solde - solde).toBeGreaterThanOrEqual(issue.gain);
-        solde = d.casino.solde;
-      }
+      bonus.add(t.braquage ? 'braquage' : '');
+      bonus.add(t.foreuse ? 'foreuse' : '');
     }
     const v = await emettre(a, 'casino_contrebande_vue');
     const h = v.contrebande.historique as HistoriqueSF[];
     expect(h.length).toBeGreaterThan(10);
-    expect(h.every((x) => ids.has(x.id) || x.bonus.includes('descente'))).toBe(true);
+    expect(h.every((x) => ids.has(x.id))).toBe(true);
+    // Les 20 premiers tours d'un joueur lui offrent les deux bonus.
+    expect(bonus.has('braquage')).toBe(true);
+    expect(bonus.has('foreuse')).toBe(true);
     a.close();
   });
 
@@ -345,36 +351,17 @@ describe('The Smuggler’s Fortune en direct', () => {
     a.close();
   });
 
-  it('la Descente : la machine attend la fin ; continuer tire l’étape au serveur ; prise, il garde la mallette', async () => {
+  it('la Foreuse : tirée avec le tour, payée avec lui (rien n’attend le joueur)', async () => {
     const a = connecter();
     await emettre(a, 'identifier', { jeton: 'jeton-sf' });
     await emettre(a, 'casino_entrer');
     await new Promise((ok) => setTimeout(ok, 360));
-    const r = await emettre(a, 'casino_contrebande', { mise: 10_000, test: { code: CODE, forcer: { descente: 3 } } });
+    const r = await emettre(a, 'casino_contrebande', { mise: 10_000, test: { code: CODE, forcer: { foreuse: 3, etage: 5, jackpot: 'major' } } });
     const t = r.contrebande as TourServeurSF;
-    expect(t.descente).toMatchObject({ jetons: 3, cran: 0 });
-    const butin = t.descente!.butin;
-    // Elle attend : la machine refuse de relancer, la vue la rend pour la reprendre.
+    expect(t.foreuse).toMatchObject({ jetons: 3, etage: 5, jackpot: 'major' });
+    expect(t.gain).toBeGreaterThanOrEqual(t.foreuse!.gain);
     await new Promise((ok) => setTimeout(ok, 360));
-    expect((await emettre(a, 'casino_contrebande', { mise: 10_000 })).erreur).toMatch(/Descente/);
-    const v = (await emettre(a, 'casino_contrebande_vue')).contrebande.descente as VueDescenteSF;
-    expect(v).toMatchObject({ id: t.id, butin, cran: 0, test: true });
-    expect((await emettre(a, 'casino_contrebande_descente', { choix: 'sauter' })).ok).toBe(false);
-    // Réussite (0 < 1 sur 2), puis prise (1 ≥ 1 sur 2).
-    etapes = [0];
-    const d1 = (await emettre(a, 'casino_contrebande_descente', { choix: 'continuer' })).descente as IssueDescenteSF;
-    expect(d1).toMatchObject({ etat: 'enCours', reussi: true, cran: 1, gain: 0 });
-    etapes = [1];
-    const d2 = (await emettre(a, 'casino_contrebande_descente', { choix: 'continuer' })).descente as IssueDescenteSF;
-    expect(d2).toMatchObject({ etat: 'pris', reussi: false, cran: 1, gain: butin * 10_000 });
-    expect((await emettre(a, 'casino_contrebande_vue')).contrebande.descente).toBeNull();
-    // Une autre : sécurisée au départ (×2).
-    await new Promise((ok) => setTimeout(ok, 360));
-    const r2 = await emettre(a, 'casino_contrebande', { mise: 10_000, test: { code: CODE, forcer: { descente: 5 } } });
-    const t2 = r2.contrebande as TourServeurSF;
-    expect(t2.descente?.cran).toBe(2);
-    const d3 = (await emettre(a, 'casino_contrebande_descente', { choix: 'securiser' })).descente as IssueDescenteSF;
-    expect(d3).toMatchObject({ etat: 'securise', cran: 2, gain: Math.min(t2.descente!.butin * 5 * 10_000, GAIN_MAX_SF * 10_000 - t2.gain) });
+    expect((await emettre(a, 'casino_contrebande', { mise: 10_000 })).ok).toBe(true);
     a.close();
   });
 });

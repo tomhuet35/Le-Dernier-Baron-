@@ -52,7 +52,7 @@ export const GAIN_MAX_SF = 5_000;
 export const PAYANTS_SF = ['baron', 'duchesse', 'docker', 'inspecteur', 'bijoux', 'automobile', 'montre', 'caisse', 'bouteille'] as const;
 export type PayantSF = (typeof PAYANTS_SF)[number];
 /** Les jetons de bonus : 3 jetons du même bonus (ou plus), n'importe où, le déclenchent. */
-export const JETONS_SF = ['braquage', 'descente'] as const;
+export const JETONS_SF = ['braquage', 'foreuse'] as const;
 export type JetonSF = (typeof JETONS_SF)[number];
 /** wild : le Médaillon du Baron ; scatter : le Manifeste secret. */
 export type SymboleSF = PayantSF | 'wild' | 'scatter' | JetonSF;
@@ -62,15 +62,15 @@ export type SymboleSF = PayantSF | 'wild' | 'scatter' | JetonSF;
  * mise par ligne (la mise ÷ 20).
  */
 export const GAINS_SF: Record<PayantSF, [number, number, number]> = {
-  baron: [42, 200, 980],
-  duchesse: [32, 130, 570],
-  docker: [24, 98, 370],
-  inspecteur: [24, 82, 285],
-  bijoux: [16, 48, 205],
-  automobile: [13, 42, 150],
-  montre: [10, 33, 122],
-  caisse: [8, 24, 82],
-  bouteille: [8, 24, 82],
+  baron: [43, 205, 1004],
+  duchesse: [33, 133, 584],
+  docker: [25, 100, 379],
+  inspecteur: [25, 84, 292],
+  bijoux: [16, 49, 210],
+  automobile: [13, 43, 154],
+  montre: [10, 34, 125],
+  caisse: [8, 25, 84],
+  bouteille: [8, 25, 84],
 };
 
 /** Les Manifestes (scatters) : 3, 4 ou 5 n'importe où paient (multiples de la mise totale) et donnent des Free Spins. */
@@ -85,7 +85,7 @@ export const POIDS_BASE_SF: Record<PayantSF | 'wild', number>[] = [0, 5, 5, 5, 5
 /** La chance qu'un rouleau montre un Manifeste (au plus un par rouleau). */
 export const CHANCE_SCATTER_SF = 0.086;
 /** La chance qu'un rouleau montre un jeton de chaque bonus (au plus un jeton par rouleau, jamais sur le Manifeste). */
-export const CHANCE_JETONS_SF: Record<JetonSF, number> = { braquage: 0.085, descente: 0.088 };
+export const CHANCE_JETONS_SF: Record<JetonSF, number> = { braquage: 0.085, foreuse: 0.088 };
 
 // ---------------------------------------------------------------------------------------------------------------
 // Free Spins
@@ -133,30 +133,22 @@ export const BRAQUAGE_SF = {
 };
 
 // ---------------------------------------------------------------------------------------------------------------
-// Bonus 2 : la Descente de police
+// Bonus 2 : la Foreuse
 
 /**
- * Le Baron s'enfuit avec un butin (multiples de la mise, tiré dans `butins`), rangé dans sa mallette : il est sécurisé,
- * la police ne peut pas le prendre. À chaque étape, le joueur choisit :
- * - SÉCURISER : il encaisse le butin × le multiplicateur atteint ;
- * - CONTINUER : il tente l'étape suivante (multiplicateur plus haut). Réussie, le multiplicateur monte ; ratée, la
- *   police saisit tout ce qui n'est pas sécurisé : il ne garde que le butin de la mallette (× 1).
- * L'échelle : ×2, ×3, ×5, ×10, ×20. 3 sirènes : départ à ×2 ; 4 : à ×3 ; 5 : à ×5. Au sommet (×20), il s'échappe.
- * Les chances de réussir (fractions exactes) sont équilibrées : continuer rapporte en moyenne autant que sécuriser,
- * quel que soit le choix du joueur (le retour du jeu ne dépend pas de sa façon de jouer).
+ * La foreuse perce l'entrepôt étage par étage (5 sous-sols). Chaque étage percé rapporte son palier (en multiples de
+ * la mise : le dernier atteint compte, les paliers ne s'additionnent pas) ; l'alarme peut l'arrêter à chaque étage.
+ * Au 5e, le Coffre final s'ouvre : le palier du 5e plus un jackpot (tiré dans JACKPOTS_SF.poids, jamais multiplié).
+ * Le serveur tire l'étage d'arrêt dès le début (`arret` : les poids des étages 1 à 5, selon 3, 4 ou 5 jetons) ; le
+ * joueur n'a rien à choisir.
  */
-export const DESCENTE_SF = {
-  echelle: [2, 3, 5, 10, 20],
-  /** Réussite de chaque passage d'un cran au suivant : [numérateur, dénominateur]. p × suivant + (1 − p) × 1 = actuel. */
-  reussite: [
-    [1, 2],
-    [1, 2],
-    [4, 9],
-    [9, 19],
-  ] as [number, number][],
-  /** Le cran de départ selon le nombre de sirènes (3, 4, 5). */
-  depart: [0, 1, 2],
-  butins: [[5, 28], [8, 26], [10, 20], [15, 13], [20, 8], [30, 5]] as [number, number][],
+export const FOREUSE_SF = {
+  paliers: [4, 7, 14, 28, 55],
+  arret: [
+    [25, 27, 24, 15, 9],
+    [15, 22, 27, 21, 15],
+    [4, 10, 22, 30, 34],
+  ] as [number, number, number, number, number][],
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -166,7 +158,7 @@ export const JACKPOTS_LISTE_SF = ['mini', 'minor', 'major', 'grand'] as const;
 export type JackpotSF = (typeof JACKPOTS_LISTE_SF)[number];
 /**
  * Les quatre jackpots (montants fictifs de démonstration, en multiples de la mise). Ils se cachent dans la caisse rare
- * du Braquage du port (`poids` : la chance de chacun). `actifs` : false les désactive (la caisse rare donne alors un
+ * du Braquage du port et dans le Coffre final de la Foreuse (`poids` : la chance de chacun). `actifs` : false les désactive (la caisse rare donne alors un
  * butin rare de la même valeur, sans annonce de jackpot ; le retour du jeu ne change pas).
  */
 export const JACKPOTS_SF = {

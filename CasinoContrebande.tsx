@@ -1,17 +1,16 @@
 /**
  * The Smuggler's Fortune (shared/contrebande.ts) : le port de nuit en 1929, la machine du Baron (5 rouleaux × 3 rangées,
  * 20 lignes fixes), ses Free Spins (multiplicateur et Livraison du Baron) et ses deux bonus : le
- * Braquage du port et la Descente de police, avec quatre jackpots.
+ * Braquage du port (les caisses de l'entrepôt) et la Foreuse (elle perce les étages jusqu'au Coffre final), avec
+ * quatre jackpots. La Contrebandière veille sur la machine.
  *
  * Le serveur tire tout le tour (bonus compris) avant la moindre animation : l'écran le rejoue sans jamais rien y changer.
- * Seule la Descente de police se joue décision après décision (chaque étape est tirée par le serveur au moment où le
- * joueur choisit de continuer).
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import {
   BRAQUAGE_SF,
   cleSF,
-  DESCENTE_SF,
+  FOREUSE_SF,
   estJetonSF,
   GAIN_MAX_SF,
   GAINS_SF,
@@ -25,26 +24,22 @@ import {
   PAYANTS_SF,
   RANGEES_SF,
   RELANCE_GRATUITS_SF,
-  risqueDescenteSF,
   ROULEAUX_SF,
   SCATTER_SF,
-  sommetDescenteSF,
   TOURS_GRATUITS_MAX_SF,
-  valeurDescenteSF,
   type BraquageSF,
   type ContenuCaisseSF,
   type ForcerSF,
+  type ForeuseSF,
   type GratuitsSF,
   type GrilleSF,
   type HistoriqueSF,
-  type IssueDescenteSF,
   type JackpotSF,
   type JetonSF,
   type LigneSF,
   type PayantSF,
   type SymboleSF,
   type TourServeurSF,
-  type VueDescenteSF,
 } from '../../shared/contrebande';
 import type { VueCasino } from '../../shared/casino';
 import type { Appel } from './App';
@@ -54,6 +49,8 @@ import { abonnerReglages, changerReglages, lireReglages } from './reglages';
 import { dollars, dollarsCourt, misesDuJoueur, misesVerrouillees, PluieLingots, SoldeJeu, useSoldeAnime, useToursAuto } from './casinoOutils';
 import { tr } from './traduction';
 import { Fenetre, jouerEffet, mouvementReduit } from './ui';
+import { BonusBraquage, IMAGES_BRAQUAGE_NOMS, ReglagesCasseCtx } from './CasinoBraquage';
+import { descenteCasseBW, type VueBonusBW, type VueBW } from '../../shared/baronWheel';
 import './contrebande.css';
 
 const CLE_MISE = 'baron-sf-mise';
@@ -67,9 +64,9 @@ const IMG = (n: string) => `/cartes/${n}.webp`;
 export const IMAGES_SF = [
   'sf-fond-paysage', 'sf-fond-portrait', 'sf-fond-free', 'sf-logo', 'sf-cadre', 'sf-fond-rouleaux', 'sf-plaque', 'sf-medaillon',
   'sf-sym-baron', 'sf-sym-duchesse', 'sf-sym-docker', 'sf-sym-inspecteur', 'sf-sym-caisse', 'sf-sym-montre', 'sf-sym-automobile', 'sf-sym-bouteille', 'sf-sym-bijoux', 'sf-sym-wild', 'sf-sym-scatter',
-  'sf-entrepot', 'sf-voiture', 'sf-baron-pied', 'sf-grande-caisse', 'sf-grande-caisse-ouverte', 'sf-plaque-free-spins',
+  'sf-entrepot', 'sf-voiture', 'sf-contrebandiere', 'sf-jeton-coffre', 'sf-jeton-foreuse', 'sf-grande-caisse', 'sf-grande-caisse-ouverte', 'sf-plaque-free-spins',
   'sf-braquage-fond', 'sf-braquage-fond-portrait', 'sf-caisse-fermee', 'sf-caisse-ouverte', 'sf-caisse-vide', 'sf-caisse-rare', 'sf-plaque-braquage',
-  'sf-descente-fond', 'sf-descente-fond-portrait', 'sf-policiers', 'sf-baron-fuite', 'sf-sirene', 'sf-coffre-securise', 'sf-plaque-descente',
+  ...IMAGES_BRAQUAGE_NOMS.map((n) => `bw-br-${n}`),
   'sf-jp-mini', 'sf-jp-minor', 'sf-jp-major', 'sf-jp-grand', 'sf-pieces', 'sf-jackpot-fond',
 ];
 
@@ -85,8 +82,8 @@ const IMAGE_SYMBOLE: Record<SymboleSF, string> = {
   bouteille: 'sf-sym-bouteille',
   wild: 'sf-sym-wild',
   scatter: 'sf-sym-scatter',
-  braquage: 'sf-caisse-rare',
-  descente: 'sf-sirene',
+  braquage: 'sf-jeton-coffre',
+  foreuse: 'sf-jeton-foreuse',
 };
 const NOMS: Record<PayantSF, [string, string]> = {
   baron: ['Baron', 'Baron'],
@@ -99,16 +96,9 @@ const NOMS: Record<PayantSF, [string, string]> = {
   caisse: ['Caisse', 'Crate'],
   bouteille: ['Bouteille', 'Bottle'],
 };
-const NOMS_BONUS: Record<JetonSF, [string, string]> = { braquage: ['Braquage du port', 'Harbour Heist'], descente: ['Descente de police', 'Police Raid'] };
-const COURTS_BONUS: Record<JetonSF | 'scatter', [string, string]> = { scatter: ['FREE SPINS', 'FREE SPINS'], braquage: ['BRAQUAGE', 'HEIST'], descente: ['DESCENTE', 'RAID'] };
+const NOMS_BONUS: Record<JetonSF, [string, string]> = { braquage: ['Braquage du port', 'Harbour Heist'], foreuse: ['La Foreuse', 'The Drill'] };
+const COURTS_BONUS: Record<JetonSF | 'scatter', [string, string]> = { scatter: ['FREE SPINS', 'FREE SPINS'], braquage: ['BRAQUAGE', 'HEIST'], foreuse: ['FOREUSE', 'DRILL'] };
 const NOMS_JP: Record<JackpotSF, string> = { mini: 'MINI', minor: 'MINOR', major: 'MAJOR', grand: 'GRAND' };
-const LIEUX_DESCENTE: [string, string][] = [
-  ['Le quai', 'The quay'],
-  ['L’entrepôt', 'The warehouse'],
-  ['Les toits', 'The rooftops'],
-  ['La ruelle', 'The alley'],
-  ['La voiture', 'The getaway car'],
-];
 /** Les couleurs des lignes gagnantes (or, rubis, ambre, émeraude…), une par ligne. */
 const COULEURS_LIGNES = ['#ffd45e', '#ff5d6c', '#ffb347', '#6ee7a8', '#ffe9a8', '#ff8fa3', '#f6c453', '#9be7ff', '#ffa45e', '#d6a2ff', '#fff1b0', '#ff6f91', '#c9f27a', '#ffcf6b', '#7fd8ff', '#ff9b71', '#f2e394', '#e58cff', '#8df0c8', '#ffbd9b'];
 const nomSymbole = (s: PayantSF) => tr(NOMS[s][0], NOMS[s][1]);
@@ -116,7 +106,7 @@ const court = (n: number) => dollarsCourt(n);
 
 type Defile = { bandes: SymboleSF[][]; durees: number[]; cle: number };
 type Pastilles = Record<JetonSF | 'scatter', number>;
-const ZERO: Pastilles = { scatter: 0, braquage: 0, descente: 0 };
+const ZERO: Pastilles = { scatter: 0, braquage: 0, foreuse: 0 };
 /** Le symbole montré sur une case où la Livraison du Baron va poser un Médaillon. */
 const SUBSTITUT: SymboleSF = 'caisse';
 
@@ -139,7 +129,7 @@ try {
 }
 
 // Les symboles qui défilent : ceux du jeu de base, ou ceux des Free Spins (pas de jetons de bonus, pas de bouteille).
-const ALEA: SymboleSF[] = [...PAYANTS_SF, ...PAYANTS_SF, 'wild', 'scatter', 'braquage', 'descente'];
+const ALEA: SymboleSF[] = [...PAYANTS_SF, ...PAYANTS_SF, 'wild', 'scatter', 'braquage', 'foreuse'];
 const ALEA_GRATUITS: SymboleSF[] = [...PAYANTS_SF.filter((s) => s !== 'bouteille'), ...PAYANTS_SF.filter((s) => s !== 'bouteille'), 'wild', 'scatter'];
 const auHasard = (gratuit = false) => {
   const l = gratuit ? ALEA_GRATUITS : ALEA;
@@ -276,16 +266,12 @@ interface VueBraquage {
   fin: boolean;
   dernier: number | null;
 }
-type PhaseDescente = 'intro' | 'choix' | 'attente' | 'reussi' | 'pris' | 'securise' | 'echappe';
-interface VueDescente {
+/** La Foreuse en cours : l'étape du casse (l'intro, la descente, la fin). */
+interface VueForeuse {
+  f: ForeuseSF;
   mise: number;
-  butin: number;
-  cran: number;
-  deja: number;
-  test: boolean;
-  phase: PhaseDescente;
-  gain: number;
-  erreur: string | null;
+  etape: 'intro' | 'descente' | 'revele';
+  cle: number;
 }
 
 function ContenuCaisse({ c, mise }: { c: ContenuCaisseSF; mise: number }) {
@@ -351,70 +337,41 @@ function SceneBraquage({ v, mise, onCaisse, onFin }: { v: VueBraquage; mise: num
   );
 }
 
-function SceneDescente({ v, onChoix, onFin }: { v: VueDescente; onChoix: (c: 'securiser' | 'continuer') => void; onFin: () => void }) {
-  const ech = DESCENTE_SF.echelle;
-  const valeur = valeurDescenteSF(v) * v.mise;
-  const suivant = sommetDescenteSF(v.cran) ? null : v.butin * ech[v.cran + 1] * v.mise;
-  const risque = risqueDescenteSF(v.cran);
-  const fini = v.phase === 'pris' || v.phase === 'securise' || v.phase === 'echappe';
+/**
+ * La Foreuse : le casse du Baron's Wheel (la perceuse qui descend les étages, l'alarme, le Coffre final), joué ici en
+ * solo : chaque étage percé vaut son palier (en dollars, pour la mise du tour), le 5e ouvre le Coffre et son jackpot.
+ */
+function SceneForeuse({ v, onFin }: { v: VueForeuse; onFin: () => void }) {
+  const reglages = useMemo(
+    () => ({
+      etages: FOREUSE_SF.paliers.map((x) => x * v.mise),
+      jackpots: Object.fromEntries(JACKPOTS_LISTE_SF.map((j) => [j, JACKPOTS_SF.montants[j] * v.mise])) as Record<JackpotSF, number>,
+      court,
+      long: dollars,
+      solo: true,
+      icone: IMG('sf-jeton-foreuse'),
+    }),
+    [v.mise],
+  );
+  const etape = v.etape === 'intro' ? 0 : v.etape === 'descente' ? 1 : 2;
+  const vue = { numero: v.cle, phase: 'bonus', duree: 1, reste: 1 } as unknown as VueBW;
+  const bonus = { multiplicateur: 1, etape, casse: { etage: v.f.etage, jackpot: v.f.jackpot } } as unknown as VueBonusBW;
   return (
-    <div className={`sf-scene-bonus sf-descente phase-${v.phase}`}>
-      <div className="sf-bonus-fond" />
-      <img className="sf-sirene-coin gauche" src={IMG('sf-sirene')} alt="" />
-      <img className="sf-sirene-coin droite" src={IMG('sf-sirene')} alt="" />
-      <span className="sf-torche t1" />
-      <span className="sf-torche t2" />
-      <img className="sf-policiers-img" src={IMG('sf-policiers')} alt="" style={{ '--pres': v.phase === 'pris' ? 1.25 : 0.55 + v.cran * 0.12 } as CSSProperties} />
-      <img className="sf-bonus-plaque" src={IMG('sf-plaque-descente')} alt={tr('La Descente de police', 'The Police Raid')} />
-      <div className="sf-echelle">
-        {ech.map((m, i) => (
-          <div key={i} className={`sf-etape ${i < v.cran ? 'passee' : i === v.cran ? 'actuelle' : 'avenir'}`}>
-            <Medaillon texte={`×${m}`} />
-            <span>
-              <small>{tr(LIEUX_DESCENTE[i][0], LIEUX_DESCENTE[i][1])}</small>
-              <b>{court(v.butin * m * v.mise)}</b>
-            </span>
-            {i === v.cran && !fini && <img className="sf-baron-fuyant" src={IMG('sf-baron-fuite')} alt="" />}
-          </div>
-        ))}
-      </div>
-      <div className="sf-mallette">
-        <img src={IMG('sf-coffre-securise')} alt="" />
-        <span>
-          <small>{tr('Butin sécurisé (mallette)', 'Secured loot (briefcase)')}</small>
-          <b>{court(v.butin * v.mise)}</b>
-        </span>
-      </div>
-      {v.phase === 'choix' && (
-        <div className="sf-decision">
-          <button type="button" className="sf-bouton-or" onClick={() => onChoix('securiser')}>
-            {tr('SÉCURISER', 'SECURE')}
-            <small>{dollars(valeur)}</small>
-          </button>
-          {suivant !== null && (
-            <button type="button" className="sf-bouton-rouge" onClick={() => onChoix('continuer')}>
-              {tr('CONTINUER', 'CONTINUE')}
-              <small>
-                {tr(`${dollars(suivant)} · risque ${risque} %`, `${dollars(suivant)} · ${risque}% risk`)}
-              </small>
-            </button>
-          )}
-          <p className="sf-decision-aide">{tr(`Pris par la police, tu ne gardes que la mallette (${dollars(v.butin * v.mise)}).`, `If caught, you only keep the briefcase (${dollars(v.butin * v.mise)}).`)}</p>
+    <div className="sf-scene-bonus sf-foreuse">
+      <ReglagesCasseCtx.Provider value={reglages}>
+        <BonusBraquage v={vue} b={bonus} nom={v.etape} />
+      </ReglagesCasseCtx.Provider>
+      {v.etape === 'intro' && (
+        <div className="sf-foreuse-intro" role="status">
+          <img src={IMG('sf-jeton-foreuse')} alt="" />
+          <strong>{tr('LA FOREUSE', 'THE DRILL')}</strong>
+          <span>{tr(`${v.f.jetons} jetons · chaque étage percé paie, le Coffre final cache un jackpot`, `${v.f.jetons} tokens · every floor drilled pays, the final Vault hides a jackpot`)}</span>
         </div>
       )}
-      {v.phase === 'intro' && <p className="sf-descente-titre">{tr('La police découvre le réseau du Baron !', 'The police uncover the Baron’s network!')}</p>}
-      {v.phase === 'attente' && <p className="sf-descente-titre suspense">{tr('Le Baron tente sa chance…', 'The Baron makes a run for it…')}</p>}
-      {v.phase === 'reussi' && <p className="sf-descente-titre ok">{tr(`Échappé ! ×${ech[v.cran]}`, `Escaped! ×${ech[v.cran]}`)}</p>}
-      {v.erreur && <p className="sf-descente-titre">{v.erreur}</p>}
-      {fini && (
-        <div className="sf-bonus-fin">
-          <b className={`sf-complet ${v.phase === 'pris' ? 'rouge' : ''}`}>
-            {v.phase === 'pris' ? tr('PRIS ! La police saisit le butin en jeu', 'CAUGHT! The police seize the loot at stake') : v.phase === 'echappe' ? tr('LE BARON S’ÉCHAPPE ! ×20', 'THE BARON GETS AWAY! ×20') : tr('BUTIN SÉCURISÉ', 'LOOT SECURED')}
-          </b>
-          <strong className="sf-bonus-gain">{dollars(v.gain)}</strong>
-          {v.test && <small>{tr('Mode test : rien n’est versé', 'Test mode: nothing is paid')}</small>}
+      {v.etape === 'revele' && (
+        <div className="sf-foreuse-fin">
           <button type="button" className="sf-bouton-or" onClick={onFin}>
-            {tr('Continuer', 'Continue')}
+            {tr('Encaisser', 'Collect')} · {dollars(v.f.gain)}
           </button>
         </div>
       )}
@@ -481,11 +438,11 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
           </p>
         </div>
         <div className="sf-regle">
-          <Symbole s="descente" />
+          <Symbole s="foreuse" />
           <p>
             {tr(
-              `DESCENTE DE POLICE : 3 sirènes ou plus. Le Baron fuit avec un butin, gardé dans sa mallette. À chaque étape (×${DESCENTE_SF.echelle.join(', ×')}) : SÉCURISER encaisse le butin × l'étape ; CONTINUER tente l'étape suivante (le risque est affiché). Pris : tu gardes la mallette. 4 sirènes : départ à ×3 ; 5 : à ×5.`,
-              `POLICE RAID: 3 sirens or more. The Baron flees with loot, kept in his briefcase. At each step (×${DESCENTE_SF.echelle.join(', ×')}): SECURE collects loot × step; CONTINUE tries the next step (risk shown). Caught: you keep the briefcase. 4 sirens: start at ×3; 5: at ×5.`,
+              `LA FOREUSE : 3 jetons ou plus. La foreuse perce l'entrepôt étage par étage jusqu'à ce que l'alarme sonne. Chaque étage percé paie son palier (${FOREUSE_SF.paliers.map((x) => court(x * mise)).join(', ')}) ; au 5e, le Coffre final s'ouvre sur un jackpot en plus. Plus il y a de jetons, plus elle descend loin.`,
+              `THE DRILL: 3 tokens or more. The drill bores through the warehouse floor by floor until the alarm rings. Every floor drilled pays its level (${FOREUSE_SF.paliers.map((x) => court(x * mise)).join(', ')}); on the 5th, the final Vault opens on a jackpot as well. More tokens, deeper it goes.`,
             )}
           </p>
         </div>
@@ -514,8 +471,8 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
         </div>
         <p className="sf-petit">
           {tr(
-            `Retour moyen au joueur : 96,2 % (calculé, et vérifié sur 12 millions de tours simulés). Gain plafonné à ${GAIN_MAX_SF.toLocaleString('fr-FR')} fois la mise par tour. Tous les résultats sont tirés par le serveur avant l'animation. Argent fictif : rien ne se gagne ni ne se perd pour de vrai.`,
-            `Return to player: 96.2% (computed, and checked over 12 million simulated spins). Wins are capped at ${GAIN_MAX_SF.toLocaleString('en-US')} times the bet per spin. Every result is drawn by the server before the animation. Play money: nothing is won or lost for real.`,
+            `Retour moyen au joueur : 97,7 % (calculé, et vérifié sur 12 millions de tours simulés). Gain plafonné à ${GAIN_MAX_SF.toLocaleString('fr-FR')} fois la mise par tour. Tous les résultats sont tirés par le serveur avant l'animation. Argent fictif : rien ne se gagne ni ne se perd pour de vrai.`,
+            `Return to player: 97.7% (computed, and checked over 12 million simulated spins). Wins are capped at ${GAIN_MAX_SF.toLocaleString('en-US')} times the bet per spin. Every result is drawn by the server before the animation. Play money: nothing is won or lost for real.`,
           )}
         </p>
       </div>
@@ -524,7 +481,7 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
 }
 
 function Historique({ liste, onFermer }: { liste: HistoriqueSF[]; onFermer: () => void }) {
-  const noms: Record<string, [string, string]> = { gratuits: ['Free Spins', 'Free Spins'], braquage: ['Braquage', 'Heist'], descente: ['Descente', 'Raid'] };
+  const noms: Record<string, [string, string]> = { gratuits: ['Free Spins', 'Free Spins'], braquage: ['Braquage', 'Heist'], foreuse: ['Foreuse', 'Drill'] };
   return (
     <Fenetre titre={tr('Historique des tours', 'Spin history')} onFermer={onFermer}>
       {!liste.length && <p>{tr('Aucun tour pour le moment.', 'No spins yet.')}</p>}
@@ -592,11 +549,21 @@ function PanneauTest({ code, setCode, appel, onLancer, onFermer }: { code: strin
           </B>
         ))}
         {[3, 4, 5].map((n) => (
-          <B key={`d${n}`} f={{ descente: n }}>
-            {tr('Descente', 'Raid')} ({n})
+          <B key={`d${n}`} f={{ foreuse: n }}>
+            {tr('Foreuse', 'Drill')} ({n})
           </B>
         ))}
-        <B f={{ scatters: 3, braquage: 3, descente: 3 }}>{tr('Tout à la fois', 'Everything at once')}</B>
+        {[1, 2, 3, 4].map((k) => (
+          <B key={`e${k}`} f={{ foreuse: 3, etage: k }}>
+            {tr(`Foreuse étage ${k}`, `Drill floor ${k}`)}
+          </B>
+        ))}
+        {JACKPOTS_LISTE_SF.map((j) => (
+          <B key={`fj${j}`} f={{ foreuse: 3, jackpot: j }}>
+            {tr('Coffre', 'Vault')} {NOMS_JP[j]}
+          </B>
+        ))}
+        <B f={{ scatters: 3, braquage: 3, foreuse: 3 }}>{tr('Tout à la fois', 'Everything at once')}</B>
       </div>
     </Fenetre>
   );
@@ -634,7 +601,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   const [intro, setIntro] = useState<{ n: number; cle: number; fin: boolean } | null>(null);
   const [finFs, setFinFs] = useState<{ gain: number; cle: number } | null>(null);
   const [braquage, setBraquage] = useState<VueBraquage | null>(null);
-  const [descente, setDescente] = useState<VueDescente | null>(null);
+  const [foreuse, setForeuse] = useState<VueForeuse | null>(null);
   const [jackpot, setJackpot] = useState<{ j: JackpotSF | null; montant: number; cle: number } | null>(null);
   const [fete, setFete] = useState<{ cle: number; n: number } | null>(null);
   const [panneau, setPanneau] = useState<'regles' | 'reglages' | 'historique' | 'test' | null>(null);
@@ -739,7 +706,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   const cle = useRef(1);
   const reveilCaisse = useRef<((i: number) => void) | null>(null);
   const reveilClic = useRef<(() => void) | null>(null);
-  const reveilDecision = useRef<((c: 'securiser' | 'continuer') => void) | null>(null);
   useEffect(() => {
     vivant.current = true;
     for (const n of IMAGES_SF) new Image().src = IMG(n);
@@ -1048,64 +1014,24 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     setJackpot(null);
   };
 
-  // ----- La Descente de police -----
+  // ----- La Foreuse -----
 
-  const attendreDecision = () =>
-    new Promise<'securiser' | 'continuer'>((ok) => {
-      reveilDecision.current = (c) => {
-        reveilDecision.current = null;
-        ok(c);
-      };
-    });
-
-  const jouerDescente = async (d: VueDescenteSF) => {
-    tours.arreter();
+  /** Le casse : l'intro, la foreuse qui perce jusqu'à l'étage tiré (et le Coffre final au 5e), puis la fin. */
+  const jouerForeuse = async (f: ForeuseSF, m: number) => {
     effacer();
-    setDescente({ mise: d.mise, butin: d.butin, cran: d.cran, deja: d.deja, test: d.test, phase: 'intro', gain: 0, erreur: null });
-    jouerEffet('bw_sirene');
-    await attendre(2300);
-    setDescente((x) => (x ? { ...x, phase: 'choix' } : x));
-    for (;;) {
-      if (!vivant.current) return;
-      const choix = await attendreDecision();
-      setDescente((x) => (x ? { ...x, phase: 'attente', erreur: null } : x));
-      if (choix === 'continuer') jouerEffet('suspense');
-      const [r] = await Promise.all([appel('casino_contrebande_descente', { choix }), pause(choix === 'continuer' && !rapide() ? 1500 : 200)]);
-      if (!vivant.current) return;
-      const rr = r as { ok: boolean; erreur?: string; descente?: IssueDescenteSF; casino?: VueCasino };
-      if (!rr.ok || !rr.descente) {
-        if (rr.casino) onVue(rr.casino);
-        // Plus de Descente au serveur (finie ailleurs) : on s'arrête.
-        if (/Aucune|No Police/.test(rr.erreur ?? '')) {
-          setDescente(null);
-          return;
-        }
-        setDescente((x) => (x ? { ...x, phase: 'choix', erreur: rr.erreur ?? tr('Réessaie.', 'Try again.') } : x));
-        continue;
-      }
-      const issue = rr.descente;
-      if (rr.casino) {
-        if (!d.test) setMasque(issue.gain);
-        onVue(rr.casino);
-      }
-      if (issue.etat === 'enCours') {
-        setDescente((x) => (x ? { ...x, cran: issue.cran, phase: 'reussi' } : x));
-        jouerEffet('bw_evade');
-        await attendre(1400);
-        setDescente((x) => (x ? { ...x, phase: 'choix' } : x));
-        continue;
-      }
-      setDescente((x) => (x ? { ...x, cran: issue.cran, phase: issue.etat as PhaseDescente, gain: issue.gain } : x));
-      jouerEffet(issue.etat === 'pris' ? 'bw_menottes' : issue.etat === 'echappe' ? 'bw_jackpot' : 'cf_encaisse');
-      if (issue.etat !== 'pris') setFete({ cle: cle.current++, n: 26 });
-      await attendreClic();
-      setDescente(null);
-      setMasque(0);
-      setHistorique((h) => h.map((x) => (x.id === d.id ? { ...x, gain: x.gain + issue.gain } : x)));
-      setResultat({ gain: issue.gain, texte: tr(`Descente : ${court(issue.gain)}`, `Raid: ${court(issue.gain)}`) });
-      if (!d.test) await feter(d.deja + issue.gain);
-      return;
-    }
+    tours.arreter();
+    const n = cle.current++;
+    setForeuse({ f, mise: m, etape: 'intro', cle: n });
+    jouerEffet('casino_annonce');
+    await pause(2600);
+    if (!vivant.current) return;
+    setForeuse({ f, mise: m, etape: 'descente', cle: n });
+    // La durée de la descente suit l'étage atteint (le casse a ses horloges : on ne l'accélère pas).
+    await pause(descenteCasseBW(f.etage) + (f.etage >= FOREUSE_SF.paliers.length ? 1500 : 600));
+    if (!vivant.current) return;
+    setForeuse({ f, mise: m, etape: 'revele', cle: n });
+    await attendreClic(rapide() ? 4000 : 9000);
+    setForeuse(null);
   };
 
   // ----- Un tour -----
@@ -1129,7 +1055,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
       setErreur(r.erreur ?? tr('La machine ne répond pas.', 'The machine is not responding.'));
       tours.arreter();
       setOccupe(false);
-      if (/Descente|Raid/.test(r.erreur ?? '')) void reprendre();
       return;
     }
     const t = r.contrebande;
@@ -1137,7 +1062,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     miseTour.current = t.mise;
     if (!t.test) setMasque(t.gain);
     if (r.casino) onVue(r.casino);
-    setHistorique((h) => [{ id: t.id, t: Date.now(), mise: t.mise, gain: t.gain, bonus: [...(t.gratuits ? ['gratuits'] : []), ...(t.braquage ? ['braquage'] : []), ...(t.descente ? ['descente'] : []), ...(t.braquage?.jackpot ? [`jackpot-${t.braquage.jackpot}`] : [])], ...(t.test ? { test: true } : {}) }, ...h].slice(0, 30));
+    setHistorique((h) => [{ id: t.id, t: Date.now(), mise: t.mise, gain: t.gain, bonus: [...(t.gratuits ? ['gratuits'] : []), ...(t.braquage ? ['braquage'] : []), ...(t.foreuse ? ['foreuse'] : []), ...(t.braquage?.jackpot ? [`jackpot-${t.braquage.jackpot}`] : []), ...(t.foreuse?.jackpot ? [`jackpot-${t.foreuse.jackpot}`] : [])], ...(t.test ? { test: true } : {}) }, ...h].slice(0, 30));
     await tourner(t.grille);
     if (!vivant.current) return;
     let cumul = 0;
@@ -1170,33 +1095,32 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
       cumul += t.braquage.gain;
     }
     if (!vivant.current) return;
+    if (t.foreuse) {
+      await jouerForeuse(t.foreuse, t.mise);
+      cumul += t.foreuse.gain;
+    }
+    if (!vivant.current) return;
     effacer();
     setMasque(0);
     setResultat(t.gain > 0 ? { gain: t.gain, texte: t.plafonne ? tr(`Gain plafonné à ${GAIN_MAX_SF} fois la mise`, `Win capped at ${GAIN_MAX_SF}× the bet`) : '' } : null);
-    if (!t.test && !t.descente) await feter(t.gain);
-    if (t.descente) await jouerDescente({ id: t.id, mise: t.mise, jetons: t.descente.jetons, butin: t.descente.butin, cran: t.descente.cran, deja: t.gain, test: t.test });
+    if (!t.test) await feter(t.gain);
     if (!vivant.current) return;
     delaiAuto.current = turbo ? (t.gain > 0 ? 450 : 150) : t.gain > 0 ? 900 : 380;
     setOccupe(false);
   };
 
-  /** Une Descente attend au serveur (le joueur était parti) : on la reprend ; et l'historique de ses tours. */
+  /** L'historique des tours de ce joueur (gardé par le serveur). */
   const reprendre = async () => {
-    const r = (await appel('casino_contrebande_vue')) as { ok: boolean; contrebande?: { descente: VueDescenteSF | null; historique: HistoriqueSF[] } };
+    const r = (await appel('casino_contrebande_vue')) as { ok: boolean; contrebande?: { historique: HistoriqueSF[] } };
     if (!vivant.current || !r.ok || !r.contrebande) return;
     setHistorique(r.contrebande.historique);
-    if (r.contrebande.descente) {
-      setOccupe(true);
-      await jouerDescente(r.contrebande.descente);
-      if (vivant.current) setOccupe(false);
-    }
   };
   useEffect(() => {
     void reprendre();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const enScene = !!(intro || braquage || descente || jackpot || finFs);
+  const enScene = !!(intro || braquage || foreuse || jackpot || finFs);
   const tours = useToursAuto({ pret: !occupe && !enScene, gratuits: 0, lancer: () => void lancer(), delai: () => delaiAuto.current, fete: false, fermerFete: fermerAnnonceGain });
 
   // Espace ou Entrée : lancer (ordinateur), ou passer l'animation qui attend.
@@ -1336,7 +1260,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
         <div className="sf-machine">
           {grand && (
             <div className="sf-baron-place" aria-hidden="true">
-              <img className="sf-baron" src={IMG('sf-baron-pied')} alt="" draggable={false} />
+              <img className="sf-baron" src={IMG('sf-contrebandiere')} alt="" draggable={false} />
             </div>
           )}
           {jackpots}
@@ -1384,7 +1308,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
         <div className={`sf-intro ${intro.fin ? 'fin' : ''} ${rapide() ? 'vite' : ''}`} key={intro.cle} onClick={toucher}>
           <div className="sf-intro-fond" />
           <img className="sf-intro-voiture" src={IMG('sf-voiture')} alt="" />
-          <img className="sf-intro-baron" src={IMG('sf-baron-pied')} alt="" />
+          <img className="sf-intro-baron" src={IMG('sf-contrebandiere')} alt="" />
           <div className="sf-intro-caisse">
             <Eclat className="grand" />
             <img className="fermee" src={IMG('sf-grande-caisse')} alt="" />
@@ -1405,7 +1329,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
         </div>
       )}
       {braquage && <SceneBraquage v={braquage} mise={miseTour.current ?? mise} onCaisse={choisirCaisse} onFin={toucher} />}
-      {descente && <SceneDescente v={descente} onChoix={(c) => reveilDecision.current?.(c)} onFin={toucher} />}
+      {foreuse && <SceneForeuse v={foreuse} onFin={toucher} />}
       {jackpot && (
         <div className={`sf-jackpot-fete ${jackpot.j ?? 'rare'}`} key={jackpot.cle} onClick={(e) => (e.stopPropagation(), toucher())}>
           <div className="sf-jackpot-fete-fond" />

@@ -14,7 +14,7 @@
  * - la fin : la voiture de la bande file dans Paris avec le butin de tout le salon.
  * Les sons et les panneaux suivent l'horloge de l'étape (10 fois par seconde).
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { CASSE_BW, ETAGES_BRAQUAGE, perceeCasseBW, VALEUR_JACKPOT_BW, type JackpotBW, type VueBonusBW, type VueBW } from '../../shared/baronWheel';
 import { fx, ValeurMultipliee } from './CasinoBaronExpress';
 import { PluieLingots } from './casinoOutils';
@@ -23,6 +23,22 @@ import { jouerEffet, mouvementReduit } from './ui';
 import './braquage.css';
 
 const IMG = (n: string) => `/cartes/bw-br-${n}.webp`;
+
+/**
+ * Les valeurs du casse : par défaut celles du Baron's Wheel (multiples, pour tout le salon). Un jeu solo (The Smuggler's
+ * Fortune) donne ses paliers et ses jackpots en dollars, leurs formats, et l'icône de la rue.
+ */
+export interface ReglagesCasse {
+  etages: readonly number[];
+  jackpots: Record<JackpotBW, number>;
+  /** Le format court (la jauge) et le format long (plaques, fin). */
+  court: (x: number) => string;
+  long: (x: number) => string;
+  solo: boolean;
+  icone: string;
+}
+const CASSE_DU_SALON: ReglagesCasse = { etages: ETAGES_BRAQUAGE, jackpots: VALEUR_JACKPOT_BW, court: (x) => `×${x}`, long: fx, solo: false, icone: '/cartes/bw-sym-braquage2.webp' };
+export const ReglagesCasseCtx = createContext(CASSE_DU_SALON);
 /** Toutes les images du Braquage (sans chemin ni extension), préchargées avant le bonus. */
 export const IMAGES_BRAQUAGE_NOMS = [
   'surface',
@@ -468,6 +484,7 @@ function useSceneCasse(donnees: { current: DonneesScene | null }, refs: RefsScen
 
 /** La jauge de profondeur : la rue, puis les cinq sous-sols (leurs multiples, roue comprise) ; le tube se remplit d'or. */
 function Jauge({ M, acquis, perce, rate, niveau, jackpot }: { M: number; acquis: number; perce: number; rate: number; niveau: number; jackpot: JackpotBW | null }) {
+  const R = useContext(ReglagesCasseCtx);
   const a = JAUGE.alveoles;
   const k = Math.max(0, Math.min(NB, niveau));
   const i = Math.floor(k);
@@ -479,15 +496,15 @@ function Jauge({ M, acquis, perce, rate, niveau, jackpot }: { M: number; acquis:
       <i className="brq-jauge-or" style={{ left: `${JAUGE.tube.x * 100}%`, width: `${JAUGE.tube.l * 100}%`, top: `${JAUGE.tube.haut * 100}%`, height: `${(JAUGE.tube.bas - JAUGE.tube.haut) * remplissage * 100}%` }} />
       {a.map((y, n) => {
         const etat = n === 0 ? 'rue' : n <= acquis ? 'acquis' : n === rate ? 'rate' : n === perce ? 'perce' : '';
-        const valeur = n === 0 ? null : ETAGES_BRAQUAGE[n - 1] * M;
+        const valeur = n === 0 ? '' : R.court(R.etages[n - 1] * M);
         return (
           <span key={n} className={`brq-alveole ${etat}`} style={{ top: `${y * 100}%`, left: `${JAUGE.x * 100}%`, width: `${JAUGE.d * 100}%` }}>
             {n === 0 ? (
-              <img src="/cartes/bw-sym-braquage2.webp" alt="" draggable={false} />
+              <img src={R.icone} alt="" draggable={false} />
             ) : (
               <svg viewBox="0 0 100 100">
-                <text x="50" y="57" textAnchor="middle" dominantBaseline="middle" textLength={String(valeur).length >= 3 ? 86 : undefined} lengthAdjust="spacingAndGlyphs">
-                  {n === rate ? '✕' : `×${valeur}`}
+                <text x="50" y="57" textAnchor="middle" dominantBaseline="middle" textLength={valeur.length >= 4 ? 86 : undefined} lengthAdjust="spacingAndGlyphs">
+                  {n === rate ? '✕' : valeur}
                 </text>
               </svg>
             )}
@@ -501,6 +518,7 @@ function Jauge({ M, acquis, perce, rate, niveau, jackpot }: { M: number; acquis:
 
 /** Le panneau du sous-sol atteint : son nom, et le butin du salon (le multiple, multiplicateur de la roue compris). */
 function Plaque({ k, M, part }: { k: number; M: number; part: boolean }) {
+  const R = useContext(ReglagesCasseCtx);
   const nomSalle = tr(...ETAGES[k - 1]);
   const etiquette = nomSalle.toLocaleUpperCase('fr-FR');
   return (
@@ -514,7 +532,7 @@ function Plaque({ k, M, part }: { k: number; M: number; part: boolean }) {
           </text>
         </svg>
         <strong>
-          <ValeurMultipliee x={ETAGES_BRAQUAGE[k - 1]} m={M} son rapide />
+          {R.solo ? R.long(R.etages[k - 1] * M) : <ValeurMultipliee x={R.etages[k - 1]} m={M} son rapide />}
         </strong>
       </span>
     </div>
@@ -537,6 +555,7 @@ function Scintillements({ k }: { k: number }) {
 // Le bonus
 
 export function BonusBraquage({ v, b, nom }: { v: VueBW; b: VueBonusBW; nom: string }) {
+  const R = useContext(ReglagesCasseCtx);
   const M = Math.max(1, b.multiplicateur);
   const F = b.casse?.etage ?? null;
   const jackpot = b.casse?.jackpot ?? null;
@@ -601,7 +620,7 @@ export function BonusBraquage({ v, b, nom }: { v: VueBW; b: VueBonusBW; nom: str
     }
     return n;
   })();
-  const total = ETAGES_BRAQUAGE[Fe - 1] * M + (jackpot ? VALEUR_JACKPOT_BW[jackpot] : 0);
+  const total = R.etages[Fe - 1] * M + (jackpot ? R.jackpots[jackpot] : 0);
 
   // Les sons du casse.
   const joues = useRef(new Set<string>());
@@ -648,7 +667,7 @@ export function BonusBraquage({ v, b, nom }: { v: VueBW; b: VueBonusBW; nom: str
   // L'annonce du moment.
   let annonce: { titre: string; sous?: string; ton?: string } | null = null;
   if (descente) {
-    if (t < meule(0) + 600) annonce = { titre: tr('Le casse commence !', 'The heist begins!'), sous: tr('Une seule perceuse pour tout le salon', 'One drill for the whole room'), ton: 'bas' };
+    if (t < meule(0) + 600) annonce = { titre: tr('Le casse commence !', 'The heist begins!'), sous: R.solo ? tr('La foreuse descend les étages', 'The drill goes down floor by floor') : tr('Une seule perceuse pour tout le salon', 'One drill for the whole room'), ton: 'bas' };
     else if (alarme && !fuite) annonce = { titre: tr('ALERTE !', 'ALARM!'), sous: tr('Les gendarmes déboulent…', 'The police burst in…'), ton: 'alarme' };
   }
 
@@ -733,8 +752,8 @@ export function BonusBraquage({ v, b, nom }: { v: VueBW; b: VueBonusBW; nom: str
             <strong>{tr('La bande file avec le butin !', 'The gang escapes with the loot!')}</strong>
             <span>
               {tr(`Sous-sol ${Fe} · `, `Basement ${Fe} · `)}
-              <b>{fx(ETAGES_BRAQUAGE[Fe - 1] * M)}</b>
-              {tr(' pour tout le salon', ' for the whole room')}
+              <b>{R.long(R.etages[Fe - 1] * M)}</b>
+              {R.solo ? '' : tr(' pour tout le salon', ' for the whole room')}
             </span>
           </p>
         </div>
@@ -750,7 +769,7 @@ export function BonusBraquage({ v, b, nom }: { v: VueBW; b: VueBonusBW; nom: str
             <b>{NOMS_JACKPOTS[jackpot]}</b>
           </span>
           <strong>
-            {fx(ETAGES_BRAQUAGE[NB - 1] * M)} + {fx(VALEUR_JACKPOT_BW[jackpot])}
+            {R.long(R.etages[NB - 1] * M)} + {R.long(R.jackpots[jackpot])}
           </strong>
           <small>{tr('Le Coffre du Siècle cachait le jackpot !', 'The Vault of the Century hid the jackpot!')}</small>
         </div>
@@ -762,11 +781,11 @@ export function BonusBraquage({ v, b, nom }: { v: VueBW; b: VueBonusBW; nom: str
           <div className="brq-fin-image" style={{ backgroundImage: `url(${IMG('evade')})` }} />
           <div className="brq-fin-butin" role="status">
             <small>{F >= NB ? tr('Le casse du siècle !', 'The heist of the century!') : tr('La bande s’est fait la belle !', 'The gang got away!')}</small>
-            <strong>{fx(total)}</strong>
+            <strong>{R.long(total)}</strong>
             <span>
-              {tr(`Sous-sol ${F} : ${fx(ETAGES_BRAQUAGE[F - 1])}`, `Basement ${F}: ${fx(ETAGES_BRAQUAGE[F - 1])}`)}
+              {tr(`Sous-sol ${F} : ${R.long(R.etages[F - 1])}`, `Basement ${F}: ${R.long(R.etages[F - 1])}`)}
               {M > 1 ? tr(` · roue ×${M}`, ` · wheel ×${M}`) : ''}
-              {jackpot ? ` · JACKPOT ${NOMS_JACKPOTS[jackpot]} ${fx(VALEUR_JACKPOT_BW[jackpot])}` : ''}
+              {jackpot ? ` · JACKPOT ${NOMS_JACKPOTS[jackpot]} ${R.long(R.jackpots[jackpot])}` : ''}
             </span>
           </div>
           <PluieLingots n={22} objets={['billet', 'billet', 'lingot']} />

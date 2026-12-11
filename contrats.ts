@@ -212,6 +212,9 @@ export interface EtatSalonJoueur {
   /** L'arrivée du jour (niveau 100 et plus) : la première machine à sous jouée ce jour-là a deux fois plus de chance
    * pendant 10 minutes. */
   arriveeMachine: { jour: string; jeu: 'cf' | 'wg' | 'sf'; debut: number } | null;
+  /** The Smuggler's Fortune : les tours joués parmi les 20 premiers, et le tour où chaque bonus est offert
+   * (0 : pas encore tiré ; -1 : déjà eu). */
+  debutSF: { tours: number; braquage: number; foreuse: number };
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -274,6 +277,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     bonusOffertWG: false,
     bonusOfferts: [],
     arriveeMachine: null,
+    debutSF: { tours: 0, braquage: 0, foreuse: 0 },
   };
 }
 
@@ -641,6 +645,11 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
   e.bonusOffertWG = b.bonusOffertWG === true;
   e.bonusOfferts = Array.isArray(b.bonusOfferts) ? (b.bonusOfferts as unknown[]).filter((x): x is string => typeof x === 'string').slice(-20) : [];
   const am = b.arriveeMachine as { jour?: unknown; jeu?: unknown; debut?: unknown } | null | undefined;
+  {
+    const d = (b.debutSF && typeof b.debutSF === 'object' ? b.debutSF : {}) as Record<string, unknown>;
+    const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(-1, Math.min(100, Math.floor(x))) : 0);
+    e.debutSF = { tours: Math.max(0, n(d.tours)), braquage: n(d.braquage), foreuse: n(d.foreuse) };
+  }
   e.arriveeMachine = am && typeof am.jour === 'string' && (am.jeu === 'cf' || am.jeu === 'wg' || am.jeu === 'sf') && typeof am.debut === 'number' ? { jour: am.jour, jeu: am.jeu, debut: am.debut } : null;
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');
