@@ -121,6 +121,7 @@ import { creerContrebande } from './contrebandeCasino';
 import { creerCourse } from './courseCasino';
 import { creerBaronWheel } from './baronWheelCasino';
 import { creerBalWheel } from './balWheelCasino';
+import { GROOM, compterGroom, gainGroom, pointsPossibles, tirerChutesGroom, type ChuteGroom } from '../shared/groom';
 import { CADEAU_OUVERTURE_BW, DUREE_OUVERTURE_BW, evenementsBW, ROUE_BW, type BoostBW, type CaseBW, type DureesBW } from '../shared/baronWheel';
 import type { DureesCourse } from '../shared/course';
 import { afficheCasino, BONUS_AFFICHE, PLAFOND_BONUS_AFFICHE, XP_AFFICHE, type AfficheCasino } from '../shared/afficheCasino';
@@ -315,6 +316,8 @@ export function creerCasino(options: OptionsCasino) {
   const ouvertures: Record<string, number> = {};
 
   const portes = new Map<string, Porte>();
+  /** Les parties du Groom en cours (une par joueur) : la pluie tirée et son début (ms). */
+  const groomEnCours = new Map<string, { debut: number; chutes: ChuteGroom[]; gainMax: number }>();
   /** Téléphones au salon, par compte (en ligne), et où joue chacun (le téléphone qui l'a dit en dernier). */
   const presents = new Map<string, Set<string>>();
   const positions = new Map<string, { ecran: PositionCasino['ecran']; sid: string }>();
@@ -668,6 +671,7 @@ export function creerCasino(options: OptionsCasino) {
       albumComplet: e.albumComplet,
       depannage: p.solde < SEUIL_DEPANNAGE && e.depannage !== jourParis(t),
       depannageRubis: e.rubis >= PRIX_DEPANNAGE,
+      groom: p.solde < SEUIL_DEPANNAGE ? vueGroom(p, t) : null,
       pubs: pubsRestantes(e.pubs, jourParis(t)),
       jaugeCF: partJauge(e.jaugeCF),
       wagonsWG: e.wagonsWG,
@@ -681,6 +685,13 @@ export function creerCasino(options: OptionsCasino) {
       trophees: e.trophees,
       gagnes: e.gagnes,
     };
+  }
+
+  /** Le Groom : parties restantes aujourd'hui, heure de la prochaine, pourboire d'une partie parfaite. */
+  function vueGroom(p: Porte, t: number) {
+    const g = p.salonJ.groom;
+    const jouees = g && g.jour === jourParis(t) ? g.parties : 0;
+    return { restantes: Math.max(0, GROOM.partiesJour - jouees), prochaine: g ? g.dernier + GROOM.pause : 0, gainMax: Math.round(dollarsDepannage(niveauDe(p)) * GROOM.part) };
   }
 
   /** Nouvelle tenue portée : le personnage change partout au salon. */
@@ -2211,6 +2222,43 @@ export function creerCasino(options: OptionsCasino) {
       repondre(rappel, { ok: true, depannage: montant, casino: vue(id.uid) });
     });
 
+    // Le Groom : le petit boulot des joueurs à sec. Le serveur tire la pluie, puis compte lui-même ce qui a été rattrapé.
+    socket.on('casino_groom_debut', async (_data: unknown, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      const t = horloge();
+      const jour = jourParis(t);
+      if (p.solde >= SEUIL_DEPANNAGE) return repondre(rappel, { ok: false, erreur: L(`Le Groom n’embauche que sous ${formatDollars(SEUIL_DEPANNAGE)}.`, `The Bellboy job is only open under ${formatDollars(SEUIL_DEPANNAGE, true)}.`), casino: vue(id.uid) });
+      const g = p.salonJ.groom && p.salonJ.groom.jour === jour ? p.salonJ.groom : { jour, parties: 0, dernier: p.salonJ.groom?.dernier ?? 0 };
+      if (g.parties >= GROOM.partiesJour) return repondre(rappel, { ok: false, erreur: L('Le service est fini pour aujourd’hui : reviens demain.', 'Your shift is over for today: come back tomorrow.'), casino: vue(id.uid) });
+      if (t < g.dernier + GROOM.pause) return repondre(rappel, { ok: false, erreur: L('Le groom souffle un peu : la prochaine partie arrive.', 'The bellboy is catching his breath: next round soon.'), casino: vue(id.uid) });
+      const chutes = tirerChutesGroom(() => randomInt(1_000_000) / 1_000_000);
+      p.salonJ.groom = { jour, parties: g.parties + 1, dernier: t };
+      p.salonAEcrire = true;
+      planifier(id.uid, p);
+      groomEnCours.set(id.uid, { debut: t, chutes, gainMax: vueGroom(p, t).gainMax });
+      repondre(rappel, { ok: true, chutes, duree: GROOM.duree, vies: GROOM.vies, gainMax: vueGroom(p, t).gainMax, possibles: pointsPossibles(chutes), cible: GROOM.cible });
+    });
+    socket.on('casino_groom_fin', async (data: unknown, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      const partie = groomEnCours.get(id.uid);
+      groomEnCours.delete(id.uid);
+      const ecoule = horloge() - (partie?.debut ?? 0);
+      if (!partie || ecoule > GROOM.validite) return repondre(rappel, { ok: false, erreur: L('Cette partie a expiré.', 'This round has expired.'), casino: vue(id.uid) });
+      const d = (data && typeof data === 'object' ? data : {}) as { attrapes?: unknown; brisees?: unknown };
+      const { points, coupes } = compterGroom(partie.chutes, d.attrapes, d.brisees, ecoule);
+      const gain = gainGroom(points, pointsPossibles(partie.chutes), partie.gainMax);
+      if (gain > 0) mouvement(id.uid, p, gain);
+      p.salonAEcrire = true;
+      planifier(id.uid, p);
+      repondre(rappel, { ok: true, gain, points, coupes, casino: vue(id.uid) });
+    });
+
     socket.on('disconnect', () => {
       const id = ctx.identite();
       partir();
@@ -2450,6 +2498,8 @@ export function creerCasino(options: OptionsCasino) {
       if (p.solde < montant) return erreur(rappel, 'Solde insuffisant.', 'Not enough money.');
       // Les dollars d'un dépannage ne partent pas chez un ami : après un dépannage, les envois reprennent demain.
       if (p.salonJ.depannage === jour) return erreur(rappel, 'Après un dépannage, les envois reprennent demain.', 'After a bailout, transfers resume tomorrow.');
+      // Pareil pour les pourboires du Groom (sinon, des comptes à sec pourraient travailler pour un autre).
+      if (p.salonJ.groom?.jour === jour && p.salonJ.groom.parties > 0) return erreur(rappel, 'Après un service de groom, les envois reprennent demain.', 'After a bellboy shift, transfers resume tomorrow.');
       mouvement(id.uid, p, -montant);
       p.envois = { jour, total: deja + montant };
       p.envoisAEcrire = true;
