@@ -253,6 +253,9 @@ function IntroVideo({ quoi, onFin }: { quoi: 'caisses' | 'foreuse'; onFin: () =>
   );
 }
 
+/** Les intros et fins filmées des deux bonus passent toujours, même en turbo ou avec les animations réduites. */
+const VIDEOS_TOUJOURS = true;
+
 /** Ce qu'une fin filmée affiche par-dessus sa dernière image : le montant, son détail, le jackpot éventuel. */
 interface FinBonus {
   quoi: 'caisses' | 'foreuse';
@@ -1091,7 +1094,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   const jouerBraquage = async (b: BraquageSF) => {
     effacer();
     tours.arreter();
-    if (!rapide()) {
+    if (VIDEOS_TOUJOURS || !rapide()) {
       // L'intro filmée : la Contrebandière ouvre l'entrepôt ; puis les 9 caisses tombent de la grue et le titre se pose.
       await jouerIntroVideo('caisses');
       if (!vivant.current) return;
@@ -1161,7 +1164,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     if (b.gain > 0) jouerEffet('machine_pieces');
     await attendre(2100);
     if (!vivant.current) return;
-    if (!rapide()) {
+    if (VIDEOS_TOUJOURS || !rapide()) {
       // La fin filmée : le camion chargé quitte l'entrepôt et s'éloigne sur le quai ; la plaque du butin claque.
       const detail = `${tr(`${b.ouvertes} caisses`, `${b.ouvertes} crates`)}${b.jackpot ? ` · JACKPOT ${NOMS_JP[b.jackpot]}` : ''}`;
       setBraquage(null);
@@ -1240,14 +1243,14 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     const n = cle.current++;
     const plus = (sons: [number, () => void][]) => sons.map(([t, fn]) => window.setTimeout(() => vivant.current && fn(), t));
     // L'intro filmée : l'avenue de la banque, la foreuse arrive sur son camion, le premier coup de foreuse.
-    if (!rapide()) await jouerIntroVideo('foreuse');
+    if (VIDEOS_TOUJOURS || !rapide()) await jouerIntroVideo('foreuse');
     if (!vivant.current) return;
     let minuteries: number[] = [];
     setForeuse({ f, mise: m, etape: 'descente', cle: n });
     // La durée de la descente suit l'étage atteint (le casse a ses horloges : on ne l'accélère pas).
     await pause(finCasseSolo(f.etage));
     if (!vivant.current) return;
-    if (!rapide()) {
+    if (VIDEOS_TOUJOURS || !rapide()) {
       // La fin filmée : la voiture file dans l'avenue en semant des billets, la Contrebandière savoure sur un toit.
       setForeuse(null);
       const detail = tr(`Étage ${f.etage} : ${court(f.palier * m)}`, `Floor ${f.etage}: ${court(f.palier * m)}`) + (f.jackpot ? ` + JACKPOT ${NOMS_JP[f.jackpot]}` : '');
