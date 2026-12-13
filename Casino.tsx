@@ -2338,7 +2338,7 @@ function Accueil({
   const une: ElementUne[] = [];
   const logoJeu = (j: JeuCasino) => UNE_JEUX[j].logo;
   if (vue.cadeau) une.push({ cle: `cadeau-${vue.cadeau.fin}`, fond: 'cadeau', logo: '/cartes/logo-appli-casino.webp', contenu: <BandeauCadeau key={vue.cadeau.fin} cadeau={vue.cadeau} onRecuperer={onCadeau} onFini={onCadeauFini} /> });
-  if (c?.depannage) une.push({ cle: 'depannage', fond: 'depannage', logo: '/cartes/logo-appli-casino.webp', contenu: <Depannage c={c} appel={appel} onVue={onVue} /> });
+  if (c?.depannage || c?.groom) une.push({ cle: 'depannage', fond: 'depannage', logo: '/cartes/logo-appli-casino.webp', contenu: <Depannage c={c} appel={appel} onVue={onVue} /> });
   // En tête : l'Happy Hour (toujours annoncée) et le jeu en XP double.
   const hh = vue.hotel?.happyHour;
   if (hh?.enCours) une.unshift({ cle: 'happy', fond: 'happy-hour', logo: '/cartes/logo-appli-casino.webp', contenu: <BandeauHappyHour vue={vue} /> });

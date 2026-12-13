@@ -30,7 +30,9 @@ import {
 import { JEUX_CASINO, NOMS_JEUX_CASINO, niveauCasino, type JeuCasino } from '../../shared/profilCasino';
 import { jeuOuvert, JEUX_RETIRES } from '../../shared/hotel';
 import type { Appel } from './App';
+import { createPortal } from 'react-dom';
 import { BoutonPub } from './CasinoPub';
+import { JeuGroom } from './CasinoGroom';
 import { dollars } from './casinoOutils';
 import { useAttente } from './RouletteDuJour';
 import { socket } from './socket';
@@ -75,32 +77,32 @@ export function BoutonsHotel({ vue, appel, onVue, onContrats, onAlbum }: { vue: 
   const pieces = JEUX_CASINO.reduce((s, j) => s + morceauxDe(c.album[j]), 0);
   return (
     <>
-      <div className="ct-boutons">
-        <button type="button" className="ct-bouton" onClick={onContrats}>
-          <img src="/cartes/contrat-icone.webp" alt="" />
-          <span>
-            <strong>{tr('Contrats', 'Contracts')}</strong>
-            <small>{restants ? tr(`${restants} à remplir aujourd’hui`, `${restants} left today`) : tr('Tous remplis !', 'All done!')}</small>
-          </span>
-          {restants > 0 && <span className="pastille-nombre">{restants}</span>}
-        </button>
-        <button type="button" className="ct-bouton" onClick={onAlbum}>
-          <img src="/cartes/vignette-bandit.webp" alt="" className="ct-bouton-vignette" />
-          <span>
-            <strong>{tr('Album', 'Album')}</strong>
-            <small>
-              {pieces}/{JEUX_CASINO.length * MORCEAUX_PAGE} {tr('morceaux', 'pieces')}
-            </small>
-          </span>
-        </button>
-        <Rubis n={c.rubis} taille={26} className="ct-rubis-salon" />
-      </div>
-      {c.depannage && <Depannage c={c} appel={appel} onVue={onVue} />}
+        <div className="ct-boutons">
+            <button type="button" className="ct-bouton" onClick={onContrats}>
+              <img src="/cartes/contrat-icone.webp" alt="" />
+              <span>
+                <strong>{tr('Contrats', 'Contracts')}</strong>
+                <small>{restants ? tr(`${restants} à remplir aujourd’hui`, `${restants} left today`) : tr('Tous remplis !', 'All done!')}</small>
+              </span>
+              {restants > 0 && <span className="pastille-nombre">{restants}</span>}
+            </button>
+            <button type="button" className="ct-bouton" onClick={onAlbum}>
+              <img src="/cartes/vignette-bandit.webp" alt="" className="ct-bouton-vignette" />
+              <span>
+                <strong>{tr('Album', 'Album')}</strong>
+                <small>
+                  {pieces}/{JEUX_CASINO.length * MORCEAUX_PAGE} {tr('morceaux', 'pieces')}
+                </small>
+              </span>
+            </button>
+            <Rubis n={c.rubis} taille={26} className="ct-rubis-salon" />
+          </div>
+          {(c.depannage || c.groom) && <Depannage c={c} appel={appel} onVue={onVue} />}
     </>
   );
 }
 
-/** Ruiné : des rubis contre des dollars (une fois par jour, jamais l'inverse). */
+/** Ruiné : des rubis contre des dollars (une fois par jour, jamais l'inverse), et le petit boulot du Groom. */
 export function Depannage({ c, appel, onVue }: { c: VueContrats; appel: Appel; onVue: (v: VueCasino) => void }) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -112,23 +114,43 @@ export function Depannage({ c, appel, onVue }: { c: VueContrats; appel: Appel; o
     if (!r.ok) return setErreur(r.erreur ?? tr('Dépannage impossible.', 'Bailout unavailable.'));
     jouerEffet('machine_pieces');
   };
+  const [groom, setGroom] = useState(false);
   return (
-    <section className="ct-depannage">
-      <img src="/cartes/rubis-coussin.webp" alt="" />
-      <div>
-        <strong>{tr('Un coup dur ?', 'Down on your luck?')}</strong>
-        <small>{tr(`Le Baron te dépanne une fois par jour : ${dollars(c.dollarsDepannage)}, contre ${PRIX_DEPANNAGE} rubis ou une vidéo.`, `The Baron bails you out once a day: ${dollars(c.dollarsDepannage)}, for ${PRIX_DEPANNAGE} rubies or a video.`)}</small>
-        {erreur && <small className="cas-erreur">{erreur}</small>}
-      </div>
-      <div className="ct-depannage-choix">
-        {c.depannageRubis && (
-          <button type="button" className="principal" disabled={occupe} onClick={() => void depanner()}>
-            {tr(`${PRIX_DEPANNAGE} rubis`, `${PRIX_DEPANNAGE} rubies`)}
-          </button>
-        )}
-        <BoutonPub type="depannage" appel={appel} restantes={c.pubs?.depannage ?? 0} libelle={tr('Une vidéo', 'A video')} onVue={onVue} onResultat={() => jouerEffet('machine_pieces')} />
-      </div>
-    </section>
+    <>
+      {c.depannage && (
+        <section className="ct-depannage">
+          <img src="/cartes/rubis-coussin.webp" alt="" />
+          <div>
+            <strong>{tr('Un coup dur ?', 'Down on your luck?')}</strong>
+            <small>{tr(`Le Baron te dépanne une fois par jour : ${dollars(c.dollarsDepannage)}, contre ${PRIX_DEPANNAGE} rubis ou une vidéo.`, `The Baron bails you out once a day: ${dollars(c.dollarsDepannage)}, for ${PRIX_DEPANNAGE} rubies or a video.`)}</small>
+            {erreur && <small className="cas-erreur">{erreur}</small>}
+          </div>
+          <div className="ct-depannage-choix">
+            {c.depannageRubis && (
+              <button type="button" className="principal" disabled={occupe} onClick={() => void depanner()}>
+                {tr(`${PRIX_DEPANNAGE} rubis`, `${PRIX_DEPANNAGE} rubies`)}
+              </button>
+            )}
+            <BoutonPub type="depannage" appel={appel} restantes={c.pubs?.depannage ?? 0} libelle={tr('Une vidéo', 'A video')} onVue={onVue} onResultat={() => jouerEffet('machine_pieces')} />
+          </div>
+        </section>
+      )}
+      {c.groom && (
+        <section className="ct-depannage ct-groom">
+          <img src="/cartes/groom-accueil.webp" alt="" />
+          <div>
+            <strong>{tr('Un petit boulot ?', 'Need a job?')}</strong>
+            <small>{tr(`Le Groom rattrape les pourboires du balcon : jusqu’à ${dollars(c.groom.gainMax)} par service, gratuit.`, `The Bellboy catches tips from the balcony: up to ${dollars(c.groom.gainMax)} per shift, free.`)}</small>
+          </div>
+          <div className="ct-depannage-choix">
+            <button type="button" className="principal" onClick={() => setGroom(true)}>
+              {tr('Le Groom', 'Bellboy')}
+            </button>
+          </div>
+        </section>
+      )}
+      {groom && c.groom && createPortal(<JeuGroom g={c.groom} appel={appel} onVue={onVue} onFermer={() => setGroom(false)} />, document.body)}
+    </>
   );
 }
 

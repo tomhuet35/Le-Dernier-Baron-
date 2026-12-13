@@ -170,6 +170,8 @@ export interface EtatSalonJoueur {
   albumComplet: boolean;
   /** Dernier jour du dépannage (heure de Paris). */
   depannage?: string;
+  /** Le Groom (petit boulot des joueurs à sec) : le jour, les parties jouées ce jour-là, le début de la dernière (ms). */
+  groom?: { jour: string; parties: number; dernier: number };
   /** Bureau du Baron : les objets gagnés à la Salle des ventes, et la récompense de la collection complète. */
   collection: Collection;
   collectionComplete: boolean;
@@ -529,6 +531,8 @@ export interface VueContrats {
   /** Le dépannage est-il possible maintenant (solde à sec, pas encore pris aujourd'hui) ? Payable en rubis ? */
   depannage: boolean;
   depannageRubis: boolean;
+  /** Le Groom : null si le joueur n'est pas à sec ; sinon les parties restantes aujourd'hui, l'heure de la prochaine (ms), le pourboire d'une partie parfaite. */
+  groom: { restantes: number; prochaine: number; gainMax: number } | null;
   /** Les vidéos récompensées encore possibles aujourd'hui, par emplacement. */
   pubs: Record<TypePub, number>;
   /** The Golden Heist : la part remplie de la jauge du coffre (0 à 1 ; le seuil reste secret). */
@@ -607,6 +611,10 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
     for (const [j, m] of Object.entries(b.album as Record<string, unknown>)) if (JEUX_CASINO.includes(j as JeuCasino)) e.album[j as JeuCasino] = entier(m) & PAGE_COMPLETE;
   e.albumComplet = b.albumComplet === true;
   if (typeof b.depannage === 'string') e.depannage = texte(b.depannage);
+  if (b.groom && typeof b.groom === 'object') {
+    const g = b.groom as Record<string, unknown>;
+    e.groom = { jour: texte(g.jour), parties: Math.max(0, entier(g.parties)), dernier: Math.max(0, entier(g.dernier)) };
+  }
   e.collection = normaliserCollection(b.collection);
   e.collectionComplete = b.collectionComplete === true;
   e.cadres = Array.isArray(b.cadres) ? [...new Set(b.cadres.filter((x): x is string => x === 'collectionneur' || x === 'mecene' || CADRES_MARCHE.includes(x as never)))] : [];

@@ -1,0 +1,59 @@
+/* Le Groom du Baron's Fortune : le grand hall, la pluie de pourboires, le groom au plateau. */
+
+.gr { position: fixed; inset: 0; z-index: 300; background: #0b0503; display: grid; place-items: center; overflow: hidden; }
+.gr::before { content: ''; position: absolute; inset: 0; background: url('/cartes/groom-fond-portrait.webp') center top / cover; filter: brightness(0.45) blur(2px); }
+@media (orientation: landscape) { .gr::before { background-image: url('/cartes/groom-fond-paysage.webp'); } }
+
+/* L'accueil et la fin : une carte au milieu du hall. */
+.gr-carte {
+  position: relative; display: grid; justify-items: center; gap: 10px; width: min(90vw, 420px); padding: 18px 20px 20px; margin-top: 70px; box-sizing: border-box; text-align: center;
+  border: 2px solid #d2a85a; border-radius: 14px; background: linear-gradient(180deg, rgba(58, 10, 18, 0.95), rgba(18, 6, 6, 0.96));
+  box-shadow: 0 0 0 3px rgba(20, 6, 6, 0.85), 0 18px 40px rgba(0, 0, 0, 0.7); animation: gr-entree 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.gr-carte-groom { width: 120px; height: 150px; object-fit: contain; margin-top: -90px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7)); }
+.gr-carte h2 { margin: 0; font-family: var(--titre); color: var(--or-vif); font-size: 1.35rem; }
+.gr-carte p { margin: 0; color: var(--creme); line-height: 1.4; }
+.gr-info { font-size: 0.9rem; opacity: 0.85; }
+.gr-gain { font-family: var(--titre); font-size: 2.2rem; color: var(--or-vif); text-shadow: 0 0 18px rgba(255, 200, 100, 0.6); animation: gr-gain 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.gr-boutons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+
+/* La partie. */
+.gr-zone { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: url('/cartes/groom-fond-portrait.webp') center top / cover; }
+.gr-zone.paysage { background-image: url('/cartes/groom-fond-paysage.webp'); }
+/* Le hall un peu assombri : les vrais pourboires (avec leur halo) se détachent des pièces peintes du décor. */
+.gr-zone::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 3, 3, 0.35), rgba(10, 3, 3, 0.15) 40%, rgba(10, 3, 3, 0.3)); pointer-events: none; }
+.gr-objet { position: absolute; left: 0; top: 0; display: none; height: auto; pointer-events: none; will-change: transform; filter: drop-shadow(0 0 5px rgba(255, 244, 210, 0.85)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.55)); }
+.gr-objet.coupe { filter: drop-shadow(0 0 6px rgba(255, 120, 120, 0.85)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.55)); }
+.gr-objet.diamant { filter: drop-shadow(0 0 10px rgba(170, 220, 255, 0.9)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)); }
+.gr-groom { position: absolute; left: 0; top: 0; aspect-ratio: 315 / 640; pointer-events: none; will-change: transform; transform-origin: 50% 100%; }
+.gr-groom img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.08s; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.6)); }
+.gr-groom::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -1%; height: 4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent); z-index: -1; }
+
+/* Les petits éclats : le « +3 » doré d'un pourboire, l'étoile de verre d'une coupe brisée. */
+.gr-eclat { position: absolute; translate: -50% -100%; pointer-events: none; font-family: var(--titre); font-size: 1.5rem; color: #ffe08c; text-shadow: 0 2px 4px #000, 0 0 12px rgba(255, 200, 90, 0.9); animation: gr-monte 0.9s ease-out forwards; }
+.gr-eclat.coupe { width: 90px; height: 90px; translate: -50% -50%; background: radial-gradient(circle, rgba(255, 250, 220, 0.95) 0 8%, rgba(255, 236, 170, 0.6) 20%, transparent 55%), conic-gradient(from 10deg, transparent 0 8deg, rgba(255, 255, 255, 0.9) 9deg 11deg, transparent 12deg 50deg, rgba(255, 255, 255, 0.8) 51deg 53deg, transparent 54deg 100deg, rgba(255, 255, 255, 0.9) 101deg 103deg, transparent 104deg 160deg, rgba(255, 255, 255, 0.8) 161deg 163deg, transparent 164deg 220deg, rgba(255, 255, 255, 0.9) 221deg 223deg, transparent 224deg 290deg, rgba(255, 255, 255, 0.8) 291deg 293deg, transparent 294deg); border-radius: 50%; animation: gr-brise 0.6s ease-out forwards; }
+
+/* Le bandeau du haut : les coupes restantes, le temps, le pourboire en cours. */
+.gr-hud {
+  position: absolute; left: 50%; top: max(10px, env(safe-area-inset-top)); translate: -50% 0; z-index: 2; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  width: min(94vw, 560px); padding: 8px 14px; box-sizing: border-box; border: 2px solid #d2a85a; border-radius: 99px; background: rgba(20, 6, 6, 0.86); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+}
+.gr-vies { display: flex; gap: 2px; }
+.gr-vies img { width: 22px; height: 28px; object-fit: contain; transition: opacity 0.3s, filter 0.3s; }
+.gr-vies img.brisee { opacity: 0.3; filter: grayscale(1); }
+.gr-temps { position: relative; height: 14px; border-radius: 99px; border: 1px solid #d2a85a; background: #1a0905; overflow: hidden; }
+.gr-temps i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #fff1c4, #e7c27a 45%, #a8742a); transition: width 1s linear; }
+.gr-temps b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.7rem; color: #2a1206; font-weight: 800; }
+.gr-pourboire { font-family: var(--titre); color: var(--or-vif); font-variant-numeric: tabular-nums; min-width: 70px; text-align: right; }
+
+/* Le petit boulot, sous le dépannage. */
+.ct-depannage.ct-groom img { height: 56px; }
+
+@keyframes gr-entree { from { opacity: 0; transform: translateY(20px) scale(0.95); } }
+@keyframes gr-gain { from { opacity: 0; transform: scale(0.5); } }
+@keyframes gr-monte { to { opacity: 0; transform: translateY(-50px); } }
+@keyframes gr-brise { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-carte, .gr-gain { animation: none; }
+}
