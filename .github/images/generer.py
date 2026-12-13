@@ -33,6 +33,12 @@ for c in commandes:
         print(f"Limite de {MAX_PAR_LOT} images atteinte, le reste au prochain lot.")
         break
     print("→", c["nom"], flush=True)
+    # D'autres images de référence (un personnage à garder reconnaissable…), prises dans ce dossier.
+    autres = []
+    for nom in c.get("autres", []):
+        b = io.BytesIO()
+        Image.open(ICI / nom).convert("RGBA").save(b, "PNG")
+        autres.append(b.getvalue())
     r = None
     for modele in MODELES:
         for transparent in ([True, False] if c.get("transparent") else [False]):
@@ -43,7 +49,7 @@ for c in commandes:
                 "https://api.openai.com/v1/images/edits",
                 headers={"Authorization": f"Bearer {cle}"},
                 data=donnees,
-                files={"image[]": ("reference.png", ref.getvalue(), "image/png")},
+                files=[("image[]", ("reference.png", ref.getvalue(), "image/png"))] + [("image[]", (f"autre{i}.png", a, "image/png")) for i, a in enumerate(autres)],
                 timeout=300,
             )
             if r.status_code == 200:
@@ -58,7 +64,7 @@ for c in commandes:
         erreurs.append(msg)
         continue
     img = Image.open(io.BytesIO(base64.b64decode(r.json()["data"][0]["b64_json"])))
-    img.save(cible, "WEBP", quality=90, method=6)
+    img.save(cible, "WEBP", quality=96, method=6)
     faites += 1
 print(f"{faites} image(s) générée(s).")
 # Les échecs sont écrits dans sortie/erreurs.txt (lisible depuis la branche).
