@@ -1,52 +1,37 @@
 [
  {
-  "nom": "sfi-entrepot-ext",
+  "nom": "sfo-quai",
   "taille": "1536x1024",
   "autres": [
    "affiche-sf.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Wide establishing shot, eye level, perfectly symmetrical: the front of a huge 1920s harbour warehouse at night. In the exact center, a pair of tall closed wooden sliding doors (two leaves meeting in the middle), dark red-brown planks with black iron bands and rivets, a large faded gold crown-and-laurel 'B' crest painted across both leaves. One brass lamp with a cone of warm light above the doors. Brick walls, wet cobblestones reflecting golden light, a few stacked crates and coiled ropes on the sides, cargo cranes and a moored steamship silhouetted against a big full moon, soft harbour fog, deep midnight blue sky. Mysterious, elegant, dramatic. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Wide shot, eye level, one-point perspective with the vanishing point in the exact center: an empty wet cobblestone quay road at night stretching straight away from the camera toward a moored 1920s steamship and a huge full moon low on the horizon, the dark sea and harbour lights on the right, the brick wall of a warehouse with its doors wide open and warm golden light spilling out on the left, a row of ornate lamp posts along the quay, stacked crates and coiled ropes, soft fog. The road in the center foreground is empty (room for a vehicle). Completely empty of people: no characters, no figures. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
  },
  {
-  "nom": "sfi-entrepot-int",
-  "taille": "1536x1024",
-  "autres": [
-   "affiche-sf.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Wide shot, eye level, one-point perspective with the vanishing point in the exact center: inside a vast 1920s harbour warehouse at night, a long central aisle between towering stacks of wooden smuggling crates stamped with a gold crown-and-laurel 'B' crest, some crates half open spilling gold bars, jewels and banknotes with a glow, a few crates glowing from within through their planks. Hanging industrial brass lamps, an overhead crane with chains and a hook, iron beams, dust motes floating in warm light beams, burgundy velvet cloth draped over a crate, lanterns on the floor. Completely empty of people: no characters, no figures, no silhouettes. Treasure cave atmosphere, warm gold and amber against deep burgundy shadows. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
- },
- {
-  "nom": "sfi-contrebandiere-dos",
-  "taille": "1024x1536",
-  "transparent": true,
-  "autres": [
-   "contrebandiere.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Full body, seen from behind and slightly from the side: the same smuggler woman as in the second reference image (brown tweed flat cap over curly auburn hair, cream shirt with rolled sleeves, burgundy knitted vest with leather straps and satchel, red patterned neck scarf, wide brown tweed trousers, laced leather boots, leather gloves), walking forward, her right arm raised holding up a glowing brass lantern, confident stride. Clean silhouette, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
- },
- {
-  "nom": "sfi-avenue",
-  "taille": "1536x1024",
-  "autres": [
-   "affiche-sf.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Wide cinematic shot, eye level, perfectly symmetrical: a deserted luxurious 1920s Paris avenue at night leading to a grand gold and black marble Art Deco bank façade in the center background, tall stepped tower with a golden sunburst crown, glowing amber windows, burgundy banners. Searchlight beams crossing a deep blue night sky, rows of ornate gas street lamps on both sides, wet cobblestone road mirroring all the golden lights, light fog, distant red police lights glowing at the far end. The street foreground in the center is empty and open (room for a vehicle). Tense, glamorous heist mood. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
- },
- {
-  "nom": "sfi-foreuse-camion",
+  "nom": "sfo-camion-dos",
   "taille": "1536x1024",
   "transparent": true,
   "autres": [
    "contrebandiere.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Three-quarter front view, full scene visible: a massive 1920s brass and copper industrial drilling machine with a huge vertical spiral drill bit, rivets, pipes, pressure gauges and a small boiler, mounted on the flatbed of a black and gold 1920s truck with round headlights switched on. The same smuggler woman as in the second reference image stands on the running board pulling a big brass lever, one gloved hand on her cap. Two henchmen in dark fedoras and long coats beside the truck holding lanterns. Isolated on a transparent background, whole vehicle and characters fully visible, nothing cropped. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Seen from behind, slightly from above: a black and gold 1920s flatbed truck driving away, its open back loaded with stacked wooden crates stamped with a gold crown-and-laurel 'B' crest, one crate open overflowing with gold bars, jewels and banknotes glowing, glowing red tail lights. The same smuggler woman as in the second reference image stands on the back of the truck holding a rope with one hand and raising a glowing brass lantern with the other, looking back over her shoulder with a confident smile. Whole truck and woman fully visible, nothing cropped, isolated on a transparent background. No other characters. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
  },
  {
-  "nom": "sfi-forage",
+  "nom": "sfo-voiture",
+  "taille": "1536x1024",
+  "transparent": true,
+  "autres": [
+   "contrebandiere.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Side view, facing right: a sleek black and gold 1920s getaway sedan speeding at full throttle, wheels spinning, slight forward lean, headlights blazing, the same smuggler woman as in the second reference image at the wheel seen through the side window, laughing, flat cap; the trunk lid bouncing open with banknotes and a few gold coins flying out behind, light dust behind the rear wheels. Whole car fully visible, nothing cropped, isolated on a transparent background. No other characters. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
+ },
+ {
+  "nom": "sfo-toit",
   "taille": "1536x1024",
   "autres": [
+   "contrebandiere.webp",
    "affiche-sf.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Dramatic low-angle close-up, centered: a huge spinning brass spiral drill bit plunging into cracked cobblestone pavement at night, a violent fountain of golden sparks and glowing stone fragments bursting outward, molten orange glow around the hole, swirling dust and smoke lit from below, motion streaks on the spiral, the gold and black marble base of a bank wall in the blurred background. Explosive, powerful, epic. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Triumphant hero shot at night: the same smuggler woman as in the second reference image sitting on the edge of a Paris zinc rooftop next to chimneys, one boot resting on a bulging burlap loot sack spilling gold bars, jewels and banknotes that glow warmly, she holds her brass lantern and tips her flat cap with a satisfied smile. Behind her, a breathtaking panorama of 1920s Paris at night: the illuminated Eiffel Tower, domes and glowing streets, searchlight beams, a huge full moon, a few drifting banknotes in the air. She is in the center of the image, whole figure visible. Glamorous, victorious mood. No other characters. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
  }
 ]
