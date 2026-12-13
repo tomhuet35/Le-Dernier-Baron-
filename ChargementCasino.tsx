@@ -1,6 +1,5 @@
 /**
- * Page de chargement du Salon privé (« Baron's Fortune ») : une scène de théâtre Art déco, le rideau de velours rouge
- * fermé, un projecteur sur le logo, une jauge en laiton gravé. Pendant ce temps, on charge le code du casino, les images
+ * Page de chargement du Salon privé (« Baron's Fortune ») : le rideau de velours rouge fermé sur tout l'écran, un projecteur sur le logo, une jauge en laiton gravé. Pendant ce temps, on charge le code du casino, les images
  * du salon et l'entrée au salon (le serveur) ; quand tout est prêt, le rideau s'ouvre sur le salon. Ensuite, les images des jeux se chargent en arrière-plan.
  *
  * Ce fichier fait partie de l'application principale (pas du casino) : il s'affiche avant que le casino soit chargé.
@@ -74,8 +73,6 @@ export function EntreeCasino({ module, enfants }: { module: () => Promise<unknow
   const [phrase, setPhrase] = useState(0);
   const [etat, setEtat] = useState<'charge' | 'ouverture' | 'fini'>('charge');
   const pretRef = useRef(() => setSalonPret(true));
-  // Le cadre de scène du bon format (portrait sur téléphone), choisi une fois.
-  const [format] = useState(() => (typeof window !== 'undefined' && window.innerHeight > window.innerWidth ? 'portrait' : 'paysage'));
 
   useEffect(() => {
     let fini = false;
@@ -117,14 +114,11 @@ export function EntreeCasino({ module, enfants }: { module: () => Promise<unknow
       {enfants(pretRef.current)}
       {etat !== 'fini' && (
         <div className={`chg ${etat === 'ouverture' ? 'ouvre' : ''}`} role="progressbar" aria-label={tr('Ouverture du casino', 'Opening the casino')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progression}>
-          <div className="chg-cadre" aria-hidden="true">
-            <div className="chg-pan gauche">
-              <img src="/cartes/chg-rideau.webp" alt="" draggable={false} />
-            </div>
-            <div className="chg-pan droite">
-              <img src="/cartes/chg-rideau.webp" alt="" draggable={false} />
-            </div>
-            <img className="chg-cadre-img" src={`/cartes/chg-cadre-${format}.webp`} alt="" draggable={false} />
+          <div className="chg-pan gauche" aria-hidden="true">
+            <img src="/cartes/chg-rideau.webp" alt="" draggable={false} />
+          </div>
+          <div className="chg-pan droite" aria-hidden="true">
+            <img src="/cartes/chg-rideau.webp" alt="" draggable={false} />
           </div>
           <div className="chg-projecteur" aria-hidden="true">
             {Array.from({ length: 14 }, (_, k) => (
