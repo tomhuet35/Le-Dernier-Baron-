@@ -1,37 +1,18 @@
 [
  {
-  "nom": "sfo-quai",
+  "nom": "entree-facade-paysage",
   "taille": "1536x1024",
   "autres": [
-   "affiche-sf.webp"
+   "logo-casino.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Wide shot, eye level, one-point perspective with the vanishing point in the exact center: an empty wet cobblestone quay road at night stretching straight away from the camera toward a moored 1920s steamship and a huge full moon low on the horizon, the dark sea and harbour lights on the right, the brick wall of a warehouse with its doors wide open and warm golden light spilling out on the left, a row of ornate lamp posts along the quay, stacked crates and coiled ropes, soft fog. The road in the center foreground is empty (room for a vehicle). Completely empty of people: no characters, no figures. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium casino game-art quality, deep burgundy, black and gold palette with warm amber light. Wide landscape composition, eye level, camera on the street facing the entrance; the facade fills the frame; the blank panel above the doors sits in the upper middle of the image. The grand entrance of an opulent 1920s Art Deco Parisian casino at night, seen straight on, perfectly symmetrical: a towering black marble and gold facade with stepped ziggurat lines, gold sunburst motifs and vertical fluted gold pilasters, warm light glowing behind tall frosted windows. At the center, tall closed double doors of polished black lacquer and gold Art Deco ironwork with a thin line of warm golden light between them, three marble steps with a burgundy red carpet running down to the street, two ornate brass lamp posts on either side, a burgundy velvet rope on brass stanchions. Directly above the doors, a large EMPTY dark plain recessed panel framed by a gold Art Deco border (left completely blank: a logo will be placed there later), surrounded by a curved marquee canopy edged with rows of small warm light bulbs. Fine rain falling, glistening wet cobblestones reflecting the gold lights, light mist. One single doorman in burgundy and gold livery with a gold-braided peaked cap and white gloves stands beside the doors, at attention. Two gleaming black and gold 1920s limousines parked at the curb in the foreground, one on each side, leaving the center steps clear. No other people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark, no signage lettering."
  },
  {
-  "nom": "sfo-camion-dos",
-  "taille": "1536x1024",
-  "transparent": true,
+  "nom": "entree-facade-portrait",
+  "taille": "1024x1536",
   "autres": [
-   "contrebandiere.webp"
+   "logo-casino.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Seen from behind, slightly from above: a black and gold 1920s flatbed truck driving away, its open back loaded with stacked wooden crates stamped with a gold crown-and-laurel 'B' crest, one crate open overflowing with gold bars, jewels and banknotes glowing, glowing red tail lights. The same smuggler woman as in the second reference image stands on the back of the truck holding a rope with one hand and raising a glowing brass lantern with the other, looking back over her shoulder with a confident smile. Whole truck and woman fully visible, nothing cropped, isolated on a transparent background. No other characters. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
- },
- {
-  "nom": "sfo-voiture",
-  "taille": "1536x1024",
-  "transparent": true,
-  "autres": [
-   "contrebandiere.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Side view, facing right: a sleek black and gold 1920s getaway sedan speeding at full throttle, wheels spinning, slight forward lean, headlights blazing, the same smuggler woman as in the second reference image (exactly her outfit: brown tweed flat cap over curly auburn hair, cream shirt with rolled sleeves, burgundy knitted vest, red patterned neck scarf, leather satchel, wide brown tweed trousers, laced leather boots, brown leather gloves) at the wheel seen through the side window, laughing, flat cap; the trunk lid bouncing open with banknotes and a few gold coins flying out behind, light dust behind the rear wheels. Whole car fully visible, nothing cropped, isolated on a transparent background. No other characters. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
- },
- {
-  "nom": "sfo-toit",
-  "taille": "1536x1024",
-  "autres": [
-   "contrebandiere.webp",
-   "affiche-sf.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images (the warm burgundy, gold and amber palette and painterly finish of The Smuggler's Fortune poster), cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium game-art quality. Triumphant hero shot at night: the same smuggler woman as in the second reference image (exactly her outfit: brown tweed flat cap over curly auburn hair, cream shirt with rolled sleeves, burgundy knitted vest, red patterned neck scarf, leather satchel, wide brown tweed trousers, laced leather boots, brown leather gloves) sitting on the edge of a Paris zinc rooftop next to chimneys, one boot resting on a bulging burlap loot sack spilling gold bars, jewels and banknotes that glow warmly, she holds her brass lantern and tips her flat cap with a satisfied smile. Behind her, a breathtaking panorama of 1920s Paris at night: the illuminated Eiffel Tower, domes and glowing streets, searchlight beams, a huge full moon, a few drifting banknotes in the air. She is in the center of the image, whole figure visible. Glamorous, victorious mood. No other characters. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark"
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, cinematic key art, highly detailed, crisp sharp details, rich volumetric lighting, premium casino game-art quality, deep burgundy, black and gold palette with warm amber light. Tall vertical portrait composition for a phone screen, low camera on the street looking slightly up at the entrance; the doors occupy the lower middle, the blank panel above them sits around the upper third, the facade rises to a stepped Art Deco crown with gold spotlights beaming into the rainy night sky at the top. The grand entrance of an opulent 1920s Art Deco Parisian casino at night, seen straight on, perfectly symmetrical: a towering black marble and gold facade with stepped ziggurat lines, gold sunburst motifs and vertical fluted gold pilasters, warm light glowing behind tall frosted windows. At the center, tall closed double doors of polished black lacquer and gold Art Deco ironwork with a thin line of warm golden light between them, three marble steps with a burgundy red carpet running down to the street, two ornate brass lamp posts on either side, a burgundy velvet rope on brass stanchions. Directly above the doors, a large EMPTY dark plain recessed panel framed by a gold Art Deco border (left completely blank: a logo will be placed there later), surrounded by a curved marquee canopy edged with rows of small warm light bulbs. Fine rain falling, glistening wet cobblestones reflecting the gold lights, light mist. One single doorman in burgundy and gold livery with a gold-braided peaked cap and white gloves stands beside the doors, at attention. Two gleaming black and gold 1920s limousines parked at the curb in the foreground, one on each side, leaving the center steps clear. No other people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark, no signage lettering."
  }
 ]
