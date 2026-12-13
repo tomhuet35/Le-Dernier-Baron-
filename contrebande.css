@@ -271,23 +271,15 @@
 .sf-foreuse .brq { position: absolute; inset: 0; }
 
 /* ---------- Le Braquage du port : l'entrée (le jeton s'ouvre, les caisses tombent) et la sortie (compteur, rideau) ---------- */
-.sf-bq-entree { position: fixed; inset: 0; z-index: 8; perspective: 900px; background: rgba(4, 1, 2, 0.92); animation: sf-bq-noir 0.5s 1.5s ease-in forwards; pointer-events: none; }
-@keyframes sf-bq-noir { to { background: rgba(4, 1, 2, 0); } }
-.sf-bq-entree .moitie { position: absolute; left: 50%; top: 50%; width: min(62vmin, 420px); height: auto; translate: -50% -50%; filter: drop-shadow(0 0 30px rgba(255, 200, 90, 0.8)); }
-.sf-bq-entree .g { clip-path: inset(0 50% 0 0); transform-origin: 0% 50%; animation: sf-bq-tourne 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both, sf-bq-porte-g 0.7s 1.2s ease-in forwards; }
-.sf-bq-entree .d { clip-path: inset(0 0 0 50%); transform-origin: 100% 50%; animation: sf-bq-tourne 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both, sf-bq-porte-d 0.7s 1.2s ease-in forwards; }
-@keyframes sf-bq-tourne { from { transform: scale(0.15) rotateY(-720deg); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1) rotateY(0deg); } }
-@keyframes sf-bq-porte-g { to { transform: rotateY(-105deg); opacity: 0; } }
-@keyframes sf-bq-porte-d { to { transform: rotateY(105deg); opacity: 0; } }
 /* Les caisses descendent de la grue au bout d'une corde, atterrissent dans un nuage de poussière. */
-.sf-braquage.entree .sf-caisse { animation: sf-bq-tombe 0.55s calc(1.5s + var(--i) * 0.14s) cubic-bezier(0.55, 0, 0.85, 0.5) both; }
-.sf-braquage.entree .sf-caisse::before { content: ''; position: absolute; left: 50%; bottom: 88%; width: 3px; height: 120vh; translate: -50% 0; background: linear-gradient(90deg, #5a3b1c, #a77b44, #5a3b1c); animation: sf-bq-corde 0.35s calc(2.05s + var(--i) * 0.14s) ease-in forwards; }
-.sf-braquage.entree .sf-caisse::after { content: ''; position: absolute; left: 50%; bottom: -8%; z-index: 3; width: 150%; height: 40%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(210, 180, 140, 0.75), rgba(150, 120, 90, 0.3) 60%, transparent); opacity: 0; animation: sf-bq-poussiere 0.7s calc(2.05s + var(--i) * 0.14s) ease-out both; pointer-events: none; }
+.sf-braquage.entree .sf-caisse { animation: sf-bq-tombe 0.55s calc(0.1s + var(--i) * 0.14s) cubic-bezier(0.55, 0, 0.85, 0.5) both; }
+.sf-braquage.entree .sf-caisse::before { content: ''; position: absolute; left: 50%; bottom: 88%; width: 3px; height: 120vh; translate: -50% 0; background: linear-gradient(90deg, #5a3b1c, #a77b44, #5a3b1c); animation: sf-bq-corde 0.35s calc(0.65s + var(--i) * 0.14s) ease-in forwards; }
+.sf-braquage.entree .sf-caisse::after { content: ''; position: absolute; left: 50%; bottom: -8%; z-index: 3; width: 150%; height: 40%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(210, 180, 140, 0.75), rgba(150, 120, 90, 0.3) 60%, transparent); opacity: 0; animation: sf-bq-poussiere 0.7s calc(0.65s + var(--i) * 0.14s) ease-out both; pointer-events: none; }
 @keyframes sf-bq-tombe { from { transform: translateY(-110vh); } 88% { transform: translateY(4%); } to { transform: none; } }
 @keyframes sf-bq-corde { to { transform: translateY(-120vh); opacity: 0; } }
 @keyframes sf-bq-poussiere { 0% { opacity: 0; transform: scale(0.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4) translateY(-20%); } }
-.sf-braquage.entree .sf-bonus-plaque { animation-delay: 2.9s; }
-.sf-braquage.entree :is(.sf-braquage-compteurs, .sf-braquage-aide) { animation: sf-entree 0.4s 3s both; }
+.sf-braquage.entree .sf-bonus-plaque { animation-delay: 1.5s; }
+.sf-braquage.entree :is(.sf-braquage-compteurs, .sf-braquage-aide) { animation: sf-entree 0.4s 1.6s both; }
 /* La sortie : le butin s'envole vers le compteur doré, puis le rideau de fer tombe. */
 .sf-braquage.sortie-1 .sf-caisses, .sf-braquage.sortie-2 .sf-caisses { transition: opacity 0.6s 1.2s; opacity: 0.35; }
 .sf-vol { position: fixed; z-index: 7; width: min(14vw, 80px); height: auto; left: var(--x, 50%); top: var(--y, 50%); translate: -50% -50%; opacity: 0; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); animation: sf-vole 0.9s calc(var(--j) * 0.12s + var(--k) * 0.1s) cubic-bezier(0.5, 0, 0.7, 1) both; }
@@ -301,25 +293,12 @@
 .sf-rideau-texte small { font: 700 clamp(13px, 3vw, 18px) / 1 var(--texte, system-ui), sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: #e9c46a; }
 .sf-rideau-texte b { font: 400 clamp(34px, 9vw, 72px) / 1 'Limelight', var(--titre), serif; color: #ffd76e; background: linear-gradient(180deg, #fff3c4, #e9b84a 50%, #8a5a10); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #2b1a06) drop-shadow(0 0 10px rgba(255, 200, 90, 0.6)); }
 
-/* ---------- La Foreuse : l'entrée (le jeton tombe et devient la foreuse) et la fuite (la voiture, le butin, la plaque) ---------- */
-.sf-fo-entree, .sf-fo-fuite { position: fixed; inset: 0; z-index: 8; overflow: hidden; background: #0b0a1c url('/cartes/bw-br-surface.webp') center bottom / cover no-repeat; }
-.sf-fo-entree { animation: sf-fo-plonge 0.8s 2.5s cubic-bezier(0.6, 0, 0.9, 0.5) forwards; }
-@keyframes sf-fo-plonge { to { transform: translateY(-100%); } }
-.sf-fo-faisceau { position: absolute; bottom: 30%; width: 18vmax; height: 120vmax; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(255, 230, 160, 0.35), transparent 85%); clip-path: polygon(45% 100%, 55% 100%, 100% 0, 0 0); mix-blend-mode: screen; animation: sf-fo-balaye 3s ease-in-out infinite alternate; }
-.sf-fo-faisceau.a { left: 12%; --a: -25deg; }
-.sf-fo-faisceau.b { right: 12%; --a: 25deg; animation-delay: -1.5s; }
-@keyframes sf-fo-balaye { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) * -0.6)); } }
-.sf-fo-jeton { position: absolute; left: 50%; bottom: 8%; width: min(30vmin, 200px); height: auto; translate: -50% 0; filter: drop-shadow(0 0 20px rgba(255, 200, 90, 0.8)); animation: sf-fo-chute 1.15s cubic-bezier(0.6, 0, 0.9, 0.6) both, sf-fo-fond 0.5s 1.6s ease-in forwards; }
-@keyframes sf-fo-chute { from { transform: translateY(-120vh) rotate(-540deg); } to { transform: none; } }
-@keyframes sf-fo-fond { to { opacity: 0; transform: scale(1.4); } }
-.sf-fo-impact { position: absolute; left: 50%; bottom: 4%; width: min(80vw, 600px); aspect-ratio: 3; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 240, 200, 0.95), rgba(255, 170, 70, 0.5) 40%, rgba(120, 100, 80, 0.35) 70%, transparent); opacity: 0; animation: sf-fo-boum 0.9s 1.15s ease-out both; }
-@keyframes sf-fo-boum { 0% { opacity: 0; transform: scale(0.2); } 15% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
-.sf-fo-entree::after { content: ''; position: absolute; inset: 0; pointer-events: none; animation: sf-fo-secoue 0.4s 1.15s both; }
-.sf-fo-machine { position: absolute; left: 50%; bottom: 6%; height: min(46vh, 380px); width: auto; translate: -50% 0; opacity: 0; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.8)); animation: sf-fo-devient 0.6s 1.6s cubic-bezier(0.3, 1.5, 0.5, 1) both, sf-fo-vibre 0.08s 2.1s linear infinite; }
-@keyframes sf-fo-devient { from { opacity: 0; transform: scale(0.3) rotate(-20deg); } to { opacity: 1; transform: none; } }
-@keyframes sf-fo-vibre { 50% { translate: calc(-50% + 2px) 1px; } }
-@keyframes sf-fo-secoue { 25% { transform: translate(-6px, 4px); } 50% { transform: translate(5px, -3px); } 75% { transform: translate(-3px, 2px); } }
-.sf-fo-titre { position: absolute; left: 50%; top: 12%; translate: -50% 0; font: 400 clamp(34px, 9vw, 70px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 0 20px rgba(255, 200, 90, 0.9), 0 3px 0 #3a0a0a; white-space: nowrap; animation: sf-plaque 0.7s 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+/* ---------- Les intros filmées des bonus (vidéos 3,6 s) ---------- */
+.sf-intro-video { position: fixed; inset: 0; z-index: 14; background: #000; cursor: pointer; }
+.sf-intro-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sf-intro-video-titre { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; font: 400 clamp(30px, 7.5vw, 66px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-align: center; white-space: nowrap; text-shadow: 0 0 22px rgba(255, 200, 90, 0.9), 0 3px 0 #3a0a0a, 0 6px 18px rgba(0, 0, 0, 0.9); animation: sf-plaque 0.7s 2.55s cubic-bezier(0.3, 1.5, 0.5, 1) both; pointer-events: none; }
+
+/* ---------- La Foreuse : la fuite (la voiture, le butin, la plaque) ---------- */
 /* La fuite. */
 .sf-fo-fuite { cursor: pointer; animation: sf-entree 0.4s ease-out both; }
 .sf-fo-trou { position: absolute; left: 50%; bottom: 5%; width: min(34vw, 240px); aspect-ratio: 3.2; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, #000 55%, rgba(40, 30, 20, 0.9) 75%, transparent); }
