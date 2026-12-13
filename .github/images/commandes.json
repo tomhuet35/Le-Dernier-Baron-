@@ -1,18 +1,35 @@
 [
  {
-  "nom": "entree-ouverte-paysage",
+  "nom": "chg-cadre-paysage",
   "taille": "1536x1024",
   "autres": [
-   "facade-p.webp"
+   "logo-casino.webp"
   ],
-  "prompt": "Edit of the second reference image: reproduce exactly the same scene, same camera, same framing, same composition, same facade, same lamps, same cars, same doorman, same rain and same lighting, pixel-faithful. The ONLY change: the tall central double doors are now swung wide open inward, revealing a dazzling warm golden light pouring out from the opulent casino hall inside (glimpse of crystal chandeliers and gold in a bright glowing haze), the golden light spilling down the red carpet steps and onto the wet cobblestones, the doorman holding one door open with a white-gloved hand, bowing slightly in welcome. Keep the blank burgundy panel above the doors blank. Digital painting in the same refined 1920s Art Deco illustration style. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, highly detailed, crisp sharp details, rich theatrical lighting, premium casino game-art quality, deep burgundy red and polished gold palette. Wide landscape composition: the frame fills the whole image edge to edge, its side pilasters narrow (about 9% of the width each), the stage opening very large. An opulent 1920s Art Deco theatre proscenium stage frame seen perfectly straight on and symmetrical, made of polished gold and black lacquer: stepped ziggurat pilasters on both sides with fluted gold columns, gold sunburst and fan motifs, a grand stepped gold crown with a central sunburst at the top center, small warm light bulbs set along the inner edge of the arch, and across the top inside the frame a short heavy red velvet valance (swag drapery) with deep folds and a thick gold bullion fringe and gold tassels. The large rectangular stage opening inside the frame, below the valance, is filled with a perfectly flat uniform pure chroma green color #00FF00 (no curtain, no stage, nothing in it, sharp clean edges), and everything outside the frame is also flat pure chroma green #00FF00. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark."
  },
  {
-  "nom": "entree-ouverte-portrait",
+  "nom": "chg-cadre-portrait",
   "taille": "1024x1536",
   "autres": [
-   "facade-v.webp"
+   "logo-casino.webp"
   ],
-  "prompt": "Edit of the second reference image: reproduce exactly the same scene, same camera, same framing, same composition, same facade, same lamps, same cars, same doorman, same rain and same lighting, pixel-faithful. The ONLY change: the tall central double doors are now swung wide open inward, revealing a dazzling warm golden light pouring out from the opulent casino hall inside (glimpse of crystal chandeliers and gold in a bright glowing haze), the golden light spilling down the red carpet steps and onto the wet cobblestones, the doorman holding one door open with a white-gloved hand, bowing slightly in welcome. Keep the blank burgundy panel above the doors blank. Digital painting in the same refined 1920s Art Deco illustration style. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, highly detailed, crisp sharp details, rich theatrical lighting, premium casino game-art quality, deep burgundy red and polished gold palette. Tall vertical portrait composition for a phone screen: the frame fills the whole image edge to edge, its side pilasters narrow (about 9% of the width each), the crown and valance at the top take about 22% of the height, a thin gold stage-floor edge at the very bottom, the stage opening very tall. An opulent 1920s Art Deco theatre proscenium stage frame seen perfectly straight on and symmetrical, made of polished gold and black lacquer: stepped ziggurat pilasters on both sides with fluted gold columns, gold sunburst and fan motifs, a grand stepped gold crown with a central sunburst at the top center, small warm light bulbs set along the inner edge of the arch, and across the top inside the frame a short heavy red velvet valance (swag drapery) with deep folds and a thick gold bullion fringe and gold tassels. The large rectangular stage opening inside the frame, below the valance, is filled with a perfectly flat uniform pure chroma green color #00FF00 (no curtain, no stage, nothing in it, sharp clean edges), and everything outside the frame is also flat pure chroma green #00FF00. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark."
+ },
+ {
+  "nom": "chg-rideau-pan",
+  "taille": "1024x1536",
+  "transparent": true,
+  "autres": [
+   "logo-casino.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, highly detailed, crisp sharp details, rich theatrical lighting, premium casino game-art quality, deep burgundy red and polished gold palette. One single panel of a heavy luxurious deep red velvet theatre stage curtain, hanging straight down and filling the whole image from top edge to bottom edge and from left edge to right edge as a full rectangle, with many deep rich vertical folds catching warm golden spotlight sheen on the crests and dark crimson shadows in the valleys, a thick gold bullion fringe along the bottom hem, and a fine gold embroidered Art Deco border stripe running down the right edge. Straight vertical folds, no tie-back, nothing else. Isolated. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark."
+ },
+ {
+  "nom": "chg-jauge",
+  "taille": "1536x1024",
+  "autres": [
+   "logo-casino.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, highly detailed, crisp sharp details, rich theatrical lighting, premium casino game-art quality, deep burgundy red and polished gold palette. A single long horizontal ornate engraved polished brass gauge, centered, seen perfectly straight on, spanning about 90% of the image width and about 14% of its height: an elongated Art Deco brass frame with fine engraved filigree and laurel patterns, rivets, small stepped ziggurat end caps with a red ruby jewel on each end, and a long narrow empty window slot running along its middle. The inside of the window slot is a perfectly flat uniform pure chroma green #00FF00 with sharp clean edges, and the whole background around the gauge is also flat pure chroma green #00FF00. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark."
  }
 ]
