@@ -253,58 +253,8 @@ function IntroVideo({ quoi, onFin }: { quoi: 'caisses' | 'foreuse'; onFin: () =>
   );
 }
 
-/** Les intros et fins filmées des deux bonus passent toujours, même en turbo ou avec les animations réduites. */
+/** Les intros filmées des deux bonus passent toujours, même en turbo ou avec les animations réduites. */
 const VIDEOS_TOUJOURS = true;
-
-/** Ce qu'une fin filmée affiche par-dessus sa dernière image : le montant, son détail, le jackpot éventuel. */
-interface FinBonus {
-  quoi: 'caisses' | 'foreuse';
-  gain: number;
-  detail: string;
-  jackpot: JackpotSF | null;
-  fin: () => void;
-}
-
-/**
- * La fin filmée d'un bonus (4 s) : le camion chargé s'éloigne sur le quai, ou la voiture file et la Contrebandière
- * savoure sur un toit de Paris. La plaque du butin claque par-dessus (montant qui défile), avec le médaillon du jackpot ;
- * un toucher, une fois la plaque posée, rend la main au jeu.
- */
-function OutroVideo({ v }: { v: FinBonus }) {
-  const fini = useRef(false);
-  const [plaque, setPlaque] = useState(false);
-  const delai = v.quoi === 'caisses' ? 1800 : 2300;
-  const finir = () => {
-    if (fini.current) return;
-    fini.current = true;
-    v.fin();
-  };
-  useEffect(() => {
-    const a = window.setTimeout(() => setPlaque(true), delai);
-    const b = window.setTimeout(finir, delai + (v.jackpot ? 6500 : 4800));
-    return () => {
-      window.clearTimeout(a);
-      window.clearTimeout(b);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const portrait = typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
-  return (
-    <div className="sf-intro-video sf-outro-video" onClick={() => (plaque ? finir() : setPlaque(true))} role="status">
-      <video src={`/cartes/sf-outro-${v.quoi}-${portrait ? 'portrait' : 'paysage'}.mp4`} autoPlay muted playsInline preload="auto" />
-      {plaque && (
-        <div className="sf-outro-butin">
-          {v.jackpot && <img className="sf-outro-jackpot" src={IMG(`sf-jp-${v.jackpot}`)} alt={`JACKPOT ${NOMS_JP[v.jackpot]}`} />}
-          <div className="sf-outro-plaque">
-            <img src={IMG('sf-plaque')} alt="" />
-            <Compteur valeur={v.gain} duree={1300} />
-          </div>
-          <p className="sf-outro-detail">{v.detail}</p>
-        </div>
-      )}
-    </div>
-  );
-}
 
 /** Un montant qui défile de 0 à sa valeur (vite, puis de plus en plus lentement). */
 function Compteur({ valeur, duree }: { valeur: number; duree: number }) {
@@ -749,7 +699,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
   const [finFs, setFinFs] = useState<{ gain: number; cle: number } | null>(null);
   const [braquage, setBraquage] = useState<VueBraquage | null>(null);
   const [foreuse, setForeuse] = useState<VueForeuse | null>(null);
-  const [outroVideo, setOutroVideo] = useState<FinBonus | null>(null);
   const [introVideo, setIntroVideo] = useState<{ quoi: 'caisses' | 'foreuse'; fin: () => void } | null>(null);
   /** Un bonus est lancé : les lampes du décor et les phares de la voiture s'affolent jusqu'à sa fin. */
   const [alerte, setAlerte] = useState(false);
@@ -1159,22 +1108,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     jouerEffet(b.gain > 0 ? 'bandit_gain' : 'cf_perdu');
     await attendre(1100);
     if (!vivant.current) return;
-    // La sortie : le butin s'envole vers le compteur, puis le rideau de fer de l'entrepôt tombe avec le montant.
-    setBraquage((x) => (x ? { ...x, sortie: 1 } : x));
-    if (b.gain > 0) jouerEffet('machine_pieces');
-    await attendre(2100);
-    if (!vivant.current) return;
-    if (VIDEOS_TOUJOURS || !rapide()) {
-      // La fin filmée : le camion chargé quitte l'entrepôt et s'éloigne sur le quai ; la plaque du butin claque.
-      const detail = `${tr(`${b.ouvertes} caisses`, `${b.ouvertes} crates`)}${b.jackpot ? ` · JACKPOT ${NOMS_JP[b.jackpot]}` : ''}`;
-      setBraquage(null);
-      await jouerOutroVideo({ quoi: 'caisses', gain: b.gain, detail, jackpot: b.jackpot });
-      return;
-    }
-    setBraquage((x) => (x ? { ...x, sortie: 2 } : x));
-    window.setTimeout(() => vivant.current && jouerEffet('ev_fracas', { volume: 0.7 }), 250);
-    window.setTimeout(() => vivant.current && b.gain > 0 && jouerEffet('cf_encaisse'), 500);
-    await attendreClic(1800);
+    // Pas d'animation de fin : l'annonce BIG / SUPER WIN du tour prend le relais.
     setBraquage(null);
   };
   const miseTour = useRef<number | null>(null);
@@ -1211,29 +1145,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     setIntroVideo(null);
   };
 
-  /** Joue la fin filmée d'un bonus (sons calés sur l'image, puis la plaque du butin). */
-  const jouerOutroVideo = async (v: Omit<FinBonus, 'fin'>) => {
-    const sons: [number, () => void][] =
-      v.quoi === 'caisses'
-        ? [
-            [100, () => jouerEffet('ev_moteur')],
-            [1000, () => jouerEffet('lingots_pluie', { volume: 0.6 })],
-            [1850, () => jouerEffet('cf_encaisse')],
-            ...(v.jackpot ? ([[2300, () => jouerEffet('bw_jackpot')]] as [number, () => void][]) : []),
-          ]
-        : [
-            [100, () => jouerEffet('ev_moteur')],
-            [500, () => jouerEffet('ev_passage')],
-            [1700, () => jouerEffet('lingots_pluie')],
-            [2350, () => jouerEffet('cf_encaisse')],
-            ...(v.jackpot ? ([[2800, () => jouerEffet('bw_jackpot')]] as [number, () => void][]) : []),
-          ];
-    const minuteries = sons.map(([t, f]) => window.setTimeout(() => vivant.current && f(), t));
-    await new Promise<void>((ok) => setOutroVideo({ ...v, fin: ok }));
-    minuteries.forEach((m) => window.clearTimeout(m));
-    setOutroVideo(null);
-  };
-
   // ----- La Foreuse -----
 
   /** Le casse : l'intro, la foreuse qui perce jusqu'à l'étage tiré (et le Coffre final au 5e), puis la fin. */
@@ -1241,35 +1152,14 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     effacer();
     tours.arreter();
     const n = cle.current++;
-    const plus = (sons: [number, () => void][]) => sons.map(([t, fn]) => window.setTimeout(() => vivant.current && fn(), t));
     // L'intro filmée : l'avenue de la banque, la foreuse arrive sur son camion, le premier coup de foreuse.
     if (VIDEOS_TOUJOURS || !rapide()) await jouerIntroVideo('foreuse');
     if (!vivant.current) return;
-    let minuteries: number[] = [];
     setForeuse({ f, mise: m, etape: 'descente', cle: n });
     // La durée de la descente suit l'étage atteint (le casse a ses horloges : on ne l'accélère pas).
     await pause(finCasseSolo(f.etage));
     if (!vivant.current) return;
-    if (VIDEOS_TOUJOURS || !rapide()) {
-      // La fin filmée : la voiture file dans l'avenue en semant des billets, la Contrebandière savoure sur un toit.
-      setForeuse(null);
-      const detail = tr(`Étage ${f.etage} : ${court(f.palier * m)}`, `Floor ${f.etage}: ${court(f.palier * m)}`) + (f.jackpot ? ` + JACKPOT ${NOMS_JP[f.jackpot]}` : '');
-      await jouerOutroVideo({ quoi: 'foreuse', gain: f.gain, detail, jackpot: f.jackpot });
-      return;
-    }
-    // Mode rapide : la fuite dessinée, la plaque claque.
-    setForeuse({ f, mise: m, etape: 'fuite', cle: n });
-    minuteries = plus([
-      [0, () => jouerEffet('br_moteur', { volume: 0.6, vitesse: 1.2 })],
-      [1000, () => jouerEffet('ev_moteur')],
-      [2000, () => jouerEffet('lingots_pluie')],
-      [3400, () => jouerEffet('ev_passage')],
-      [4050, () => jouerEffet('cf_encaisse')],
-      ...(f.jackpot ? ([[4600, () => jouerEffet('bw_jackpot')]] as [number, () => void][]) : []),
-    ]);
-    await pause(4300);
-    await attendreClic(f.jackpot ? 6000 : 4000);
-    minuteries.forEach((x) => window.clearTimeout(x));
+    // Pas d'animation de fin : l'annonce BIG / SUPER WIN du tour prend le relais.
     setForeuse(null);
   };
 
@@ -1361,7 +1251,7 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const enScene = !!(intro || braquage || foreuse || jackpot || finFs || introVideo || outroVideo);
+  const enScene = !!(intro || braquage || foreuse || jackpot || finFs || introVideo);
   const tours = useToursAuto({ pret: !occupe && !enScene, gratuits: 0, lancer: () => void lancer(), delai: () => delaiAuto.current, fete: false, fermerFete: fermerAnnonceGain });
 
   // Espace ou Entrée : lancer (ordinateur), ou passer l'animation qui attend.
@@ -1564,7 +1454,6 @@ export function JeuContrebande({ vue, appel, onVue, onRetour }: { vue: VueCasino
       {braquage && <SceneBraquage v={braquage} mise={miseTour.current ?? mise} onCaisse={choisirCaisse} onFin={toucher} />}
       {foreuse && <SceneForeuse v={foreuse} onFin={toucher} />}
       {introVideo && <IntroVideo key={introVideo.quoi} quoi={introVideo.quoi} onFin={introVideo.fin} />}
-      {outroVideo && <OutroVideo key={`fin-${outroVideo.quoi}`} v={outroVideo} />}
       {jackpot && (
         <div className={`sf-jackpot-fete ${jackpot.j ?? 'rare'}`} key={jackpot.cle} onClick={(e) => (e.stopPropagation(), toucher())}>
           <div className="sf-jackpot-fete-fond" />
