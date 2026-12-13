@@ -1,98 +1,94 @@
 /*
- * Page de chargement du casino : l'entrée du Baron's Fortune la nuit (façade Art déco, pluie fine, portier), le logo
- * qui s'allume au-dessus des portes, l'enseigne dont les ampoules s'allument une à une ; à 100 %, les portes s'ouvrent
- * et on entre.
+ * Page de chargement du casino : une scène de théâtre Art déco. Le rideau de velours rouge peint (deux pans), le cadre
+ * de scène doré par-dessus, un projecteur sur le logo, une jauge en laiton gravé ; à 100 %, le rideau s'ouvre sur le salon.
  */
 
-.chg { position: fixed; inset: 0; z-index: 200; overflow: hidden; background: #0b0503; }
-
-/* Le fond des écrans plus larges que l'image : la façade floutée et assombrie. */
-.chg-fond { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(22px) brightness(0.45) saturate(1.1); opacity: 0; transition: opacity 0.6s; }
+.chg { position: fixed; inset: 0; z-index: 200; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #2a0a0c, #070203 75%); }
 
 /*
- * Le cadre : l'illustration entière à ses proportions (3:2 en paysage, 2:3 en portrait). Elle couvre l'écran ; sur un écran
- * très large, elle n'est rognée que de 12 % en hauteur et le fond flouté borde les côtés. Le logo et les portes sont
- * placés en pourcentages de ce cadre.
+ * Le cadre de scène : l'illustration à ses proportions (3:2 en paysage, 2:3 en portrait), qui couvre l'écran (sur un écran
+ * très large, rognée de 15 % au plus en hauteur, les côtés restent sombres). Les pans du rideau sont placés dans son
+ * ouverture, en pourcentages, et passent sous le cadre et sous le lambrequin.
  */
 .chg-cadre {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: 3 / 2;
-  height: max(100dvh, min(calc(100vw / 1.5), 112dvh));
-  --porte-y: 56%; --logo-y: 16.5%; --logo-h: 31%;
-  transform-origin: 50% var(--porte-y);
+  height: max(100dvh, min(calc(100vw / 1.5), 115dvh));
+  --ouv-g: 11%; --ouv-d: 11%; --ouv-h: 13%; --ouv-b: 0%;
 }
 @media (orientation: portrait) {
-  .chg-cadre { aspect-ratio: 2 / 3; height: max(100dvh, 150vw); --porte-y: 58%; --logo-y: 22%; --logo-h: 31%; }
+  .chg-cadre { aspect-ratio: 2 / 3; height: max(100dvh, 150vw); --ouv-g: 14.5%; --ouv-d: 14.5%; --ouv-h: 14%; --ouv-b: 3.5%; }
 }
-.chg-cadre > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
-.chg-facade { opacity: 0; transition: opacity 0.6s; }
-.chg-ouverte { opacity: 0; }
-.chg.visible .chg-facade, .chg.visible .chg-fond { opacity: 1; }
+.chg-cadre-img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; user-select: none; }
 
-/* La pluie fine : des traits clairs qui tombent en biais (deux rideaux, à deux vitesses). */
-.chg-pluie { position: absolute; inset: -30% -20%; rotate: 9deg; pointer-events: none; overflow: hidden; }
-.chg-pluie i {
-  position: absolute; left: 0; right: 0; top: -160px; bottom: -160px;
-  background: repeating-linear-gradient(90deg, transparent 0 37px, rgba(226, 232, 255, 0.22) 37px 38px, transparent 38px 61px, rgba(226, 232, 255, 0.14) 61px 62px, transparent 62px 89px);
-  -webkit-mask: repeating-linear-gradient(180deg, #000 0 34px, transparent 34px 160px); mask: repeating-linear-gradient(180deg, #000 0 34px, transparent 34px 160px);
-  animation: chg-pluie 0.55s linear infinite;
+/* Les deux pans de velours (le même pan peint, retourné pour la droite) ; ils respirent à peine, puis s'ouvrent. */
+.chg-pan { position: absolute; top: var(--ouv-h); bottom: var(--ouv-b); width: calc((100% - var(--ouv-g) - var(--ouv-d)) / 2 + 1.5%); z-index: 1; overflow: hidden; }
+.chg-pan.gauche { left: var(--ouv-g); transform-origin: left center; animation: chg-respire 7s ease-in-out infinite; }
+.chg-pan.droite { right: var(--ouv-d); transform-origin: right center; animation: chg-respire 7s -3.5s ease-in-out infinite; }
+.chg-pan img { width: 100%; height: 100%; object-fit: cover; object-position: right bottom; user-select: none; }
+.chg-pan.droite img { transform: scaleX(-1); }
+/* L'ombre des plis vers le milieu, et le bas plus sombre (la rampe n'éclaire que le centre). */
+.chg-pan::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 22%, transparent 70%, rgba(0, 0, 0, 0.35)); }
+.chg-pan.gauche::after { box-shadow: inset -14px 0 18px -10px rgba(0, 0, 0, 0.75); }
+.chg-pan.droite::after { box-shadow: inset 14px 0 18px -10px rgba(0, 0, 0, 0.75); }
+
+/* Le projecteur : un cône de lumière chaude qui tombe sur le logo, et la tache sur le velours. */
+.chg-projecteur { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; transition: opacity 0.5s; }
+.chg-projecteur::before { content: ''; position: absolute; left: 50%; top: 47%; width: min(120vw, 120vh); aspect-ratio: 1.15; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 222, 160, 0.5), rgba(255, 190, 110, 0.18) 55%, transparent); animation: chg-souffle 4s ease-in-out infinite; }
+.chg-projecteur::after { content: ''; position: absolute; left: 50%; top: -10%; width: 70vmin; height: 70%; translate: -50% 0; background: linear-gradient(180deg, rgba(255, 236, 190, 0.22), rgba(255, 220, 150, 0.06) 80%, transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); filter: blur(10px); }
+.chg-poussiere { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: #ffe9b8; opacity: 0; animation: chg-poussiere 6s var(--d) linear infinite; }
+
+/* La scène : le logo, la jauge, la phrase. */
+.chg-scene {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 14px;
+  padding-top: 10dvh; transition: opacity 0.4s, transform 0.6s;
 }
-.chg-pluie i + i { background-position: 23px 0; -webkit-mask-position: 0 77px; mask-position: 0 77px; opacity: 0.7; animation-duration: 0.8s; }
-
-/* Le logo, au-dessus des portes : il s'allume comme une enseigne (quelques hésitations), puis un reflet doré le traverse. */
-.chg-logo { position: absolute; left: 50%; top: var(--logo-y); height: var(--logo-h); aspect-ratio: 1; translate: -50% -50%; animation: chg-allume 1.4s 0.3s both; }
-.chg-logo img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 26px rgba(255, 205, 120, 0.55)); }
-.chg-logo::before { content: ''; position: absolute; inset: -18%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 210, 130, 0.42), rgba(255, 190, 100, 0.12) 60%, transparent); animation: chg-souffle 3.2s ease-in-out infinite; }
+.chg-logo { position: relative; width: min(70vw, 46dvh, 380px); aspect-ratio: 1; animation: chg-arrivee 1.1s cubic-bezier(0.2, 1.3, 0.4, 1) both, chg-flotte 4s 1.1s ease-in-out infinite; }
+.chg-logo img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 24px rgba(255, 214, 140, 0.45)); }
 .chg-reflet {
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(105deg, transparent 38%, rgba(255, 250, 220, 0.85) 48%, transparent 58%) no-repeat;
   background-size: 300% 100%; background-position: 150% 0;
   -webkit-mask: url('/cartes/logo-casino.webp') center / contain no-repeat; mask: url('/cartes/logo-casino.webp') center / contain no-repeat;
-  mix-blend-mode: overlay; animation: chg-reflet 3s 1.8s ease-in-out infinite;
+  mix-blend-mode: overlay; animation: chg-reflet 2.8s 1s ease-in-out infinite;
 }
 
-/* L'enseigne : une plaque Art déco, une rangée d'ampoules qui s'allument une à une avec le chargement. */
-.chg-bas {
-  position: absolute; left: 50%; bottom: max(4.5dvh, calc(env(safe-area-inset-bottom) + 14px)); translate: -50% 0; width: min(92vw, 560px);
-  display: grid; gap: 8px; justify-items: center; animation: chg-monte 0.6s 0.5s both; transition: opacity 0.35s;
+/* La jauge en laiton gravé : l'or monte dans sa fenêtre (12,2 % → 87,7 % de la largeur, 36 % → 70 % de la hauteur). */
+.chg-jauge { position: relative; width: min(86vw, 460px); aspect-ratio: 900 / 172; animation: chg-monte 0.6s 0.5s both; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.8)); }
+.chg-jauge > img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; user-select: none; }
+.chg-fenetre { position: absolute; left: 12.2%; top: 36.1%; width: 75.5%; height: 34.4%; border-radius: 99px; overflow: hidden; background: linear-gradient(180deg, #0d0503, #2a120a); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9); }
+.chg-fenetre i {
+  position: absolute; inset: 0 auto 0 0; border-radius: 99px; transition: width 0.5s ease;
+  background: linear-gradient(180deg, #fff3c8, #f0c66e 35%, #c98a2c 70%, #8a5418), repeating-linear-gradient(115deg, transparent 0 12px, rgba(255, 255, 255, 0.28) 12px 16px);
+  background-blend-mode: overlay; box-shadow: 0 0 10px rgba(255, 200, 100, 0.8);
 }
-.chg-enseigne {
-  position: relative; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 9px 22px; box-sizing: border-box;
-  border: 2px solid #d2a85a; border-radius: 6px; background: linear-gradient(180deg, rgba(58, 10, 18, 0.94), rgba(20, 6, 6, 0.94));
-  box-shadow: 0 0 0 3px rgba(20, 6, 6, 0.85), 0 0 0 4px rgba(210, 168, 90, 0.55), 0 10px 26px rgba(0, 0, 0, 0.7);
-}
-.chg-enseigne::before, .chg-enseigne::after { content: ''; position: absolute; top: 50%; width: 11px; height: 11px; translate: 0 -50%; rotate: 45deg; background: linear-gradient(135deg, #fff1c4, #b8862f); box-shadow: 0 0 8px rgba(231, 194, 122, 0.7); }
-.chg-enseigne::before { left: -7px; }
-.chg-enseigne::after { right: -7px; }
-.chg-ampoule { width: clamp(8px, 2.2vw, 13px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #7a6038, #2c1d0d 70%); box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.6); }
-.chg-ampoule.on { background: radial-gradient(circle at 38% 32%, #fffdf0, #ffe08c 40%, #e8a33a 75%); box-shadow: 0 0 6px 2px rgba(255, 205, 110, 0.85), 0 0 16px 3px rgba(255, 160, 50, 0.45); animation: chg-ampoule 0.4s ease-out; }
-.chg-ampoule.suivante { animation: chg-hesite 0.9s steps(1) infinite; }
-.chg-texte { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin: 0; padding: 0 4px; box-sizing: border-box; font-family: var(--titre); color: var(--creme); text-shadow: 0 2px 6px #000, 0 0 12px #000; }
+.chg-fenetre i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 240, 0.7), transparent) no-repeat; background-size: 35% 100%; animation: chg-coule 1.6s linear infinite; }
+.chg-texte { display: flex; justify-content: space-between; gap: 12px; width: min(80vw, 400px); margin: 0; font-family: var(--titre); color: var(--creme); text-shadow: 0 2px 6px #000, 0 0 12px #000; animation: chg-monte 0.6s 0.6s both; }
 .chg-texte span { animation: chg-phrase 0.4s ease-out both; }
 .chg-texte b { font-weight: 400; color: var(--or-vif); font-variant-numeric: tabular-nums; }
 
-/* L'ouverture : les portes s'ouvrent sur la lumière du hall, on avance vers elles, la lumière envahit l'écran. */
-.chg-lumiere { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 58%, #fff6dc 0%, #ffd98e 35%, rgba(255, 190, 90, 0.75) 70%, rgba(120, 60, 20, 0.6)); }
-.chg.ouvre { pointer-events: none; animation: chg-disparait 0.45s 1.75s forwards; }
-.chg.ouvre .chg-ouverte { opacity: 1; transition: opacity 0.45s ease-out; }
-.chg.ouvre .chg-logo { animation: chg-eteint 0.35s forwards; }
-.chg.ouvre .chg-bas { opacity: 0; transition: opacity 0.3s; }
-.chg.ouvre .chg-cadre { transform: scale(2.6); transition: transform 1.6s 0.4s cubic-bezier(0.55, 0, 0.35, 1); }
-.chg.ouvre .chg-lumiere { animation: chg-lumiere 1s 1s ease-in forwards; }
+/* L'ouverture : le rideau s'écarte en se froissant, puis le cadre s'efface sur le salon. */
+.chg.ouvre { pointer-events: none; background: transparent; transition: background 0.3s; }
+.chg.ouvre .chg-scene { opacity: 0; transform: scale(1.06) translateY(-10px); }
+.chg.ouvre .chg-projecteur { opacity: 0; }
+.chg-pan { transition: transform 1.35s cubic-bezier(0.65, 0, 0.3, 1); }
+.chg.ouvre .chg-pan.gauche { transform: translateX(-96%) scaleX(0.55); }
+.chg.ouvre .chg-pan.droite { transform: translateX(96%) scaleX(0.55); }
+.chg.ouvre .chg-cadre-img { animation: chg-cadre-sort 0.7s 1.1s ease-in forwards; }
+.chg.ouvre .chg-cadre { animation: chg-disparait 0.5s 1.35s forwards; }
 
-@keyframes chg-pluie { to { transform: translateY(160px); } }
-@keyframes chg-allume { 0% { opacity: 0; filter: brightness(0.3); } 18% { opacity: 1; filter: brightness(1.3); } 26% { filter: brightness(0.4); } 34% { filter: brightness(1.2); } 40% { filter: brightness(0.6); } 60%, 100% { opacity: 1; filter: brightness(1); } }
-@keyframes chg-souffle { 50% { opacity: 0.6; } }
+@keyframes chg-respire { 50% { scale: 1.014 1; } }
+@keyframes chg-souffle { 50% { opacity: 0.75; } }
+@keyframes chg-poussiere { 0% { opacity: 0; transform: translate(0, 0); } 20%, 80% { opacity: 0.55; } 100% { opacity: 0; transform: translate(14px, -60px); } }
+@keyframes chg-arrivee { from { opacity: 0; transform: scale(0.6); filter: blur(10px); } }
+@keyframes chg-flotte { 50% { transform: translateY(-6px); } }
 @keyframes chg-reflet { 0% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }
 @keyframes chg-monte { from { opacity: 0; transform: translateY(10px); } }
 @keyframes chg-phrase { from { opacity: 0; transform: translateY(6px); } }
-@keyframes chg-ampoule { from { filter: brightness(2.2); transform: scale(1.35); } }
-@keyframes chg-hesite { 0%, 100% { opacity: 1; } 40% { opacity: 0.55; } 55% { opacity: 1; } 70% { opacity: 0.7; } }
-@keyframes chg-lumiere { to { opacity: 1; } }
+@keyframes chg-coule { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+@keyframes chg-cadre-sort { to { opacity: 0; transform: scale(1.12); } }
 @keyframes chg-disparait { to { opacity: 0; } }
-@keyframes chg-eteint { to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .chg-pluie, .chg-logo::before, .chg-reflet, .chg-ampoule.suivante { animation: none; }
-  .chg-pluie { display: none; }
-  .chg.ouvre .chg-cadre { transform: none; }
+  .chg-pan, .chg-projecteur::before, .chg-poussiere, .chg-logo, .chg-reflet, .chg-fenetre i::after { animation: none; }
+  .chg.ouvre .chg-pan { transition-duration: 0.4s; }
 }

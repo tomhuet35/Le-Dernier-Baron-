@@ -1218,7 +1218,7 @@ export function jouerEffet(nom: EffetSonore, opts?: OptionsEffet) {
 
 /** Musique du Salon privé (jazz de cabaret) pendant qu'on est au casino, puis retour à celle du jeu. */
 export function musiqueDuSalon(actif: boolean) {
-  if (actif) musique.preparer(['machine_levier', 'machine_arret', 'machine_pieces', 'jeton', 'casino_entree', 'casino_annonce', 'entree_portes', 'melange', 'coffre_ouvre', 'sirene', 'suspense', 'suspense_fort', 'lingots_pluie', 'bille']);
+  if (actif) musique.preparer(['machine_levier', 'machine_arret', 'machine_pieces', 'jeton', 'casino_entree', 'casino_annonce', 'entree_rideau', 'melange', 'coffre_ouvre', 'sirene', 'suspense', 'suspense_fort', 'lingots_pluie', 'bille']);
   musique.choisirPiste(actif ? MUSIQUES_CASINO.salon : '/cartes/musique.mp3');
 }
 
