@@ -1,11 +1,22 @@
 [
  {
-  "nom": "groom-oups",
+  "nom": "groom2-perso",
   "taille": "1024x1536",
   "transparent": true,
   "autres": [
-   "groom.webp"
+   "groom-hotel.webp",
+   "groom-hotel-pied.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, rich warm lighting, premium casino game-art quality. Exactly the same young bellboy as in the second reference image (same face, same burgundy livery with gold buttons and braid, same pillbox hat, white gloves, black trousers with gold stripe, same silver tray), same front view, same framing and same size, still holding the silver tray high above his head with both hands, but now a champagne coupe has just shattered on his tray: sparkling champagne splashes and drips over the tray onto his hat and shoulders, a few small glass shards flying off the tray, he winces comically with eyes squeezed shut and teeth clenched, knees bent. Whole figure fully visible from the tray to the shoes, nothing cropped, isolated on a transparent background. Only this one character. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no logo, no watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, rich warm lighting, premium casino game-art quality. Exactly the same young bellboy character as in the second and third reference images: same face, same curly dark hair, same all-burgundy livery (burgundy jacket with two rows of gold buttons, gold piping and gold epaulettes, matching burgundy trousers with a gold side stripe), same burgundy pillbox hat with the gold crown 'B' emblem and gold band, white gloves, polished black shoes. Full body, front view, centered: grinning confidently, in a lively ready stance with knees slightly bent and feet apart, holding a large round polished silver tray flat and level high above his head with both hands, the tray seen slightly from below so its rim and flat top are clearly visible. Whole figure fully visible from the tray to the shoes, nothing cropped, isolated on a transparent background. Only this one character. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers other than the hat emblem, no watermark."
+ },
+ {
+  "nom": "groom2-oups",
+  "taille": "1024x1536",
+  "transparent": true,
+  "autres": [
+   "groom-hotel.webp",
+   "groom-hotel-pied.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, rich warm lighting, premium casino game-art quality. Exactly the same young bellboy character as in the second and third reference images: same face, same curly dark hair, same all-burgundy livery (burgundy jacket with two rows of gold buttons, gold piping and gold epaulettes, matching burgundy trousers with a gold side stripe), same burgundy pillbox hat with the gold crown 'B' emblem and gold band, white gloves, polished black shoes. Full body, front view, centered, same pose as a waiter holding a large round silver tray flat high above his head with both hands, knees bent, but a champagne coupe has just shattered on his tray: sparkling champagne splashes and drips over the tray onto his hat and shoulders, a few small glass shards flying off the tray, he winces comically with eyes squeezed shut and teeth clenched. Whole figure fully visible from the tray to the shoes, nothing cropped, isolated on a transparent background. Only this one character. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers other than the hat emblem, no watermark."
  }
 ]
