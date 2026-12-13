@@ -298,6 +298,14 @@
 .sf-intro-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sf-intro-video-titre { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; font: 400 clamp(30px, 7.5vw, 66px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-align: center; white-space: nowrap; text-shadow: 0 0 22px rgba(255, 200, 90, 0.9), 0 3px 0 #3a0a0a, 0 6px 18px rgba(0, 0, 0, 0.9); animation: sf-plaque 0.7s 2.55s cubic-bezier(0.3, 1.5, 0.5, 1) both; pointer-events: none; }
 
+/* Les fins filmées : la plaque du butin claque en haut de l'image, au-dessus du décor. */
+.sf-outro-butin { position: absolute; left: 50%; top: 6%; translate: -50% 0; display: grid; justify-items: center; gap: 8px; width: min(92vw, 640px); pointer-events: none; }
+.sf-outro-plaque { position: relative; width: 100%; display: grid; place-items: center; animation: sf-fo-claque 0.45s cubic-bezier(0.5, 0, 0.6, 1.4) both; }
+.sf-outro-plaque img { width: 100%; height: auto; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.85)); }
+.sf-outro-plaque .sf-compteur { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(26px, 6.5vw, 52px); }
+.sf-outro-detail { margin: 0; padding: 4px 14px; border-radius: 99px; background: rgba(10, 4, 4, 0.8); border: 1px solid #e0ad4c; font-weight: 700; color: #f2dfb6; white-space: nowrap; animation: sf-entree 0.4s 0.4s both; }
+.sf-outro-jackpot { width: min(26vw, 150px); height: auto; filter: drop-shadow(0 0 24px rgba(255, 210, 110, 0.95)); animation: sf-fo-medaille 1.1s 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both; order: 3; }
+
 /* ---------- La Foreuse : la fuite (la voiture, le butin, la plaque) ---------- */
 /* La fuite. */
 .sf-fo-fuite { cursor: pointer; animation: sf-entree 0.4s ease-out both; }
