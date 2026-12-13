@@ -285,6 +285,16 @@ const INTROUVABLE: Reponse = { ok: false, erreur: 'Introuvable.' };
 /** Délai minimal entre deux tours de machine (les rouleaux tournent bien plus longtemps à l'écran). */
 /** The Smuggler's Fortune : les premiers tours de chaque joueur, pendant lesquels ses deux bonus lui sont offerts. */
 const TOURS_DEBUT_SF = 20;
+/**
+ * L'événement de la Contrebandière : pendant cette fenêtre, chaque joueur décroche le Braquage du port (2e tour joué
+ * dans la fenêtre) puis la Foreuse (5e tour), une fois chacun, s'ils ne sont pas tombés d'eux-mêmes avant.
+ */
+const EVENEMENT_SF = {
+  debut: Date.parse('2026-12-13T14:45:00+01:00'),
+  fin: Date.parse('2026-12-13T15:05:00+01:00'),
+  braquage: 2,
+  foreuse: 5,
+};
 /** Les bonus de chaque autre machine offerts pendant ses 20 premiers tours. */
 const BONUS_DEBUT: Record<'cf' | 'wg', string[]> = { cf: ['chambre'], wg: ['rubis', 'or', 'emeraude'] };
 const ECART_TOURS_MS = 350;
@@ -1029,6 +1039,8 @@ export function creerCasino(options: OptionsCasino) {
   const tickets = creerTickets({ banque: banqueDe('tickets'), horloge, annoncer: (a) => annoncer(a) });
   const toits = creerToits({ banque: banqueDe('toits'), hasard: options.hasardToits, annoncer: (a) => annoncer(a) });
   // The Smuggler's Fortune : une machine à sous (elle compte comme les autres machines pour l'XP, les niveaux et les contrats).
+  /** L'avancée de chaque joueur dans l'événement de la Contrebandière (en mémoire : il ne dure que 20 min). */
+  const evenementJoueurs = new Map<string, { tours: number; braquage: boolean; foreuse: boolean }>();
   const contrebande = creerContrebande({
     banque: banqueDe('machine'),
     annoncer: (a) => annoncer(a),
@@ -1043,6 +1055,39 @@ export function creerCasino(options: OptionsCasino) {
     // (s'il ne tombe pas de lui-même avant).
     debutant: {
       avant: (uid) => {
+        const ev = evenementSF(uid);
+        return { ...(ev?.braquage ? { braquage: 3 } : {}), ...(ev?.foreuse ? { foreuse: 3 } : {}), ...debutAvantSF(uid) };
+      },
+      apres: (uid, r) => {
+        const e = evenementJoueurs.get(uid);
+        if (e && dansEvenementSF()) {
+          e.tours++;
+          if (r.braquage) e.braquage = true;
+          if (r.foreuse) e.foreuse = true;
+        }
+        debutApresSF(uid, r);
+      },
+    },
+    hasard: options.hasardContrebande,
+    entier: options.entierContrebande,
+    horloge,
+  });
+
+  function dansEvenementSF(): boolean {
+    const t = horloge();
+    return t >= EVENEMENT_SF.debut && t < EVENEMENT_SF.fin;
+  }
+  /** Ce que l'événement offre au prochain tour du joueur (null : hors de la fenêtre). */
+  function evenementSF(uid: string): { braquage: boolean; foreuse: boolean } | null {
+    if (!dansEvenementSF()) return null;
+    let e = evenementJoueurs.get(uid);
+    if (!e) evenementJoueurs.set(uid, (e = { tours: 0, braquage: false, foreuse: false }));
+    const n = e.tours + 1;
+    return { braquage: !e.braquage && n >= EVENEMENT_SF.braquage, foreuse: !e.foreuse && n >= EVENEMENT_SF.foreuse };
+  }
+
+  function debutAvantSF(uid: string) {
+    {
         const p = portes.get(uid);
         if (!p) return {};
         const d = p.salonJ.debutSF;
@@ -1056,8 +1101,10 @@ export function creerCasino(options: OptionsCasino) {
         // Le dernier tour offert rattrape un bonus pas encore venu.
         const du = (x: number) => x > 0 && (x <= n || n >= TOURS_DEBUT_SF);
         return { ...(du(d.braquage) ? { braquage: 3 } : {}), ...(du(d.foreuse) ? { foreuse: 3 } : {}) };
-      },
-      apres: (uid, r) => {
+    }
+  }
+  function debutApresSF(uid: string, r: { braquage?: unknown; foreuse?: unknown }) {
+    {
         const p = portes.get(uid);
         if (!p) return;
         const d = p.salonJ.debutSF;
@@ -1066,12 +1113,8 @@ export function creerCasino(options: OptionsCasino) {
         if (r.braquage) d.braquage = -1;
         if (r.foreuse) d.foreuse = -1;
         p.salonAEcrire = true;
-      },
-    },
-    hasard: options.hasardContrebande,
-    entier: options.entierContrebande,
-    horloge,
-  });
+    }
+  }
   const chute = creerChute({ banque: banqueDe('chute'), horloge, hasard: options.hasardChute, chemin: options.cheminChute, delaiAnnonce: options.delaiAnnonceChute, annoncer: (a) => annoncer(a) });
 
   function vue(uid: string): VueCasino {
