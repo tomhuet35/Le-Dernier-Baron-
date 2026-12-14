@@ -208,7 +208,7 @@ export function demarrerServeur(options: OptionsServeur = {}) {
   const espace = options.espace ?? 'tout';
   // Sur son propre site, le casino est ouvert à tous (invités compris) ; ailleurs, réservé au badge Créateur.
   const casinoOuvert = espace === 'casino';
-  const casino = comptes && espace !== 'baron' ? creerCasino({ io, comptes, horloge: options.horloge, ouvert: casinoOuvert, ...options.casino }) : null;
+  const casino = comptes && espace !== 'baron' ? creerCasino({ io, comptes, horloge: options.horloge, ouvert: casinoOuvert, botsTournoi: options.joueursFictifs ?? false, ...options.casino }) : null;
   const salons = new Map<string, Salon>();
   const socketsVersJoueur = new Map<string, { code: string; joueurId: string }>();
   /** Téléphones qui regardent une partie : code du salon regardé. */

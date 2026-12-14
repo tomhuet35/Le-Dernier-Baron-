@@ -121,6 +121,8 @@ import { creerContrebande } from './contrebandeCasino';
 import { creerCourse } from './courseCasino';
 import { creerBaronWheel } from './baronWheelCasino';
 import { creerBalWheel } from './balWheelCasino';
+import { PROFILS_FICTIFS } from './fictifs';
+import { botsTournoi as botsDuTournoi, cagnotteTournoi, etatTournoiVide, noterGainTournoi, noterMiseTournoi, scoreBot, scoreTournoi, tournoiA, TOURNOI, type CreneauTournoi, type EtatTournoi, type LigneTournoi, type VueTournoi } from '../shared/tournoi';
 import { GROOM, compterGroom, gainGroom, pointsPossibles, tirerChutesGroom, type ChuteGroom } from '../shared/groom';
 import { CADEAU_OUVERTURE_BW, DUREE_OUVERTURE_BW, evenementsBW, ROUE_BW, type BoostBW, type CaseBW, type DureesBW } from '../shared/baronWheel';
 import type { DureesCourse } from '../shared/course';
@@ -173,6 +175,8 @@ export interface OptionsCasino {
   delaiEcriture?: number;
   /** Casino ouvert à tous (son propre site) : tout compte, invités compris, entre ; sinon badge Créateur seulement. */
   ouvert?: boolean;
+  /** Tournois éclair : des joueurs de remplissage complètent le classement (JOUEURS_FICTIFS). */
+  botsTournoi?: boolean;
   /** Les cadeaux du Baron (remplaçables pour les tests). */
   cadeaux?: CadeauSalon[];
   /** Blackjack : délais et sabot (remplaçables pour les tests). */
@@ -591,7 +595,139 @@ export function creerCasino(options: OptionsCasino) {
       if (gagnee > 0) noterContrat(uid, p, { type: 'gain', jeu, montant: gagnee, derniereMise: p.dernieresMises[jeu] ?? 0 });
     }
     defis.noter(uid, jeu, gagnee - misee);
+    if (p) noterTournoi(uid, p, jeu, misee, gagnee);
   }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Tournois éclair (shared/tournoi.ts) : 15 minutes, tous les jeux, en multiples de la mise
+
+  interface JoueurTournoi extends EtatTournoi {
+    nom: string;
+    avatar: number;
+    score: number;
+  }
+  const tournoi: { creneau: CreneauTournoi; joueurs: Map<string, JoueurTournoi>; mises: number } = { creneau: tournoiA(horloge()), joueurs: new Map(), mises: 0 };
+  /** Le dernier tournoi fini : son podium, et ce que chacun y a gagné. */
+  let tournoiFini: { index: number; regle: CreneauTournoi['regle']; podium: LigneTournoi[]; gains: Map<string, { gain: number; rubis: number; rang: number }> } | null = null;
+  const BOT = 'bot:';
+
+  /** Le tournoi a changé de créneau : on clôt l'ancien (podium payé), on ouvre le nouveau. */
+  function tournoiCourant(t: number) {
+    const c = tournoiA(t);
+    if (c.index !== tournoi.creneau.index) {
+      cloreTournoi();
+      tournoi.creneau = c;
+      tournoi.joueurs = new Map();
+      tournoi.mises = 0;
+    }
+    return tournoi.creneau;
+  }
+
+  function noterTournoi(uid: string, p: Porte, jeu: JeuCasino, misee: number, gagnee: number) {
+    const t = horloge();
+    tournoiCourant(t);
+    let e = tournoi.joueurs.get(uid);
+    if (misee > 0) {
+      if (!e) tournoi.joueurs.set(uid, (e = { ...etatTournoiVide(), nom: p.nom, avatar: p.avatar, score: 0 }));
+      tournoi.mises += misee;
+      noterMiseTournoi(e, jeu, misee, t, miseMaxNiveau(niveauDe(p)) / 1000);
+    }
+    if (e && gagnee > 0 && noterGainTournoi(e, jeu, gagnee)) {
+      const score = scoreTournoi(tournoi.creneau.regle, e.coups, e.meilleureSerie);
+      if (score !== e.score) {
+        e.score = score;
+        e.atteint = t;
+      }
+    }
+  }
+
+  /** Le classement complet à l'instant t : joueurs et bots, du meilleur au moins bon (à égalité, le premier arrivé). */
+  function classementTournoi(t: number): { id: string; nom: string; avatar: number; score: number; atteint: number }[] {
+    const c = tournoi.creneau;
+    const l = [...tournoi.joueurs.entries()].map(([id, e]) => ({ id, nom: e.nom, avatar: e.avatar, score: e.score, atteint: e.atteint || t }));
+    if (options.botsTournoi) {
+      const ecoule = Math.min(TOURNOI.duree, t - c.debut);
+      const n = Math.max(0, TOURNOI.remplissage - l.length);
+      for (const b of botsDuTournoi(c.index, PROFILS_FICTIFS.length).slice(0, n)) {
+        if (b.arrivee * 60_000 > ecoule) continue;
+        const prof = PROFILS_FICTIFS[b.ordre];
+        const s = scoreBot(c.index, c.regle, b, ecoule);
+        l.push({ id: BOT + prof.id, nom: prof.nom, avatar: prof.avatar, score: s.score, atteint: c.debut + s.atteint });
+      }
+    }
+    return l.sort((a, b) => b.score - a.score || a.atteint - b.atteint);
+  }
+
+  /** La fin d'un tournoi : le podium se partage la cagnotte (5 podiums payés par jour au plus) et des rubis. */
+  function cloreTournoi() {
+    const c = tournoi.creneau;
+    const classement = classementTournoi(c.fin).filter((x) => x.score > 0);
+    const cagnotte = cagnotteTournoi(tournoi.mises, c.grand);
+    const gains = new Map<string, { gain: number; rubis: number; rang: number }>();
+    const jour = jourParis(c.fin - 1);
+    classement.slice(0, 3).forEach((x, rang) => {
+      if (x.id.startsWith(BOT)) return;
+      const p = portes.get(x.id);
+      const payes = p?.salonJ.tournois?.jour === jour ? p.salonJ.tournois.payes : 0;
+      if (p && payes >= TOURNOI.payesJour) return void gains.set(x.id, { gain: 0, rubis: 0, rang: rang + 1 });
+      const gain = Math.round(cagnotte * TOURNOI.repartition[rang]);
+      verserHorsJeu(x.id, gain);
+      let rubis = 0;
+      if (p) {
+        p.salonJ.tournois = { jour, payes: payes + 1 };
+        rubis = Math.min(TOURNOI.rubisPodium, RUBIS_MAX - p.salonJ.rubis);
+        p.salonJ.rubis += Math.max(0, rubis);
+        p.salonAEcrire = true;
+        planifier(x.id, p);
+      }
+      gains.set(x.id, { gain, rubis: Math.max(0, rubis), rang: rang + 1 });
+      if (rang === 0) annoncer({ nom: x.nom, jeu: 'tournoi', gain });
+    });
+    for (const [uid] of tournoi.joueurs) {
+      if (gains.has(uid)) continue;
+      const rang = classement.findIndex((x) => x.id === uid);
+      if (rang >= 0) gains.set(uid, { gain: 0, rubis: 0, rang: rang + 1 });
+    }
+    tournoiFini = { index: c.index, regle: c.regle, podium: classement.slice(0, 3).map((x, i) => ({ rang: i + 1, nom: x.nom, avatar: x.avatar, score: x.score })), gains };
+    // Ceux qui ont joué voient tout de suite le résultat.
+    for (const uid of gains.keys()) for (const sid of presents.get(uid) ?? []) io.to(sid).emit('casino_tournoi', vueTournoi(uid, horloge(), true));
+  }
+
+  function vueTournoi(uid: string, t: number, sansClore = false, calcule?: ReturnType<typeof classementTournoi>): VueTournoi {
+    const c = sansClore ? tournoiA(t) : tournoiCourant(t);
+    const l = c.index === tournoi.creneau.index ? (calcule ?? classementTournoi(t)) : [];
+    const ligne = (x: (typeof l)[number], i: number): LigneTournoi => ({ rang: i + 1, nom: x.nom, avatar: x.avatar, score: x.score, ...(x.id === uid ? { moi: true } : {}) });
+    const i = l.findIndex((x) => x.id === uid);
+    const s = tournoiA(c.fin);
+    const g = tournoiFini?.gains.get(uid);
+    return {
+      index: c.index,
+      debut: c.debut,
+      fin: c.fin,
+      regle: c.regle,
+      grand: c.grand,
+      cagnotte: cagnotteTournoi(c.index === tournoi.creneau.index ? tournoi.mises : 0, c.grand),
+      top: l.slice(0, 10).map(ligne),
+      moi: i >= 0 ? ligne(l[i], i) : null,
+      participants: l.length,
+      suivant: { regle: s.regle, grand: s.grand },
+      dernier: tournoiFini ? { index: tournoiFini.index, regle: tournoiFini.regle, podium: tournoiFini.podium, gain: g?.gain ?? 0, rubis: g?.rubis ?? 0, rang: g?.rang ?? null } : null,
+    };
+  }
+
+  // Toutes les 3 secondes, chaque joueur du salon reçoit le tournoi (son rang, le top 10) ; le changement de créneau
+  // clôt le tournoi fini.
+  const minuterieTournoi = setInterval(() => {
+    const t = horloge();
+    tournoiCourant(t);
+    // Le classement est calculé une fois pour tout le salon (les bots sont rejoués depuis leur graine).
+    let l: ReturnType<typeof classementTournoi> | undefined;
+    for (const [uid, sids] of presents) {
+      if (!sids.size || !portes.has(uid)) continue;
+      const v = vueTournoi(uid, t, false, (l ??= classementTournoi(t)));
+      for (const sid of sids) io.to(sid).emit('casino_tournoi', v);
+    }
+  }, 3000);
 
   // -------------------------------------------------------------------------------------------------------------
   // Grand Hôtel du Baron : contrats, album et rubis (shared/contrats.ts)
@@ -2293,6 +2429,7 @@ export function creerCasino(options: OptionsCasino) {
     defis.fermer();
     ventes.fermer();
     clearInterval(minuterieEncheres);
+    clearInterval(minuterieTournoi);
     bourse.fermer();
     await cercles.fermer();
     await Promise.all([...portes.keys()].map((uid) => ecrire(uid)));

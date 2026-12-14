@@ -7,6 +7,8 @@ import { texteMission } from './CasinoMissions';
 import type { IdTrophee } from '../../shared/missions';
 import { DOLLARS_PAR_RUBIS, MISES_PLINKO, MULTI_MAX_PLINKO, MULTIPLICATEURS_PLINKO, RANGEES_PLINKO, type MisePlinko } from '../../shared/plinko';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { VueTournoi } from '../../shared/tournoi';
+import { TiroirTournoi } from './CasinoTournoi';
 import { BOOSTS_MACHINE, SANS_FIN_CADEAU,
   CASE_VERTE_SALON,
   CASES_ROUE_SALON,
@@ -1402,7 +1404,9 @@ const VIGNETTE_DU_JEU: Record<JeuCasino, (typeof JEUX)[number]['id'] | null> = {
 
 function Annonce({ annonce }: { annonce: AnnonceCasino }) {
   const texte =
-    annonce.jeu === 'defi'
+    annonce.jeu === 'tournoi'
+      ? tr(`${annonce.nom} remporte le tournoi éclair : ${dollars(annonce.gain)} !`, `${annonce.nom} wins the flash tournament: ${dollars(annonce.gain)}!`)
+      : annonce.jeu === 'defi'
       ? tr(`${annonce.nom} a battu ${annonce.contre ?? '?'} en défi : ${dollars(annonce.gain)} !`, `${annonce.nom} beat ${annonce.contre ?? '?'} in a challenge: ${dollars(annonce.gain)}!`)
       : annonce.jeu === 'roue'
       ? tr(`${annonce.nom} a gagné ${dollars(annonce.gain)} à la roulette du salon !`, `${annonce.nom} won ${dollars(annonce.gain)} on the lounge wheel!`)
@@ -2675,6 +2679,8 @@ export default function Casino({
   const [toastSocial, setToastSocial] = useState<{ texte: string; vers: 'amis' | 'defis' | 'bureau' | null; id: number } | null>(null);
   const minuterieToast = useRef(0);
   const moi = compte.uid ?? '';
+  /** Le tournoi éclair en cours (poussé par le serveur toutes les 3 secondes). */
+  const [tournoi, setTournoi] = useState<VueTournoi | null>(null);
   /** Chaque (re)entrée au salon : le serveur repart de zéro pour ce téléphone (position, présence). */
   const [entrees, setEntrees] = useState(0);
   const defisRef = useRef<VueDefi[]>([]);
@@ -2811,6 +2817,7 @@ export default function Casino({
     socket.on('casino_solde', surSolde);
     socket.on('casino_affiche', surAffiche);
     socket.on('casino_defi', surDefi);
+    socket.on('casino_tournoi', setTournoi);
     // Une mise pas encore débloquée (un jeton trop gros) : le niveau qui la débloque.
     const surMiseNiveau = (e: { texte: [string, string] }) => montrer(tr(...e.texte), null);
     socket.on('casino_mise_niveau', surMiseNiveau);
@@ -2822,6 +2829,7 @@ export default function Casino({
       socket.off('casino_solde', surSolde);
       socket.off('casino_affiche', surAffiche);
       socket.off('casino_defi', surDefi);
+      socket.off('casino_tournoi', setTournoi);
       socket.off('casino_mise_niveau', surMiseNiveau);
       window.clearTimeout(minuterieToast.current);
       socket.off('casino_annonce', surAnnonce);
@@ -3123,6 +3131,7 @@ export default function Casino({
         {contenu}
       </Garde>
       {vue && (ecran === 'machine' || ecran === 'wagon' || ecran === 'contrebande') && !jeuACharger && <BoostMachine vue={vue} appel={appel} onVue={setVue} />}
+      {vue && tournoi && !jeuACharger && <TiroirTournoi v={tournoi} />}
       {calque && vue && (
         <div className="cas cas-calque">
           {calque.ecran === 'profil' && (
