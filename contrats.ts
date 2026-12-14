@@ -172,6 +172,8 @@ export interface EtatSalonJoueur {
   depannage?: string;
   /** Le Groom (petit boulot des joueurs à sec) : le jour, les parties jouées ce jour-là, le début de la dernière (ms). */
   groom?: { jour: string; parties: number; dernier: number };
+  /** Tournois éclair : les podiums payés ce jour-là. */
+  tournois?: { jour: string; payes: number };
   /** Bureau du Baron : les objets gagnés à la Salle des ventes, et la récompense de la collection complète. */
   collection: Collection;
   collectionComplete: boolean;
@@ -611,6 +613,10 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
     for (const [j, m] of Object.entries(b.album as Record<string, unknown>)) if (JEUX_CASINO.includes(j as JeuCasino)) e.album[j as JeuCasino] = entier(m) & PAGE_COMPLETE;
   e.albumComplet = b.albumComplet === true;
   if (typeof b.depannage === 'string') e.depannage = texte(b.depannage);
+  if (b.tournois && typeof b.tournois === 'object') {
+    const g = b.tournois as Record<string, unknown>;
+    e.tournois = { jour: texte(g.jour), payes: Math.max(0, entier(g.payes)) };
+  }
   if (b.groom && typeof b.groom === 'object') {
     const g = b.groom as Record<string, unknown>;
     e.groom = { jour: texte(g.jour), parties: Math.max(0, entier(g.parties)), dernier: Math.max(0, entier(g.dernier)) };
