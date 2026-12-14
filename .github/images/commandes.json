@@ -1,22 +1,56 @@
 [
  {
-  "nom": "groom2-perso",
-  "taille": "1024x1536",
+  "nom": "tn-embleme",
+  "taille": "1024x1024",
   "transparent": true,
-  "autres": [
-   "groom-hotel.webp",
-   "groom-hotel-pied.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, rich warm lighting, premium casino game-art quality. Exactly the same young bellboy character as in the second and third reference images: same face, same curly dark hair, same all-burgundy livery (burgundy jacket with two rows of gold buttons, gold piping and gold epaulettes, matching burgundy trousers with a gold side stripe), same burgundy pillbox hat with the gold crown 'B' emblem and gold band, white gloves, polished black shoes. Full body, front view, centered: grinning confidently, in a lively ready stance with knees slightly bent and feet apart, holding a large round polished silver tray flat and level high above his head with both hands, the tray seen slightly from below so its rim and flat top are clearly visible. Whole figure fully visible from the tray to the shoes, nothing cropped, isolated on a transparent background. Only this one character. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers other than the hat emblem, no watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, game UI asset, highly detailed, crisp sharp edges, rich polished gold with warm highlights, deep burgundy and black enamel accents, premium casino game-art quality. A tournament emblem: an ornate Art Deco gold crest shaped like a stepped sunburst shield, with a bold golden lightning bolt striking diagonally across its center, a small gold crown on top, burgundy enamel inlays, radiating gold rays behind it, small sparkles. Centered, the whole object fully visible with a small margin, isolated on a transparent background. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no watermark."
  },
  {
-  "nom": "groom2-oups",
-  "taille": "1024x1536",
+  "nom": "tn-medaille-or",
+  "taille": "1024x1024",
   "transparent": true,
-  "autres": [
-   "groom-hotel.webp",
-   "groom-hotel-pied.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, rich warm lighting, premium casino game-art quality. Exactly the same young bellboy character as in the second and third reference images: same face, same curly dark hair, same all-burgundy livery (burgundy jacket with two rows of gold buttons, gold piping and gold epaulettes, matching burgundy trousers with a gold side stripe), same burgundy pillbox hat with the gold crown 'B' emblem and gold band, white gloves, polished black shoes. Full body, front view, centered, same pose as a waiter holding a large round silver tray flat high above his head with both hands, knees bent, but a champagne coupe has just shattered on his tray: sparkling champagne splashes and drips over the tray onto his hat and shoulders, a few small glass shards flying off the tray, he winces comically with eyes squeezed shut and teeth clenched. Whole figure fully visible from the tray to the shoes, nothing cropped, isolated on a transparent background. Only this one character. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers other than the hat emblem, no watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, game UI asset, highly detailed, crisp sharp edges, rich polished gold with warm highlights, deep burgundy and black enamel accents, premium casino game-art quality. A first place prize medal: a thick polished gold Art Deco medallion with a stepped sunburst relief and a small crown in its center, hanging from a short burgundy and gold striped silk ribbon. Centered, the whole object fully visible with a small margin, isolated on a transparent background. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no watermark."
+ },
+ {
+  "nom": "tn-medaille-argent",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, game UI asset, highly detailed, crisp sharp edges, rich polished gold with warm highlights, deep burgundy and black enamel accents, premium casino game-art quality. A second place prize medal: a thick polished silver Art Deco medallion with a stepped sunburst relief and a laurel wreath in its center, hanging from a short burgundy and silver striped silk ribbon. Silver metal (not gold) with a few gold accents. Centered, the whole object fully visible with a small margin, isolated on a transparent background. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no watermark."
+ },
+ {
+  "nom": "tn-medaille-bronze",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, game UI asset, highly detailed, crisp sharp edges, rich polished gold with warm highlights, deep burgundy and black enamel accents, premium casino game-art quality. A third place prize medal: a thick polished bronze copper Art Deco medallion with a stepped sunburst relief and a star in its center, hanging from a short burgundy and copper striped silk ribbon. Warm bronze metal (not gold). Centered, the whole object fully visible with a small margin, isolated on a transparent background. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no watermark."
+ },
+ {
+  "nom": "tn-podium",
+  "taille": "1536x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, game UI asset, highly detailed, crisp sharp edges, rich polished gold with warm highlights, deep burgundy and black enamel accents, premium casino game-art quality. A luxurious three-step Art Deco winners podium seen from the front: black marble and polished gold steps with fluted gold edges, the tallest step in the center, the second step on the left, the third step on the right, each step front decorated with a plain gold Art Deco sunburst plaque (blank, no numbers), warm spotlight glow from above, scattered gold confetti on the steps. Centered, the whole object fully visible with a small margin, isolated on a transparent background. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no watermark."
+ },
+ {
+  "nom": "tn-regle-multi",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, game UI asset, highly detailed, crisp sharp edges, rich polished gold with warm highlights, deep burgundy and black enamel accents, premium casino game-art quality. A round Art Deco gold game icon badge: on a burgundy enamel disc framed by a fluted gold ring, a stack of three gold casino coins with a rising golden arrow sweeping upward over them. Centered, the whole object fully visible with a small margin, isolated on a transparent background. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no watermark."
+ },
+ {
+  "nom": "tn-regle-bonus",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, game UI asset, highly detailed, crisp sharp edges, rich polished gold with warm highlights, deep burgundy and black enamel accents, premium casino game-art quality. A round Art Deco gold game icon badge: on a burgundy enamel disc framed by a fluted gold ring, a small open treasure chest overflowing with gold coins and a bright star burst. Centered, the whole object fully visible with a small margin, isolated on a transparent background. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no watermark."
+ },
+ {
+  "nom": "tn-regle-serie",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, game UI asset, highly detailed, crisp sharp edges, rich polished gold with warm highlights, deep burgundy and black enamel accents, premium casino game-art quality. A round Art Deco gold game icon badge: on a burgundy enamel disc framed by a fluted gold ring, a chain of three linked gold rings wrapped in a golden flame. Centered, the whole object fully visible with a small margin, isolated on a transparent background. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no watermark."
+ },
+ {
+  "nom": "tn-regle-unique",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, game UI asset, highly detailed, crisp sharp edges, rich polished gold with warm highlights, deep burgundy and black enamel accents, premium casino game-art quality. A round Art Deco gold game icon badge: on a burgundy enamel disc framed by a fluted gold ring, a single large brilliant-cut sparkling diamond with gold light rays. Centered, the whole object fully visible with a small margin, isolated on a transparent background. No characters, no people. NOT photorealistic, NOT anime, NOT cartoon. No text, no letters, no numbers, no watermark."
  }
 ]
