@@ -1,11 +1,30 @@
 [
  {
-  "nom": "casino-eclair-affiche",
+  "nom": "sb-croupiere",
   "taille": "1024x1536",
-  "autres": [
-   "rf-animateur-ref.webp",
-   "lg-rf-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, dramatic lighting, premium casino game-art quality, palette of deep midnight blue, violet, black and polished gold, with brilliant white-gold electric lightning. Vertical casino game poster. At the top, taking the upper quarter of the poster, the game title logo exactly as in the third reference image: the words \"ROULETTE\" and \"ÉCLAIR\" in thick polished gold 3D Art Deco letters charged with electricity, a golden lightning bolt through ÉCLAIR, on a dark midnight-blue Art Deco plaque with gold sunburst rays and a small roulette emblem on top, spelled exactly, with the accent on the É. Below the logo, in a grand Art Deco live-show studio under a glass dome with a stormy violet sky: the host of the second reference image (same man, silver-white streak in his black hair, mustache, midnight-blue velvet tailcoat with gold lightning embroidery, white gloves, gold baton with a crystal orb) raising his baton to call the lightning, and beside him a giant gilded roulette wheel seen from slightly above, golden lightning bolts striking several of its numbers which glow with white-gold electricity, gold chips flying. The bottom fifth of the poster is a simple dark gold Art Deco base with no text. The only text is ROULETTE ÉCLAIR in the logo. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, highly detailed, crisp sharp details, warm dramatic lantern lighting, premium casino game-art quality, palette of deep red lacquer, black, jade green and polished gold. Character cutout: an elegant and glamorous 1920s Art Deco casino croupiere of the Shanghai salon, about 30 years old, confident warm smile, sleek black bob haircut with finger waves, red lipstick, wearing a long black silk qipao embroidered with gold Art Deco fan and cloud patterns with a high collar, gold bracelets, jade drop earrings, long black evening gloves. Pose: standing three-quarter view, seen from head to mid-thigh, welcoming the players with one gloved hand open toward the viewer, the other hand resting on her hip. The whole character fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "lg-sb",
+  "taille": "1536x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, highly detailed, crisp sharp details, warm dramatic lantern lighting, premium casino game-art quality, palette of deep red lacquer, black, jade green and polished gold. Title logo of a casino dice game: the words \"SIC BO\" on a first line in very big thick polished gold 3D Art Deco capital letters with a fine black outline, and the words \"DU BARON\" on a second, smaller line in gold capitals, on a glossy red lacquer Art Deco plaque with gold edges, gold fan and sunburst ornaments, three ivory dice with red and black pips tumbling around the top of the plaque, small jade accents. The only text is SIC BO and DU BARON, spelled exactly. Centered, the whole object fully visible, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "sb-salle-paysage",
+  "taille": "1536x1024",
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, highly detailed, crisp sharp details, warm dramatic lantern lighting, premium casino game-art quality, palette of deep red lacquer, black, jade green and polished gold. Background only, no people, no interface: the interior of a luxurious 1920s Art Deco Shanghai gaming salon at night, red lacquer columns with gold fan motifs, glowing red silk lanterns hanging from the ceiling, jade green and gold geometric wall panels, tall windows showing the lights of a river waterfront skyline at night, a polished black lacquer floor reflecting the lantern light. The middle is calm, darker and uncluttered for a game interface. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "sb-salle-portrait",
+  "taille": "1024x1536",
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, highly detailed, crisp sharp details, warm dramatic lantern lighting, premium casino game-art quality, palette of deep red lacquer, black, jade green and polished gold. Background only, no people, no interface, vertical format: the interior of a luxurious 1920s Art Deco Shanghai gaming salon at night, glowing red silk lanterns at the top, red lacquer columns with gold fan motifs on both sides, jade green and gold geometric wall panels, a tall window showing the lights of a river waterfront skyline at night, a polished black lacquer floor at the bottom. The middle is calm, darker and uncluttered for a game interface. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "sb-shaker",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, highly detailed, crisp sharp details, warm dramatic lantern lighting, premium casino game-art quality, palette of deep red lacquer, black, jade green and polished gold. A luxurious Art Deco dice shaker machine for a casino: a large clear glass dome sitting on a round polished gold base decorated with red lacquer and jade inlays and gold Art Deco fan ornaments; under the dome, a flat round red velvet plate, completely empty. Front view, slightly from above, centered, the whole object fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
