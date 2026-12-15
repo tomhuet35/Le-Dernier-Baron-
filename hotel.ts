@@ -20,7 +20,7 @@ import type { JeuCasino } from './profilCasino';
 export type Etage = 'bar' | 'tables' | 'scene' | 'penthouse';
 export const ETAGES: { id: Etage; nom: [string, string]; numero: [string, string]; niveau: number; jeux: JeuCasino[]; image: string }[] = [
   { id: 'bar', nom: ['Le Bar', 'The Bar'], numero: ['Rez-de-chaussée', 'Ground floor'], niveau: 1, jeux: ['machine', 'coffres', 'tickets', 'toits', 'keno'], image: '/cartes/etage-bar.webp' },
-  { id: 'tables', nom: ['Les Tables', 'The Tables'], numero: ['1er étage', '1st floor'], niveau: 5, jeux: ['blackjack', 'roulette', 'poker'], image: '/cartes/etage-tables.webp' },
+  { id: 'tables', nom: ['Les Tables', 'The Tables'], numero: ['1er étage', '1st floor'], niveau: 5, jeux: ['blackjack', 'roulette', 'poker', 'sicbo'], image: '/cartes/etage-tables.webp' },
   { id: 'scene', nom: ['La Scène', 'The Stage'], numero: ['2e étage', '2nd floor'], niveau: 15, jeux: ['baronWheel', 'course', 'couronne', 'chute'], image: '/cartes/etage-scene.webp' },
   { id: 'penthouse', nom: ['Le Penthouse', 'The Penthouse'], numero: ['Dernier étage', 'Top floor'], niveau: 40, jeux: [], image: '/cartes/etage-penthouse.webp' },
 ];
@@ -57,6 +57,7 @@ export const NIVEAUX_JEUX: Record<JeuNiveau, number> = {
   chute: 15,
   couronne: 15,
   course: 15,
+  sicbo: 15,
   bal: 50,
   eclair: 50,
 };
@@ -77,6 +78,7 @@ export const NOMS_JEUX_NIVEAU: Record<JeuNiveau, [string, string]> = {
   chute: ['La Chute des Écus', 'The Falling Crowns'],
   couronne: ['Le Vol de la Couronne', 'The Flight of the Crown'],
   course: ['La Course des Écuries', 'The Stables’ Race'],
+  sicbo: ['Le Sic Bo du Baron', 'The Baron’s Sic Bo'],
   bal: ['Le Bal du Grand Hôtel', 'The Grand Hotel Ball'],
   eclair: ['La Roulette Éclair', 'Lightning Roulette'],
 };
