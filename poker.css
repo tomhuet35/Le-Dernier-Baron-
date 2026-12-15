@@ -182,3 +182,6 @@
 @media (prefers-reduced-motion: reduce) {
   .po-action, .po-gain, .po-mise { animation: none; }
 }
+
+/* Ordinateur, tablette : la table prend toute la largeur (sans la colonne de 760 px de l’application). */
+#racine:has(.po-ecran) { max-width: none; }
