@@ -128,6 +128,7 @@ import { creerBaronWheel } from './baronWheelCasino';
 import { creerBalWheel } from './balWheelCasino';
 import { creerEclair } from './eclairCasino';
 import { creerSicBo } from './sicboCasino';
+import { creerDuel } from './duelCasino';
 import { PROFILS_FICTIFS } from './fictifs';
 import { botsTournoi as botsDuTournoi, cagnotteTournoi, etatTournoiVide, noterGainTournoi, noterMiseTournoi, scoreBot, scoreTournoi, tournoiA, TOURNOI, type CreneauTournoi, type EtatTournoi, type LigneTournoi, type VueTournoi } from '../shared/tournoi';
 import { GROOM, compterGroom, gainGroom, pointsPossibles, tirerChutesGroom, type ChuteGroom } from '../shared/groom';
@@ -219,6 +220,8 @@ export interface OptionsCasino {
   delaisEclair?: Partial<typeof import('../shared/eclair').DUREES_ECLAIR>;
   /** Les durées du Sic Bo (raccourcies dans les tests). */
   delaisSicBo?: Partial<typeof import('../shared/sicbo').DUREES_SICBO>;
+  /** Les durées du Duel (raccourcies dans les tests). */
+  delaisDuel?: Partial<typeof import('../shared/duel').DUREES_DUEL>;
   /** Le Vol de la Couronne : délais, vitesse de montée et point de la pie imposé (tests, démonstration). */
   delaisCouronne?: Partial<DureesCouronne>;
   kCouronne?: number;
@@ -1139,6 +1142,20 @@ export function creerCasino(options: OptionsCasino) {
     ...(options.delaisSicBo ? { delais: options.delaisSicBo } : {}),
     annoncer: (a) => annoncer(a),
   });
+  // Le Duel du Baron : en direct, ouvert dès le départ.
+  const duel = creerDuel({
+    io,
+    banque: banqueDe('duel'),
+    ouvert: (uid) => {
+      const p = portes.get(uid);
+      return !!p && ouvertPour(p, 'duel');
+    },
+    niveau: NIVEAUX_JEUX.duel,
+    amis,
+    horloge,
+    ...(options.delaisDuel ? { delais: options.delaisDuel } : {}),
+    annoncer: (a) => annoncer(a),
+  });
   // -------------------------------------------------------------------------------------------------------------
   // Salle des ventes et Bureau du Baron (shared/ventes.ts, server/ventesCasino.ts)
 
@@ -1426,6 +1443,7 @@ export function creerCasino(options: OptionsCasino) {
       balWheel: roueBal.resume(),
       eclair: eclair.resume(),
       sicbo: sicbo.resume(),
+      duel: duel.resume(),
       ...(p ? { profil: { ...progressionCasino(p.mise + p.bonusXp), demandes: p.recues.length, invitations: defis.invitations(uid), defi: defis.enCours(uid) } } : {}),
       ...(p ? { contrats: vueContrats(uid, p) } : {}),
       ventes: ventes.vue(),
@@ -1593,6 +1611,7 @@ export function creerCasino(options: OptionsCasino) {
     roueBal.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     eclair.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     sicbo.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
+    duel.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
 
     socket.on('casino_entrer', async (_data: unknown, rappel?: Rappel) => {
       const id = await acces(rappel);
@@ -1641,6 +1660,7 @@ export function creerCasino(options: OptionsCasino) {
       roueBal.sortir(socket.id);
       eclair.sortir(socket.id);
       sicbo.sortir(socket.id);
+      duel.sortir(socket.id);
       void socket.leave(SALLE);
       dans = false;
       partir();
@@ -2549,7 +2569,7 @@ export function creerCasino(options: OptionsCasino) {
    * une mise dont le coup ne sera jamais joué.
    */
   async function vider() {
-    for (const jeu of [tables, roulettes, poker, show, couronne, course, roueBW, roueBal, eclair, sicbo, coffres, toits, contrebande]) {
+    for (const jeu of [tables, roulettes, poker, show, couronne, course, roueBW, roueBal, eclair, sicbo, duel, coffres, toits, contrebande]) {
       try {
         jeu.rendreMisesEnCours();
       } catch (e) {
@@ -2566,6 +2586,7 @@ export function creerCasino(options: OptionsCasino) {
     roueBal.fermer();
     eclair.fermer();
     sicbo.fermer();
+    duel.fermer();
     chute.fermer();
     tickets.fermer();
     defis.fermer();

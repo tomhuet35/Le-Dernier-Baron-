@@ -10,8 +10,8 @@
  *   choisi remporte les deux mises du défi. Égalité : chacun récupère la sienne.
  */
 
-export type JeuCasino = 'machine' | 'nuits' | 'blackjack' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'poker' | 'keno' | 'sicbo';
-export const JEUX_CASINO: JeuCasino[] = ['machine', 'nuits', 'blackjack', 'roulette', 'folleNuit', 'coffres', 'couronne', 'chute', 'course', 'baronWheel', 'tickets', 'toits', 'poker', 'keno', 'sicbo'];
+export type JeuCasino = 'machine' | 'nuits' | 'blackjack' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'poker' | 'keno' | 'sicbo' | 'duel';
+export const JEUX_CASINO: JeuCasino[] = ['machine', 'nuits', 'blackjack', 'roulette', 'folleNuit', 'coffres', 'couronne', 'chute', 'course', 'baronWheel', 'tickets', 'toits', 'poker', 'keno', 'sicbo', 'duel'];
 export const NOMS_JEUX_CASINO: Record<JeuCasino, [string, string]> = {
   machine: ['The Golden Heist', 'The Golden Heist'],
   nuits: ['Les Nuits du Baron', 'The Baron’s Nights'],
@@ -19,6 +19,7 @@ export const NOMS_JEUX_CASINO: Record<JeuCasino, [string, string]> = {
   poker: ['Poker', 'Poker'],
   keno: ['Le Keno du Baron', 'The Baron’s Keno'],
   sicbo: ['Le Sic Bo du Baron', 'The Baron’s Sic Bo'],
+  duel: ['Le Duel du Baron', 'The Baron’s Duel'],
   roulette: ['Roulette', 'Roulette'],
   folleNuit: ['La Folle Nuit', 'Crazy Night'],
   coffres: ['Les Coffres du Baron', 'The Baron’s Safes'],

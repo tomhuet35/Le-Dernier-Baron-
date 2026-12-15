@@ -55,6 +55,7 @@ export const VIGNETTES_ALBUM: Record<JeuCasino, string> = {
   toits: 'toits',
   keno: 'keno',
   sicbo: 'sicbo',
+  duel: 'duel',
   course: 'course',
   baronWheel: 'roue',
 };
@@ -211,6 +212,7 @@ const COUPS: Record<JeuCasino, [string, string, string, string]> = {
   toits: ['course Sur les toits', 'courses Sur les toits', 'Rooftops run', 'Rooftops runs'],
   keno: ['grille au Keno', 'grilles au Keno', 'Keno card', 'Keno cards'],
   sicbo: ['manche au Sic Bo', 'manches au Sic Bo', 'Sic Bo round', 'Sic Bo rounds'],
+  duel: ['duel au Duel du Baron', 'duels au Duel du Baron', 'Baron’s Duel round', 'Baron’s Duel rounds'],
 };
 const texteCoups = (j: JeuCasino, n: number) => {
   const [s, p, se, pe] = COUPS[j];
