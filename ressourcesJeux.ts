@@ -2,7 +2,7 @@
  * Ce que chaque jeu du casino charge avant d'ouvrir (écran de chargement du jeu) : images, musique et sons.
  * Fichier généré à partir du code des jeux : relancer le générateur après avoir ajouté des images à un jeu.
  */
-export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'eclair' | 'blackjack' | 'roulette' | 'poker';
+export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'eclair' | 'sicbo' | 'blackjack' | 'roulette' | 'poker';
 export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
   machine: [
     '/cartes/lg-gh.webp',
@@ -767,6 +767,25 @@ export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
     '/cartes/son-chute-clou.mp3',
     '/cartes/son-bw-multi.mp3',
     '/cartes/son-bw-jackpot.mp3',
+  ],
+  sicbo: [
+    '/cartes/lg-sb.webp',
+    '/cartes/sb-salle-paysage.webp',
+    '/cartes/sb-salle-portrait.webp',
+    '/cartes/sb-croupiere.webp',
+    '/cartes/sb-croupiere-secoue.webp',
+    '/cartes/sb-croupiere-joie.webp',
+    '/cartes/sb-shaker.webp',
+    '/cartes/musique-casino.mp3',
+    '/cartes/son-jeton.mp3',
+    '/cartes/son-cm-roulement.mp3',
+    '/cartes/son-fci-bravo.mp3',
+    '/cartes/son-fc-ting.mp3',
+    '/cartes/son-bw-multi.mp3',
+    '/cartes/son-rl-gain.mp3',
+    '/cartes/son-rl-gros.mp3',
+    '/cartes/son-rl-perdu.mp3',
+    '/cartes/son-lingots-pluie.mp3',
   ],
   eclair: [
     '/cartes/lg-rf.webp',

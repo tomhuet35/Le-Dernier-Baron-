@@ -21,6 +21,7 @@ export const IMAGES_JEUX: Record<JeuCasino, string> = {
   tickets: '/cartes/casino-tickets.webp',
   toits: '/cartes/casino-toits.webp',
   keno: '/cartes/casino-keno.webp',
+  sicbo: '/cartes/casino-sicbo.webp',
   course: '/cartes/casino-course.webp',
   baronWheel: '/cartes/casino-baron-wheel.webp',
 };
