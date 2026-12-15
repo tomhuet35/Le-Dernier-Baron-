@@ -204,8 +204,8 @@ export function BaronSoiree({ salon, appel, spectateur }: { salon: VueSalon; app
           )}
           <p className="bs-regles">
             {tr(
-              'Fin de nuit : annonce réussie, tu distribues autant de gorgées que de plis annoncés ; ratée, tu ne distribues rien et tu bois l’écart. Annonce zéro : le numéro de la nuit, à distribuer si réussie, à boire si ratée. On boit au début de la nuit suivante, puis les compteurs repartent de zéro.',
-              'End of night: bid made, you hand out as many sips as your bid; missed, you hand out nothing and drink the difference. Zero bid: the night’s number, handed out if made, drunk if missed. Everyone drinks at the start of the next night, then the counters reset.',
+              'Fin de nuit : annonce réussie, tu distribues autant de gorgées que de plis annoncés ; ratée, tu ne distribues rien et tu bois l’écart. Annonce zéro : le numéro de la nuit, à distribuer si réussie, à boire si ratée. Le plus gros écart de la nuit reçoit un gage (refusable : 2 gorgées). On boit au début de la nuit suivante, puis les compteurs repartent de zéro.',
+              'End of night: bid made, you hand out as many sips as your bid; missed, you hand out nothing and drink the difference. Zero bid: the night’s number, handed out if made, drunk if missed. The biggest miss of the night gets a forfeit (refusable: 2 sips). Everyone drinks at the start of the next night, then the counters reset.',
             )}
           </p>
           <p className="bs-moderation">{tr(`18+ · Plafond ${soiree.plafond} gorgées, puis des gages · Bois avec modération`, `18+ · Cap ${soiree.plafond} sips, then forfeits · Drink responsibly`)}</p>
@@ -239,7 +239,8 @@ export function BaronSoiree({ salon, appel, spectateur }: { salon: VueSalon; app
                 <li key={x.id} className={x.id === moi ? 'moi' : ''}>
                   <img src={`/cartes/avatar-${avatar(x.id)}.webp`} alt="" draggable={false} />
                   <span>{nom(x.id)}</span>
-                  <b>{x.gorgees || x.gages ? `${x.gorgees ? `${x.gorgees} 🥃` : ''}${x.gorgees && x.gages ? ' · ' : ''}${x.gages ? gages(x.gages) : ''}` : tr('rien', 'nothing')}</b>
+                  <b>{x.gorgees || x.gages ? `${x.gorgees ? `${x.gorgees} 🥃` : ''}${x.gorgees && x.gages ? ' · ' : ''}${x.gages ? gages(x.gages) : ''}` : x.gage ? '' : tr('rien', 'nothing')}</b>
+                  {x.gage && <em className="bs-liste-gage">🎭 {tr(...x.gage)}</em>}
                 </li>
               ))}
             </ol>
@@ -272,6 +273,8 @@ export function BaronSoiree({ salon, appel, spectateur }: { salon: VueSalon; app
         <div className={`bs-grande ${grande.type}`} role="status" onClick={() => setGrande(null)}>
           <span className="bs-grande-titre">Baron Soirée</span>
           <strong>{tr(...grande.texte)}</strong>
+          {grande.gage && <em className="bs-grande-gage">{tr(...grande.gage)}</em>}
+          {grande.type === 'gage' && <small>{tr('Refuser le gage : 2 gorgées à la place', 'Refuse the forfeit: 2 sips instead')}</small>}
         </div>
       )}
 
