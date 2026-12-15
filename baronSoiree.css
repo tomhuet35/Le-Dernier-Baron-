@@ -81,3 +81,14 @@
 @media (prefers-reduced-motion: reduce) {
   .bs-badge.a-distribuer, .bs-chat, .bs-grande, .bs-bandeau { animation: none; }
 }
+
+/* La pause pour boire, au début de chaque nuit. */
+.bs-boire { position: absolute; z-index: 95; }
+.bs-liste-boire { display: grid; gap: 5px; margin: 4px 0; padding: 0; list-style: none; text-align: left; }
+.bs-liste-boire li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); }
+.bs-liste-boire li.moi { background: rgba(224, 181, 88, 0.18); box-shadow: inset 0 0 0 1px #ffd36b; }
+.bs-liste-boire img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.bs-liste-boire span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.bs-liste-boire b { font-family: var(--titre); font-weight: 400; font-size: 19px; color: #ffd86b; white-space: nowrap; }
+.bs-chargement { display: block; height: 10px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(216, 170, 79, 0.6); }
+.bs-chargement i { display: block; height: 100%; background: linear-gradient(90deg, #b88c3e, #ffd86b); transition: width 0.2s linear; }

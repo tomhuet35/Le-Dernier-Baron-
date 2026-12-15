@@ -1,11 +1,12 @@
 /**
- * Le mode « Baron Soirée » à la table : qui boit, qui distribue, le Chat noir à toucher, et les grandes annonces
- * (événements de la nuit, fin de partie). La partie elle-même ne change pas : tout ceci se pose par-dessus.
+ * Le mode « Baron Soirée » à la table : qui boit, qui distribue, et la pause pour boire entre deux nuits. La partie
+ * elle-même ne change pas : tout ceci se pose par-dessus.
  *
- * - En haut à gauche, le badge de la soirée (mes gorgées, mes gages) ; un toucher ouvre le tableau de la table et le
- *   choix « je passe aux gages ».
- * - Quand j'ai des gorgées à distribuer : je touche les joueurs à faire boire, une gorgée par toucher.
- * - Les annonces passent en petits bandeaux ; les grandes (événement, Chat noir, fin) en plein écran.
+ * - En haut à gauche, le badge de la soirée (mes gorgées à boire cette nuit) ; un toucher ouvre le tableau de la table
+ *   et le choix « je passe aux gages ».
+ * - Quand j'ai des gorgées à distribuer (annonce réussie) : je touche les joueurs à faire boire, une gorgée par toucher.
+ * - Au début de chaque nuit, la pause pour boire : ce que chacun boit, et une barre qui se remplit (la partie attend).
+ * - Les annonces passent en petits bandeaux ; la fin de partie en plein écran.
  * - L'accord 18 ans et plus est demandé une fois par salon.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -99,7 +100,7 @@ export function BaronSoiree({ salon, appel, spectateur }: { salon: VueSalon; app
     const g = nouvelles.filter((a) => a.grande).at(-1);
     if (g) {
       setGrande(g);
-      jouerEffet(g.type === 'chat' ? 'chat' : 'evenement');
+      jouerEffet('evenement');
     }
     const petites = nouvelles.filter((a) => !a.grande && a.type !== 'nuit');
     if (petites.length) {
@@ -110,28 +111,27 @@ export function BaronSoiree({ salon, appel, spectateur }: { salon: VueSalon; app
   }, [soiree.annonces, moi]);
   useEffect(() => {
     if (!grande) return;
-    const t = window.setTimeout(() => setGrande(null), grande.type === 'chat' ? 5000 : 3800);
+    const t = window.setTimeout(() => setGrande(null), 3800);
     return () => window.clearTimeout(t);
   }, [grande]);
 
-  // Le Chat noir : le compte à rebours (rafraîchi par les vues du serveur, et ici chaque 200 ms).
+  // La pause pour boire : la barre se remplit (rafraîchie ici chaque 200 ms).
   const [, setTic] = useState(0);
-  const finChat = useRef<number | null>(null);
+  const finBoire = useRef<number | null>(null);
+  const [boireFerme, setBoireFerme] = useState<number | null>(null);
   useEffect(() => {
-    finChat.current = soiree.chat ? Date.now() + soiree.chat.finDans : null;
-    if (!soiree.chat) return;
+    finBoire.current = soiree.boire ? Date.now() + soiree.boire.finDans : null;
+    if (!soiree.boire || soiree.boire.finDans <= 0) return;
+    jouerEffet('fc_trinque');
     const t = window.setInterval(() => setTic((x) => x + 1), 200);
     return () => window.clearInterval(t);
-  }, [soiree.chat]);
-  const resteChat = finChat.current ? Math.max(0, finChat.current - Date.now()) : 0;
+  }, [soiree.boire?.nuit, soiree.boire?.derniere]);
+  const resteBoire = finBoire.current ? Math.max(0, finBoire.current - Date.now()) : 0;
+  const pauseVisible = !!soiree.boire && boireFerme !== soiree.boire.nuit + (soiree.boire.derniere ? 100 : 0) && (resteBoire > 0 || !!soiree.boire.derniere);
 
   const distribuer = async (cible: string) => {
     jouerEffet('jeton');
     await appel('soiree_distribuer', { cible });
-  };
-  const toucher = async () => {
-    jouerEffet('chat');
-    await appel('soiree_chat');
   };
   const passerAuxGages = (actif: boolean) => void appel('soiree_sans_alcool', { actif });
 
@@ -164,7 +164,7 @@ export function BaronSoiree({ salon, appel, spectateur }: { salon: VueSalon; app
           <small>Baron Soirée</small>
           {!spectateur && moiS ? (
             <b>
-              {soiree.sansAlcool || moiS.sansAlcool ? gages(moiS.gages) : `${moiS.bu} 🥃${moiS.gages ? ` · ${moiS.gages} ${tr('gage', 'forfeit')}${moiS.gages > 1 ? 's' : ''}` : ''}`}
+              {soiree.sansAlcool || moiS.sansAlcool ? tr(`Cette nuit : ${gages(moiS.gagesNuit)}`, `Tonight: ${gages(moiS.gagesNuit)}`) : tr(`Cette nuit : ${moiS.aBoire} 🥃${moiS.gagesNuit ? ` · ${gages(moiS.gagesNuit)}` : ''}`, `Tonight: ${moiS.aBoire} 🥃${moiS.gagesNuit ? ` · ${gages(moiS.gagesNuit)}` : ''}`)}
             </b>
           ) : (
             <b>{tr(...NOMS_NIVEAUX_SOIREE[soiree.niveau])}</b>
@@ -188,9 +188,9 @@ export function BaronSoiree({ salon, appel, spectateur }: { salon: VueSalon; app
                   <img src={`/cartes/avatar-${j.avatar}.webp`} alt="" draggable={false} />
                   <span className="bs-nom">{nom(j.id)}</span>
                   <span className="bs-compte">
-                    {!soiree.sansAlcool && <b>{x?.bu ?? 0} 🥃</b>}
-                    {(x?.gages ?? 0) > 0 && <em>{gages(x!.gages)}</em>}
-                    {(x?.donne ?? 0) > 0 && <small>{tr(`a fait boire ${x!.donne}`, `made others drink ${x!.donne}`)}</small>}
+                    {!soiree.sansAlcool && <b>{tr(`${x?.aBoire ?? 0} 🥃 cette nuit`, `${x?.aBoire ?? 0} 🥃 tonight`)}</b>}
+                    {(x?.gagesNuit ?? 0) > 0 && <em>{gages(x!.gagesNuit)}</em>}
+                    <small>{tr(`partie : ${x?.bu ?? 0} bues · ${x?.donne ?? 0} données`, `game: ${x?.bu ?? 0} drunk · ${x?.donne ?? 0} given`)}</small>
                   </span>
                 </li>
               );
@@ -204,8 +204,8 @@ export function BaronSoiree({ salon, appel, spectateur }: { salon: VueSalon; app
           )}
           <p className="bs-regles">
             {tr(
-              'Annonce réussie : tu distribues tes plis annoncés. Ratée : tu bois l’écart. Annonce zéro : le numéro de la nuit, à distribuer ou à boire. Pli gagné avec le Baron : 2 à distribuer. Chat noir : le dernier à le toucher boit.',
-              'Bid made: hand out your bid. Missed: drink the difference. Zero bid: the night’s number, to hand out or to drink. Trick won with the Baron: hand out 2. Black Cat: the last to tap it drinks.',
+              'Fin de nuit : annonce réussie, tu distribues autant de gorgées que de plis annoncés ; ratée, tu ne distribues rien et tu bois l’écart. Annonce zéro : le numéro de la nuit, à distribuer si réussie, à boire si ratée. On boit au début de la nuit suivante, puis les compteurs repartent de zéro.',
+              'End of night: bid made, you hand out as many sips as your bid; missed, you hand out nothing and drink the difference. Zero bid: the night’s number, handed out if made, drunk if missed. Everyone drinks at the start of the next night, then the counters reset.',
             )}
           </p>
           <p className="bs-moderation">{tr(`18+ · Plafond ${soiree.plafond} gorgées, puis des gages · Bois avec modération`, `18+ · Cap ${soiree.plafond} sips, then forfeits · Drink responsibly`)}</p>
@@ -228,13 +228,33 @@ export function BaronSoiree({ salon, appel, spectateur }: { salon: VueSalon; app
         </div>
       )}
 
-      {/* Le Chat noir. */}
-      {soiree.chat && !spectateur && (
-        <button type="button" className={`bs-chat ${soiree.chat.touche ? 'touche' : ''}`} onClick={() => void toucher()} disabled={soiree.chat.touche}>
-          <img src="/cartes/chat_noir_01.webp" alt="" draggable={false} />
-          <strong>{soiree.chat.touche ? tr('Touché !', 'Tapped!') : tr('Touche le chat !', 'Tap the cat!')}</strong>
-          <i style={{ width: `${(resteChat / 5000) * 100}%` }} />
-        </button>
+      {/* La pause pour boire : ce que chacun boit, et la barre qui se remplit (la partie attend). */}
+      {pauseVisible && soiree.boire && (
+        <div className="bs-voile bs-boire" role="dialog" aria-label={tr('Le temps de boire', 'Drinking time')} onClick={() => soiree.boire?.derniere && setBoireFerme(soiree.boire.nuit + 100)}>
+          <div className="bs-accord">
+            <span className="bs-accord-titre">{soiree.boire.derniere ? tr('La dernière tournée', 'Last round') : tr('Santé !', 'Cheers!')}</span>
+            <strong>{soiree.boire.derniere ? tr('Fin de la partie', 'End of the game') : tr(`On boit les gorgées de la nuit ${soiree.boire.nuit}`, `Drink the sips of night ${soiree.boire.nuit}`)}</strong>
+            <ol className="bs-liste-boire">
+              {[...soiree.boire.liste].sort((a, b) => b.gorgees + b.gages - (a.gorgees + a.gages)).map((x) => (
+                <li key={x.id} className={x.id === moi ? 'moi' : ''}>
+                  <img src={`/cartes/avatar-${avatar(x.id)}.webp`} alt="" draggable={false} />
+                  <span>{nom(x.id)}</span>
+                  <b>{x.gorgees || x.gages ? `${x.gorgees ? `${x.gorgees} 🥃` : ''}${x.gorgees && x.gages ? ' · ' : ''}${x.gages ? gages(x.gages) : ''}` : tr('rien', 'nothing')}</b>
+                </li>
+              ))}
+            </ol>
+            {soiree.boire.derniere ? (
+              <small className="bs-moderation">{tr('Touche pour fermer · Bois avec modération', 'Tap to close · Drink responsibly')}</small>
+            ) : (
+              <>
+                <span className="bs-chargement">
+                  <i style={{ width: `${100 - (resteBoire / 12000) * 100}%` }} />
+                </span>
+                <small className="bs-moderation">{tr('La nuit suivante commence dans un instant…', 'The next night starts in a moment…')}</small>
+              </>
+            )}
+          </div>
+        </div>
       )}
 
       {/* Les bandeaux. */}
