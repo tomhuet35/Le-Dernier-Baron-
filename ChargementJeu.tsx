@@ -28,6 +28,7 @@ const NOM_DU_JEU: Record<JeuACharger, JeuCasino> = {
   balWheel: 'baronWheel',
   tickets: 'tickets',
   toits: 'toits',
+  keno: 'keno',
   blackjack: 'blackjack',
   roulette: 'roulette',
   poker: 'poker',
@@ -48,6 +49,7 @@ const LOGOS: Partial<Record<JeuACharger, [string, string]>> = {
   festin: ['/cartes/lg-cf.webp', 'Les Coffres du Baron'],
   chute: ['/cartes/lg-cdc.webp', 'La Chute des Écus'],
   toits: ['/cartes/lg-tt.webp', 'Sur les toits'],
+  keno: ['/cartes/lg-kn.webp', 'Le Keno du Baron'],
   couronne: ['/cartes/lg-cv.webp', 'Le Vol de la Couronne'],
 };
 

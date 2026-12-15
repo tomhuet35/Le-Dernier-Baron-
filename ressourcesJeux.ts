@@ -2,7 +2,7 @@
  * Ce que chaque jeu du casino charge avant d'ouvrir (écran de chargement du jeu) : images, musique et sons.
  * Fichier généré à partir du code des jeux : relancer le générateur après avoir ajouté des images à un jeu.
  */
-export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'blackjack' | 'roulette' | 'poker';
+export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'blackjack' | 'roulette' | 'poker';
 export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
   machine: [
     '/cartes/lg-gh.webp',
@@ -734,6 +734,26 @@ export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
     '/cartes/son-cf-gros.mp3',
     '/cartes/son-cf-perdu.mp3',
     '/cartes/son-lingots-pluie.mp3',
+  ],
+  keno: [
+    '/cartes/lg-kn.webp',
+    '/cartes/kn-fond-paysage.webp',
+    '/cartes/kn-fond-portrait.webp',
+    '/cartes/kn-sphere.webp',
+    '/cartes/kn-boule.webp',
+    '/cartes/kn-boule-or.webp',
+    '/cartes/kn-jeton.webp',
+    '/cartes/kn-plateau.webp',
+    '/cartes/musique-casino.mp3',
+    '/cartes/son-jeton.mp3',
+    '/cartes/son-lingots-pluie.mp3',
+    '/cartes/son-cf-encaisse.mp3',
+    '/cartes/son-cf-gros.mp3',
+    '/cartes/son-cf-perdu.mp3',
+    '/cartes/son-fc-ting.mp3',
+    '/cartes/son-chute-clou.mp3',
+    '/cartes/son-bw-multi.mp3',
+    '/cartes/son-bw-jackpot.mp3',
   ],
   tickets: [
     '/cartes/lg-tk.webp',

@@ -118,6 +118,10 @@ import { creerVolCouronne } from './couronneCasino';
 import { creerChute } from './chuteCasino';
 import { creerTickets } from './ticketsCasino';
 import { creerToits } from './toitsCasino';
+import { creerKeno } from './kenoCasino';
+import { JACKPOT_KENO_DEPART, partJackpotKeno } from '../shared/keno';
+import { NIVEAUX_JEUX } from '../shared/hotel';
+const NIVEAUX_JEUX_KENO = NIVEAUX_JEUX.keno;
 import { creerContrebande } from './contrebandeCasino';
 import { creerCourse } from './courseCasino';
 import { creerBaronWheel } from './baronWheelCasino';
@@ -207,6 +211,8 @@ export interface OptionsCasino {
   entierContrebande?: (n: number) => number;
   /** Le hasard des sauts de « Sur les toits » (tests, démonstration) ; au hasard sinon. */
   hasardToits?: (n: number) => number;
+  /** Le hasard des tirages du Keno (tests) ; au hasard sinon. */
+  hasardKeno?: (n: number) => number;
   /** Le Vol de la Couronne : délais, vitesse de montée et point de la pie imposé (tests, démonstration). */
   delaisCouronne?: Partial<DureesCouronne>;
   kCouronne?: number;
@@ -330,6 +336,9 @@ export function creerCasino(options: OptionsCasino) {
   const positions = new Map<string, { ecran: PositionCasino['ecran']; sid: string }>();
   const createurs = new Map<string, { ok: boolean; t: number }>();
   let grosLot = GROS_LOT_DEPART;
+  /** Le jackpot « Grille parfaite » du Keno (commun à tous les joueurs). */
+  let jackpotKeno = JACKPOT_KENO_DEPART;
+  let dernierJackpotKenoDiffuse = 0;
   const riches = new Map<string, { nom: string; avatar: number; solde: number; niveau?: number }>();
   let minuterieSalon: ReturnType<typeof setTimeout> | null = null;
   let dernierGrosLotDiffuse = 0;
@@ -343,7 +352,7 @@ export function creerCasino(options: OptionsCasino) {
   const chargement = comptes
     .lireParametre('casino')
     .then((brut) => {
-      const d = (brut ?? {}) as { grosLot?: unknown; riches?: unknown; ouvertures?: unknown; defis?: unknown; ventes?: unknown; collections?: unknown; figurants?: unknown };
+      const d = (brut ?? {}) as { jackpotKeno?: unknown; grosLot?: unknown; riches?: unknown; ouvertures?: unknown; defis?: unknown; ventes?: unknown; collections?: unknown; figurants?: unknown };
       if (d.figurants && typeof d.figurants === 'object')
         for (const [uid, c] of Object.entries(d.figurants as Record<string, unknown>)) if (estFigurant(uid)) gainsFigurants.set(uid, normaliserCollection(c));
       brutVentes = d.ventes;
@@ -364,6 +373,7 @@ export function creerCasino(options: OptionsCasino) {
       if (d.ouvertures && typeof d.ouvertures === 'object')
         for (const [k, v] of Object.entries(d.ouvertures as Record<string, unknown>)) if (typeof v === 'number' && Number.isFinite(v)) ouvertures[k] = v;
       if (typeof d.grosLot === 'number' && Number.isFinite(d.grosLot) && d.grosLot >= GROS_LOT_DEPART) grosLot = Math.floor(d.grosLot);
+      if (typeof d.jackpotKeno === 'number' && Number.isFinite(d.jackpotKeno) && d.jackpotKeno >= JACKPOT_KENO_DEPART) jackpotKeno = Math.floor(d.jackpotKeno);
       if (d.riches && typeof d.riches === 'object') {
         for (const [uid, r] of Object.entries(d.riches as Record<string, unknown>)) {
           const x = r as { nom?: unknown; avatar?: unknown; solde?: unknown; niveau?: unknown };
@@ -389,7 +399,7 @@ export function creerCasino(options: OptionsCasino) {
       void comptes.ecrireParametre('casino', reglagesSalon()).catch((e) => console.error('Casino : écriture impossible :', e));
     }, delaiEcriture);
   };
-  const reglagesSalon = () => ({ grosLot, riches: Object.fromEntries(riches), ouvertures, defis: defis.exporter(), ventes: ventes.exporter(), collections: Object.fromEntries(collections), figurants: Object.fromEntries(gainsFigurants) });
+  const reglagesSalon = () => ({ grosLot, jackpotKeno, riches: Object.fromEntries(riches), ouvertures, defis: defis.exporter(), ventes: ventes.exporter(), collections: Object.fromEntries(collections), figurants: Object.fromEntries(gainsFigurants) });
 
   async function estCreateur(uid: string): Promise<boolean> {
     const c = createurs.get(uid);
@@ -873,6 +883,7 @@ export function creerCasino(options: OptionsCasino) {
       happyHour: happyHour(t),
       champagne: etageOuvert(niveau, 'penthouse') && p.salonJ.champagne !== jourParis(t) ? champagnePenthouse(niveau) : null,
       joues: (Object.keys(p.jeux) as JeuCasino[]).filter((j) => (p.jeux[j]?.mise ?? 0) > 0),
+      sfJoue: p.salonJ.debutSF.tours > 0,
       ...(!p.salonJ.premiersPas && niveau < NIVEAU_MAX_PREMIERS_PAS ? { premiersPas: etapesPremiersPas(p) } : {}),
     };
   }
@@ -939,7 +950,8 @@ export function creerCasino(options: OptionsCasino) {
   };
   /** Le porte-monnaie vu par un jeu : chaque mise, gain et remboursement y est suivi (XP, statistiques, défis). */
   /** Le jeu est-il ouvert pour ce joueur (son niveau, ou un jeu auquel il a déjà misé) ? */
-  const ouvertPour = (p: Porte, jeu: JeuNiveau) => jeuOuvert(niveauDe(p), jeu, jeu !== 'bal' && (p.jeux[jeu]?.mise ?? 0) > 0);
+  const ouvertPour = (p: Porte, jeu: JeuNiveau) =>
+    jeuOuvert(niveauDe(p), jeu, jeu === 'contrebande' ? p.salonJ.debutSF.tours > 0 : jeu !== 'bal' && (p.jeux[jeu]?.mise ?? 0) > 0);
   const banqueDe = (jeu: JeuCasino, acces: JeuNiveau = jeu): BanqueCasino => ({
     solde: banque.solde,
     joueur: banque.joueur,
@@ -1234,11 +1246,44 @@ export function creerCasino(options: OptionsCasino) {
 
   const tickets = creerTickets({ banque: banqueDe('tickets'), horloge, annoncer: (a) => annoncer(a) });
   const toits = creerToits({ banque: banqueDe('toits'), hasard: options.hasardToits, annoncer: (a) => annoncer(a) });
+  const keno = creerKeno({
+    banque: banqueDe('keno'),
+    ouvert: (uid) => {
+      const p = portes.get(uid);
+      return !!p && ouvertPour(p, 'keno');
+    },
+    niveau: NIVEAUX_JEUX_KENO,
+    annoncer: (a) => annoncer(a),
+    hasard: options.hasardKeno,
+    horloge,
+    jackpot: {
+      valeur: () => Math.floor(jackpotKeno),
+      ajouter: (m) => {
+        jackpotKeno += m;
+        diffuserJackpotKeno();
+        sauverSalon();
+      },
+      prendre: (mise) => {
+        const part = partJackpotKeno(jackpotKeno, mise);
+        jackpotKeno = Math.max(JACKPOT_KENO_DEPART, jackpotKeno - part);
+        diffuserJackpotKeno(true);
+        sauverSalon();
+        return part;
+      },
+    },
+  });
+  function diffuserJackpotKeno(force = false) {
+    const t = horloge();
+    if (!force && t - dernierJackpotKenoDiffuse < 2000) return;
+    dernierJackpotKenoDiffuse = t;
+    io.to(SALLE).emit('casino_jackpot_keno', Math.floor(jackpotKeno));
+  }
   // The Smuggler's Fortune : une machine à sous (elle compte comme les autres machines pour l'XP, les niveaux et les contrats).
   /** L'avancée de chaque joueur dans l'événement de la Contrebandière (en mémoire : il ne dure que 20 min). */
   const evenementJoueurs = new Map<string, { tours: number; braquage: boolean; foreuse: boolean }>();
   const contrebande = creerContrebande({
-    banque: banqueDe('machine'),
+    // Elle s'ouvre au niveau 15 (ou pour qui y a déjà joué).
+    banque: banqueDe('machine', 'contrebande'),
     annoncer: (a) => annoncer(a),
     vue: (uid) => vue(uid),
     chance: (uid) => {
@@ -1340,6 +1385,7 @@ export function creerCasino(options: OptionsCasino) {
       folleNuit: show.resume(),
       coffres: { enCours: coffres.enCours(uid) },
       toits: { enCours: toits.enCours(uid) },
+      keno: { jackpot: Math.floor(jackpotKeno) },
       couronne: couronne.resume(),
       course: course.resume(),
       baronWheel: roueBW.resume(),
@@ -1504,6 +1550,7 @@ export function creerCasino(options: OptionsCasino) {
     chute.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     tickets.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     toits.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
+    keno.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     contrebande.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     course.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     roueBW.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });

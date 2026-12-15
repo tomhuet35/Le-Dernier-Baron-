@@ -40,7 +40,7 @@ describe('Grand Hôtel : les étages', () => {
     expect(jeuOuvert(999, 'nuits', true)).toBe(false);
   });
   it('annonce les jeux débloqués en montant de niveau', () => {
-    expect(jeuxDebloques(14, 15)).toEqual(['tickets', 'coffres', 'toits', 'chute', 'couronne']);
+    expect(jeuxDebloques(14, 15)).toEqual(['contrebande', 'tickets', 'coffres', 'toits', 'keno', 'chute', 'couronne']);
     expect(jeuxDebloques(49, 50)).toEqual(['course', 'bal']);
     expect(jeuxDebloques(1, 1)).toEqual([]);
   });

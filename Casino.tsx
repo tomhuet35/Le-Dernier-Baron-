@@ -56,6 +56,7 @@ import { JeuCouronne } from './CasinoCouronne';
 import { JeuChute } from './CasinoChute';
 import { JeuTickets } from './CasinoTickets';
 import { JeuToits } from './CasinoToits';
+import { JeuKeno } from './CasinoKeno';
 import { ChargementJeu } from './ChargementJeu';
 import type { JeuACharger } from './ressourcesJeux';
 import { JeuWagon } from './CasinoWagon';
@@ -1254,7 +1255,7 @@ function FenetreFete({ fete, onFermer }: { fete: FeteMachine; onFermer: () => vo
 // ---------------------------------------------------------------------------------------------------------------
 // Le salon
 
-const JEUX: { id: 'baronWheel' | 'balWheel' | 'folleNuit' | 'machines' | 'machine' | 'wagon' | 'contrebande' | 'roulette' | 'blackjack' | 'couronne' | 'festin' | 'chute' | 'course' | 'tickets' | 'toits' | 'poker'; nom: [string, string]; image: string; repli: string }[] = [
+const JEUX: { id: 'baronWheel' | 'balWheel' | 'folleNuit' | 'machines' | 'machine' | 'wagon' | 'contrebande' | 'roulette' | 'blackjack' | 'couronne' | 'festin' | 'chute' | 'course' | 'tickets' | 'toits' | 'poker' | 'keno'; nom: [string, string]; image: string; repli: string; carre?: string }[] = [
   { id: 'baronWheel', nom: ['Le Baron Express', 'The Baron Express'], image: '/cartes/casino-baron-wheel-affiche.webp', repli: '/cartes/casino-baron-wheel-bandeau-petit.webp' },
   { id: 'balWheel', nom: ['Le Bal du Grand Hôtel', 'The Grand Hotel Ball'], image: '/cartes/casino-bal-affiche.webp', repli: '/cartes/bal-decor-paysage.webp' },
   { id: 'folleNuit', nom: ['La Folle Nuit', 'Crazy Night'], image: '/cartes/casino-folle-nuit-affiche.webp', repli: '/cartes/casino-folle-nuit.webp' },
@@ -1265,12 +1266,13 @@ const JEUX: { id: 'baronWheel' | 'balWheel' | 'folleNuit' | 'machines' | 'machin
   { id: 'roulette', nom: ['Roulette', 'Roulette'], image: '/cartes/casino-roulette.webp', repli: '/cartes/croupier.webp' },
   { id: 'blackjack', nom: ['Blackjack', 'Blackjack'], image: '/cartes/casino-blackjack.webp', repli: '/cartes/billets_05.webp' },
   { id: 'couronne', nom: ['Le Vol de la Couronne', 'The Flight of the Crown'], image: '/cartes/casino-couronne.webp', repli: '/cartes/baron.webp' },
-  { id: 'festin', nom: ['Les Coffres du Baron', 'The Baron’s Safes'], image: '/cartes/casino-festin.webp', repli: '/cartes/baron.webp' },
+  { id: 'festin', nom: ['Les Coffres du Baron', 'The Baron’s Safes'], image: '/cartes/casino-festin.webp', repli: '/cartes/baron.webp', carre: '/cartes/casino-festin-carre.webp' },
   { id: 'chute', nom: ['La Chute des Écus', 'The Falling Crowns'], image: '/cartes/casino-chute.webp', repli: '/cartes/baron.webp' },
   { id: 'course', nom: ['La Course des Écuries', 'The Stables’ Race'], image: '/cartes/casino-course.webp', repli: '/cartes/baron.webp' },
   { id: 'tickets', nom: ['Les Tickets du Baron', 'The Baron’s Tickets'], image: '/cartes/casino-tickets.webp', repli: '/cartes/casino-machines.webp' },
   { id: 'toits', nom: ['Sur les toits', 'On the Rooftops'], image: '/cartes/casino-toits-affiche.webp', repli: '/cartes/casino-toits.webp' },
   { id: 'poker', nom: ['Poker', 'Poker'], image: '/cartes/casino-poker.webp', repli: '/cartes/baron.webp' },
+  { id: 'keno', nom: ['Le Keno du Baron', 'The Baron’s Keno'], image: '/cartes/casino-keno.webp', repli: '/cartes/baron.webp' },
 ];
 
 /** Le menu des machines à sous : on choisit sa machine, puis on y joue. */
@@ -1295,7 +1297,9 @@ const MACHINES: { id: 'machine' | 'wagon' | 'contrebande'; nom: [string, string]
   },
 ];
 
-function ChoixMachines({ vue, onMachine, onRetour }: { vue: VueCasino; onMachine: (m: 'machine' | 'wagon' | 'contrebande') => void; onRetour: () => void }) {
+function ChoixMachines({ vue, onMachine, onRetour, onFermee }: { vue: VueCasino; onMachine: (m: 'machine' | 'wagon' | 'contrebande') => void; onRetour: () => void; onFermee: () => void }) {
+  // The Smuggler's Fortune s'ouvre au niveau 15 (ou pour qui y a déjà joué).
+  const sfOuverte = jeuOuvert(vue.hotel?.niveau ?? 1, 'contrebande', !!vue.hotel?.sfJoue);
   const solde = useSoldeAnime(vue.solde);
   return (
     <div className="cas-ecran cas-choix-machines">
@@ -1314,8 +1318,14 @@ function ChoixMachines({ vue, onMachine, onRetour }: { vue: VueCasino; onMachine
       </p>
       <div className="cas-machines">
         {MACHINES.map((m) => (
-          <button key={m.id} type="button" className={`cas-carte-machine ${m.id} ${vue.affiche?.jeu === m.id ? 'a-l-affiche' : ''}`} onClick={() => onMachine(m.id)}>
+          <button key={m.id} type="button" className={`cas-carte-machine ${m.id} ${vue.affiche?.jeu === m.id ? 'a-l-affiche' : ''} ${m.id === 'contrebande' && !sfOuverte ? 'fermee' : ''}`} onClick={() => (m.id === 'contrebande' && !sfOuverte ? onFermee() : onMachine(m.id))}>
             <img src={m.image} alt="" draggable={false} />
+            {m.id === 'contrebande' && !sfOuverte && (
+              <span className="cas-machine-cadenas">
+                <img src="/cartes/cadenas.webp" alt="" draggable={false} />
+                <small>{tr(`Niveau ${NIVEAUX_JEUX.contrebande}`, `Level ${NIVEAUX_JEUX.contrebande}`)}</small>
+              </span>
+            )}
             {vue.affiche?.jeu === m.id && <span className="cas-bientot cas-ruban-affiche">{tr('À l’affiche', 'Featured')}</span>}
             <span className="cas-carte-machine-texte">
               <strong>{tr(...m.nom)}</strong>
@@ -1337,8 +1347,8 @@ function ChoixMachines({ vue, onMachine, onRetour }: { vue: VueCasino; onMachine
 }
 
 /** Le logo dessiné posé en bas de l'affiche (pour les affiches qui n'ont pas déjà leur titre peint). */
-function Vignette({ jeu, onOuvrir, ruban, affiche }: { jeu: (typeof JEUX)[number]; onOuvrir?: () => void; ruban?: string; affiche?: boolean }) {
-  const [src, setSrc] = useState(jeu.image);
+function Vignette({ jeu, onOuvrir, ruban, affiche, carre }: { jeu: (typeof JEUX)[number]; onOuvrir?: () => void; ruban?: string; affiche?: boolean; carre?: boolean }) {
+  const [src, setSrc] = useState((carre && jeu.carre) || jeu.image);
   const bientot = !onOuvrir;
   return (
     <button type="button" className={`cas-vignette ${jeu.id} ${bientot ? 'bientot' : ''} ${affiche ? 'a-l-affiche' : ''}`} onClick={onOuvrir} disabled={bientot}>
@@ -1368,7 +1378,7 @@ function rubanJeu(id: (typeof JEUX)[number]['id'], vue: VueCasino): string | und
                     ? vue.toits?.enCours
                       ? tr('En cours', 'In play')
                       : tr('Nouveau', 'New')
-                  : id === 'contrebande'
+                  : id === 'contrebande' || id === 'keno' || id === 'poker'
                     ? tr('Nouveau', 'New')
                   : id === 'chute' || id === 'tickets'
                     ? tr('Nouveau', 'New')
@@ -1404,6 +1414,7 @@ const VIGNETTE_DU_JEU: Record<JeuCasino, (typeof JEUX)[number]['id'] | null> = {
   baronWheel: 'baronWheel',
   tickets: 'tickets',
   toits: 'toits',
+  keno: 'keno',
 };
 
 function Annonce({ annonce }: { annonce: AnnonceCasino }) {
@@ -1432,6 +1443,10 @@ function Annonce({ annonce }: { annonce: AnnonceCasino }) {
         ? tr(`${annonce.nom} a fait fortune : ${dollars(annonce.gain)} à The Smuggler’s Fortune !`, `${annonce.nom} made a fortune: ${dollars(annonce.gain)} on The Smuggler’s Fortune!`)
       : annonce.jeu === 'plinko'
         ? tr(`${annonce.nom} a fait ×1000 au Plinko du Baron : ${dollars(annonce.gain)} !`, `${annonce.nom} hit ×1000 on the Baron’s Plinko: ${dollars(annonce.gain)}!`)
+      : annonce.jeu === 'keno'
+        ? annonce.grosLot
+          ? tr(`${annonce.nom} a rempli une grille parfaite au Keno du Baron : ${dollars(annonce.gain)} !`, `${annonce.nom} hit a perfect card on the Baron’s Keno: ${dollars(annonce.gain)}!`)
+          : tr(`${annonce.nom} a gagné ${dollars(annonce.gain)} au Keno du Baron !`, `${annonce.nom} won ${dollars(annonce.gain)} on the Baron’s Keno!`)
       : annonce.jeu === 'toits'
         ? tr(`${annonce.nom} a raflé ${dollars(annonce.gain)} sur les toits du train !`, `${annonce.nom} grabbed ${dollars(annonce.gain)} on the train’s rooftops!`)
       : annonce.jeu === 'tickets'
@@ -1595,7 +1610,7 @@ const JEU_DE_VIGNETTE: Record<IdVignette, JeuNiveau | null> = {
   machines: 'machine',
   machine: 'machine',
   wagon: 'machine',
-  contrebande: 'machine',
+  contrebande: 'contrebande',
   roulette: 'roulette',
   blackjack: 'blackjack',
   baronWheel: 'baronWheel',
@@ -1608,15 +1623,16 @@ const JEU_DE_VIGNETTE: Record<IdVignette, JeuNiveau | null> = {
   tickets: 'tickets',
   toits: 'toits',
   poker: 'poker',
+  keno: 'keno',
 };
 const niveauDuJeu = (id: IdVignette) => {
   const j = JEU_DE_VIGNETTE[id];
   return j ? NIVEAUX_JEUX[j] : 0;
 };
 /** Une carte est-elle ouverte (son niveau, ou un jeu déjà joué) ? */
-const vignetteOuverte = (id: IdVignette, niveau: number, joues: JeuCasino[]) => {
+const vignetteOuverte = (id: IdVignette, niveau: number, joues: JeuCasino[], sfJoue = false) => {
   const j = JEU_DE_VIGNETTE[id];
-  return !!j && jeuOuvert(niveau, j, j !== 'bal' && joues.includes(j));
+  return !!j && jeuOuvert(niveau, j, j === 'contrebande' ? sfJoue : j !== 'bal' && joues.includes(j));
 };
 /**
  * Les jeux de l'accueil, sur une seule rangée qu'on fait défiler, rangés par niveau d'ouverture : « Dès le départ »,
@@ -1629,16 +1645,17 @@ const RANGEE: { id: IdVignette; grand?: true }[] = [
   { id: 'wagon' },
   { id: 'blackjack' },
   { id: 'roulette' },
-  // La nouvelle machine, en grande affiche, après les 5 jeux ouverts dès le départ.
+  { id: 'poker' },
+  // Niveau 15 : The Smuggler's Fortune en tête d'affiche, puis les Coffres du Baron et le Keno en petites cartes.
   { id: 'contrebande', grand: true },
-  { id: 'festin', grand: true },
+  { id: 'festin' },
+  { id: 'keno' },
   { id: 'tickets' },
   { id: 'toits' },
   { id: 'chute' },
   { id: 'couronne' },
   { id: 'balWheel', grand: true },
   { id: 'course' },
-  { id: 'poker' },
 ];
 /** Les rubriques : les jeux d'un même niveau, en blocs (une grande affiche, ou une colonne de deux carrés). */
 function rubriques(): { id: string; nom: [string, string]; blocs: (IdVignette | IdVignette[])[] }[] {
@@ -1663,7 +1680,7 @@ const ORDRE_JEUX: (typeof JEUX)[number]['id'][] = ['machines', 'tickets', 'festi
 
 /** Les jeux de chaque étage de l'hôtel (cartes de l'accueil). La Folle Nuit a sa propre carte, sur la scène. */
 const JEUX_ETAGE: Record<Etage, (typeof JEUX)[number]['id'][]> = {
-  bar: ['machines', 'machine', 'wagon', 'contrebande', 'festin', 'tickets', 'toits'],
+  bar: ['machines', 'machine', 'wagon', 'contrebande', 'festin', 'tickets', 'toits', 'keno'],
   tables: ['blackjack', 'roulette', 'poker'],
   scene: ['baronWheel', 'balWheel', 'course', 'couronne', 'chute'],
   penthouse: [],
@@ -2133,6 +2150,7 @@ const UNE_JEUX: Record<JeuCasino, { logo: string; fond: string }> = {
   baronWheel: { logo: '/cartes/bw-logo.webp', fond: '/cartes/bw-rl-decor-portrait.webp' },
   tickets: { logo: '/cartes/lg-tk.webp', fond: '/cartes/tickets-fond.webp' },
   toits: { logo: '/cartes/lg-tt.webp', fond: '/cartes/tt-decor-baron.webp' },
+  keno: { logo: '/cartes/lg-kn.webp', fond: '/cartes/kn-fond-paysage.webp' },
 };
 
 function ALaUne({ elements }: { elements: ElementUne[] }) {
@@ -2394,13 +2412,13 @@ function Accueil({
   /** Une carte de jeu : grande affiche, ou petite carte carrée (deux par colonne). */
   const carte = (j: (typeof JEUX)[number], carre: boolean) => {
     const nv = niveauDuJeu(j.id);
-    const o = vignetteOuverte(j.id, niveau, joues);
+    const o = vignetteOuverte(j.id, niveau, joues, !!vue.hotel?.sfJoue);
     const brille = o && (happy || (!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id));
     return (
       <div key={j.id} className={`ac-carte ${carre ? 'carre' : ''} ${o ? '' : 'fermee'} ${brille ? 'dore' : ''}`}>
         {brille && <span className="ac-reflet" aria-hidden="true" />}
         {brille && <b className="ac-neon-badge">{!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id ? tr('XP ×2', 'XP ×2') : 'Happy Hour'}</b>}
-        <Vignette jeu={j} affiche={!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id} onOuvrir={o ? () => onVignette(j.id) : () => onJeuFerme(JEU_DE_VIGNETTE[j.id]!)} ruban={o ? rubanJeu(j.id, vue) : undefined} />
+        <Vignette jeu={j} carre={carre} affiche={!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id} onOuvrir={o ? () => onVignette(j.id) : () => onJeuFerme(JEU_DE_VIGNETTE[j.id]!)} ruban={o ? rubanJeu(j.id, vue) : undefined} />
         {o && j.id !== 'festin' && !carre && <img className="ac-jouer" src="/cartes/bouton-jouer.webp" alt="" aria-hidden="true" />}
         {!o && (
           <span className="ac-cadenas">
@@ -2697,7 +2715,7 @@ export default function Casino({
   const monNom = useRef<string | null>(null);
   monNom.current = vue?.nom ?? null;
   const contexteSalon = useMemo(() => ({ compte, appel }), [compte, appel]);
-  const [ecran, setEcran] = useState<'salon' | 'machines' | 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'table' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'profil' | 'amis' | 'defis' | 'contrats' | 'album' | 'ventes' | 'bureau' | 'cercles' | 'bourse' | 'marche' | 'tailleur'>('salon');
+  const [ecran, setEcran] = useState<'salon' | 'machines' | 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'table' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'profil' | 'amis' | 'defis' | 'contrats' | 'album' | 'ventes' | 'bureau' | 'cercles' | 'bourse' | 'marche' | 'tailleur'>('salon');
   /** Grand Hôtel : l'étage ouvert, l'étage fermé montré par le Groom, la Semaine du Baron. */
   const [etageActif, setEtageActif] = useState<Etage>('bar');
   const [etageFerme, setEtageFerme] = useState<Etage | null>(null);
@@ -2784,6 +2802,7 @@ export default function Casino({
       minuterieAnnonce.current = window.setTimeout(() => setAnnonce(null), 6000);
     };
     const surGrosLot = (g: number) => setVue((v) => (v ? { ...v, grosLot: g } : v));
+    const surJackpotKeno = (j: number) => setVue((v) => (v ? { ...v, keno: { jackpot: j } } : v));
     const surTable = (t: VueTableBJ) => {
       if (tableRef.current?.jeu === 'blackjack' && t.code === tableRef.current.code) setTable({ jeu: 'blackjack', v: t });
     };
@@ -2800,6 +2819,7 @@ export default function Casino({
     const surConnexion = () => window.setTimeout(() => void entrer(), 1500);
     socket.on('casino_annonce', surAnnonce);
     socket.on('casino_gros_lot', surGrosLot);
+    socket.on('casino_jackpot_keno', surJackpotKeno);
     socket.on('connect', surConnexion);
     // Profil du casino : niveau, amis, envois et défis arrivent en direct.
     const rafraichir = () =>
@@ -2875,6 +2895,7 @@ export default function Casino({
       window.clearTimeout(minuterieToast.current);
       socket.off('casino_annonce', surAnnonce);
       socket.off('casino_gros_lot', surGrosLot);
+      socket.off('casino_jackpot_keno', surJackpotKeno);
       socket.off('casino_bj', surTable);
       socket.off('casino_rl', surRoulette);
       socket.off('casino_pk', surPoker);
@@ -2893,7 +2914,7 @@ export default function Casino({
 
   // Où je joue, pour que mes amis puissent me rejoindre.
   const position: PositionCasino['ecran'] =
-    ecran === 'machine' || ecran === 'wagon' || ecran === 'contrebande' ? 'machine' : ecran === 'nuits' ? 'nuits' : ecran === 'folleNuit' ? 'folleNuit' : ecran === 'festin' ? 'coffres' : ecran === 'couronne' ? 'couronne' : ecran === 'chute' ? 'chute' : ecran === 'course' ? 'course' : ecran === 'baronWheel' || ecran === 'balWheel' ? 'baronWheel' : ecran === 'tickets' ? 'tickets' : ecran === 'toits' ? 'toits' : ecran === 'table' && table ? table.jeu : 'salon';
+    ecran === 'machine' || ecran === 'wagon' || ecran === 'contrebande' ? 'machine' : ecran === 'nuits' ? 'nuits' : ecran === 'folleNuit' ? 'folleNuit' : ecran === 'festin' ? 'coffres' : ecran === 'couronne' ? 'couronne' : ecran === 'chute' ? 'chute' : ecran === 'course' ? 'course' : ecran === 'baronWheel' || ecran === 'balWheel' ? 'baronWheel' : ecran === 'tickets' ? 'tickets' : ecran === 'toits' ? 'toits' : ecran === 'keno' ? 'keno' : ecran === 'table' && table ? table.jeu : 'salon';
   useEffect(() => {
     if (entrees) socket.emit('casino_position', { ecran: position });
   }, [position, entrees]);
@@ -2990,7 +3011,7 @@ export default function Casino({
       window.setTimeout(() => setInfo(null), 4000);
       return;
     }
-    setEcran(p.ecran === 'machine' ? 'machine' : p.ecran === 'nuits' ? 'machines' : p.ecran === 'folleNuit' ? 'folleNuit' : p.ecran === 'coffres' ? 'festin' : p.ecran === 'couronne' ? 'couronne' : p.ecran === 'chute' ? 'chute' : p.ecran === 'course' ? 'course' : p.ecran === 'baronWheel' ? 'baronWheel' : p.ecran === 'tickets' ? 'tickets' : p.ecran === 'toits' ? 'toits' : 'salon');
+    setEcran(p.ecran === 'machine' ? 'machine' : p.ecran === 'nuits' ? 'machines' : p.ecran === 'folleNuit' ? 'folleNuit' : p.ecran === 'coffres' ? 'festin' : p.ecran === 'couronne' ? 'couronne' : p.ecran === 'chute' ? 'chute' : p.ecran === 'course' ? 'course' : p.ecran === 'baronWheel' ? 'baronWheel' : p.ecran === 'tickets' ? 'tickets' : p.ecran === 'toits' ? 'toits' : p.ecran === 'keno' ? 'keno' : 'salon');
   };
 
   const allerTable = (t: TableActive) => {
@@ -3043,7 +3064,7 @@ export default function Casino({
 
   let contenu: ReactNode;
   if (!vue) contenu = <div className="chargement">{tr('Ouverture du salon…', 'Opening the lounge…')}</div>;
-  else if (ecran === 'machines') contenu = <ChoixMachines vue={vue} onMachine={setEcran} onRetour={() => retourEtage('machine')} />;
+  else if (ecran === 'machines') contenu = <ChoixMachines vue={vue} onMachine={setEcran} onRetour={() => retourEtage('machine')} onFermee={() => setJeuFerme('contrebande')} />;
   else if (ecran === 'machine') contenu = <JeuChambreForte vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('machine')} />;
   else if (ecran === 'nuits') contenu = <MachineNuits vue={vue} appel={appel} onVue={setVue} onRetour={() => setEcran('machines')} />;
   else if (ecran === 'wagon') contenu = <JeuWagon vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('machine')} />;
@@ -3072,6 +3093,7 @@ export default function Casino({
   else if (ecran === 'chute') contenu = <JeuChute vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('chute')} />;
   else if (ecran === 'tickets') contenu = <JeuTickets vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('tickets')} />;
   else if (ecran === 'toits') contenu = <JeuToits vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('toits')} />;
+  else if (ecran === 'keno') contenu = <JeuKeno vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('keno')} />;
   else if (ecran === 'course') contenu = <JeuCourse vue={vue} appel={appel} onRetour={() => retourEtage('course')} />;
   else if (ecran === 'baronWheel') contenu = <JeuBaronWheel vue={vue} appel={appel} onRetour={() => retourEtage('baronWheel')} />;
   else if (ecran === 'balWheel') contenu = <JeuBalWheel vue={vue} appel={appel} onRetour={() => retourEtage('baronWheel')} />;
@@ -3150,7 +3172,7 @@ export default function Casino({
   const jeuACharger: JeuACharger | null =
     ecran === 'table' && table
       ? table.jeu
-      : ecran === 'machine' || ecran === 'nuits' || ecran === 'wagon' || ecran === 'contrebande' || ecran === 'folleNuit' || ecran === 'festin' || ecran === 'couronne' || ecran === 'chute' || ecran === 'course' || ecran === 'baronWheel' || ecran === 'balWheel' || ecran === 'tickets' || ecran === 'toits'
+      : ecran === 'machine' || ecran === 'nuits' || ecran === 'wagon' || ecran === 'contrebande' || ecran === 'folleNuit' || ecran === 'festin' || ecran === 'couronne' || ecran === 'chute' || ecran === 'course' || ecran === 'baronWheel' || ecran === 'balWheel' || ecran === 'tickets' || ecran === 'toits' || ecran === 'keno'
         ? ecran
         : null;
   if (vue && jeuACharger) contenu = <ChargementJeu key={jeuACharger} jeu={jeuACharger}>{contenu}</ChargementJeu>;

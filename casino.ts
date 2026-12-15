@@ -143,6 +143,8 @@ export interface VueCasino {
   coffres?: { enCours: boolean };
   /** Sur les toits : une partie attend-elle le joueur ? */
   toits?: { enCours: boolean };
+  /** Le Keno du Baron : le jackpot « Grille parfaite » du moment. */
+  keno?: { jackpot: number };
   /** The Smuggler's Fortune : une Descente de police attend-elle le joueur ? */
   /** Mon profil du casino, en bref : niveau et XP, demandes d'amis et invitations à un défi, défi en cours. */
   profil?: { niveau: number; xp: number; xpNiveau: number; xpSuivant: number | null; bonusSuivant: number | null; demandes: number; invitations: number; defi: VueDefi | null };
@@ -166,7 +168,7 @@ export interface VueCasino {
 
 export interface AnnonceCasino {
   nom: string;
-  jeu: 'machine' | 'roue' | 'casse' | 'roueBaron' | 'roulette' | 'nuits' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'plinko' | 'wagon' | 'contrebande' | 'defi' | 'tournoi';
+  jeu: 'machine' | 'roue' | 'casse' | 'roueBaron' | 'roulette' | 'nuits' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'plinko' | 'wagon' | 'contrebande' | 'keno' | 'defi' | 'tournoi';
   /** Défi gagné : contre qui. */
   contre?: string;
   gain: number;
