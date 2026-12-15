@@ -19,7 +19,7 @@ import type { JeuCasino } from './profilCasino';
 
 export type Etage = 'bar' | 'tables' | 'scene' | 'penthouse';
 export const ETAGES: { id: Etage; nom: [string, string]; numero: [string, string]; niveau: number; jeux: JeuCasino[]; image: string }[] = [
-  { id: 'bar', nom: ['Le Bar', 'The Bar'], numero: ['Rez-de-chaussée', 'Ground floor'], niveau: 1, jeux: ['machine', 'coffres', 'tickets', 'toits'], image: '/cartes/etage-bar.webp' },
+  { id: 'bar', nom: ['Le Bar', 'The Bar'], numero: ['Rez-de-chaussée', 'Ground floor'], niveau: 1, jeux: ['machine', 'coffres', 'tickets', 'toits', 'keno'], image: '/cartes/etage-bar.webp' },
   { id: 'tables', nom: ['Les Tables', 'The Tables'], numero: ['1er étage', '1st floor'], niveau: 5, jeux: ['blackjack', 'roulette', 'poker'], image: '/cartes/etage-tables.webp' },
   { id: 'scene', nom: ['La Scène', 'The Stage'], numero: ['2e étage', '2nd floor'], niveau: 15, jeux: ['baronWheel', 'course', 'couronne', 'chute'], image: '/cartes/etage-scene.webp' },
   { id: 'penthouse', nom: ['Le Penthouse', 'The Penthouse'], numero: ['Dernier étage', 'Top floor'], niveau: 40, jeux: [], image: '/cartes/etage-penthouse.webp' },
@@ -31,22 +31,27 @@ export const etageOuvert = (niveau: number, id: Etage) => niveau >= etage(id).ni
 export const FACTEUR_VIP = 10;
 /** Jeux retirés du casino (plus d'accès, plus de contrats) : les Nuits du Baron, remplacées par les Bulles du Baron. */
 export const JEUX_RETIRES: JeuCasino[] = ['nuits', 'folleNuit'];
-/** Les jeux qui ont leur niveau d'ouverture : ceux du casino, et le Bal du Grand Hôtel (qui partage la caisse du Baron Express). */
-export type JeuNiveau = JeuCasino | 'bal';
 /**
- * Le niveau du casino qui ouvre chaque jeu, en trois paliers (le Poker complète le dernier) :
- * dès le départ, au niveau 15 (≈ 105 M$ misés au total), au niveau 50 (≈ 1,2 Md$).
+ * Les jeux qui ont leur niveau d'ouverture : ceux du casino, le Bal du Grand Hôtel (qui partage la caisse du Baron
+ * Express) et The Smuggler's Fortune (une machine à sous, mais qui s'ouvre au niveau 15).
+ */
+export type JeuNiveau = JeuCasino | 'bal' | 'contrebande';
+/**
+ * Le niveau du casino qui ouvre chaque jeu, en trois paliers : dès le départ (le Poker compris), au niveau 15
+ * (≈ 105 M$ misés au total : The Smuggler's Fortune, le Keno…), au niveau 50 (≈ 1,2 Md$).
  */
 export const NIVEAUX_JEUX: Record<JeuNiveau, number> = {
   machine: 1,
   roulette: 1,
   blackjack: 1,
-  poker: 50,
+  poker: 1,
   baronWheel: 1,
   nuits: 1,
+  contrebande: 15,
   tickets: 15,
   coffres: 15,
   toits: 15,
+  keno: 15,
   folleNuit: 50,
   chute: 15,
   couronne: 15,
@@ -59,6 +64,8 @@ export const NOMS_JEUX_NIVEAU: Record<JeuNiveau, [string, string]> = {
   roulette: ['La Roulette', 'Roulette'],
   blackjack: ['Le Blackjack', 'Blackjack'],
   poker: ['Le Poker', 'Poker'],
+  keno: ['Le Keno du Baron', 'The Baron’s Keno'],
+  contrebande: ['The Smuggler’s Fortune', 'The Smuggler’s Fortune'],
   baronWheel: ['Le Baron Express', 'The Baron Express'],
   nuits: ['Les Nuits du Baron', 'The Baron’s Nights'],
   tickets: ['Les Tickets du Baron', 'The Baron’s Tickets'],
@@ -71,10 +78,10 @@ export const NOMS_JEUX_NIVEAU: Record<JeuNiveau, [string, string]> = {
   bal: ['Le Bal du Grand Hôtel', 'The Grand Hotel Ball'],
 };
 /** Un jeu est-il ouvert ? Oui à son niveau, ou s'il a déjà été joué (personne ne perd un jeu qu'il aimait). */
-export const jeuOuvert = (niveau: number, jeu: JeuNiveau, dejaJoue = false) => (jeu === 'bal' || !JEUX_RETIRES.includes(jeu)) && (dejaJoue || niveau >= NIVEAUX_JEUX[jeu]);
+export const jeuOuvert = (niveau: number, jeu: JeuNiveau, dejaJoue = false) => !(JEUX_RETIRES as JeuNiveau[]).includes(jeu) && (dejaJoue || niveau >= NIVEAUX_JEUX[jeu]);
 /** Les jeux qui s'ouvrent en passant du niveau « avant » au niveau « apres ». */
 export const jeuxDebloques = (avant: number, apres: number): JeuNiveau[] =>
-  (Object.keys(NIVEAUX_JEUX) as JeuNiveau[]).filter((j) => (j === 'bal' || !JEUX_RETIRES.includes(j)) && NIVEAUX_JEUX[j] > avant && NIVEAUX_JEUX[j] <= apres);
+  (Object.keys(NIVEAUX_JEUX) as JeuNiveau[]).filter((j) => !(JEUX_RETIRES as JeuNiveau[]).includes(j) && NIVEAUX_JEUX[j] > avant && NIVEAUX_JEUX[j] <= apres);
 
 // ---------------------------------------------------------------------------------------------------------------
 // La carte de membre
@@ -166,6 +173,8 @@ export interface VueHotel {
   champagne: CadeauSemaine | null;
   /** Les jeux auxquels on a déjà misé (ils restent ouverts même sous leur niveau). */
   joues?: JeuCasino[];
+  /** A-t-il déjà joué à The Smuggler's Fortune (il la garde, même sous le niveau 15) ? */
+  sfJoue?: boolean;
   /** La visite guidée du Groom (seulement tant qu'elle n'est pas finie, pour les nouveaux) : les étapes faites. */
   premiersPas?: { roue: boolean; machine: boolean; express: boolean };
 }

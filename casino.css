@@ -968,3 +968,8 @@
 .cas-boost-solde b { color: #ff8fa0; }
 .cas-boost-erreur { color: #ffb0b0; }
 .cas-boost-fermer { position: absolute; right: 8px; top: 6px; width: 32px; height: 32px; border: 0; background: none; color: #f6e6c4; font-size: 24px; cursor: pointer; }
+/* Une machine pas encore ouverte (The Smuggler's Fortune avant le niveau 15) : grisée, le cadenas et son niveau. */
+.cas-carte-machine.fermee > img { filter: grayscale(0.85) brightness(0.55); }
+.cas-machine-cadenas { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 10; display: grid; place-content: center; justify-items: center; gap: 4px; pointer-events: none; }
+.cas-machine-cadenas img { width: 64px; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); }
+.cas-machine-cadenas small { padding: 2px 12px; border-radius: 99px; border: 1px solid var(--or); background: rgba(10, 6, 4, 0.85); font-family: var(--titre); font-size: 15px; color: var(--or-vif); }
