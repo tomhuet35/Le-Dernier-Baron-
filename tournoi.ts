@@ -156,11 +156,11 @@ export interface BotTournoi {
   arrivee: number;
 }
 
-/** Les bots d'un tournoi : leur ordre d'appel et leur rythme (le premier est un habitué assidu). */
+/** Les bots d'un tournoi : leur ordre d'appel et leur rythme (les deux premiers sont des habitués acharnés). */
 export function botsTournoi(index: number, profils: number): BotTournoi[] {
   const h = aleaTournoi(`tournoi|${index}|bots`);
   const ordre = Array.from({ length: profils }, (_, i) => ({ i, cle: h() })).sort((a, b) => a.cle - b.cle);
-  return ordre.map((o, k) => ({ ordre: o.i, rythme: k === 0 ? 7 + h() * 3 : 2 + h() * 4, arrivee: k === 0 ? h() * 2 : h() * 9 }));
+  return ordre.map((o, k) => ({ ordre: o.i, rythme: k < 2 ? 13 + h() * 5 : 5 + h() * 6, arrivee: k < 2 ? h() * 1.5 : h() * 7 }));
 }
 
 /** Le score d'un bot à l'instant t du tournoi (ms depuis son début), rejoué depuis la graine. */

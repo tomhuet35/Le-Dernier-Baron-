@@ -208,7 +208,10 @@ export function TiroirTournoi({ v }: { v: VueTournoi }) {
 
             <div className="tn-cagnotte">
               <span>{tr('Cagnotte', 'Prize pool')}</span>
-              <b>{dollars(v.cagnotte)}</b>
+              <b>
+                <img src="/cartes/butin-billet.webp" alt="" />
+                {dollars(v.cagnotte)}
+              </b>
               <small>{tr('60 % · 25 % · 15 % + 10 rubis au podium', '60% · 25% · 15% + 10 rubies for the podium')}</small>
             </div>
 
@@ -257,11 +260,12 @@ export function TiroirTournoi({ v }: { v: VueTournoi }) {
             </div>
             {podium.gain > 0 ? (
               <p className="tn-podium-gain">
-                +{dollars(podium.gain)}
+                <span className="tn-gain-dollars">
+                  <img src="/cartes/butin-billet.webp" alt="" />+{dollars(podium.gain)}
+                </span>
                 {podium.rubis > 0 && (
-                  <span>
-                    {' '}
-                    · +{podium.rubis} <img src="/cartes/rubis-icone.webp" alt={tr('rubis', 'rubies')} />
+                  <span className="tn-gain-rubis">
+                    <img src="/cartes/rubis-icone.webp" alt={tr('rubis', 'rubies')} />+{podium.rubis}
                   </span>
                 )}
               </p>

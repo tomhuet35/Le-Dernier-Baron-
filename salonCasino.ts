@@ -605,7 +605,15 @@ export function creerCasino(options: OptionsCasino) {
     nom: string;
     avatar: number;
     score: number;
+    /**
+     * Le score montré au classement : il ne rattrape le vrai qu'à la mise suivante du joueur (son animation est finie)
+     * ou après DELAI_SCORE_VISIBLE sans nouvelle mise. Sans ça, le classement annonçait un gros coup (ou un bonus)
+     * pendant que les rouleaux tournaient encore.
+     */
+    visible: number;
+    atteintVisible: number;
   }
+  const DELAI_SCORE_VISIBLE = 75_000;
   const tournoi: { creneau: CreneauTournoi; joueurs: Map<string, JoueurTournoi>; mises: number } = { creneau: tournoiA(horloge()), joueurs: new Map(), mises: 0 };
   /** Le dernier tournoi fini : son podium, et ce que chacun y a gagné. */
   let tournoiFini: { index: number; regle: CreneauTournoi['regle']; podium: LigneTournoi[]; gains: Map<string, { gain: number; rubis: number; rang: number }> } | null = null;
@@ -628,7 +636,10 @@ export function creerCasino(options: OptionsCasino) {
     tournoiCourant(t);
     let e = tournoi.joueurs.get(uid);
     if (misee > 0) {
-      if (!e) tournoi.joueurs.set(uid, (e = { ...etatTournoiVide(), nom: p.nom, avatar: p.avatar, score: 0 }));
+      if (!e) tournoi.joueurs.set(uid, (e = { ...etatTournoiVide(), nom: p.nom, avatar: p.avatar, score: 0, visible: 0, atteintVisible: 0 }));
+      // Une nouvelle mise : le coup d'avant est fini d'afficher, son score peut paraître.
+      e.visible = e.score;
+      e.atteintVisible = e.atteint;
       tournoi.mises += misee;
       noterMiseTournoi(e, jeu, misee, t, miseMaxNiveau(niveauDe(p)) / 1000);
     }
@@ -642,9 +653,12 @@ export function creerCasino(options: OptionsCasino) {
   }
 
   /** Le classement complet à l'instant t : joueurs et bots, du meilleur au moins bon (à égalité, le premier arrivé). */
-  function classementTournoi(t: number): { id: string; nom: string; avatar: number; score: number; atteint: number }[] {
+  function classementTournoi(t: number, reel = false): { id: string; nom: string; avatar: number; score: number; atteint: number }[] {
     const c = tournoi.creneau;
-    const l = [...tournoi.joueurs.entries()].map(([id, e]) => ({ id, nom: e.nom, avatar: e.avatar, score: e.score, atteint: e.atteint || t }));
+    const l = [...tournoi.joueurs.entries()].map(([id, e]) => {
+      const montre = reel || t - e.atteint > DELAI_SCORE_VISIBLE;
+      return { id, nom: e.nom, avatar: e.avatar, score: montre ? e.score : e.visible, atteint: (montre ? e.atteint : e.atteintVisible) || t };
+    });
     if (options.botsTournoi) {
       const ecoule = Math.min(TOURNOI.duree, t - c.debut);
       const n = Math.max(0, TOURNOI.remplissage - l.length);
@@ -661,7 +675,7 @@ export function creerCasino(options: OptionsCasino) {
   /** La fin d'un tournoi : le podium se partage la cagnotte (5 podiums payés par jour au plus) et des rubis. */
   function cloreTournoi() {
     const c = tournoi.creneau;
-    const classement = classementTournoi(c.fin).filter((x) => x.score > 0);
+    const classement = classementTournoi(c.fin, true).filter((x) => x.score > 0);
     const cagnotte = cagnotteTournoi(tournoi.mises, c.grand);
     const gains = new Map<string, { gain: number; rubis: number; rang: number }>();
     const jour = jourParis(c.fin - 1);
