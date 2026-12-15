@@ -1646,10 +1646,10 @@ const RANGEE: { id: IdVignette; grand?: true }[] = [
   { id: 'blackjack' },
   { id: 'roulette' },
   { id: 'poker' },
-  // Niveau 15 : The Smuggler's Fortune en tête d'affiche, puis les Coffres du Baron et le Keno en petites cartes.
+  { id: 'keno' },
+  // Niveau 15 : The Smuggler's Fortune en tête d'affiche, puis les Coffres du Baron en petite carte.
   { id: 'contrebande', grand: true },
   { id: 'festin' },
-  { id: 'keno' },
   { id: 'tickets' },
   { id: 'toits' },
   { id: 'chute' },
