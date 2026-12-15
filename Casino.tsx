@@ -3130,8 +3130,9 @@ export default function Casino({
       <Garde key={ecran} onRetour={retourSalon} libelleRetour={tr('Retour au salon', 'Back to the lounge')}>
         {contenu}
       </Garde>
-      {vue && (ecran === 'machine' || ecran === 'wagon' || ecran === 'contrebande') && !jeuACharger && <BoostMachine vue={vue} appel={appel} onVue={setVue} />}
-      {vue && tournoi && !jeuACharger && <TiroirTournoi v={tournoi} />}
+      {vue && (ecran === 'machine' || ecran === 'wagon' || ecran === 'contrebande') && <BoostMachine vue={vue} appel={appel} onVue={setVue} />}
+      {/* (jeuACharger vaut le nom du jeu sur tout écran de jeu : l'écran de chargement, plein écran, les recouvre au besoin.) */}
+      {vue && tournoi && <TiroirTournoi v={tournoi} />}
       {calque && vue && (
         <div className="cas cas-calque">
           {calque.ecran === 'profil' && (
