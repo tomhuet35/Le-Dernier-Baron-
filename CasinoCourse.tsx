@@ -462,12 +462,11 @@ export function JeuCourse({ vue, appel, onRetour }: { vue: VueCasino; appel: App
 
   return (
     <div className="cas-ecran crs-ecran" data-phase={phase}>
-      <header className="cas-barre">
-        <button type="button" className="cas-retour" onClick={onRetour}>
-          ‹ {tr('Salon', 'Lounge')}
-        </button>
+      {/* Le retour au salon est dans la barre du haut de l'application : ici, le logo et le solde. */}
+      <header className="cas-barre crs-entete">
+        <span aria-hidden="true" />
         <h1 className="crs-titre">
-          <span>{tr('La Course', 'The Stables’')}</span> <span>{tr('des Écuries', 'Race')}</span>
+          <img src="/cartes/lg-crs.webp" alt={tr('La Course des Écuries', 'The Stables’ Race')} draggable={false} />
         </h1>
         <span className={`cas-solde-petit crs-solde ${credit ? 'credite' : ''}`}>
           {dollars(solde)}
@@ -496,7 +495,6 @@ export function JeuCourse({ vue, appel, onRetour }: { vue: VueCasino; appel: App
             {m}
           </div>
         ))}
-        <img className="crs-arche" ref={refs.arche} src="/cartes/course-arche.webp" alt="" draggable={false} />
         <div className="crs-trait depart" ref={refs.depart} />
         <div className="crs-trait arrivee" ref={refs.ligne} />
         {CASAQUES.map((_, c) => (
@@ -557,6 +555,7 @@ export function JeuCourse({ vue, appel, onRetour }: { vue: VueCasino; appel: App
             return (
               <li key={c} className={`crs-partant ${rang === 0 ? 'premier' : rang === 1 ? 'deuxieme' : ''} ${mesChevaux.has(c) ? 'mien' : ''}`} style={couleurs(c)}>
                 <span className="crs-pastille">{c + 1}</span>
+                <img className="crs-tete" src="/cartes/crs-tete.webp" alt="" draggable={false} />
                 <span className="crs-partant-nom">
                   <strong>{p.nom}</strong>
                   <small>
@@ -641,6 +640,7 @@ export function JeuCourse({ vue, appel, onRetour }: { vue: VueCasino; appel: App
         ) : (
           <p className="discret">{tr('Aucun de tes amis n’a misé sur cette course.', 'None of your friends has bet on this race.')}</p>
         )}
+        <img className="crs-jumelles" src="/cartes/crs-jumelles.webp" alt="" draggable={false} />
         <p className="cas-mention">
           {tr(
             'Une course toutes les 45 secondes environ, six chevaux. Les cotes suivent la forme du jour de chaque cheval ; le jeu rend 95 % des mises en moyenne. De 1 000 à 10 000 000 000 $ par mise, 10 000 000 000 $ au plus par course.',

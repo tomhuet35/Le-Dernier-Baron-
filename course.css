@@ -178,3 +178,77 @@
 /* Sept jetons (jusqu'à 5 M) sur une seule ligne : ils rétrécissent avec la place. */
 .crs-commandes .bj-jetons { flex-wrap: nowrap; gap: 6px; }
 .crs-commandes .bj-jeton { flex: 0 1 56px; width: auto; height: auto; min-width: 0; aspect-ratio: 1; }
+
+/* ---------- Habillage de la maquette : la salle, le grand titre, la scène dans son cadre doré, la plaque du départ,
+   les têtes de chevaux, les cotes vertes et bleues, la carte « Cette course » et ses jumelles. Serif gras. ---------- */
+#racine:has(.crs-ecran) { max-width: none; }
+.cas-ecran.crs-ecran {
+  --crs-serif: Georgia, 'Times New Roman', serif;
+  position: relative; max-width: none; min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); padding: 6px clamp(8px, 2vw, 28px) 14px;
+  background: url('/cartes/crs-salle-paysage.webp') center / cover no-repeat, #1a0508;
+}
+@media (max-aspect-ratio: 1 / 1) { .cas-ecran.crs-ecran { background-image: url('/cartes/crs-salle-portrait.webp'); } }
+
+/* Le titre : le logo, le solde à droite. */
+.crs-entete { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; background: none; border: 0; box-shadow: none; min-height: 0; }
+.crs-titre { margin: 0; }
+.crs-titre img { display: block; height: clamp(64px, 14dvh, 150px); width: auto; max-width: min(78vw, 640px); object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6)); }
+.crs-entete .crs-solde { justify-self: end; }
+
+/* La scène dans son cadre doré. */
+.crs-scene { border: 3px solid #d8aa4f; border-radius: 22px; box-shadow: inset 0 0 0 2px rgba(255, 224, 140, 0.25), 0 0 0 6px rgba(48, 8, 12, 0.85), 0 0 0 8px #b88c3e, 0 18px 40px rgba(0, 0, 0, 0.7); }
+.crs-direct { padding: 4px 14px 4px 10px; border: 2px solid #d8aa4f; background: linear-gradient(180deg, #a3121f, #5c0710); font-size: 13px; }
+.crs-attente { padding: 3.4% 6% 4.2%; min-width: min(78%, 340px); border: 0; border-radius: 0; box-shadow: none; background: url('/cartes/crs-plaque-depart.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6)); }
+.crs-attente small { font-family: var(--crs-serif); font-weight: 700; letter-spacing: 0.06em; color: #f6e3b8; }
+.crs-attente strong { font-family: var(--crs-serif); font-weight: 700; font-size: clamp(38px, 7vw, 66px); color: #fff3d6; }
+.crs-barre { margin-top: 2px; }
+
+/* Le tableau des cotes, dans son panneau doré. */
+.crs-commandes { padding: 14px 14px 16px; border-radius: 20px; border: 2px solid #d8aa4f; background: linear-gradient(180deg, rgba(48, 8, 12, 0.95), rgba(16, 3, 5, 0.95)); box-shadow: inset 0 0 0 1px rgba(255, 224, 140, 0.15), 0 0 0 4px rgba(30, 4, 8, 0.85), 0 0 0 6px #b88c3e, 0 16px 36px rgba(0, 0, 0, 0.6); }
+.crs-tableau-tete, .crs-partant { grid-template-columns: 30px 40px minmax(0, 1fr) 82px 82px; }
+.crs-tableau-tete span:first-child { grid-column: 1 / 4; text-align: center; }
+.crs-tableau-tete { font-size: 12px; color: #f6e3b8; }
+.crs-partant { padding: 6px 8px; border: 1.5px solid rgba(216, 170, 79, 0.55); border-left-width: 1.5px; border-radius: 14px; background: linear-gradient(180deg, rgba(40, 8, 12, 0.92), rgba(16, 3, 5, 0.92)); }
+.crs-pastille { width: 30px; height: 30px; font-size: 15px; border-width: 2.5px; }
+.crs-tete { width: 40px; height: 36px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.crs-partant-nom strong { font-family: var(--crs-serif); font-weight: 700; font-size: 16px; color: #fff3d6; }
+.crs-partant-nom small { font-size: 12px; color: #e8d4a6; }
+.crs-partant-nom em { background: linear-gradient(180deg, #ffd86b, #c99a3a); }
+.crs-cote { min-height: 46px; border: 2px solid #d8aa4f; border-radius: 12px; background: linear-gradient(180deg, #2f8a3f, #135321); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 8px rgba(0, 0, 0, 0.45); }
+.crs-cote.place { background: linear-gradient(180deg, #2f5aa3, #142a5c); }
+.crs-cote b { font-family: var(--crs-serif); font-weight: 700; font-size: 20px; color: #fff6dc; text-shadow: 0 1px 2px #000; }
+.crs-regle { font-size: 13px; color: #f6e3b8; }
+.crs-mise { font-family: var(--crs-serif); font-size: 18px; color: #f6e3b8; }
+.crs-mise strong { font-family: var(--crs-serif); font-weight: 700; font-size: 26px; color: #ffd86b; }
+.crs-commandes .bj-boutons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.crs-commandes .bj-boutons > button { min-height: 46px; border-radius: 99px; border: 2px solid #d8aa4f; background: linear-gradient(180deg, #2a0a10, #12030a); color: #f6e3b8; font-family: var(--crs-serif); font-size: 17px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); }
+.crs-commandes .bj-boutons > button.bj-principal:disabled { opacity: 0.6; }
+.crs-commandes .bj-boutons > button.bj-principal { grid-column: 1 / -1; justify-self: center; width: min(100%, 260px); aspect-ratio: 640 / 174; height: auto; min-height: 0; border: 0 !important; border-radius: 0; background: url('/cartes/kn-bouton.webp') center / 100% 100% no-repeat !important; font-weight: 700; font-size: 24px; color: #ffd86b; text-shadow: 0 2px 3px #000; box-shadow: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+
+/* « Cette course » : le panneau, et les jumelles posées dans le coin. */
+.crs-joueurs { position: relative; padding: 14px 18px 16px; padding-right: clamp(16px, 26%, 240px); border-radius: 20px; border: 2px solid #d8aa4f; background: linear-gradient(180deg, rgba(48, 8, 12, 0.95), rgba(16, 3, 5, 0.95)); box-shadow: inset 0 0 0 1px rgba(255, 224, 140, 0.15), 0 0 0 4px rgba(30, 4, 8, 0.85), 0 0 0 6px #b88c3e, 0 16px 36px rgba(0, 0, 0, 0.6); }
+.crs-joueurs h2 { padding-bottom: 6px; border-bottom: 1px solid rgba(216, 170, 79, 0.45); font-family: var(--crs-serif); font-weight: 700; font-size: 22px; color: #ffd86b; }
+.crs-joueurs h2 small { font-family: var(--crs-serif); font-weight: 700; font-size: 14px; color: #f6e3b8; }
+.crs-joueurs .discret, .crs-joueurs .cas-mention { color: #f6e3b8; }
+.crs-joueurs .cas-mention { font-style: italic; }
+.crs-jumelles { position: absolute; right: 12px; bottom: 10px; width: clamp(110px, 24%, 230px); height: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); pointer-events: none; }
+
+@media (min-aspect-ratio: 1 / 1) and (min-width: 900px) {
+  .cas-ecran.crs-ecran { grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr); grid-template-areas: 'barre barre' 'scene commandes' 'joueurs commandes'; gap: 16px 20px; align-items: stretch; }
+  .crs-historique { display: none; }
+  .crs-commandes { align-self: stretch; align-content: space-between; }
+}
+@media (max-width: 560px) {
+  .crs-tableau-tete, .crs-partant { grid-template-columns: 26px 30px minmax(0, 1fr) 66px 66px; column-gap: 5px; }
+  .crs-pastille { width: 26px; height: 26px; font-size: 13px; }
+  .crs-tete { width: 30px; height: 28px; }
+  .crs-partant-nom strong { font-size: 14px; }
+  .crs-cote b { font-size: 17px; }
+  .crs-commandes .bj-boutons > button { font-size: 15px; }
+  .crs-jumelles { display: none; }
+  .crs-entete { grid-template-columns: minmax(0, 1fr) auto; }
+  .crs-entete > span:first-child { display: none; }
+  .crs-titre img { max-width: 60vw; height: auto; }
+  .crs-entete .crs-solde { font-size: 12px; padding: 3px 8px; }
+  .crs-joueurs { padding-right: 16px; }
+}
