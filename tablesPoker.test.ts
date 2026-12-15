@@ -33,9 +33,11 @@ const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 describe('Tables de poker', () => {
   it('prend la cave, joue des mains contre les bots, rend le tapis en se levant : rien ne se perd', async () => {
     const { tables, solde, notes, vues, appel } = monter();
-    const r = await appel('casino_pk_creer', { palier: 0, cave: 2_000_000, bots: 3 });
+    const r = await appel('casino_pk_creer', { palier: 0, cave: 2_000_000 });
     expect(r.ok).toBe(true);
-    expect(r.table.places.length).toBe(4);
+    // Le salon complète la table (3 à 5 joueurs), et rien ne les distingue d'un vrai joueur.
+    expect(r.table.places.length).toBeGreaterThanOrEqual(4);
+    expect(r.table.places.every((p: any) => p.bot === false)).toBe(true);
     expect(solde.get('u1')).toBe(98_000_000);
     const fin = Date.now() + 4000;
     while (Date.now() < fin && new Set(vues.map((v) => v.numero)).size < 6) {
@@ -63,15 +65,29 @@ describe('Tables de poker', () => {
 
   it('refuse une cave trop grosse pour le solde, une table fermée, une action hors de son tour', async () => {
     const { tables, appel } = monter(500_000);
-    expect((await appel('casino_pk_creer', { palier: 0, bots: 2 })).erreur).toMatch(/grosses blindes/);
+    expect((await appel('casino_pk_creer', { palier: 0 })).erreur).toMatch(/grosses blindes/);
     expect((await appel('casino_pk_rejoindre', { code: 'ZZZZ' })).erreur).toMatch(/fermée/);
     expect((await appel('casino_pk_action', { type: 'parole' })).erreur).toMatch(/pas ton tour/);
     tables.fermer();
   });
 
+  it('ouvre une table privée : seul, sans autre joueur, absente de la liste, et une cave ramenée au solde', async () => {
+    const { tables, solde, vues, appel } = monter(3_000_000);
+    const r = await appel('casino_pk_creer', { palier: 0, cave: 2_000_000, privee: true });
+    expect(r.ok).toBe(true);
+    expect(r.table.places.length).toBe(1);
+    expect(tables.resume()).toEqual([]);
+    await pause(50);
+    expect(vues.at(-1).phase).toBe('attente');
+    expect(solde.get('u1')).toBe(1_000_000);
+    await appel('casino_pk_quitter');
+    expect(solde.get('u1')).toBe(3_000_000);
+    tables.fermer();
+  });
+
   it('rend tout à l’arrêt du serveur (tapis et mises engagées)', async () => {
     const { tables, solde, appel } = monter();
-    await appel('casino_pk_creer', { palier: 0, cave: 2_000_000, bots: 2 });
+    await appel('casino_pk_creer', { palier: 0, cave: 2_000_000 });
     tables.rendreMisesEnCours();
     expect(solde.get('u1')).toBe(100_000_000);
     tables.fermer();

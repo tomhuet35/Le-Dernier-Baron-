@@ -340,7 +340,7 @@ export interface Invitation {
   code: string;
   heure: number;
   /** Invitation à une table du Salon privé (casino), au lieu d'une partie. */
-  casino?: 'blackjack' | 'roulette';
+  casino?: 'blackjack' | 'roulette' | 'poker';
 }
 
 /** Profil complet, envoyé seulement à son propriétaire. */

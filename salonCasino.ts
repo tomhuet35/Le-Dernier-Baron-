@@ -2494,13 +2494,15 @@ export function creerCasino(options: OptionsCasino) {
   }
 
   /** La table du Salon privé où ce téléphone est assis (pour inviter des amis), ou null. */
-  function tableDe(socketId: string): { jeu: 'blackjack' | 'roulette'; code: string } | null {
+  function tableDe(socketId: string): { jeu: 'blackjack' | 'roulette' | 'poker'; code: string } | null {
     const bj = tables.tableDe(socketId);
     if (bj) return { jeu: 'blackjack', code: bj };
+    const pk = poker.tableDe(socketId);
+    if (pk) return { jeu: 'poker', code: pk };
     const rl = roulettes.tableDe(socketId);
     return rl ? { jeu: 'roulette', code: rl } : null;
   }
-  const tableComplete = (jeu: 'blackjack' | 'roulette', code: string) => (jeu === 'blackjack' ? tables.complete(code) : roulettes.complete(code));
+  const tableComplete = (jeu: 'blackjack' | 'roulette' | 'poker', code: string) => (jeu === 'blackjack' ? tables.complete(code) : jeu === 'poker' ? poker.complete(code) : roulettes.complete(code));
 
   // -------------------------------------------------------------------------------------------------------------
   // Profil, amis, envois et défis du casino

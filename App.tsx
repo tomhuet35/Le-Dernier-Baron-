@@ -481,7 +481,7 @@ export function App() {
   // Sur le site du casino, le salon s'ouvre tout seul dès que le compte est reconnu.
   const [casinoOuvert, setCasinoOuvert] = useState(ESPACE === 'casino');
   // Invitation à une table du Salon privé : le casino s'ouvre et rejoint la table de l'ami.
-  const [casinoInvitation, setCasinoInvitation] = useState<{ id: string; jeu: 'blackjack' | 'roulette'; code: string } | null>(null);
+  const [casinoInvitation, setCasinoInvitation] = useState<{ id: string; jeu: 'blackjack' | 'roulette' | 'poker'; code: string } | null>(null);
   const rejoindreInvitation = async (inv: Invitation) => {
     setInvitations((l) => l.filter((x) => x.id !== inv.id));
     if (inv.casino) {
@@ -612,7 +612,9 @@ export function App() {
                 <strong>{inv.de}</strong>{' '}
                 {inv.casino === 'roulette'
                   ? tr('t’invite à sa table de roulette du Salon privé.', 'invites you to their roulette table in the private lounge.')
-                  : inv.casino === 'blackjack'
+                  : inv.casino === 'poker'
+                    ? tr('t’invite à sa table de poker du Salon privé.', 'invites you to their poker table in the private lounge.')
+                    : inv.casino === 'blackjack'
                     ? tr('t’invite à sa table de blackjack du Salon privé.', 'invites you to their blackjack table in the private lounge.')
                     : tr('t’invite à sa partie privée.', 'invites you to their private game.')}
               </p>
