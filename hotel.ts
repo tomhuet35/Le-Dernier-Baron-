@@ -20,7 +20,7 @@ import type { JeuCasino } from './profilCasino';
 export type Etage = 'bar' | 'tables' | 'scene' | 'penthouse';
 export const ETAGES: { id: Etage; nom: [string, string]; numero: [string, string]; niveau: number; jeux: JeuCasino[]; image: string }[] = [
   { id: 'bar', nom: ['Le Bar', 'The Bar'], numero: ['Rez-de-chaussée', 'Ground floor'], niveau: 1, jeux: ['machine', 'coffres', 'tickets', 'toits'], image: '/cartes/etage-bar.webp' },
-  { id: 'tables', nom: ['Les Tables', 'The Tables'], numero: ['1er étage', '1st floor'], niveau: 5, jeux: ['blackjack', 'roulette'], image: '/cartes/etage-tables.webp' },
+  { id: 'tables', nom: ['Les Tables', 'The Tables'], numero: ['1er étage', '1st floor'], niveau: 5, jeux: ['blackjack', 'roulette', 'poker'], image: '/cartes/etage-tables.webp' },
   { id: 'scene', nom: ['La Scène', 'The Stage'], numero: ['2e étage', '2nd floor'], niveau: 15, jeux: ['baronWheel', 'course', 'couronne', 'chute'], image: '/cartes/etage-scene.webp' },
   { id: 'penthouse', nom: ['Le Penthouse', 'The Penthouse'], numero: ['Dernier étage', 'Top floor'], niveau: 40, jeux: [], image: '/cartes/etage-penthouse.webp' },
 ];
@@ -34,13 +34,14 @@ export const JEUX_RETIRES: JeuCasino[] = ['nuits', 'folleNuit'];
 /** Les jeux qui ont leur niveau d'ouverture : ceux du casino, et le Bal du Grand Hôtel (qui partage la caisse du Baron Express). */
 export type JeuNiveau = JeuCasino | 'bal';
 /**
- * Le niveau du casino qui ouvre chaque jeu, en trois paliers de 5 jeux (le Poker viendra compléter le dernier) :
+ * Le niveau du casino qui ouvre chaque jeu, en trois paliers (le Poker complète le dernier) :
  * dès le départ, au niveau 15 (≈ 105 M$ misés au total), au niveau 50 (≈ 1,2 Md$).
  */
 export const NIVEAUX_JEUX: Record<JeuNiveau, number> = {
   machine: 1,
   roulette: 1,
   blackjack: 1,
+  poker: 50,
   baronWheel: 1,
   nuits: 1,
   tickets: 15,
@@ -57,6 +58,7 @@ export const NOMS_JEUX_NIVEAU: Record<JeuNiveau, [string, string]> = {
   machine: ['Les Machines à sous', 'Slot Machines'],
   roulette: ['La Roulette', 'Roulette'],
   blackjack: ['Le Blackjack', 'Blackjack'],
+  poker: ['Le Poker', 'Poker'],
   baronWheel: ['Le Baron Express', 'The Baron Express'],
   nuits: ['Les Nuits du Baron', 'The Baron’s Nights'],
   tickets: ['Les Tickets du Baron', 'The Baron’s Tickets'],

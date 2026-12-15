@@ -30,6 +30,7 @@ const NOM_DU_JEU: Record<JeuACharger, JeuCasino> = {
   toits: 'toits',
   blackjack: 'blackjack',
   roulette: 'roulette',
+  poker: 'poker',
 };
 
 /** Les jeux qui ont un logo dessiné : il remplace la vignette et le nom pendant le chargement. */
@@ -42,6 +43,7 @@ const LOGOS: Partial<Record<JeuACharger, [string, string]>> = {
   machine: ['/cartes/lg-gh.webp', 'The Golden Heist'],
   blackjack: ['/cartes/lg-bj.webp', 'Blackjack'],
   roulette: ['/cartes/lg-rl.webp', 'Roulette'],
+  poker: ['/cartes/lg-pk.webp', 'Poker'],
   tickets: ['/cartes/lg-tk.webp', 'Les Tickets du Baron'],
   festin: ['/cartes/lg-cf.webp', 'Les Coffres du Baron'],
   chute: ['/cartes/lg-cdc.webp', 'La Chute des Écus'],

@@ -12,6 +12,7 @@ export const IMAGES_JEUX: Record<JeuCasino, string> = {
   machine: '/cartes/casino-machine.webp',
   nuits: '/cartes/casino-nuits.webp',
   blackjack: '/cartes/casino-blackjack.webp',
+  poker: '/cartes/casino-poker.webp',
   roulette: '/cartes/casino-roulette.webp',
   folleNuit: '/cartes/casino-folle-nuit.webp',
   coffres: '/cartes/casino-festin.webp',

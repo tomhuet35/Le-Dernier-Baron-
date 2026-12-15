@@ -4,6 +4,7 @@
  */
 import type { VueAffiche } from './afficheCasino';
 import type { ResumeTableBJ } from './blackjack';
+import type { ResumeTablePK } from './poker';
 import type { CaseFN } from './folleNuit';
 import type { CaseBW } from './baronWheel';
 import type { ContenuCasse } from './machineASous';
@@ -128,6 +129,8 @@ export interface VueCasino {
   tables: ResumeTableBJ[];
   /** Tables de roulette ouvertes (même résumé). */
   tablesRoulette: ResumeTableBJ[];
+  /** Les tables de poker ouvertes. */
+  tablesPoker?: ResumeTablePK[];
   /** Les Nuits du Baron : free games restants et rouleaux figés par la police. */
   nuits: { gratuits: number; miseGratuite: number; collantes: { rouleaux: number[]; restants: number; mise: number } | null };
   /** Bonus de la machine à sous à jouer (casse ou roue), ou null. */

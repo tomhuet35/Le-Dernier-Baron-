@@ -1223,7 +1223,7 @@ export function musiqueDuSalon(actif: boolean) {
 }
 
 /** Où l'on est dans le Salon privé : le salon lui-même, ou l'un de ses jeux. */
-export type LieuCasino = 'salon' | 'machine' | 'contrebande' | 'nuits' | 'blackjack' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'express';
+export type LieuCasino = 'salon' | 'machine' | 'contrebande' | 'nuits' | 'blackjack' | 'poker' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'express';
 
 /** Chaque jeu du salon a sa musique (boucle d'environ une minute), le salon garde son jazz de cabaret. */
 const MUSIQUES_CASINO: Record<LieuCasino, string> = {
@@ -1233,6 +1233,8 @@ const MUSIQUES_CASINO: Record<LieuCasino, string> = {
   contrebande: '/cartes/musique-nuits.mp3',
   nuits: '/cartes/musique-nuits.mp3',
   blackjack: '/cartes/musique-blackjack.mp3',
+  // Le poker : le jazz feutré du blackjack, même étage.
+  poker: '/cartes/musique-blackjack.mp3',
   roulette: '/cartes/musique-roulette.mp3',
   folleNuit: '/cartes/musique-folle-nuit.mp3',
   coffres: '/cartes/musique-coffres.mp3',
@@ -1253,6 +1255,7 @@ const SONS_DES_JEUX: Record<LieuCasino, EffetSonore[]> = {
   contrebande: ['machine_levier', 'machine_arret', 'machine_pieces', 'bandit_gain', 'bandit_jackpot', 'fc_ting', 'bw_poincon', 'suspense', 'casino_annonce', 'br_moteur', 'ex_freins', 'entree_portes', 'coffre_ouvre', 'bw_jackpot', 'jeton', 'bw_multi', 'cf_ouvre', 'cf_butin', 'bw_cloche', 'cf_perdu', 'bw_sirene', 'bw_evade', 'bw_menottes', 'cf_encaisse', 'lingots_pluie', 'tt_atterrit', 'ev_fracas', 'ev_moteur', 'ev_passage', 'bw_coffre', 'bw_cadran', 'br_meule', 'br_meule_long', 'br_percee', 'br_alarme', 'br_sifflet'],
   nuits: ['nuits_lancer', 'nuits_arret', 'nuits_gain', 'nuits_gros'],
   blackjack: ['bj_carte', 'bj_tour', 'bj_gain', 'bj_blackjack', 'bj_perdu'],
+  poker: ['bj_carte', 'bj_tour', 'bj_gain', 'jeton'],
   roulette: ['rl_gain', 'rl_gros', 'rl_perdu'],
   folleNuit: ['fn_intro', 'fn_depart', 'fn_tic', 'fn_gain', 'fn_fanfare', 'fn_perdu'],
   coffres: ['cf_ouvre', 'cf_butin', 'cf_police', 'cf_encaisse', 'cf_gros', 'cf_perdu'],
