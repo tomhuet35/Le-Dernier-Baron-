@@ -31,8 +31,10 @@ describe('Grand Hôtel : les étages', () => {
     for (const j of ['machine', 'roulette', 'blackjack', 'baronWheel'] as const) expect(jeuOuvert(1, j)).toBe(true);
     expect(jeuOuvert(14, 'tickets')).toBe(false);
     expect(jeuOuvert(15, 'tickets')).toBe(true);
-    expect(jeuOuvert(49, 'course')).toBe(false);
-    expect(jeuOuvert(50, 'course')).toBe(true);
+    expect(jeuOuvert(14, 'course')).toBe(false);
+    expect(jeuOuvert(15, 'course')).toBe(true);
+    expect(jeuOuvert(1, 'keno')).toBe(true);
+    expect(jeuOuvert(1, 'poker')).toBe(true);
     expect(jeuOuvert(49, 'bal')).toBe(false);
     expect(jeuOuvert(50, 'bal')).toBe(true);
     // Un jeu déjà joué reste ouvert sous son niveau.
@@ -40,8 +42,8 @@ describe('Grand Hôtel : les étages', () => {
     expect(jeuOuvert(999, 'nuits', true)).toBe(false);
   });
   it('annonce les jeux débloqués en montant de niveau', () => {
-    expect(jeuxDebloques(14, 15)).toEqual(['contrebande', 'tickets', 'coffres', 'toits', 'keno', 'chute', 'couronne']);
-    expect(jeuxDebloques(49, 50)).toEqual(['course', 'bal']);
+    expect(jeuxDebloques(14, 15)).toEqual(['contrebande', 'tickets', 'coffres', 'toits', 'chute', 'couronne', 'course']);
+    expect(jeuxDebloques(49, 50)).toEqual(['bal']);
     expect(jeuxDebloques(1, 1)).toEqual([]);
   });
 });

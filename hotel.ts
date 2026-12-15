@@ -37,8 +37,8 @@ export const JEUX_RETIRES: JeuCasino[] = ['nuits', 'folleNuit'];
  */
 export type JeuNiveau = JeuCasino | 'bal' | 'contrebande';
 /**
- * Le niveau du casino qui ouvre chaque jeu, en trois paliers : dès le départ (le Poker compris), au niveau 15
- * (≈ 105 M$ misés au total : The Smuggler's Fortune, le Keno…), au niveau 50 (≈ 1,2 Md$).
+ * Le niveau du casino qui ouvre chaque jeu, en trois paliers : dès le départ (le Poker et le Keno compris), au
+ * niveau 15 (≈ 105 M$ misés au total : The Smuggler's Fortune, la Course des Écuries…), au niveau 50 (≈ 1,2 Md$).
  */
 export const NIVEAUX_JEUX: Record<JeuNiveau, number> = {
   machine: 1,
@@ -51,11 +51,11 @@ export const NIVEAUX_JEUX: Record<JeuNiveau, number> = {
   tickets: 15,
   coffres: 15,
   toits: 15,
-  keno: 15,
+  keno: 1,
   folleNuit: 50,
   chute: 15,
   couronne: 15,
-  course: 50,
+  course: 15,
   bal: 50,
 };
 /** Le noms des jeux qui s'ouvrent par niveau (pour annoncer les déblocages). */
