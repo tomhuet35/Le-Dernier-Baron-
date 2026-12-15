@@ -34,6 +34,7 @@ describe('Grand Hôtel : les étages', () => {
     expect(jeuOuvert(14, 'course')).toBe(false);
     expect(jeuOuvert(15, 'course')).toBe(true);
     expect(jeuOuvert(1, 'keno')).toBe(true);
+    expect(jeuOuvert(1, 'duel')).toBe(true);
     expect(jeuOuvert(1, 'poker')).toBe(true);
     expect(jeuOuvert(49, 'bal')).toBe(false);
     expect(jeuOuvert(50, 'bal')).toBe(true);

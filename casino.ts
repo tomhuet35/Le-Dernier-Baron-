@@ -160,6 +160,8 @@ export interface VueCasino {
   eclair?: { enDirect: boolean; spectateurs: number; historique: number[] };
   /** Le Sic Bo en direct. */
   sicbo?: { enDirect: boolean; spectateurs: number };
+  /** Le Duel du Baron en direct. */
+  duel?: { enDirect: boolean; spectateurs: number };
   /** Le jeu à l'affiche (XP doublée, bonus sur les gains) et le bonus déjà touché pendant son créneau. */
   affiche?: VueAffiche;
   /** Grand Hôtel du Baron : rubis, contrats du jour et de la semaine, album, dépannage. */
@@ -172,7 +174,7 @@ export interface VueCasino {
 
 export interface AnnonceCasino {
   nom: string;
-  jeu: 'machine' | 'roue' | 'casse' | 'roueBaron' | 'roulette' | 'nuits' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'plinko' | 'wagon' | 'contrebande' | 'keno' | 'eclair' | 'sicbo' | 'defi' | 'tournoi';
+  jeu: 'machine' | 'roue' | 'casse' | 'roueBaron' | 'roulette' | 'nuits' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'plinko' | 'wagon' | 'contrebande' | 'keno' | 'eclair' | 'sicbo' | 'duel' | 'defi' | 'tournoi';
   /** Défi gagné : contre qui. */
   contre?: string;
   gain: number;

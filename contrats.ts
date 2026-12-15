@@ -114,6 +114,7 @@ export const CONTRATS_DU_JOUR: ModeleContrat[] = [
   { id: 'coffres-tours', jeu: 'coffres', mesure: 'tours', cible: tours(5), texte: [`Jouer {n} parties aux Coffres du Baron`, `Play {n} rounds of ${nomJeu('coffres')[1]}`] },
   { id: 'toits-tours', jeu: 'toits', mesure: 'tours', cible: tours(5), texte: [`Jouer {n} parties Sur les toits`, `Play {n} rounds of ${nomJeu('toits')[1]}`] },
   { id: 'sicbo-victoires', jeu: 'sicbo', mesure: 'victoires', cible: fixe(3), texte: [`Gagner {n} manches au Sic Bo du Baron`, `Win {n} rounds of ${nomJeu('sicbo')[1]}`] },
+  { id: 'duel-victoires', jeu: 'duel', mesure: 'victoires', cible: fixe(5), texte: [`Gagner {n} duels au Duel du Baron`, `Win {n} rounds of ${nomJeu('duel')[1]}`] },
   { id: 'keno-tours', jeu: 'keno', mesure: 'tours', cible: tours(10), texte: [`Jouer {n} grilles au Keno du Baron`, `Play {n} cards on ${nomJeu('keno')[1]}`] },
   { id: 'couronne-gros', jeu: 'couronne', mesure: 'gros', x: 5, cible: fixe(1), texte: [`Encaisser à ×5 ou plus au Vol de la Couronne`, `Cash out at ×5 or more on ${nomJeu('couronne')[1]}`] },
   { id: 'chute-tours', jeu: 'chute', mesure: 'tours', cible: tours(20), texte: [`Lâcher {n} écus à la Chute des Écus`, `Drop {n} crowns on ${nomJeu('chute')[1]}`] },

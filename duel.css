@@ -1,0 +1,220 @@
+/* Le Duel du Baron (préfixe dt-) : le Dragon à gauche (cramoisi), le Tigre à droite (bleu roi), le Baron et son sabot au
+   milieu ; les cartes distribuées puis retournées en 3D ; la table des mises ; le tableau des tendances.
+   Tablette et ordinateur : la scène en haut, la table dessous, les tendances et les joueurs à droite ; téléphone : en
+   colonne. */
+
+#racine:has(.dt-ecran) { max-width: none; }
+.cas-ecran.dt-ecran {
+  --dt-or: #f0c96e; --dt-or-vif: #ffdf86; --dt-rouge: #a3121c; --dt-bleu: #1c3f9e; --dt-serif: Georgia, 'Times New Roman', serif;
+  position: relative; display: grid; gap: clamp(6px, 1.1vh, 12px) clamp(8px, 1.2vw, 16px); width: 100%; max-width: none; height: calc(100dvh - 80px - var(--barre-sup, 0px)); min-height: 460px; padding: 8px clamp(8px, 1.8vw, 26px) 10px; overflow: hidden;
+  background: url('/cartes/dt-salle-paysage.webp') center / cover no-repeat, #0c0a0a; color: #f8ecd4; font-family: var(--dt-serif);
+}
+.cas-ecran.dt-ecran::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(10, 6, 6, 0.1) 25%, rgba(4, 3, 3, 0.62)); pointer-events: none; }
+.dt-ecran > * { position: relative; z-index: 1; min-width: 0; min-height: 0; }
+.dt-ecran.dt-h { grid-template-columns: minmax(0, 1fr) clamp(180px, 17vw, 240px); grid-template-rows: auto minmax(200px, 1.15fr) minmax(0, 0.85fr) auto; grid-template-areas: 'entete entete' 'scene droite' 'table droite' 'commandes commandes'; }
+.dt-ecran.dt-v { background-image: url('/cartes/dt-salle-portrait.webp'); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; grid-template-areas: 'entete' 'scene' 'droite' 'table' 'commandes'; padding: 6px 8px 8px; gap: 6px; }
+.dt-attente { display: grid; place-items: center; }
+.dt-chargement { display: grid; justify-items: center; gap: 12px; }
+.dt-chargement img { width: min(70vw, 420px); }
+
+/* ---------- L'en-tête ---------- */
+.dt-entete { grid-area: entete; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.dt-logo { height: clamp(44px, 8.5dvh, 96px); width: auto; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65)); }
+.dt-direct, .dt-solde { padding: 4px 14px 5px; border-radius: 12px; border: 1.5px solid var(--dt-or); background: linear-gradient(180deg, rgba(34, 26, 22, 0.96), rgba(8, 6, 6, 0.96)); box-shadow: inset 0 0 0 1px rgba(255, 230, 150, 0.18), 0 3px 8px rgba(0, 0, 0, 0.5); }
+.dt-direct { justify-self: start; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 7px; align-items: center; padding-left: 10px; }
+.dt-direct i { grid-row: 1 / 3; width: 11px; height: 11px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 10px #ff3b3b; animation: dt-direct 1.2s ease-in-out infinite; }
+.dt-direct b { font-weight: 700; font-size: clamp(12px, 1.2vw, 15px); letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
+.dt-direct small { font-size: clamp(10px, 1vw, 12px); opacity: 0.85; }
+@keyframes dt-direct { 50% { opacity: 0.35; box-shadow: 0 0 2px #ff3b3b; } }
+.dt-solde { justify-self: end; display: grid; justify-items: end; padding: 3px 16px 4px; }
+.dt-solde small { font-size: 11px; opacity: 0.75; }
+.dt-solde b { font-weight: 700; font-size: clamp(15px, 1.7vw, 22px); color: var(--dt-or-vif); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- La scène : Dragon, Baron, Tigre ---------- */
+.dt-scene { grid-area: scene; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'dragon baron tigre' 'statut statut statut'; gap: 4px clamp(6px, 1vw, 16px); container-type: size; }
+.dt-cote { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.2vw, 18px); min-height: 0; border-radius: 22px; }
+.dt-cote.dragon { grid-area: dragon; background: radial-gradient(ellipse at 60% 50%, rgba(170, 20, 30, 0.45), transparent 70%); }
+.dt-cote.tigre { grid-area: tigre; flex-direction: row-reverse; background: radial-gradient(ellipse at 40% 50%, rgba(30, 70, 190, 0.45), transparent 70%); }
+.dt-embleme { width: min(30cqh, 9cqw); aspect-ratio: 1; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.issue-dragon .dt-cote.dragon .dt-embleme, .issue-tigre .dt-cote.tigre .dt-embleme { animation: dt-rugit 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 3 alternate; filter: drop-shadow(0 0 18px rgba(255, 220, 120, 0.95)); }
+@keyframes dt-rugit { to { transform: scale(1.18) rotate(-4deg); } }
+
+/* Les cartes : un emplacement, puis la carte distribuée face cachée, puis retournée. */
+.dt-carte3d { position: relative; height: min(80cqh, 34cqw); aspect-ratio: 2 / 3; perspective: 900px; }
+.dt-carte3d.vide { border-radius: 7%; border: 2px dashed rgba(240, 201, 110, 0.55); background: rgba(0, 0, 0, 0.25); }
+.dt-carte3d.vide .dt-carte-int { display: none; }
+.dt-carte3d.donnee.dragon { animation: dt-donne-d 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.dt-carte3d.donnee.tigre { animation: dt-donne-t 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) 0.26s both; }
+@keyframes dt-donne-d { from { opacity: 0; transform: translate(80%, 30%) rotate(25deg) scale(0.4); } }
+@keyframes dt-donne-t { from { opacity: 0; transform: translate(-80%, 30%) rotate(-25deg) scale(0.4); } }
+.dt-carte-int { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.dt-carte3d.retournee .dt-carte-int { transform: rotateY(180deg); }
+.dt-face-dos, .dt-face-recto { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 7%; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.6); }
+.dt-face-recto { transform: rotateY(180deg); }
+.dt-face-recto svg { display: block; width: 100%; height: 100%; }
+.dt-carte3d.gagne { animation: dt-gagne 0.7s ease-in-out 0.4s infinite alternate; }
+.dt-carte3d.gagne .dt-face-recto { box-shadow: 0 0 0 2px #ffe9a0, 0 0 26px rgba(255, 215, 110, 0.95), 0 10px 22px rgba(0, 0, 0, 0.6); }
+.dt-carte3d.perd .dt-face-recto { filter: brightness(0.6) saturate(0.7); transition: filter 0.5s 0.4s; }
+@keyframes dt-gagne { to { transform: scale(1.05) translateY(-2%); } }
+.dt-recto .dt-coin text { font: 700 15px Georgia, serif; }
+.dt-recto.rouge { fill: #b3121c; }
+.dt-recto.noire { fill: #141014; }
+.dt-figure-cadre { fill: none; stroke: #b98c3c; stroke-width: 1.2; }
+.dt-figure-trait { stroke: #b98c3c; stroke-width: 0.8; }
+
+.dt-baron { grid-area: baron; position: relative; display: grid; justify-items: center; align-items: end; min-height: 0; }
+.dt-baron > img:not(.dt-sabot) { height: 104cqh; max-width: 130%; object-fit: contain; object-position: bottom; align-self: end; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7)); transform-origin: 50% 100%; animation: dt-respire 3.2s ease-in-out infinite alternate, dt-arrive 0.3s ease-out; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+.dt-baron.pose-joie > img:not(.dt-sabot) { animation: dt-saute 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 2 alternate, dt-arrive 0.3s ease-out; filter: drop-shadow(0 0 16px rgba(255, 215, 110, 0.7)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7)); }
+@keyframes dt-respire { to { transform: scale(1.015) translateY(-0.5%); } }
+@keyframes dt-saute { to { transform: translateY(-4%) scale(1.03); } }
+@keyframes dt-arrive { from { opacity: 0.4; } }
+.dt-sabot { position: absolute; bottom: -2%; left: 50%; translate: -50% 0; width: min(70%, 40cqh * 1.5); filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.7)); }
+.dt-bulle { position: absolute; z-index: 4; top: 0; left: 50%; translate: -50% 0; width: max-content; max-width: min(320px, 150%); margin: 0; padding: 6px 12px 7px; border-radius: 14px; border: 1.5px solid var(--dt-or); background: linear-gradient(180deg, rgba(40, 30, 24, 0.97), rgba(10, 8, 8, 0.97)); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6); font-size: clamp(12.5px, 1.2vw, 15.5px); line-height: 1.3; text-align: center; color: #fff4dc; animation: dt-bulle 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes dt-bulle { from { opacity: 0; transform: translateY(-6px) scale(0.94); } }
+
+.dt-statut { grid-area: statut; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; min-height: 34px; }
+.dt-statut strong { font-size: clamp(18px, 2.2vw, 28px); color: var(--dt-or-vif); text-shadow: 0 0 12px rgba(255, 210, 100, 0.45), 0 2px 4px #000; }
+.dt-statut strong.ferme { color: #ffb4a0; }
+.dt-issue { animation: dt-bulle 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.dt-issue.dragon { color: #ffb0a8 !important; text-shadow: 0 0 16px rgba(220, 40, 50, 0.9), 0 2px 4px #000 !important; }
+.dt-issue.tigre { color: #b6ccff !important; text-shadow: 0 0 16px rgba(60, 110, 255, 0.9), 0 2px 4px #000 !important; }
+.dt-minuteur { display: flex; align-items: center; gap: 8px; width: min(60%, 320px); }
+.dt-barre { flex: 1; height: 7px; border-radius: 99px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(240, 201, 110, 0.5); overflow: hidden; }
+.dt-barre span { display: block; height: 100%; background: linear-gradient(90deg, #c99a3a, #ffe08a); transform-origin: left; transition: transform 0.1s linear; }
+.dt-barre span.presse { background: linear-gradient(90deg, #b8322a, #ff8a6a); }
+.dt-minuteur em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+.dt-bilan { padding: 3px 12px; border-radius: 10px; background: rgba(10, 8, 8, 0.85); border: 1px solid rgba(240, 201, 110, 0.55); font-weight: 700; font-size: clamp(14px, 1.4vw, 18px); font-variant-numeric: tabular-nums; animation: dt-bulle 0.4s ease-out both; }
+.dt-bilan.gagne { color: #a9ffc0; border-color: #8dffaa; box-shadow: 0 0 14px rgba(120, 255, 160, 0.35); }
+.dt-bilan.perdu { color: #ffb4a0; }
+.dt-eclat { position: fixed; inset: 0; z-index: 60; pointer-events: none; animation: dt-eclat 0.9s ease-out both; }
+.dt-eclat.dragon { background: radial-gradient(ellipse at 25% 40%, rgba(230, 40, 50, 0.45), transparent 60%); }
+.dt-eclat.tigre { background: radial-gradient(ellipse at 75% 40%, rgba(60, 110, 255, 0.45), transparent 60%); }
+.dt-eclat.egalite { background: radial-gradient(ellipse at 50% 40%, rgba(255, 215, 110, 0.5), transparent 65%); }
+@keyframes dt-eclat { from { opacity: 0; } 20% { opacity: 1; } to { opacity: 0; } }
+
+/* ---------- La table ---------- */
+.dt-table-zone { grid-area: table; display: grid; min-height: 0; }
+.dt-table {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 0.5fr); gap: 6px; height: 100%; min-height: 0; padding: 7px; border-radius: 16px; border: 3px solid #7a5a22;
+  background: #111 url('/cartes/feutre-casino.webp') center / 256px repeat; background-blend-mode: luminosity; box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(240, 201, 110, 0.6), 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+.dt-centre { grid-row: 1 / 3; grid-column: 2; display: grid; grid-template-rows: 1fr 0.8fr; gap: 6px; min-height: 0; }
+.dt-petites { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-height: 0; }
+.dt-petites.dragon { grid-column: 1; grid-row: 2; }
+.dt-petites.tigre { grid-column: 3; grid-row: 2; }
+.dt-zone {
+  position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; min-width: 0; min-height: 0; padding: 3px 2px 2px; border-radius: 12px; border: 1.5px solid rgba(240, 201, 110, 0.65); color: #fff4dc; font-family: var(--dt-serif);
+  container-type: size; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 6px rgba(0, 0, 0, 0.5); transition: filter 0.15s, transform 0.12s;
+}
+.dt-zone:not(:disabled):hover { filter: brightness(1.18); }
+.dt-zone:disabled { cursor: default; opacity: 1; }
+.dt-zone.dragon { background: linear-gradient(180deg, #b0161f, #4a060b); }
+.dt-zone.tigre { background: linear-gradient(180deg, #2348b2, #0c1c4e); }
+.dt-zone.egalite { background: linear-gradient(180deg, #1d6a4e, #0a2a1e); }
+.dt-zone.assortie { background: linear-gradient(180deg, #a77d22, #3e2a06); }
+.dt-zone.petite { filter: saturate(0.75) brightness(0.85); }
+.dt-zone-contenu { display: flex; align-items: center; justify-content: center; gap: 6cqw; min-height: 0; line-height: 1.05; text-align: center; flex-wrap: wrap; }
+.dt-zone.grande .dt-zone-contenu img { height: min(62cqh, 34cqw); width: auto; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)); }
+.dt-zone b { font-size: min(24cqh, 12cqw); letter-spacing: 0.06em; color: var(--dt-or-vif); text-shadow: 0 2px 3px #000; }
+.dt-zone.grande b { font-size: min(26cqh, 13cqw); }
+.dt-zone.assortie b, .dt-zone.egalite b { font-size: min(26cqh, 10.5cqw); }
+.dt-zone small { width: 100%; font-size: min(20cqh, 11cqw); opacity: 0.85; }
+.dt-part { position: absolute; top: 4px; right: 8px; width: auto !important; font-size: min(16cqh, 8cqw) !important; color: #fff; opacity: 0.9 !important; }
+.dt-paie { font-style: normal; font-size: min(17cqh, 10cqw); color: #f1dcac; line-height: 1.1; }
+.dt-zone.gagne { border-color: #fff0b0; box-shadow: 0 0 14px rgba(255, 214, 110, 0.9), inset 0 0 14px rgba(255, 240, 190, 0.45); animation: dt-zone 0.6s ease-in-out infinite alternate; filter: brightness(1.2); }
+.dt-zone.moitie { border-color: rgba(255, 240, 190, 0.8); }
+.dt-zone.eteinte { filter: brightness(0.5) saturate(0.6); }
+@keyframes dt-zone { to { box-shadow: 0 0 24px rgba(255, 220, 120, 1), inset 0 0 18px rgba(255, 245, 210, 0.6); } }
+.dt-table.fermee .dt-zone:not(.gagne):not(.moitie):not(.eteinte) { filter: brightness(0.85); }
+.dt-jeton { position: absolute; left: 84%; top: 54%; translate: -50% -50%; width: min(44cqh, 26cqw); aspect-ratio: 1; display: grid; place-items: center; pointer-events: none; animation: dt-pose 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.dt-jeton img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 4px #fff1c4) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6)); }
+.dt-jeton i { position: absolute; bottom: -20%; padding: 0 5px; border-radius: 6px; background: rgba(255, 250, 235, 0.95); color: #1a0d06; font-style: normal; font-weight: 800; font-size: max(10px, min(14cqh, 9cqw)); line-height: 1.25; }
+.dt-jeton.perd { opacity: 0; transition: opacity 0.8s ease 0.6s; }
+.dt-jeton.gagne { animation: dt-gagne 0.6s ease-in-out infinite alternate; }
+.dt-zone.petite .dt-jeton { left: 50%; top: 50%; width: min(56cqh, 34cqw); }
+@keyframes dt-pose { from { opacity: 0; transform: scale(0.4) translateY(-30%); } }
+.dt-aide-zone { position: fixed; z-index: 60; translate: -50% calc(-100% - 6px); padding: 4px 10px; border-radius: 8px; background: rgba(10, 8, 8, 0.95); border: 1px solid var(--dt-or); font-size: 13px; color: #fff4dc; white-space: nowrap; pointer-events: none; }
+
+/* ---------- Les jetons et les boutons ---------- */
+.dt-commandes { grid-area: commandes; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 6px 12px; border-radius: 16px; border: 1.5px solid rgba(240, 201, 110, 0.7); background: linear-gradient(180deg, rgba(34, 26, 22, 0.95), rgba(8, 6, 6, 0.96)); box-shadow: inset 0 0 0 1px rgba(255, 230, 150, 0.12), 0 -4px 16px rgba(0, 0, 0, 0.45); }
+.dt-commandes .bj-jetons { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 2px; scrollbar-width: none; }
+.dt-commandes .bj-jeton { width: 50px; height: 50px; flex: none; }
+.dt-mise { margin: 0; display: grid; justify-items: center; font-size: 12px; white-space: nowrap; }
+.dt-mise strong { font-size: clamp(15px, 1.5vw, 19px); color: var(--dt-or-vif); font-variant-numeric: tabular-nums; }
+.dt-boutons { display: flex; gap: 6px; }
+.dt-boutons button { min-height: 40px; padding: 4px 12px; border-radius: 10px; border: 1.5px solid #b98c3c; background: linear-gradient(180deg, #3a2e26, #120e0c); color: #f8ecd4; font-family: var(--dt-serif); font-weight: 700; font-size: 13.5px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 3px 6px rgba(0, 0, 0, 0.5); }
+.dt-boutons button.dt-principal { background: linear-gradient(180deg, #ffe08a, #c99a3a); border-color: #fff0c0; color: #2a1608; }
+.dt-boutons button.dt-aide { width: 40px; padding: 0; border-radius: 50%; }
+.dt-boutons button:disabled { opacity: 0.45; }
+.dt-commandes .cas-erreur { grid-column: 1 / -1; margin: 0; }
+
+/* ---------- À droite : les tendances et les joueurs ---------- */
+.dt-droite { grid-area: droite; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.dt-tendances { padding: 6px; border-radius: 12px; background: rgba(10, 8, 8, 0.85); border: 1px solid rgba(240, 201, 110, 0.5); }
+.dt-tendances-grille { --t: 17px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, var(--t)); grid-auto-columns: var(--t); gap: 2px; justify-content: start; overflow: hidden; }
+.dt-tendances-grille i { display: grid; place-items: center; width: var(--t); height: var(--t); border-radius: 50%; font-style: normal; font-weight: 700; font-size: 10px; color: #fff; }
+.dt-tendances-grille i.dragon { background: #b0161f; }
+.dt-tendances-grille i.tigre { background: #2348b2; }
+.dt-tendances-grille i.egalite { background: #1d7a55; }
+.dt-tendances-grille i:last-child { box-shadow: 0 0 0 2px #ffe9a0; }
+.dt-tendances p { display: flex; justify-content: space-around; margin: 4px 0 0; font-size: 12px; font-weight: 700; }
+.dt-tendances p .dragon { color: #ff8c84; }
+.dt-tendances p .tigre { color: #8fb0ff; }
+.dt-tendances p .egalite { color: #8ff0bf; }
+.dt-sabot-reste { text-align: center; font-size: 11.5px; opacity: 0.75; }
+.dt-joueurs { flex: 1; display: grid; align-content: start; gap: 4px; margin: 0; padding: 6px; list-style: none; overflow-y: auto; border-radius: 12px; background: rgba(10, 8, 8, 0.85); border: 1px solid rgba(240, 201, 110, 0.5); scrollbar-width: thin; }
+.dt-joueurs li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 8px; font-size: 12.5px; }
+.dt-joueurs li img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(240, 201, 110, 0.6); }
+.dt-joueurs li strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.dt-joueurs li em { font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dt-joueurs li em.gagne { color: #a9ffc0; }
+.dt-joueurs li.moi { background: rgba(240, 201, 110, 0.14); }
+.dt-regles p, .dt-regles li { line-height: 1.45; }
+.dt-regles ul { margin: 0 0 10px; padding-left: 18px; }
+
+/* ---------- Téléphone (portrait) ---------- */
+.dt-v .dt-entete { grid-template-columns: auto 1fr auto; gap: 6px; }
+.dt-v .dt-logo { justify-self: center; height: clamp(38px, 6.4dvh, 58px); max-width: 100%; object-fit: contain; }
+.dt-v .dt-direct { padding: 3px 8px 4px 7px; }
+.dt-v .dt-direct b { font-size: 11px; }
+.dt-v .dt-direct small { font-size: 10px; }
+.dt-v .dt-solde { padding: 2px 10px 3px; }
+.dt-v .dt-solde b { font-size: 14px; }
+.dt-v .dt-scene { height: clamp(230px, 33dvh, 300px); grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr) minmax(0, 1fr); gap: 2px 4px; }
+.dt-v .dt-cote, .dt-v .dt-cote.tigre { flex-direction: column; gap: 4px; padding-top: 34px; }
+.dt-v .dt-embleme { width: min(18cqh, 11cqw); }
+.dt-v .dt-carte3d { height: min(56cqh, 40cqw); }
+.dt-v .dt-bulle { position: absolute; top: 0; left: 50%; max-width: 92vw; font-size: 12.5px; padding: 5px 10px; }
+.dt-v .dt-baron { position: static; }
+.dt-v .dt-sabot { bottom: 32px; width: 26%; }
+.dt-v .dt-baron > img:not(.dt-sabot) { height: 84cqh; max-width: 150%; }
+.dt-v .dt-statut strong { font-size: 16px; }
+.dt-v .dt-minuteur { width: 70%; }
+.dt-v .dt-droite .dt-sabot-reste, .dt-v .dt-joueurs { display: none; }
+.dt-v .dt-tendances { display: flex; align-items: center; gap: 8px; padding: 4px 6px; }
+.dt-v .dt-tendances-grille { --t: 13px; flex: 1; grid-template-rows: repeat(3, var(--t)); }
+.dt-v .dt-tendances-grille i { font-size: 8px; }
+.dt-v .dt-tendances p { flex-direction: column; margin: 0; font-size: 10.5px; }
+.dt-v .dt-table { gap: 5px; padding: 5px; }
+.dt-v .dt-commandes { grid-template-columns: auto minmax(0, 1fr); padding: 5px 8px; gap: 4px 8px; }
+.dt-v .dt-commandes .bj-jetons { grid-column: 1 / -1; }
+.dt-v .dt-commandes .bj-jeton { width: 42px; height: 42px; }
+.dt-v .dt-mise { font-size: 11px; }
+.dt-v .dt-mise strong { font-size: 14px; }
+.dt-v .dt-boutons { justify-content: flex-end; gap: 4px; }
+.dt-v .dt-boutons button { min-height: 34px; padding: 3px 8px; font-size: 12px; }
+.dt-v .dt-boutons .dt-effacer { display: none; }
+.dt-v .dt-boutons button.dt-aide { width: 34px; }
+@media (min-width: 700px) {
+  .dt-v .dt-scene { height: clamp(300px, 34dvh, 440px); }
+  .dt-v .dt-logo { height: clamp(52px, 6.4dvh, 80px); }
+  .dt-v .dt-bulle { font-size: 16px; }
+  .dt-v .dt-statut strong { font-size: 22px; }
+  .dt-v .dt-commandes .bj-jeton { width: 52px; height: 52px; }
+  .dt-v .dt-boutons button { min-height: 42px; padding: 4px 14px; font-size: 14px; }
+  .dt-v .dt-boutons .dt-effacer { display: inline-block; }
+  .dt-v .dt-tendances-grille i { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-baron > img, .dt-carte3d, .dt-zone.gagne, .dt-direct i, .dt-embleme { animation: none !important; }
+}
