@@ -153,8 +153,7 @@ function useGrandEcran() {
 }
 
 /**
- * La taille des cases (--ch, --cw), d'après la place de la scène ; et la boîte du décor (« cover ») pour poser ses
- * lueurs au bon endroit de l'image.
+ * La taille des cases (--ch, --cw), d'après la place de la scène (la boîte du décor, elle, est en CSS).
  */
 function useMiseEnPage(ecran: RefObject<HTMLDivElement | null>, scene: RefObject<HTMLDivElement | null>, grand: boolean) {
   useEffect(() => {
@@ -172,13 +171,6 @@ function useMiseEnPage(ecran: RefObject<HTMLDivElement | null>, scene: RefObject
         ec.style.setProperty('--ch', `${ch}px`);
         ec.style.setProperty('--cw', `${Math.floor(ch * r)}px`);
       }
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const paysage = vw / vh >= 5 / 4;
-      const a = paysage ? 16 / 9 : 2 / 3;
-      const [w, h] = vw / vh > a ? [vw, vw / a] : [vh * a, vh];
-      ec.style.setProperty('--dw', `${w}px`);
-      ec.style.setProperty('--dh', `${h}px`);
     };
     placer();
     const ro = new ResizeObserver(placer);

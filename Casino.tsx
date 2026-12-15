@@ -2578,6 +2578,24 @@ function BoostMachine({ vue, appel, onVue }: { vue: VueCasino; appel: Appel; onV
     const m = window.setInterval(() => setMaintenant(Date.now()), 1000);
     return () => window.clearInterval(m);
   }, [fin]);
+  // Le bouton se pose juste sous la barre du haut du jeu, mesurée (sa hauteur change selon l'écran : téléphone, iPad,
+  // ordinateur) : sinon il recouvrait le bouton « Salon ».
+  const [haut, setHaut] = useState<number | null>(null);
+  useEffect(() => {
+    const barre = document.querySelector('.ac-barre');
+    const placer = () => {
+      const b = document.querySelector('.ac-barre')?.getBoundingClientRect();
+      setHaut(b ? Math.max(8, Math.round(b.bottom) + 8) : null);
+    };
+    placer();
+    const ro = barre ? new ResizeObserver(placer) : null;
+    if (barre) ro?.observe(barre);
+    window.addEventListener('resize', placer);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', placer);
+    };
+  }, []);
   const rubis = vue.contrats?.rubis ?? 0;
   const mmss = (ms: number) => {
     const s = Math.ceil(ms / 1000);
@@ -2596,7 +2614,7 @@ function BoostMachine({ vue, appel, onVue }: { vue: VueCasino; appel: Appel; onV
   };
   return (
     <>
-      <button type="button" className={`cas-boost ${reste > 0 ? 'actif' : ''}`} onClick={() => setOuvert(true)} aria-label={tr('Boost des machines', 'Machine boost')}>
+      <button type="button" className={`cas-boost ${reste > 0 ? 'actif' : ''}`} style={haut !== null ? { top: haut } : undefined} onClick={() => setOuvert(true)} aria-label={tr('Boost des machines', 'Machine boost')}>
         <span aria-hidden="true">⚡</span>
         {reste > 0 ? mmss(reste) : tr('Boost', 'Boost')}
       </button>

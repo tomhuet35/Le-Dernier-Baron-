@@ -1,6 +1,7 @@
 /* The Smuggler's Fortune : le port de nuit en 1929, la machine du Baron et ses trois bonus.
    Les mesures suivent --ch et --cw (hauteur et largeur d'une case), calculées par le jeu d'après la place de la scène ;
-   --dw et --dh : la boîte du décor (son image « cover »), pour poser les lueurs des lampes au bon endroit. */
+   La boîte du décor (son image « cover ») est calculée en CSS seul (vw/vh), pour poser les lueurs des lampes au bon
+   endroit : jamais faussée par une mesure prise pendant un bonus (barres de Safari, rotation). */
 .cas-ecran.sf-ecran { --hc: clamp(100px, min(17dvh, 8.6vw), 170px); --ch: 60px; --cw: 57px; --or: #e9b84a; --or-clair: #ffe9a8; --bordeaux: #5a0d16; position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 6px; padding: 4px 10px max(10px, env(safe-area-inset-bottom)); overflow-x: clip; }
 #racine:has(.sf-ecran) { max-width: none; }
 @media (min-width: 601px) { .cas-ecran.sf-ecran { min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); } }
@@ -8,9 +9,9 @@
 
 /* ---------- Le décor ---------- */
 .sf-decor { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: #0a0507; }
-.sf-decor-boite { position: absolute; left: 50%; top: 50%; width: var(--dw, 100vw); height: var(--dh, 100vh); translate: -50% -50%; background: url('/cartes/sf-fond-portrait.webp') center / 100% 100% no-repeat; filter: brightness(1.08) saturate(1.08); transition: filter 0.6s; }
+.sf-decor-boite { position: absolute; left: 50%; top: 50%; width: max(100vw, calc(100vh * 2 / 3)); height: max(100vh, calc(100vw * 3 / 2)); translate: -50% -50%; background: url('/cartes/sf-fond-portrait.webp') center / 100% 100% no-repeat; filter: brightness(1.08) saturate(1.08); transition: filter 0.6s; }
 .sf-decor-boite::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 3, 5, 0.08), rgba(8, 3, 5, 0) 40%, rgba(8, 3, 5, 0.4)); }
-@media (min-aspect-ratio: 5 / 4) { .sf-decor-boite { background-image: url('/cartes/sf-fond-paysage.webp'); } }
+@media (min-aspect-ratio: 5 / 4) { .sf-decor-boite { width: max(100vw, calc(100vh * 16 / 9)); height: max(100vh, calc(100vw * 9 / 16)); background-image: url('/cartes/sf-fond-paysage.webp'); } }
 .sf-decor.gratuits .sf-decor-boite { filter: sepia(0.35) saturate(1.35) brightness(1.08); }
 @media (min-aspect-ratio: 5 / 4) { .sf-decor.gratuits .sf-decor-boite { background-image: url('/cartes/sf-fond-free.webp'); filter: none; } }
 @media (min-aspect-ratio: 5 / 4) { .sf-decor.gratuits .sf-lampe { display: none; } }
