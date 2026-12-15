@@ -130,12 +130,12 @@ const POSITIONS: Record<'paysage' | 'portrait', [number, number][]> = {
     [86, 69],
   ],
   portrait: [
-    [50, 86],
-    [13, 69],
-    [13, 29],
-    [50, 12],
-    [87, 29],
-    [87, 69],
+    [50, 92],
+    [4, 71],
+    [4, 29],
+    [50, 4],
+    [96, 29],
+    [96, 71],
   ],
 };
 
@@ -169,10 +169,28 @@ function Chrono({ reste, duree }: { reste: number; duree: number }) {
   );
 }
 
-function Place({ p, pos, v, tour }: { p: PlaceVuePK; pos: [number, number]; v: VueTablePK; tour: boolean }) {
-  // La mise posée devant le joueur : un tiers du chemin vers le centre (sans toucher le board).
-  const mx = pos[0] + (50 - pos[0]) * 0.24;
-  const my = pos[1] + (48 - pos[1]) * 0.34;
+/** Où se pose la mise de chaque place (en % de la table), entre le joueur et le board. */
+const MISES: Record<'paysage' | 'portrait', [number, number][]> = {
+  paysage: [
+    [50, 67],
+    [27, 62],
+    [27, 34],
+    [50, 29],
+    [73, 34],
+    [73, 62],
+  ],
+  portrait: [
+    [50, 80],
+    [27, 64],
+    [27, 36],
+    [50, 20],
+    [73, 36],
+    [73, 64],
+  ],
+};
+
+function Place({ p, pos, mise, v, tour }: { p: PlaceVuePK; pos: [number, number]; mise: [number, number]; v: VueTablePK; tour: boolean }) {
+  const [mx, my] = mise;
   const gagne = (p.gain ?? 0) > 0;
   return (
     <>
@@ -185,7 +203,7 @@ function Place({ p, pos, v, tour }: { p: PlaceVuePK; pos: [number, number]; v: V
           </div>
         )}
         <div className="po-avatar">
-          <img src={`/cartes/avatar-${p.avatar}.webp`} alt="" draggable={false} />
+          <img className="po-portrait" src={`/cartes/avatar-${p.avatar}.webp`} alt="" draggable={false} />
           {tour && v.reste !== null && v.duree && <Chrono key={`${v.numero}-${v.tour}-${v.board.length}`} reste={v.reste} duree={v.duree} />}
           {p.bouton && <img className="po-bouton" src="/cartes/pk-bouton.webp" alt={tr('Bouton', 'Dealer')} />}
         </div>
@@ -284,7 +302,7 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
           {tr('Se lever', 'Stand up')}
         </button>
         <span className="po-infos">
-          <img src="/cartes/lg-pk.webp" alt="Poker" />
+          <img src="/cartes/po-titre.webp" alt="Poker" />
           <small>
             {tr('Blindes', 'Blinds')} {court(v.blindes.sb)} / {court(v.blindes.bb)}
           </small>
@@ -296,7 +314,12 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
             </button>
           )}
           <button type="button" className="po-inviter" onClick={() => setInviter(true)}>
-            {tr('Inviter', 'Invite')}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="9" cy="8" r="4" />
+              <path d="M1.5 21c0-4.2 3.4-7.5 7.5-7.5s7.5 3.3 7.5 7.5z" />
+              <path d="M19 7v8M15 11h8" />
+            </svg>
+            <span className="po-inviter-texte">{tr('Inviter', 'Invite')}</span>
           </button>
         </span>
       </header>
@@ -319,7 +342,7 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
             {v.phase === 'attente' && <p className="po-attente">{v.places.length < 2 ? tr('Invite un ami pour commencer.', 'Invite a friend to start.') : tr('En attente des joueurs…', 'Waiting for players…')}</p>}
           </div>
           {places.map((p, k) => (
-            <Place key={p.id} p={p} pos={pos[k] ?? pos[0]} v={v} tour={v.tour === p.id} />
+            <Place key={p.id} p={p} pos={pos[k] ?? pos[0]} mise={MISES[orientation][k] ?? MISES[orientation][0]} v={v} tour={v.tour === p.id} />
           ))}
         </div>
       </div>
@@ -380,6 +403,13 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
           )}
           {!c && (
             <p className="po-statut">
+              {moi && !moi.attente && !moi.couche && v.phase !== 'fin' && v.tour && (
+                <span className="po-attente-points" aria-hidden="true">
+                  {Array.from({ length: 8 }, (_, i) => (
+                    <i key={i} style={{ '--i': i } as CSSProperties} />
+                  ))}
+                </span>
+              )}
               {!moi
                 ? ''
                 : moi.attente
