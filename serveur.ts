@@ -50,6 +50,7 @@ import type {
   VueSalon,
 } from '../shared/types';
 import { vuePourJoueur, vueSpectateur } from '../shared/vue';
+import { creerSoiree, distribuer as distribuerSoiree, DUREE_CHAT_MS, fermerChat, joueurSoiree, niveauSoireeValide, remettreSoiree, suivreSoiree, toucherChat, vueSoiree, type EtatSoiree } from '../shared/soiree';
 import { creerCasino, type OptionsCasino } from './salonCasino';
 import { creerClassement } from './classement';
 import { profilDe, relationEntre, type Identite, type ResultatDemande, type ServiceComptes, type StatsCompte } from './comptes';
@@ -106,6 +107,10 @@ interface Salon {
   spectateurs: Map<string, Spectateur>;
   /** Partie tirée au sort dans le salon de la classe. */
   classe: boolean;
+  /** Mode « Baron Soirée » (partie privée, 18 ans et plus) : les gorgées et les gages de chacun. */
+  soiree: EtatSoiree | null;
+  /** Le Chat noir à toucher (Baron Soirée) : sa minuterie. */
+  minuterieChat: ReturnType<typeof setTimeout> | null;
 }
 
 interface Spectateur {
@@ -331,6 +336,8 @@ export function demarrerServeur(options: OptionsServeur = {}) {
       numeroPartie: 0,
       spectateurs: new Map(),
       classe: false,
+      soiree: null,
+      minuterieChat: null,
     };
     salons.set(salon.code, salon);
     return salon;
@@ -453,6 +460,7 @@ export function demarrerServeur(options: OptionsServeur = {}) {
       departDans: salon.depart ? Math.max(0, salon.depart.fin - Date.now()) : null,
       comptesActifs: !!comptes,
       enregistrement: salon.enregistrement,
+      ...(salon.soiree ? { soiree: vueSoiree(salon.soiree, spectateur ? spectateur.joueurId : joueurId, Date.now()) } : {}),
     };
   }
 
@@ -479,9 +487,11 @@ export function demarrerServeur(options: OptionsServeur = {}) {
   function appliquer(salon: Salon, action: Action): Reponse {
     if (!salon.partie) return { ok: false, erreur: "La partie n'a pas commencé." };
     const avant = salon.partie.dernierPli;
+    const etatAvant = salon.partie;
     const r = appliquerAction(salon.partie, action);
     if (!r.ok) return { ok: false, erreur: r.erreur };
     salon.partie = r.etat;
+    suivreLaSoiree(salon, etatAvant);
     planifier(salon);
     if (salon.partie.phase === 'FIN_DE_PARTIE' && !salon.enregistrement) enregistrerPartie(salon);
     diffuser(salon);
@@ -776,8 +786,64 @@ export function demarrerServeur(options: OptionsServeur = {}) {
     salon.partie = salon.tutoriel
       ? creerPartie(joueurs, GRAINE_TUTORIEL, { nbNuits: 3, nuitsAvecEvenement: [2] })
       : creerPartie(joueurs, randomInt(1, 2 ** 31));
+    if (salon.soiree) {
+      remettreSoiree(salon.soiree);
+      if (salon.minuterieChat) clearTimeout(salon.minuterieChat);
+      salon.minuterieChat = null;
+    }
+    suivreLaSoiree(salon, null);
     planifier(salon);
     diffuser(salon);
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Baron Soirée : après chaque coup, qui boit et qui distribue ; le Chat noir ; les ordinateurs distribuent aussi.
+
+  const nomDansSalon = (salon: Salon) => (id: string) => salon.joueurs.find((j) => j.id === id)?.nom ?? '?';
+  function suivreLaSoiree(salon: Salon, avant: EtatPartie | null) {
+    const s = salon.soiree;
+    if (!s || !salon.partie) return;
+    const chat = suivreSoiree(s, avant, salon.partie, nomDansSalon(salon), Date.now());
+    if (chat) {
+      if (salon.minuterieChat) clearTimeout(salon.minuterieChat);
+      salon.minuterieChat = setTimeout(() => {
+        salon.minuterieChat = null;
+        if (!salons.has(salon.code) || !salon.soiree) return;
+        fermerChat(salon.soiree, salon.partie, nomDansSalon(salon));
+        diffuser(salon);
+        soireeDesBots(salon);
+      }, DUREE_CHAT_MS);
+      salon.minuterieChat.unref?.();
+      // Les ordinateurs touchent le chat (pas toujours vite).
+      for (const j of salon.joueurs.filter((x) => x.bot || x.robot)) {
+        if (Math.random() < 0.12) continue;
+        setTimeout(() => {
+          if (salon.soiree && toucherChat(salon.soiree, j.id, Date.now())) diffuser(salon);
+        }, 600 + Math.random() * 3600).unref?.();
+      }
+    }
+    soireeDesBots(salon);
+  }
+  /** Les ordinateurs distribuent leurs gorgées, une à une, de préférence aux humains. */
+  function soireeDesBots(salon: Salon) {
+    const s = salon.soiree;
+    if (!s || !salon.partie) return;
+    for (const j of salon.joueurs.filter((x) => x.bot || x.robot)) {
+      const n = s.joueurs[j.id]?.aDistribuer ?? 0;
+      for (let k = 0; k < n; k++) {
+        setTimeout(() => {
+          const sj = salon.soiree?.joueurs[j.id];
+          if (!salon.soiree || !salon.partie || !sj || sj.aDistribuer <= 0) return;
+          const autres = salon.joueurs.filter((x) => x.id !== j.id);
+          const humains = autres.filter((x) => !x.bot && !x.robot);
+          const parmi = humains.length && Math.random() < 0.7 ? humains : autres;
+          const choix = parmi[Math.floor(Math.random() * parmi.length)];
+          if (!choix) return;
+          distribuerSoiree(salon.soiree, salon.partie, j.id, choix.id, nomDansSalon(salon));
+          diffuser(salon);
+        }, 1800 + k * 1200 + Math.random() * 800).unref?.();
+      }
+    }
   }
 
   /** Revanche : lancée dès que tous les joueurs présents l'ont acceptée. */
@@ -984,12 +1050,14 @@ export function demarrerServeur(options: OptionsServeur = {}) {
       joueur.compte = resume;
     };
 
-    socket.on('creer', (data: { nom?: string; modeTest?: boolean; vitesse?: string } = {}, rappel?: Rappel) => {
+    socket.on('creer', (data: { nom?: string; modeTest?: boolean; vitesse?: string; soiree?: { niveau?: unknown; sansAlcool?: unknown } } = {}, rappel?: Rappel) => {
       const nom = nettoyerNom(data?.nom);
       if (!nom) return repondre(rappel, { ok: false, erreur: L('Choisis un pseudo.', 'Choose a nickname.') });
       quitterSalonActuel();
       const salon = nouveauSalon(false, !!data?.modeTest);
       salon.vitesse = vitesseDe(data?.vitesse);
+      // Baron Soirée (partie privée seulement).
+      if (data?.soiree && niveauSoireeValide(data.soiree.niveau)) salon.soiree = creerSoiree(data.soiree.niveau, !!data.soiree.sansAlcool);
       const joueur = nouveauJoueur(salon, nom);
       lierCompte(salon, joueur);
       attacher(socket, salon, joueur);
@@ -1491,6 +1559,30 @@ export function demarrerServeur(options: OptionsServeur = {}) {
       if (maintenant - derniereReaction < DELAI_REACTION_MS) return repondre(rappel, { ok: false, erreur: L('Une réaction à la fois.', 'One reaction at a time.') });
       derniereReaction = maintenant;
       envoyerReaction(c.salon, c.joueur.id, emoji);
+      repondre(rappel, { ok: true });
+    });
+
+    // Baron Soirée : faire boire un joueur (une gorgée à distribuer), toucher le Chat noir, passer aux gages.
+    socket.on('soiree_distribuer', (data: { cible?: unknown } = {}, rappel?: Rappel) => {
+      const c = contexte();
+      if (!c?.salon.soiree || !c.salon.partie) return repondre(rappel, { ok: false, erreur: L('Pas de soirée en cours.', 'No party mode in progress.') });
+      const erreur = distribuerSoiree(c.salon.soiree, c.salon.partie, c.joueur.id, String(data?.cible ?? ''), nomDansSalon(c.salon));
+      if (erreur) return repondre(rappel, { ok: false, erreur: erreur === 'Tu n’as rien à distribuer.' ? L(erreur, 'You have nothing to hand out.') : L(erreur, 'Pick another player.') });
+      diffuser(c.salon);
+      repondre(rappel, { ok: true });
+    });
+    socket.on('soiree_chat', (_data: unknown, rappel?: Rappel) => {
+      const c = contexte();
+      if (!c?.salon.soiree) return repondre(rappel, { ok: false, erreur: L('Pas de soirée en cours.', 'No party mode in progress.') });
+      if (!toucherChat(c.salon.soiree, c.joueur.id, Date.now())) return repondre(rappel, { ok: false, erreur: L('Trop tard !', 'Too late!') });
+      diffuser(c.salon);
+      repondre(rappel, { ok: true });
+    });
+    socket.on('soiree_sans_alcool', (data: { actif?: unknown } = {}, rappel?: Rappel) => {
+      const c = contexte();
+      if (!c?.salon.soiree) return repondre(rappel, { ok: false, erreur: L('Pas de soirée en cours.', 'No party mode in progress.') });
+      joueurSoiree(c.salon.soiree, c.joueur.id).sansAlcool = !!data?.actif;
+      diffuser(c.salon);
       repondre(rappel, { ok: true });
     });
 
