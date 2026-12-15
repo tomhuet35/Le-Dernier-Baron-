@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { VueCasino } from '../../shared/casino';
 import { CHOIX_JACKPOT_KENO, CHOIX_MAX_KENO, GAINS_KENO, MISES_KENO, NUMEROS_KENO, TIRES_KENO, type CoupKeno, type ResultatKeno } from '../../shared/keno';
 import type { Appel } from './App';
-import { dollars, dollarsCourt, Jeton, LINGOTS_PALIER, miseCourante, misesDuJoueur, miseVoisine, PluieLingots, ProchaineMise, useSoldeAnime } from './casinoOutils';
+import { dollars, dollarsCourt, Jeton, LINGOTS_PALIER, miseCourante, misesDuJoueur, miseVoisine, PluieLingots, ProchaineMise, useSoldeJeu } from './casinoOutils';
 import { annoncerGain, palierAnnonce } from './AnnonceGain';
 import { tr } from './traduction';
 import { jouerEffet, mouvementReduit } from './ui';
@@ -90,7 +90,8 @@ export function JeuKeno({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel
   vueRef.current = vue;
   const autoRef = useRef(0);
   autoRef.current = auto;
-  const solde = useSoldeAnime(soldeTirage ?? vue.solde);
+  // Le solde est montré dans la barre du haut : elle suit celui du tirage (la mise part tout de suite, le gain à la fin).
+  useSoldeJeu(soldeTirage ?? vue.solde);
   const plusTard = (f: () => void, ms: number) => minuteries.current.push(window.setTimeout(f, ms));
   useEffect(() => () => minuteries.current.forEach((m) => window.clearTimeout(m)), []);
   useEffect(() => window.scrollTo(0, 0), []);
@@ -258,20 +259,9 @@ export function JeuKeno({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel
 
   return (
     <div className={`cas-ecran kn-ecran ${orientation} ${enTirage ? 'en-tirage' : ''}`}>
+      {/* Le retour au salon et le solde sont dans la barre du haut : ici, le logo seul. */}
       <header className="kn-entete">
-        <button type="button" className="kn-plaque kn-retour" onClick={onRetour} disabled={enTirage && auto > 0}>
-          ‹ {tr('Salon', 'Lounge')}
-        </button>
         <img className="kn-logo" src="/cartes/lg-kn.webp" alt={tr('Le Keno du Baron', 'The Baron’s Keno')} draggable={false} />
-        <span className={`kn-solde ${gain ? 'credite' : ''}`}>
-          <small>{tr('Solde', 'Balance')}</small>
-          <b>{dollars(solde)}</b>
-          {gain && (
-            <em key={gain.id} className="kn-credit">
-              +{dollars(gain.montant)}
-            </em>
-          )}
-        </span>
       </header>
 
       <section className="kn-sphere-zone" aria-label={tr('Le tirage', 'The draw')}>
