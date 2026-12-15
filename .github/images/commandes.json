@@ -1,28 +1,11 @@
 [
  {
-  "nom": "rf-animateur-foudre",
+  "nom": "casino-eclair-affiche",
   "taille": "1024x1536",
-  "transparent": true,
   "autres": [
-   "rf-animateur-ref.webp"
+   "rf-animateur-ref.webp",
+   "lg-rf-ref.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, dramatic lighting, premium casino game-art quality, palette of deep midnight blue, violet, black and polished gold, with brilliant white-gold electric lightning. The second reference image shows the character: keep exactly the same man, same face, same silver-white streak in his black hair, same mustache, same midnight-blue velvet tailcoat with gold lapels and gold lightning embroidery, same white gloves, same gold baton with a crystal orb. Same framing: seen from head to mid-thigh, same scale. New pose: he summons the lightning, his baton raised high above his head with both a bolt of white-gold electricity crackling out of the crystal orb, his other arm stretched out with fingers spread, an intense, thrilled, dramatic expression, his tailcoat flaring, small sparks around him. The whole character fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "rf-animateur-joie",
-  "taille": "1024x1536",
-  "transparent": true,
-  "autres": [
-   "rf-animateur-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, dramatic lighting, premium casino game-art quality, palette of deep midnight blue, violet, black and polished gold, with brilliant white-gold electric lightning. The second reference image shows the character: keep exactly the same man, same face, same silver-white streak in his black hair, same mustache, same midnight-blue velvet tailcoat with gold lapels and gold lightning embroidery, same white gloves, same gold baton with a crystal orb. Same framing: seen from head to mid-thigh, same scale. New pose: he celebrates a big win, laughing joyfully with his mouth open, one fist raised in triumph, the other hand pointing forward at the viewer with the baton, a few gold confetti and sparks around him. The whole character fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "casino-eclair-carre",
-  "taille": "1024x1024",
-  "autres": [
-   "rf-animateur-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, dramatic lighting, premium casino game-art quality, palette of deep midnight blue, violet, black and polished gold, with brilliant white-gold electric lightning. Square casino game card illustration: a gilded roulette wheel seen from slightly above in a dark Art Deco studio, struck by two golden lightning bolts from a stormy violet sky, numbers glowing with electricity, the character of the second reference image beside it raising his baton, sparks and gold chips. At the bottom, the words \"ROULETTE ÉCLAIR\" in gold Art Deco capital letters on a dark blue ribbon, spelled exactly, with the accent on the É. The only text is ROULETTE ÉCLAIR. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, dramatic lighting, premium casino game-art quality, palette of deep midnight blue, violet, black and polished gold, with brilliant white-gold electric lightning. Vertical casino game poster. At the top, taking the upper quarter of the poster, the game title logo exactly as in the third reference image: the words \"ROULETTE\" and \"ÉCLAIR\" in thick polished gold 3D Art Deco letters charged with electricity, a golden lightning bolt through ÉCLAIR, on a dark midnight-blue Art Deco plaque with gold sunburst rays and a small roulette emblem on top, spelled exactly, with the accent on the É. Below the logo, in a grand Art Deco live-show studio under a glass dome with a stormy violet sky: the host of the second reference image (same man, silver-white streak in his black hair, mustache, midnight-blue velvet tailcoat with gold lightning embroidery, white gloves, gold baton with a crystal orb) raising his baton to call the lightning, and beside him a giant gilded roulette wheel seen from slightly above, golden lightning bolts striking several of its numbers which glow with white-gold electricity, gold chips flying. The bottom fifth of the poster is a simple dark gold Art Deco base with no text. The only text is ROULETTE ÉCLAIR in the logo. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
