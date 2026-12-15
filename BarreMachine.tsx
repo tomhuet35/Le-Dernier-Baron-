@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { niveauPourMise } from '../../shared/profilCasino';
 import { dollars, dollarsCourt, Verrou, type EtatAuto } from './casinoOutils';
+import { BoutonBoostBarre, lireBoostDispo, useLienBoost } from './BoutonBoost';
 import { BoutonTournoiBarre } from './CasinoTournoi';
 import { tr } from './traduction';
 import { jouerEffet } from './ui';
@@ -62,6 +63,7 @@ export function BarreMachine({
   onTurbo?: () => void;
 }) {
   const [menu, setMenu] = useState<'auto' | 'mises' | null>(null);
+  const boostDispo = useLienBoost(lireBoostDispo);
   const appui = useRef<number | null>(null);
   const long = useRef(false);
   useEffect(() => () => void (appui.current && window.clearTimeout(appui.current)), []);
@@ -196,6 +198,7 @@ export function BarreMachine({
           <b key={gain ?? 0} className={gain ? 'gagne' : ''}>{gainAffiche}</b>
         </div>
         <div className="bm-l-cote droite">
+          {!portrait && boostDispo && <BoutonBoostBarre className="bm-rond boost" />}
           {!portrait && <BoutonTournoiBarre className="bm-rond pieces" />}
         </div>
         {menuMises}
