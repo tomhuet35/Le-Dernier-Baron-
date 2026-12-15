@@ -1,6 +1,6 @@
 /**
  * Le Poker du Salon (shared/poker.ts, server/tablesPoker.ts) côté téléphone : la fenêtre des tables (choisir sa table,
- * sa cave, ses bots) et la table elle-même, vue de dessus. Six places autour du tapis, ma place toujours en bas ; au
+ * sa cave, publique ou privée) et la table elle-même, vue de dessus. Six places autour du tapis, ma place toujours en bas ; au
  * centre le board et le pot ; en bas la barre d'actions (se coucher, parole, suivre, relancer, tapis).
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -9,6 +9,7 @@ import { CAVE_MAX_BB, CAVE_MIN_BB, NOMS_MAINS_PK, PALIERS_PK, palierOuvert, type
 import { miseMaxNiveau } from '../../shared/profilCasino';
 import type { Appel } from './App';
 import { CarteJeu } from './CasinoBlackjack';
+import { FenetreInviter } from './CasinoRoulette';
 import { dollars, dollarsCourt, niveauJoueur } from './casinoOutils';
 import { tr } from './traduction';
 import { Fenetre, jouerEffet } from './ui';
@@ -24,7 +25,7 @@ export function FenetrePoker({ vue, appel, onTable, onVue, onFermer }: { vue: Vu
   const ouverts = PALIERS_PK.map((_, i) => palierOuvert(i, miseMax));
   const [palier, setPalier] = useState(() => Math.max(0, ouverts.lastIndexOf(true)));
   const [caveBB, setCaveBB] = useState(CAVE_MAX_BB);
-  const [bots, setBots] = useState(4);
+  const [privee, setPrivee] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   useEffect(() => {
@@ -49,7 +50,7 @@ export function FenetrePoker({ vue, appel, onTable, onVue, onFermer }: { vue: Vu
   const liste = vue.tablesPoker ?? [];
   return (
     <Fenetre titre={tr('Poker · Texas Hold’em', 'Poker · Texas Hold’em')} onFermer={onFermer}>
-      <img className="pk-fenetre-logo" src="/cartes/lg-pk.webp" alt="" />
+      <img className="po-fenetre-logo" src="/cartes/lg-pk.webp" alt="" />
       {liste.length > 0 && (
         <ul className="cas-tables">
           {liste.map((t) => {
@@ -67,10 +68,7 @@ export function FenetrePoker({ vue, appel, onTable, onVue, onFermer }: { vue: Vu
                     {court(b.sb)} / {court(b.bb)}
                   </strong>
                   <small>
-                    {t.joueurs
-                      .filter((j) => !j.bot)
-                      .map((j) => j.nom)
-                      .join(', ')}{' '}
+                    {t.joueurs.map((j) => j.nom).join(', ')}{' '}
                     · {t.joueurs.length}/{t.max}
                   </small>
                 </span>
@@ -82,9 +80,9 @@ export function FenetrePoker({ vue, appel, onTable, onVue, onFermer }: { vue: Vu
           })}
         </ul>
       )}
-      <div className="pk-nouvelle">
-        <span className="pk-etiquette">{tr('Blindes de la table', 'Table blinds')}</span>
-        <div className="pk-paliers">
+      <div className="po-nouvelle">
+        <span className="po-etiquette">{tr('Blindes de la table', 'Table blinds')}</span>
+        <div className="po-paliers">
           {PALIERS_PK.map((p, i) => (
             <button key={i} type="button" className={`${i === palier ? 'actif' : ''}`} disabled={!ouverts[i]} onClick={() => setPalier(i)}>
               {ouverts[i] ? '' : '🔒 '}
@@ -92,22 +90,19 @@ export function FenetrePoker({ vue, appel, onTable, onVue, onFermer }: { vue: Vu
             </button>
           ))}
         </div>
-        <span className="pk-etiquette">
+        <span className="po-etiquette">
           {tr('Ta cave', 'Your buy-in')} : <b>{dollars(cave)}</b> <small>({caveBB} {tr('grosses blindes', 'big blinds')})</small>
         </span>
         <input type="range" min={CAVE_MIN_BB} max={CAVE_MAX_BB} step={5} value={caveBB} onChange={(e) => setCaveBB(Number(e.target.value))} aria-label={tr('Ta cave', 'Your buy-in')} />
-        <span className="pk-etiquette">{tr('Bots à ta table', 'Bots at your table')}</span>
-        <div className="cas-mise">
-          <button type="button" onClick={() => setBots((b) => Math.max(1, b - 1))} disabled={bots <= 1} aria-label={tr('Moins de bots', 'Fewer bots')}>
-            −
-          </button>
-          <strong>{bots}</strong>
-          <button type="button" onClick={() => setBots((b) => Math.min(5, b + 1))} disabled={bots >= 5} aria-label={tr('Plus de bots', 'More bots')}>
-            +
-          </button>
-        </div>
-        <button type="button" className="principal large" disabled={occupe || !ouverts[palier] || vue.solde < cave} onClick={() => void ouvrir('creer', { palier, cave, bots })}>
-          {vue.solde < cave ? tr('Solde insuffisant', 'Not enough money') : tr('Ouvrir une table', 'Open a table')}
+        <label className="po-privee">
+          <input type="checkbox" checked={privee} onChange={(e) => setPrivee(e.target.checked)} />
+          <span>
+            <b>{tr('Table privée', 'Private table')}</b>
+            <small>{tr('Seuls les amis que tu invites peuvent s’asseoir.', 'Only the friends you invite can sit.')}</small>
+          </span>
+        </label>
+        <button type="button" className="principal large" disabled={occupe || !ouverts[palier] || vue.solde < cave} onClick={() => void ouvrir('creer', { palier, cave, privee })}>
+          {vue.solde < cave ? tr('Solde insuffisant', 'Not enough money') : privee ? tr('Ouvrir ma table privée', 'Open my private table') : tr('Lancer la table', 'Start a table')}
         </button>
       </div>
       <p className="discret">
@@ -168,7 +163,7 @@ function Chrono({ reste, duree }: { reste: number; duree: number }) {
   // Le cercle se vide en `reste` ms (partant de la part déjà écoulée).
   const depart = Math.max(0, Math.min(1, reste / duree));
   return (
-    <svg className="pk-chrono" viewBox="0 0 100 100" aria-hidden="true">
+    <svg className="po-chrono" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="46" pathLength={100} style={{ '--depart': depart * 100, animationDuration: `${reste}ms` } as CSSProperties} />
     </svg>
   );
@@ -181,30 +176,30 @@ function Place({ p, pos, v, tour }: { p: PlaceVuePK; pos: [number, number]; v: V
   const gagne = (p.gain ?? 0) > 0;
   return (
     <>
-      <div className={`pk-place ${p.moi ? 'moi' : ''} ${p.couche ? 'couche' : ''} ${tour ? 'tour' : ''} ${gagne ? 'gagne' : ''} ${p.absent ? 'absent' : ''}`} style={{ left: `${pos[0]}%`, top: `${pos[1]}%` }}>
+      <div className={`po-place ${p.moi ? 'moi' : ''} ${p.couche ? 'couche' : ''} ${tour ? 'tour' : ''} ${gagne ? 'gagne' : ''} ${p.absent ? 'absent' : ''}`} style={{ left: `${pos[0]}%`, top: `${pos[1]}%` }}>
         {!p.moi && p.cartes.length > 0 && (
-          <div className="pk-cartes-place">
+          <div className="po-cartes-place">
             {p.cartes.map((c, i) => (
-              <CarteJeu key={i} carte={c} petite className={c !== null && v.phase === 'fin' ? 'pk-montree' : ''} />
+              <CarteJeu key={i} carte={c} petite className={c !== null && v.phase === 'fin' ? 'po-montree' : ''} />
             ))}
           </div>
         )}
-        <div className="pk-avatar">
+        <div className="po-avatar">
           <img src={`/cartes/avatar-${p.avatar}.webp`} alt="" draggable={false} />
           {tour && v.reste !== null && v.duree && <Chrono key={`${v.numero}-${v.tour}-${v.board.length}`} reste={v.reste} duree={v.duree} />}
-          {p.bouton && <img className="pk-bouton" src="/cartes/pk-bouton.webp" alt={tr('Bouton', 'Dealer')} />}
+          {p.bouton && <img className="po-bouton" src="/cartes/pk-bouton.webp" alt={tr('Bouton', 'Dealer')} />}
         </div>
-        <div className="pk-plaque">
-          <span className="pk-nom">{p.nom}</span>
-          <b className="pk-tapis">{p.tapis > 0 ? court(p.tapis) : p.attente ? '—' : tr('Tapis', 'All-in')}</b>
+        <div className="po-plaque">
+          <span className="po-nom">{p.nom}</span>
+          <b className="po-tapis">{p.tapis > 0 ? court(p.tapis) : p.attente ? '—' : tr('Tapis', 'All-in')}</b>
         </div>
-        {p.action && !gagne && <span className={`pk-action ${p.action}`}>{tr(...ACTIONS[p.action])}</span>}
-        {p.attente && !p.moi && <span className="pk-action attente">{tr('Attend', 'Waiting')}</span>}
-        {gagne && <span className="pk-gain">+{court(p.gain!)}</span>}
-        {p.main && <span className={`pk-main ${gagne ? 'gagnante' : ''}`}>{tr(...NOMS_MAINS_PK[p.main.categorie])}</span>}
+        {p.action && !gagne && <span className={`po-action ${p.action}`}>{tr(...ACTIONS[p.action])}</span>}
+        {p.attente && !p.moi && <span className="po-action attente">{tr('Attend', 'Waiting')}</span>}
+        {gagne && <span className="po-gain">+{court(p.gain!)}</span>}
+        {p.main && <span className={`po-main ${gagne ? 'gagnante' : ''}`}>{tr(...NOMS_MAINS_PK[p.main.categorie])}</span>}
       </div>
       {p.mise > 0 && (
-        <div className="pk-mise" style={{ left: `${mx}%`, top: `${my}%` }}>
+        <div className="po-mise" style={{ left: `${mx}%`, top: `${my}%` }}>
           <img src="/cartes/jeton-rouge.webp" alt="" />
           <span>{court(p.mise)}</span>
         </div>
@@ -219,6 +214,7 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
   const [erreur, setErreur] = useState<string | null>(null);
   const [relance, setRelance] = useState<number | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [inviter, setInviter] = useState(false);
   const precedente = useRef<VueTablePK | null>(null);
 
   // Ma place en bas, les autres dans l'ordre de la table.
@@ -282,42 +278,45 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
     : [];
 
   return (
-    <div className={`cas-ecran pk-ecran ${orientation}`}>
-      <header className="pk-entete">
-        <button type="button" className="pk-lever" onClick={onQuitter}>
+    <div className={`cas-ecran po-ecran ${orientation}`}>
+      <header className="po-entete">
+        <button type="button" className="po-lever" onClick={onQuitter}>
           {tr('Se lever', 'Stand up')}
         </button>
-        <span className="pk-infos">
+        <span className="po-infos">
           <img src="/cartes/lg-pk.webp" alt="Poker" />
           <small>
             {tr('Blindes', 'Blinds')} {court(v.blindes.sb)} / {court(v.blindes.bb)}
           </small>
         </span>
-        {peutRecaver ? (
-          <button type="button" className="pk-recave" onClick={() => void recaver()}>
-            {tr('Recaver', 'Rebuy')}
+        <span className="po-droite">
+          {peutRecaver && (
+            <button type="button" className="po-recave" onClick={() => void recaver()}>
+              {tr('Recaver', 'Rebuy')}
+            </button>
+          )}
+          <button type="button" className="po-inviter" onClick={() => setInviter(true)}>
+            {tr('Inviter', 'Invite')}
           </button>
-        ) : (
-          <span className="pk-recave-vide" />
-        )}
+        </span>
       </header>
 
-      <div className="pk-scene">
-        <div className="pk-table">
-          <img className="pk-tapis-img" src={`/cartes/pk-table-${orientation}.webp`} alt="" draggable={false} />
-          <div className="pk-centre">
-            <div className="pk-board">
+      <div className="po-scene">
+        <div className="po-table">
+          <img className="po-tapis-img" src={`/cartes/pk-table-${orientation}.webp`} alt="" draggable={false} />
+          <div className="po-centre">
+            <div className="po-board">
               {Array.from({ length: 5 }, (_, i) =>
-                v.board[i] !== undefined ? <CarteJeu key={`${v.numero}-${i}`} carte={v.board[i]} className="pk-carte-board" /> : <span key={i} className="pk-emplacement" />,
+                v.board[i] !== undefined ? <CarteJeu key={`${v.numero}-${i}`} carte={v.board[i]} className="po-carte-board" /> : <span key={i} className="po-emplacement" />,
               )}
             </div>
             {pot > 0 && (
-              <div className="pk-pot">
+              <div className="po-pot">
                 <img src="/cartes/pk-pot.webp" alt="" />
                 <b>{court(pot)}</b>
               </div>
             )}
-            {v.phase === 'attente' && <p className="pk-attente">{tr('En attente des joueurs…', 'Waiting for players…')}</p>}
+            {v.phase === 'attente' && <p className="po-attente">{v.places.length < 2 ? tr('Invite un ami pour commencer.', 'Invite a friend to start.') : tr('En attente des joueurs…', 'Waiting for players…')}</p>}
           </div>
           {places.map((p, k) => (
             <Place key={p.id} p={p} pos={pos[k] ?? pos[0]} v={v} tour={v.tour === p.id} />
@@ -325,40 +324,40 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
         </div>
       </div>
 
-      <footer className="pk-barre">
+      <footer className="po-barre">
         {moi && moi.cartes.length > 0 && (
-          <div className={`pk-mes-cartes ${moi.couche ? 'couche' : ''}`}>
+          <div className={`po-mes-cartes ${moi.couche ? 'couche' : ''}`}>
             {moi.cartes.map((x, i) => (
-              <CarteJeu key={`${v.numero}-${i}`} carte={x} className="pk-ma-carte" />
+              <CarteJeu key={`${v.numero}-${i}`} carte={x} className="po-ma-carte" />
             ))}
-            {v.maForce !== null && !moi.couche && <span className="pk-ma-force">{tr(...NOMS_MAINS_PK[v.maForce])}</span>}
+            {v.maForce !== null && !moi.couche && <span className="po-ma-force">{tr(...NOMS_MAINS_PK[v.maForce])}</span>}
           </div>
         )}
-        <div className="pk-actions">
+        <div className="po-actions">
           {c && relance === null && (
             <>
-              <button type="button" className="pk-btn coucher" disabled={envoi} onClick={() => void agir('coucher')}>
+              <button type="button" className="po-btn coucher" disabled={envoi} onClick={() => void agir('coucher')}>
                 {tr('Se coucher', 'Fold')}
               </button>
               {c.parole ? (
-                <button type="button" className="pk-btn parole" disabled={envoi} onClick={() => void agir('parole')}>
+                <button type="button" className="po-btn parole" disabled={envoi} onClick={() => void agir('parole')}>
                   {tr('Parole', 'Check')}
                 </button>
               ) : (
-                <button type="button" className="pk-btn suivre" disabled={envoi} onClick={() => void agir(c.suivre >= c.tapis ? 'tapis' : 'suivre')}>
+                <button type="button" className="po-btn suivre" disabled={envoi} onClick={() => void agir(c.suivre >= c.tapis ? 'tapis' : 'suivre')}>
                   {c.suivre >= c.tapis ? tr(`Tapis ${court(c.tapis)}`, `All-in ${court(c.tapis)}`) : tr(`Suivre ${court(c.suivre)}`, `Call ${court(c.suivre)}`)}
                 </button>
               )}
               {c.relance && (
-                <button type="button" className="pk-btn relancer" disabled={envoi} onClick={() => setRelance(c.relance!.min)}>
+                <button type="button" className="po-btn relancer" disabled={envoi} onClick={() => setRelance(c.relance!.min)}>
                   {c.parole ? tr('Miser', 'Bet') : tr('Relancer', 'Raise')}
                 </button>
               )}
             </>
           )}
           {c && relance !== null && c.relance && (
-            <div className="pk-relance">
-              <div className="pk-presets">
+            <div className="po-relance">
+              <div className="po-presets">
                 {presets.map((x) => (
                   <button key={x.nom} type="button" className={relance === x.total ? 'actif' : ''} onClick={() => setRelance(x.total)}>
                     {x.nom}
@@ -369,18 +368,18 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
                 </button>
               </div>
               <input type="range" min={c.relance.min} max={c.relance.max} step={bb} value={relance} onChange={(e) => setRelance(Number(e.target.value))} aria-label={tr('Montant de la relance', 'Raise amount')} />
-              <div className="pk-relance-boutons">
-                <button type="button" className="pk-btn coucher" onClick={() => setRelance(null)}>
+              <div className="po-relance-boutons">
+                <button type="button" className="po-btn coucher" onClick={() => setRelance(null)}>
                   {tr('Annuler', 'Cancel')}
                 </button>
-                <button type="button" className="pk-btn relancer" disabled={envoi} onClick={() => void agir(relance >= c.relance!.max ? 'tapis' : 'relancer', relance)}>
+                <button type="button" className="po-btn relancer" disabled={envoi} onClick={() => void agir(relance >= c.relance!.max ? 'tapis' : 'relancer', relance)}>
                   {relance >= c.relance.max ? tr(`Tapis ${court(relance)}`, `All-in ${court(relance)}`) : tr(`${c.parole ? 'Miser' : 'Relancer à'} ${court(relance)}`, `${c.parole ? 'Bet' : 'Raise to'} ${court(relance)}`)}
                 </button>
               </div>
             </div>
           )}
           {!c && (
-            <p className="pk-statut">
+            <p className="po-statut">
               {!moi
                 ? ''
                 : moi.attente
@@ -399,8 +398,9 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
             </p>
           )}
         </div>
-        {erreur && <p className="cas-erreur pk-erreur">{erreur}</p>}
+        {erreur && <p className="cas-erreur po-erreur">{erreur}</p>}
       </footer>
+      {inviter && <FenetreInviter appel={appel} onFermer={() => setInviter(false)} />}
     </div>
   );
 }

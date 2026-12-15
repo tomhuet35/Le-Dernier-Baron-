@@ -1,5 +1,9 @@
 /**
- * Tables de poker du Salon (shared/poker.ts) : 6 places, vrais joueurs et bots, une main après l'autre.
+ * Tables de poker du Salon (shared/poker.ts) : 6 places, une main après l'autre.
+ *
+ * Une table publique se complète de joueurs du salon (des bots, que rien ne distingue des vrais joueurs à l'écran :
+ * ils réfléchissent quelques secondes, s'en vont et arrivent entre deux mains). Une table privée ne reçoit que les
+ * amis invités par son hôte, sans bot, et n'apparaît pas dans la liste des tables.
  *
  * On s'assoit avec une cave prise sur son solde (40 à 100 grosses blindes) ; ce qui reste devant soi revient au solde
  * en se levant. Chaque main : blindes, enchères (20 s pour parler ; passé ce délai, parole si possible, sinon on se
@@ -65,7 +69,7 @@ export interface DelaisPoker {
   /** Le temps de donner les cartes à l'écran avant la première parole. */
   donne: number;
 }
-const DELAIS: DelaisPoker = { decision: 20_000, bot: 1_500, pause: 3_000, abattage: 6_000, absence: 120_000, donne: 1_400 };
+const DELAIS: DelaisPoker = { decision: 20_000, bot: 2_400, pause: 3_000, abattage: 6_000, absence: 120_000, donne: 1_400 };
 
 interface Siege {
   id: string;
@@ -95,6 +99,8 @@ interface Table {
   /** Les cartes sont en train d'être distribuées : personne ne parle encore. */
   distribue: boolean;
   commission: number;
+  /** Table privée : sur invitation seulement, sans bot. */
+  privee: boolean;
 }
 
 const LETTRES = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -133,7 +139,8 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
           id: s.id,
           nom: s.nom,
           avatar: s.avatar,
-          bot: s.bot,
+          // Rien ne distingue un bot d'un joueur à l'écran.
+          bot: false,
           ...(s.id === siegeId ? { moi: true as const } : {}),
           ...(!present(s) ? { absent: true as const } : {}),
           tapis: j ? j.tapis : s.tapis,
@@ -221,8 +228,14 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
     t.main = null;
     t.distribue = false;
     const bb = blindes(t).bb;
-    // Les bots à sec se recavent.
+    // Les bots à sec se recavent ; de temps en temps, l'un se lève et un autre s'assoit (comme au vrai salon).
     for (const s of t.sieges) if (s.bot && s.tapis < bb * 10) s.tapis = bb * (60 + hasard(90));
+    if (!t.privee) {
+      const bots = t.sieges.filter((s) => s.bot);
+      if (bots.length > 2 && hasard(100) < 7) t.sieges = t.sieges.filter((s) => s !== bots[hasard(bots.length)]);
+      if (t.sieges.length < PLACES_PK - 1 && hasard(100) < 12) t.sieges.push(nouveauBot(t));
+      if (t.sieges.length < 3) t.sieges.push(nouveauBot(t));
+    }
     const assis = t.sieges.filter((s) => s.tapis >= bb && present(s));
     if (assis.length < 2 || !assis.some((s) => !s.bot)) {
       planifier(t, D.pause, () => nouvelleMain(t), false);
@@ -266,7 +279,8 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
         suite(t);
       }, false);
     } else if (s.bot) {
-      planifier(t, D.bot * (0.6 + aleatoire() * 0.9), () => {
+      // Un bot réfléchit comme un joueur : parfois vite, parfois longtemps.
+      planifier(t, D.bot * (0.45 + aleatoire() * aleatoire() * 1.6), () => {
         jouerPK(m, deciderBotPK(m, s.style, aleatoire)) || jouerPK(m, { type: 'coucher' });
         suite(t);
       }, false);
@@ -363,12 +377,14 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
     const caveValide = (uid: string, palier: number, voulue: unknown): number | null => {
       const bb = PALIERS_PK[palier].bb;
       const v = Math.round(Number(voulue) || bb * CAVE_MAX_BB);
-      const cave = Math.max(bb * CAVE_MIN_BB, Math.min(bb * CAVE_MAX_BB, Math.round(v / bb) * bb));
-      return banque.solde(uid) >= cave ? cave : null;
+      // Ramenée à ce que le solde permet (une invitation s'assoit avec le plus possible, jusqu'à 100 grosses blindes).
+      const possible = Math.floor(banque.solde(uid) / bb) * bb;
+      const cave = Math.min(possible, Math.max(bb * CAVE_MIN_BB, Math.min(bb * CAVE_MAX_BB, Math.round(v / bb) * bb)));
+      return cave >= bb * CAVE_MIN_BB ? cave : null;
     };
     let dernierMessage = 0;
 
-    socket.on('casino_pk_creer', async (data: { palier?: unknown; bots?: unknown; cave?: unknown } = {}, rappel?: Rappel) => {
+    socket.on('casino_pk_creer', async (data: { palier?: unknown; cave?: unknown; privee?: unknown } = {}, rappel?: Rappel) => {
       const id = await ctx.acces(rappel);
       if (!id) return;
       if (!ctx.enSalon(id.uid)) return repondre(rappel, { ok: false, erreur: 'Introuvable.' });
@@ -383,11 +399,13 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
       let code = '';
       do code = Array.from({ length: 4 }, () => LETTRES[hasard(LETTRES.length)]).join('');
       while (tables.has(code));
-      const t: Table = { code, palier, hote: '', sieges: [], main: null, bouton: hasard(PLACES_PK), numero: 0, minuterie: null, fin: null, duree: null, messages: [], distribue: false, commission: 0 };
+      const privee = data?.privee === true;
+      const t: Table = { code, palier, hote: '', sieges: [], main: null, bouton: hasard(PLACES_PK), numero: 0, minuterie: null, fin: null, duree: null, messages: [], distribue: false, commission: 0, privee };
       tables.set(code, t);
       const s = asseoir(t, socket, id, cave);
       t.hote = s.id;
-      const nb = Math.max(0, Math.min(PLACES_PK - 1, Math.floor(Number(data?.bots ?? 4))));
+      // Table publique : le salon la remplit (3 à 5 joueurs).
+      const nb = privee ? 0 : 3 + hasard(3);
       for (let i = 0; i < nb; i++) t.sieges.push(nouveauBot(t));
       nouvelleMain(t);
       repondre(rappel, { ok: true, table: vue(t, s.id) });
@@ -464,23 +482,6 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
       diffuser(m.t);
     });
 
-    socket.on('casino_pk_bot', (data: { ajouter?: unknown } = {}, rappel?: Rappel) => {
-      const m = maTable();
-      if (!m) return erreur(rappel, 'Tu n’es à aucune table.', 'You are not at a table.');
-      if (m.t.hote !== m.s.id) return erreur(rappel, 'Seul l’hôte de la table peut faire cela.', 'Only the table host can do that.');
-      if (data?.ajouter) {
-        if (m.t.sieges.length >= PLACES_PK) return erreur(rappel, 'La table est complète.', 'The table is full.');
-        m.t.sieges.push(nouveauBot(m.t));
-      } else {
-        const enJeu = new Set(m.t.main && m.t.main.phase !== 'fin' ? m.t.main.joueurs.map((j) => j.id) : []);
-        const bot = [...m.t.sieges].reverse().find((s) => s.bot && !enJeu.has(s.id));
-        if (!bot) return erreur(rappel, 'Aucun bot à retirer pour le moment.', 'No bot to remove right now.');
-        m.t.sieges = m.t.sieges.filter((s) => s !== bot);
-      }
-      diffuser(m.t);
-      repondre(rappel, { ok: true });
-    });
-
     socket.on('casino_pk_chat', (data: { texte?: unknown } = {}, rappel?: Rappel) => {
       const m = maTable();
       if (!m) return erreur(rappel, 'Tu n’es à aucune table.', 'You are not at a table.');
@@ -508,7 +509,10 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
     });
   }
 
-  const resume = (): ResumeTablePK[] => [...tables.values()].map((t) => ({ code: t.code, palier: t.palier, joueurs: t.sieges.map((s) => ({ nom: s.nom, avatar: s.avatar, bot: s.bot })), max: PLACES_PK }));
+  /** Les tables publiques (les privées ne se rejoignent que sur invitation). */
+  const resume = (): ResumeTablePK[] => [...tables.values()].filter((t) => !t.privee).map((t) => ({ code: t.code, palier: t.palier, joueurs: t.sieges.map((s) => ({ nom: s.nom, avatar: s.avatar, bot: false })), max: PLACES_PK }));
+  /** Plus de place : six vrais joueurs (un bot cède toujours sa place). */
+  const complete = (code: string) => (tables.get(code)?.sieges.filter((s) => !s.bot).length ?? PLACES_PK) >= PLACES_PK;
   const tableDe = (socketId: string) => liens.get(socketId)?.code ?? null;
   const sortir = (socketId: string) => quitter(socketId);
   const fermer = () => {
@@ -529,5 +533,5 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
       }
     }
   };
-  return { brancher, resume, tableDe, sortir, fermer, rendreMisesEnCours };
+  return { brancher, resume, tableDe, complete, sortir, fermer, rendreMisesEnCours };
 }
