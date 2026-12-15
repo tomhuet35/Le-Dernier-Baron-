@@ -10,12 +10,13 @@
  *   choisi remporte les deux mises du défi. Égalité : chacun récupère la sienne.
  */
 
-export type JeuCasino = 'machine' | 'nuits' | 'blackjack' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits';
-export const JEUX_CASINO: JeuCasino[] = ['machine', 'nuits', 'blackjack', 'roulette', 'folleNuit', 'coffres', 'couronne', 'chute', 'course', 'baronWheel', 'tickets', 'toits'];
+export type JeuCasino = 'machine' | 'nuits' | 'blackjack' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'poker';
+export const JEUX_CASINO: JeuCasino[] = ['machine', 'nuits', 'blackjack', 'roulette', 'folleNuit', 'coffres', 'couronne', 'chute', 'course', 'baronWheel', 'tickets', 'toits', 'poker'];
 export const NOMS_JEUX_CASINO: Record<JeuCasino, [string, string]> = {
   machine: ['The Golden Heist', 'The Golden Heist'],
   nuits: ['Les Nuits du Baron', 'The Baron’s Nights'],
   blackjack: ['Blackjack', 'Blackjack'],
+  poker: ['Poker', 'Poker'],
   roulette: ['Roulette', 'Roulette'],
   folleNuit: ['La Folle Nuit', 'Crazy Night'],
   coffres: ['Les Coffres du Baron', 'The Baron’s Safes'],

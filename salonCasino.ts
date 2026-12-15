@@ -107,6 +107,7 @@ import {
 } from '../shared/profilCasino';
 import { creerDefis } from './defisCasino';
 import { creerTablesBlackjack, type BanqueCasino, type DelaisTables } from './tablesCasino';
+import { creerTablesPoker, type DelaisPoker } from './tablesPoker';
 import { creerTablesRoulette, type DelaisRoulette } from './tablesRoulette';
 import { dureeAnimationNuits, etatNuitsVide, jouerNuits, meilleurJackpot, type EtatNuits, type ForcerNuits } from '../shared/machineNuits';
 import type { CarteBJ } from '../shared/blackjack';
@@ -184,6 +185,8 @@ export interface OptionsCasino {
   sabotBlackjack?: () => CarteBJ[];
   /** Roulette : délais et numéro tiré (remplaçables pour les tests). */
   delaisRoulette?: Partial<DelaisRoulette>;
+  /** Poker : délais (remplaçables pour les tests). */
+  delaisPoker?: Partial<DelaisPoker>;
   tirageRoulette?: () => number;
   /** Les Nuits du Baron : hasard des rouleaux, et tirage imposé (tests, démonstration). */
   hasardNuits?: (n: number) => number;
@@ -995,6 +998,34 @@ export function creerCasino(options: OptionsCasino) {
   };
   const tables = creerTablesBlackjack({ io, banque: banqueDe('blackjack'), horloge, delais: options.delaisTables, sabot: options.sabotBlackjack, vipAutorise });
   const roulettes = creerTablesRoulette({ io, banque: banqueDe('roulette'), horloge, delais: options.delaisRoulette, tirage: options.tirageRoulette, annoncer: (a) => annoncer(a), vipAutorise });
+  // Le poker : la cave sort du solde sans être une mise ; chaque main finie compte sa mise et son gain (XP, tournois).
+  const poker = creerTablesPoker({
+    io,
+    horloge,
+    delais: options.delaisPoker,
+    banque: {
+      solde: banque.solde,
+      joueur: banque.joueur,
+      miseMax: (uid) => {
+        const p = portes.get(uid);
+        return p ? miseMaxNiveau(niveauDe(p)) : 0;
+      },
+      prendre: (uid, montant) => {
+        const p = portes.get(uid);
+        if (p && !ouvertPour(p, 'poker')) return false;
+        return banque.debiter(uid, montant);
+      },
+      rendre: (uid, montant) => banque.rembourser(uid, montant),
+      noterMain: (uid, mise, gain) => {
+        if (mise > 0) suivre(uid, 'poker', mise, 0);
+        if (gain > 0) {
+          suivre(uid, 'poker', 0, gain);
+          const p = portes.get(uid);
+          if (p) p.record = Math.max(p.record, gain);
+        }
+      },
+    },
+  });
   const coffres = creerCoffres({ banque: banqueDe('coffres'), hasard: options.hasardCoffres, placer: options.placerBadgesCoffres, annoncer: (a) => annoncer(a) });
   /** Deux joueurs sont-ils amis du casino ? (les jeux en direct ne montrent que les mises des amis) */
   const amis = (moi: string, autre: string) => !!portes.get(moi)?.amis.includes(autre);
@@ -1301,6 +1332,7 @@ export function creerCasino(options: OptionsCasino) {
       riches: liste,
       tables: tables.resume(),
       tablesRoulette: roulettes.resume(),
+      tablesPoker: poker.resume(),
       folleNuit: show.resume(),
       coffres: { enCours: coffres.enCours(uid) },
       toits: { enCours: toits.enCours(uid) },
@@ -1461,6 +1493,7 @@ export function creerCasino(options: OptionsCasino) {
     let dans = false;
     tables.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     roulettes.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
+    poker.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     show.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     coffres.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     couronne.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
@@ -1511,6 +1544,7 @@ export function creerCasino(options: OptionsCasino) {
       const id = ctx.identite();
       tables.sortir(socket.id);
       roulettes.sortir(socket.id);
+      poker.sortir(socket.id);
       show.sortir(socket.id);
       couronne.sortir(socket.id);
       course.sortir(socket.id);
@@ -2424,7 +2458,7 @@ export function creerCasino(options: OptionsCasino) {
    * une mise dont le coup ne sera jamais joué.
    */
   async function vider() {
-    for (const jeu of [tables, roulettes, show, couronne, course, roueBW, roueBal, coffres, toits, contrebande]) {
+    for (const jeu of [tables, roulettes, poker, show, couronne, course, roueBW, roueBal, coffres, toits, contrebande]) {
       try {
         jeu.rendreMisesEnCours();
       } catch (e) {
@@ -2433,6 +2467,7 @@ export function creerCasino(options: OptionsCasino) {
     }
     tables.fermer();
     roulettes.fermer();
+    poker.fermer();
     show.fermer();
     couronne.fermer();
     course.fermer();

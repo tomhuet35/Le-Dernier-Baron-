@@ -9,6 +9,8 @@ import { DOLLARS_PAR_RUBIS, MISES_PLINKO, MULTI_MAX_PLINKO, MULTIPLICATEURS_PLIN
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { VueTournoi } from '../../shared/tournoi';
 import { TiroirTournoi } from './CasinoTournoi';
+import { FenetrePoker, TablePoker } from './CasinoPoker';
+import type { VueTablePK } from '../../shared/poker';
 import { lienBoost, lireBoutonsBoost, prevenirBoost, useLienBoost } from './BoutonBoost';
 import { BOOSTS_MACHINE, SANS_FIN_CADEAU,
   CASE_VERTE_SALON,
@@ -1392,6 +1394,7 @@ const VIGNETTE_DU_JEU: Record<JeuCasino, (typeof JEUX)[number]['id'] | null> = {
   machine: 'machine',
   nuits: 'machine',
   blackjack: 'blackjack',
+  poker: 'poker',
   roulette: 'roulette',
   folleNuit: 'folleNuit',
   coffres: 'festin',
@@ -1495,9 +1498,9 @@ function BandeauCadeau({ cadeau, onRecuperer, onFini }: { cadeau: { montant: num
 const texteCadeau = (montant: number, rubis: number) =>
   [montant > 0 ? dollars(montant) : '', rubis > 0 ? tr(`${rubis} rubis`, `${rubis} rubies`) : ''].filter(Boolean).join(' + ') || dollars(0);
 
-type JeuTable = 'blackjack' | 'roulette';
-type TableActive = { jeu: 'blackjack'; v: VueTableBJ } | { jeu: 'roulette'; v: VueTableRoulette };
-const EVT_TABLE: Record<JeuTable, string> = { blackjack: 'casino_bj', roulette: 'casino_rl' };
+type JeuTable = 'blackjack' | 'roulette' | 'poker';
+type TableActive = { jeu: 'blackjack'; v: VueTableBJ } | { jeu: 'roulette'; v: VueTableRoulette } | { jeu: 'poker'; v: VueTablePK };
+const EVT_TABLE: Record<JeuTable, string> = { blackjack: 'casino_bj', roulette: 'casino_rl', poker: 'casino_pk' };
 
 /** Les tables ouvertes d'un jeu (blackjack ou roulette) : en rejoindre une, ou en ouvrir une nouvelle (avec des bots). */
 function FenetreTables({ jeu, vip, vue, appel, onTable, onVue, onFermer }: { jeu: JeuTable; vip?: boolean; vue: VueCasino; appel: Appel; onTable: (t: TableActive) => void; onVue: (v: VueCasino) => void; onFermer: () => void }) {
@@ -1587,7 +1590,7 @@ function etageDeVignette(id: (typeof JEUX)[number]['id']): Etage {
   return (Object.keys(JEUX_ETAGE) as Etage[]).find((e) => JEUX_ETAGE[e].includes(id)) ?? 'bar';
 }
 type IdVignette = (typeof JEUX)[number]['id'];
-/** Le jeu (au sens des niveaux) derrière chaque carte de l'accueil ; le poker n'est pas encore ouvert. */
+/** Le jeu (au sens des niveaux) derrière chaque carte de l'accueil. */
 const JEU_DE_VIGNETTE: Record<IdVignette, JeuNiveau | null> = {
   machines: 'machine',
   machine: 'machine',
@@ -1604,7 +1607,7 @@ const JEU_DE_VIGNETTE: Record<IdVignette, JeuNiveau | null> = {
   course: 'course',
   tickets: 'tickets',
   toits: 'toits',
-  poker: null,
+  poker: 'poker',
 };
 const niveauDuJeu = (id: IdVignette) => {
   const j = JEU_DE_VIGNETTE[id];
@@ -1641,7 +1644,7 @@ const RANGEE: { id: IdVignette; grand?: true }[] = [
 function rubriques(): { id: string; nom: [string, string]; blocs: (IdVignette | IdVignette[])[] }[] {
   const res: { id: string; nom: [string, string]; blocs: (IdVignette | IdVignette[])[] }[] = [];
   for (const x of RANGEE) {
-    const n = x.id === 'poker' ? NIVEAUX_JEUX.bal : niveauDuJeu(x.id);
+    const n = niveauDuJeu(x.id);
     const id = `n${n}`;
     let r = res.find((y) => y.id === id);
     if (!r) {
@@ -2120,6 +2123,7 @@ const UNE_JEUX: Record<JeuCasino, { logo: string; fond: string }> = {
   machine: { logo: '/cartes/lg-gh.webp', fond: '/cartes/cf-fond.webp' },
   nuits: { logo: '/cartes/vignette-nuits.webp', fond: '/cartes/machine2-fond-portrait.webp' },
   blackjack: { logo: '/cartes/lg-bj.webp', fond: '/cartes/bj-salle.webp' },
+  poker: { logo: '/cartes/lg-pk.webp', fond: '/cartes/bj-salle.webp' },
   roulette: { logo: '/cartes/lg-rl.webp', fond: '/cartes/rl-salle.webp' },
   folleNuit: { logo: '/cartes/fn-logo.webp', fond: '/cartes/fn-folle-decor.webp' },
   coffres: { logo: '/cartes/lg-cf.webp', fond: '/cartes/fe-decor-portrait.webp' },
@@ -2391,17 +2395,17 @@ function Accueil({
   const carte = (j: (typeof JEUX)[number], carre: boolean) => {
     const nv = niveauDuJeu(j.id);
     const o = vignetteOuverte(j.id, niveau, joues);
-    const brille = o && j.id !== 'poker' && (happy || (!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id));
+    const brille = o && (happy || (!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id));
     return (
       <div key={j.id} className={`ac-carte ${carre ? 'carre' : ''} ${o ? '' : 'fermee'} ${brille ? 'dore' : ''}`}>
         {brille && <span className="ac-reflet" aria-hidden="true" />}
         {brille && <b className="ac-neon-badge">{!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id ? tr('XP ×2', 'XP ×2') : 'Happy Hour'}</b>}
-        <Vignette jeu={j} affiche={!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id} onOuvrir={j.id === 'poker' ? undefined : o ? () => onVignette(j.id) : () => onJeuFerme(JEU_DE_VIGNETTE[j.id]!)} ruban={o ? rubanJeu(j.id, vue) : undefined} />
-        {o && j.id !== 'poker' && j.id !== 'festin' && !carre && <img className="ac-jouer" src="/cartes/bouton-jouer.webp" alt="" aria-hidden="true" />}
+        <Vignette jeu={j} affiche={!!vue.affiche && VIGNETTE_DU_JEU[vue.affiche.jeu] === j.id} onOuvrir={o ? () => onVignette(j.id) : () => onJeuFerme(JEU_DE_VIGNETTE[j.id]!)} ruban={o ? rubanJeu(j.id, vue) : undefined} />
+        {o && j.id !== 'festin' && !carre && <img className="ac-jouer" src="/cartes/bouton-jouer.webp" alt="" aria-hidden="true" />}
         {!o && (
           <span className="ac-cadenas">
             <img src="/cartes/cadenas.webp" alt="" draggable={false} />
-            <small>{j.id === 'poker' ? tr('Bientôt', 'Soon') : tr(`Niveau ${nv}`, `Level ${nv}`)}</small>
+            <small>{tr(`Niveau ${nv}`, `Level ${nv}`)}</small>
           </span>
         )}
       </div>
@@ -2786,8 +2790,12 @@ export default function Casino({
     const surRoulette = (t: VueTableRoulette) => {
       if (tableRef.current?.jeu === 'roulette' && t.code === tableRef.current.code) setTable({ jeu: 'roulette', v: t });
     };
+    const surPoker = (t: VueTablePK) => {
+      if (tableRef.current?.jeu === 'poker' && t.code === tableRef.current.code) setTable({ jeu: 'poker', v: t });
+    };
     socket.on('casino_bj', surTable);
     socket.on('casino_rl', surRoulette);
+    socket.on('casino_pk', surPoker);
     // Après une coupure, on revient au salon (le compte se représente d'abord au serveur).
     const surConnexion = () => window.setTimeout(() => void entrer(), 1500);
     socket.on('casino_annonce', surAnnonce);
@@ -2869,6 +2877,7 @@ export default function Casino({
       socket.off('casino_gros_lot', surGrosLot);
       socket.off('casino_bj', surTable);
       socket.off('casino_rl', surRoulette);
+      socket.off('casino_pk', surPoker);
       socket.off('connect', surConnexion);
       window.clearTimeout(minuterieAnnonce.current);
       socket.emit('casino_quitter');
@@ -2923,7 +2932,7 @@ export default function Casino({
   };
   const ouvrirJeu = (j: JeuCasino) => {
     if (etageBloque(j)) return;
-    if (j === 'blackjack' || j === 'roulette') return setFenetreTables(j);
+    if (j === 'blackjack' || j === 'roulette' || j === 'poker') return setFenetreTables(j);
     setEcran(j === 'coffres' ? 'festin' : j);
   };
 
@@ -3041,6 +3050,7 @@ export default function Casino({
   else if (ecran === 'contrebande') contenu = <JeuContrebande vue={vue} appel={appel} onVue={setVue} onRetour={() => retourEtage('machine')} />;
   else if (ecran === 'table' && table?.jeu === 'blackjack') contenu = <TableBlackjack v={table.v} appel={appel} onQuitter={() => void quitterTable()} />;
   else if (ecran === 'table' && table?.jeu === 'roulette') contenu = <TableRoulette v={table.v} appel={appel} onQuitter={() => void quitterTable()} />;
+  else if (ecran === 'table' && table?.jeu === 'poker') contenu = <TablePoker v={table.v} appel={appel} onQuitter={() => void quitterTable()} />;
   else if (ecran === 'festin')
     contenu = (
       <JeuFestin
@@ -3109,7 +3119,7 @@ export default function Casino({
         etageActif={etageActif}
         onEtage={ouvrirEtage}
         onJeuFerme={setJeuFerme}
-        onVignette={(j) => (j === 'blackjack' || j === 'roulette' ? setFenetreTables(j) : j !== 'poker' && setEcran(j))}
+        onVignette={(j) => (j === 'blackjack' || j === 'roulette' || j === 'poker' ? setFenetreTables(j) : setEcran(j))}
         onFolleNuit={() => setEcran('folleNuit')}
         onBaronWheel={() => setEcran('baronWheel')}
         onAffiche={ouvrirJeu}
@@ -3220,7 +3230,8 @@ export default function Casino({
       )}
       {coffreJeu && vue && <Plinko vue={vue} appel={appel} onVue={setVue} onFermer={() => setCoffreJeu(false)} />}
       {luxeJeu && vue && <FenetreRoueLuxe vue={vue} appel={appel} onVue={setVue} onFermer={() => setLuxeJeu(false)} />}
-      {fenetreTables && vue && <FenetreTables key={`${fenetreTables}-${tablesVip}`} jeu={fenetreTables} vip={tablesVip} vue={vue} appel={appel} onTable={allerTable} onVue={setVue} onFermer={() => (setFenetreTables(null), setTablesVip(false))} />}
+      {fenetreTables === 'poker' && vue && <FenetrePoker vue={vue} appel={appel} onTable={allerTable} onVue={setVue} onFermer={() => setFenetreTables(null)} />}
+      {fenetreTables && fenetreTables !== 'poker' && vue && <FenetreTables key={`${fenetreTables}-${tablesVip}`} jeu={fenetreTables} vip={tablesVip} vue={vue} appel={appel} onTable={allerTable} onVue={setVue} onFermer={() => (setFenetreTables(null), setTablesVip(false))} />}
       {info && <div className="toast">{info}</div>}
       {cadeau !== null && (
         <Celebration

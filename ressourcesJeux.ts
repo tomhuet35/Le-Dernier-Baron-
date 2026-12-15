@@ -2,7 +2,7 @@
  * Ce que chaque jeu du casino charge avant d'ouvrir (écran de chargement du jeu) : images, musique et sons.
  * Fichier généré à partir du code des jeux : relancer le générateur après avoir ajouté des images à un jeu.
  */
-export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'blackjack' | 'roulette';
+export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'blackjack' | 'roulette' | 'poker';
 export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
   machine: [
     '/cartes/lg-gh.webp',
@@ -745,6 +745,20 @@ export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
     '/cartes/ticket-epoque.webp',
     '/cartes/ticket-veinard.webp',
     '/cartes/tickets-fond.webp',
+  ],
+  poker: [
+    '/cartes/lg-pk.webp',
+    '/cartes/bj-salle.webp',
+    '/cartes/pk-table-paysage.webp',
+    '/cartes/pk-table-portrait.webp',
+    '/cartes/pk-bouton.webp',
+    '/cartes/pk-pot.webp',
+    '/cartes/carte-dos-bj.webp',
+    '/cartes/jeton-rouge.webp',
+    '/cartes/musique-blackjack.mp3',
+    '/cartes/son-bj-carte.mp3',
+    '/cartes/son-bj-gain.mp3',
+    '/cartes/son-bj-tour.mp3',
   ],
   blackjack: [
     '/cartes/lg-bj.webp',

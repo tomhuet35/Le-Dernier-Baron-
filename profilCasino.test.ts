@@ -216,7 +216,7 @@ describe('Profil, amis et défis du casino en direct', () => {
     amisA = (await emettre(a, 'casino_mes_amis')).amis;
     expect(amisA.amis).toEqual([{ uid: 'uid-b', nom: 'Léa', avatar: expect.any(Number), niveau: 1, enLigne: true, ou: { ecran: 'salon' } }]);
     b.emit('casino_position', { ecran: 'couronne' });
-    b.emit('casino_position', { ecran: 'poker' }); // inconnu : ignoré
+    b.emit('casino_position', { ecran: 'baccara' }); // inconnu : ignoré
     await new Promise((ok) => setTimeout(ok, 50));
     expect(((await emettre(a, 'casino_mes_amis')).amis as VueAmisCasino).amis[0].ou).toEqual({ ecran: 'couronne' });
     const pb = await profil(a, 'uid-b');
@@ -247,7 +247,7 @@ describe('Profil, amis et défis du casino en direct', () => {
     const lancer = (data: object) => emettre(a, 'casino_defi_lancer', { uid: 'uid-b', jeu: 'coffres', duree: 5 * 60_000, mise: 1_000_000, ...data });
     expect((await lancer({ mise: 1_234 })).erreur).toMatch(/Mise/);
     expect((await lancer({ duree: 1000 })).erreur).toMatch(/Durée/);
-    expect((await lancer({ jeu: 'poker' })).erreur).toMatch(/Jeu/);
+    expect((await lancer({ jeu: 'baccara' })).erreur).toMatch(/Jeu/);
     expect((await lancer({ uid: 'uid-a' })).erreur).toMatch(/toi-même/);
     expect((await lancer({ uid: 'uid-n' })).erreur).toMatch(/introuvable/);
 
