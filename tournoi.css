@@ -61,24 +61,34 @@
 .tn-pied span img { width: 22px; height: 22px; object-fit: contain; }
 .tn-pied label { display: flex; align-items: center; gap: 6px; opacity: 0.85; cursor: pointer; }
 
-/* Le podium : seulement si le joueur y monte. */
-.tn-podium-voile { position: fixed; inset: 0; z-index: 320; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, rgba(60, 12, 16, 0.85), rgba(0, 0, 0, 0.9)); animation: tn-fondu 0.3s both; }
-.tn-podium { display: grid; justify-items: center; gap: 8px; width: min(92vw, 440px); text-align: center; color: var(--creme); }
-.tn-podium-medaille { width: 110px; height: 140px; object-fit: contain; filter: drop-shadow(0 0 22px rgba(255, 210, 120, 0.7)); animation: tn-medaille 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-.tn-podium h2 { margin: 0; font-family: var(--titre); font-weight: 400; font-size: 1.9rem; color: var(--or-vif); text-shadow: 0 0 16px rgba(255, 200, 100, 0.55); }
-.tn-titre { margin: 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #ffe08c; }
+/* Le podium : seulement si le joueur y monte. Une carte encadrée, à l'échelle de l'écran (téléphone, iPad, ordinateur). */
+.tn-podium-voile { position: fixed; inset: 0; z-index: 320; display: grid; place-items: center; padding: 12px; box-sizing: border-box; background: radial-gradient(ellipse at 50% 40%, rgba(52, 9, 14, 0.94), rgba(5, 1, 2, 0.97)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: tn-fondu 0.3s both; }
+.tn-podium {
+  --u: min(1vw, 1.3vh, 6.2px);
+  display: grid; justify-items: center; gap: calc(var(--u) * 1.6); width: calc(var(--u) * 92); max-width: 94vw; padding: calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * 4); box-sizing: border-box; text-align: center; color: var(--creme);
+  border: 2px solid #d2a85a; border-radius: 18px; background: linear-gradient(180deg, rgba(74, 12, 22, 0.96), rgba(18, 5, 6, 0.98)); box-shadow: 0 0 0 4px rgba(20, 6, 6, 0.9), 0 0 0 5px rgba(210, 168, 90, 0.5), 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+.tn-podium-medaille { height: calc(var(--u) * 26); width: auto; margin-top: calc(var(--u) * -14); filter: drop-shadow(0 0 22px rgba(255, 210, 120, 0.7)); animation: tn-medaille 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.tn-podium h2 { margin: 0; font-family: var(--titre); font-weight: 400; font-size: calc(var(--u) * 7.5); line-height: 1.1; color: var(--or-vif); text-shadow: 0 0 16px rgba(255, 200, 100, 0.55); }
+.tn-titre { margin: 0; font-size: calc(var(--u) * 2.6); letter-spacing: 0.14em; text-transform: uppercase; color: #ffe08c; }
 .tn-podium-scene { position: relative; width: 100%; aspect-ratio: 900 / 690; }
 .tn-podium-scene > img { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62.6%; }
 .tn-podium-place { position: absolute; display: grid; justify-items: center; gap: 2px; width: 28%; translate: -50% 0; animation: tn-monte 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-.tn-podium-place img { width: 52%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 2px solid #e0ad4c; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
-.tn-podium-place small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; text-shadow: 0 1px 3px #000; }
-.tn-podium-place.p1 { left: 50%; top: 7%; animation-delay: 0.5s; }
-.tn-podium-place.p2 { left: 23%; top: 18%; animation-delay: 0.3s; }
-.tn-podium-place.p3 { left: 77%; top: 23%; animation-delay: 0.15s; }
-.tn-podium-gain { margin: 0; font-family: var(--titre); font-size: 2rem; color: var(--or-vif); text-shadow: 0 0 16px rgba(255, 200, 100, 0.6); animation: tn-medaille 0.6s 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-.tn-podium-gain span { font-size: 1.2rem; }
-.tn-podium-gain span img { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: -0.25em; }
-.tn-podium-note { margin: 0; font-size: 13px; opacity: 0.85; }
+.tn-podium-place img { width: 62%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 2px solid #e0ad4c; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
+.tn-podium-place small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(var(--u) * 2.7); text-shadow: 0 1px 3px #000; }
+.tn-podium-place.p1 { left: 50%; top: 2%; animation-delay: 0.5s; }
+.tn-podium-place.p2 { left: 23%; top: 14%; animation-delay: 0.3s; }
+.tn-podium-place.p3 { left: 77%; top: 19%; animation-delay: 0.15s; }
+.tn-podium-gain { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--u) * 1.5) calc(var(--u) * 3); margin: 0; font-family: var(--titre); color: var(--or-vif); text-shadow: 0 0 16px rgba(255, 200, 100, 0.6); animation: tn-medaille 0.6s 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.tn-podium-gain > span { display: inline-flex; align-items: center; gap: calc(var(--u) * 1.4); white-space: nowrap; }
+.tn-gain-dollars { font-size: calc(var(--u) * 7); }
+.tn-gain-dollars img { height: 1.05em; width: auto; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); }
+.tn-gain-rubis { font-size: calc(var(--u) * 5); }
+.tn-gain-rubis img { height: 1.15em; width: auto; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); }
+.tn-podium-note { margin: 0; font-size: calc(var(--u) * 2.8); opacity: 0.85; }
+.tn-podium .principal { font-size: max(15px, calc(var(--u) * 3.2)); padding: 0.55em 1.6em; }
+.tn-cagnotte b { display: inline-flex; align-items: center; gap: 0.35em; white-space: nowrap; }
+.tn-cagnotte b img { height: 0.95em; width: auto; }
 
 @keyframes tn-pouls { 50% { box-shadow: -3px 4px 12px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 80, 80, 0.8); } }
 @keyframes tn-eclat { 50% { background: linear-gradient(180deg, #f3c45c, #9a6416); color: #fff; } }
