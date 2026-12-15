@@ -122,12 +122,12 @@ export function FenetrePoker({ vue, appel, onTable, onVue, onFermer }: { vue: Vu
 /** Les six places autour du tapis (en % de la scène), ma place d'abord (en bas), puis dans le sens des aiguilles. */
 const POSITIONS: Record<'paysage' | 'portrait', [number, number][]> = {
   paysage: [
-    [50, 83],
-    [14, 69],
-    [14, 25],
-    [50, 10],
-    [86, 25],
-    [86, 69],
+    [50, 97],
+    [8, 72],
+    [8, 27],
+    [47, 3],
+    [92, 27],
+    [92, 72],
   ],
   portrait: [
     [50, 92],
@@ -172,12 +172,12 @@ function Chrono({ reste, duree }: { reste: number; duree: number }) {
 /** Où se pose la mise de chaque place (en % de la table), entre le joueur et le board. */
 const MISES: Record<'paysage' | 'portrait', [number, number][]> = {
   paysage: [
-    [50, 67],
-    [27, 62],
-    [27, 34],
-    [50, 29],
-    [73, 34],
-    [73, 62],
+    [50, 80],
+    [24, 66],
+    [24, 33],
+    [50, 22],
+    [76, 33],
+    [76, 66],
   ],
   portrait: [
     [50, 80],
@@ -189,12 +189,12 @@ const MISES: Record<'paysage' | 'portrait', [number, number][]> = {
   ],
 };
 
-function Place({ p, pos, mise, v, tour }: { p: PlaceVuePK; pos: [number, number]; mise: [number, number]; v: VueTablePK; tour: boolean }) {
+function Place({ p, pos, mise, v, tour, horizontale }: { p: PlaceVuePK; pos: [number, number]; mise: [number, number]; v: VueTablePK; tour: boolean; horizontale?: boolean }) {
   const [mx, my] = mise;
   const gagne = (p.gain ?? 0) > 0;
   return (
     <>
-      <div className={`po-place ${p.moi ? 'moi' : ''} ${p.couche ? 'couche' : ''} ${tour ? 'tour' : ''} ${gagne ? 'gagne' : ''} ${p.absent ? 'absent' : ''}`} style={{ left: `${pos[0]}%`, top: `${pos[1]}%` }}>
+      <div className={`po-place ${horizontale ? 'horizontale' : ''} ${p.moi ? 'moi' : ''} ${p.couche ? 'couche' : ''} ${tour ? 'tour' : ''} ${gagne ? 'gagne' : ''} ${p.absent ? 'absent' : ''}`} style={{ left: `${pos[0]}%`, top: `${pos[1]}%` }}>
         {!p.moi && p.cartes.length > 0 && (
           <div className="po-cartes-place">
             {p.cartes.map((c, i) => (
@@ -342,12 +342,26 @@ export function TablePoker({ v, appel, onQuitter }: { v: VueTablePK; appel: Appe
             {v.phase === 'attente' && <p className="po-attente">{v.places.length < 2 ? tr('Invite un ami pour commencer.', 'Invite a friend to start.') : tr('En attente des joueurs…', 'Waiting for players…')}</p>}
           </div>
           {places.map((p, k) => (
-            <Place key={p.id} p={p} pos={pos[k] ?? pos[0]} mise={MISES[orientation][k] ?? MISES[orientation][0]} v={v} tour={v.tour === p.id} />
+            <Place key={p.id} p={p} pos={pos[k] ?? pos[0]} mise={MISES[orientation][k] ?? MISES[orientation][0]} v={v} tour={v.tour === p.id} horizontale={orientation === 'paysage' && (k === 0 || k === 3)} />
           ))}
         </div>
       </div>
 
       <footer className="po-barre">
+        {/* Ordinateur, tablette : ma place est dans la barre (médaillon, nom, tapis), la table garde toute sa place. */}
+        {moi && (
+          <div className={`po-moi ${moi.couche ? 'couche' : ''} ${v.tour === moi.id ? 'tour' : ''} ${(moi.gain ?? 0) > 0 ? 'gagne' : ''}`}>
+            <div className="po-avatar">
+              <img className="po-portrait" src={`/cartes/avatar-${moi.avatar}.webp`} alt="" draggable={false} />
+              {v.tour === moi.id && v.reste !== null && v.duree && <Chrono key={`moi-${v.numero}-${v.board.length}`} reste={v.reste} duree={v.duree} />}
+              {moi.bouton && <img className="po-bouton" src="/cartes/pk-bouton.webp" alt={tr('Bouton', 'Dealer')} />}
+            </div>
+            <div className="po-plaque">
+              <span className="po-nom">{moi.nom}</span>
+              <b className="po-tapis">{moi.tapis > 0 ? court(moi.tapis) : moi.attente ? '—' : tr('Tapis', 'All-in')}</b>
+            </div>
+          </div>
+        )}
         {moi && moi.cartes.length > 0 && (
           <div className={`po-mes-cartes ${moi.couche ? 'couche' : ''}`}>
             {moi.cartes.map((x, i) => (
