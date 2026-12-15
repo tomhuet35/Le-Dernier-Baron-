@@ -1,44 +1,155 @@
 [
  {
-  "nom": "sb-croupiere-secoue",
-  "taille": "1024x1536",
-  "transparent": true,
-  "autres": [
-   "sb-croupiere-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, warm dramatic lantern lighting, premium casino game-art quality, palette of deep red lacquer, black, jade green and polished gold. The second reference image shows the character: keep exactly the same woman, same face, same sleek black finger-wave bob, same red lipstick, same black silk qipao with gold fan and cloud embroidery, same jade earrings, same long black gloves. Same framing: seen from head to mid-thigh, same scale. New pose: she shakes a polished gold Art Deco dice cup with a lid held high in both hands next to her head, three ivory dice with red and black pips flying out above it, a playful, excited expression with a big smile. The whole character fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "sb-croupiere-joie",
-  "taille": "1024x1536",
-  "transparent": true,
-  "autres": [
-   "sb-croupiere-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, warm dramatic lantern lighting, premium casino game-art quality, palette of deep red lacquer, black, jade green and polished gold. The second reference image shows the character: keep exactly the same woman, same face, same sleek black finger-wave bob, same red lipstick, same black silk qipao with gold fan and cloud embroidery, same jade earrings, same long black gloves. Same framing: seen from head to mid-thigh, same scale. New pose: she celebrates a big win, laughing joyfully, both gloved hands raised in a graceful cheer, a few gold confetti and sparkles around her. The whole character fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "casino-sicbo-affiche",
-  "taille": "1024x1536",
-  "autres": [
-   "sb-croupiere-ref.webp",
-   "lg-sb-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, warm dramatic lantern lighting, premium casino game-art quality, palette of deep red lacquer, black, jade green and polished gold. Vertical casino game poster. At the top, taking the upper quarter of the poster, the game title logo exactly as in the third reference image (the words SIC BO and DU BARON in gold on a red lacquer plaque with the gentleman in the top hat and three dice), spelled exactly. Below the logo, in a luxurious Art Deco Shanghai gaming salon at night with glowing red silk lanterns and a river skyline through tall windows: the croupiere of the second reference image (same woman, same black and gold qipao) lifting a gold and glass dice dome on a gold base, three giant ivory dice with red and black pips tumbling through the air, glowing, gold chips and jade accents flying. The bottom fifth of the poster is a simple dark red and gold Art Deco base with no text. The only text is SIC BO and DU BARON in the logo. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "vignette-sicbo",
-  "taille": "1024x1536",
-  "autres": [
-   "vignette-course-ref.webp",
-   "sb-croupiere-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, warm dramatic lantern lighting, premium casino game-art quality, palette of deep red lacquer, black, jade green and polished gold. A collectible album card in exactly the same format as the second reference image: an ornate gold Art Deco frame with a perforated postage-stamp edge and red corner ornaments. Inside the frame: three big ivory dice with red and black pips tumbling over a red velvet table under a glass dome, the croupiere of the third reference image smiling behind them, glowing red silk lanterns in the background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "jeton-bj-25k",
+  "nom": "jeton-bj-1k",
   "taille": "1024x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Design: an outer edge of deep emerald green lacquer with eight inlaid ivory rectangular edge spots evenly spaced around it; inside, a thin polished gold ring; then a band of fine gold Art Deco sunburst rays and small stepped ornaments engraved on emerald green enamel; at the center, a slightly domed emerald green medallion framed by a beveled gold ring, with the value \"25K\" in bold polished gold Art Deco numerals with a thin dark outline. Glossy jewel-like materials, crisp edges, soft studio light from the top left, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. The only text is 25K. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: ivory white lacquer edge with deep red edge spots, ivory enamel band with gold rays, ivory medallion. At the center, the value \"1K\" in bold polished gold Art Deco numerals with a thin dark outline. The only text is 1K. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-bj-5k",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: crimson red lacquer edge with ivory edge spots, crimson enamel band with gold rays, crimson medallion. At the center, the value \"5K\" in bold polished gold Art Deco numerals with a thin dark outline. The only text is 5K. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-bj-100k",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: glossy black lacquer edge with gold edge spots, black enamel band with gold rays, black medallion. At the center, the value \"100K\" in bold polished gold Art Deco numerals with a thin dark outline. The only text is 100K. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-bj-500k",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: royal purple lacquer edge with ivory edge spots, purple enamel band with gold rays, purple medallion. At the center, the value \"500K\" in bold polished gold Art Deco numerals with a thin dark outline. The only text is 500K. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-bj-1m",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: deep midnight blue lacquer edge with ivory edge spots, midnight blue enamel band with gold rays, midnight blue medallion. At the center, the value \"1M\" in bold polished gold Art Deco numerals with a thin dark outline. The only text is 1M. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-bj-10m",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: rich copper-bronze metallic edge with black enamel edge spots, dark bronze enamel band with gold rays, black medallion. At the center, the value \"10M\" in bold polished gold Art Deco numerals with a thin dark outline. The only text is 10M. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-violet",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. A high-roller chip. Materials: translucent amethyst crystal edge with gold edge spots, violet enamel band with gold rays; at the center, instead of a number, a large faceted amethyst gem set in gold claws, sparkling. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-argent",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. A high-roller chip. Materials: polished platinum and silver edge with sapphire-blue enamel edge spots, silver band with fine engraved rays; at the center, instead of a number, a silver Art Deco royal crown set with small sapphires. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-or",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. A high-roller chip. Materials: solid polished gold edge with black enamel edge spots, gold band with black engraved rays; at the center, instead of a number, a black enamel medallion with a gold royal crown set with small diamonds. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-rubis",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. A high-roller chip. Materials: translucent deep ruby-red crystal edge with gold edge spots, ruby enamel band with gold rays; at the center, instead of a number, a large faceted ruby set in gold claws, glowing. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-emeraude",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. A high-roller chip. Materials: translucent deep emerald crystal edge with gold edge spots, emerald enamel band with gold rays; at the center, instead of a number, a large faceted emerald set in gold claws, glowing. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-diamant",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. The most precious high-roller chip. Materials: clear faceted diamond crystal edge with platinum edge spots and rainbow sparkles, white-platinum band with fine diamond pavé rays; at the center, instead of a number, a large brilliant-cut diamond set in platinum claws, dazzling with light. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-ivoire",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: ivory white lacquer edge with deep red edge spots, ivory enamel band with gold rays, ivory medallion. At the center, instead of a number, a polished gold Art Deco royal crown. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-rouge",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: crimson red lacquer edge with ivory edge spots, crimson enamel band with gold rays, crimson medallion. At the center, instead of a number, a polished gold Art Deco royal crown. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-vert",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: deep emerald green lacquer edge with ivory edge spots, green enamel band with gold rays, green medallion. At the center, instead of a number, a polished gold Art Deco royal crown. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-noir",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: glossy black lacquer edge with gold edge spots, black enamel band with gold rays, black medallion. At the center, instead of a number, a polished gold Art Deco royal crown. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "jeton-bleu",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "jeton-modele.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, crisp sharp details, premium casino game-art quality. A single luxurious casino chip, perfectly round, seen exactly from the front (flat, no perspective, no tilt). Exactly the same chip design, shape, proportions, gold rings, sunburst ornaments, eight edge spots and lighting as the second reference image; only the colors, materials and the center change. Colors: deep midnight blue lacquer edge with ivory edge spots, midnight blue enamel band with gold rays, midnight blue medallion. At the center, instead of a number, a polished gold Art Deco royal crown. No text, no letters, no numbers anywhere. Glossy jewel-like materials, crisp edges, very readable at small size. The whole chip fully visible, filling the frame, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
