@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { niveauPourMise } from '../../shared/profilCasino';
 import { dollars, dollarsCourt, Verrou, type EtatAuto } from './casinoOutils';
+import { BoutonTournoiBarre } from './CasinoTournoi';
 import { tr } from './traduction';
 import { jouerEffet } from './ui';
 import './barreMachine.css';
@@ -195,9 +196,7 @@ export function BarreMachine({
           <b key={gain ?? 0} className={gain ? 'gagne' : ''}>{gainAffiche}</b>
         </div>
         <div className="bm-l-cote droite">
-          <button type="button" className="bm-rond pieces" onClick={onGains} aria-label={tr('Table des gains', 'Pay table')}>
-            <IconeRonde nom="pieces" />
-          </button>
+          {!portrait && <BoutonTournoiBarre className="bm-rond pieces" />}
         </div>
         {menuMises}
         {voile}
@@ -269,7 +268,7 @@ export function BarreMachine({
 }
 
 /** Les pictogrammes des boutons ronds de la console (or sur bordeaux). */
-function IconeRonde({ nom }: { nom: 'info' | 'son' | 'muet' | 'turbo' | 'pieces' }) {
+function IconeRonde({ nom }: { nom: 'info' | 'son' | 'muet' | 'turbo' }) {
   const traits = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -286,12 +285,6 @@ function IconeRonde({ nom }: { nom: 'info' | 'son' | 'muet' | 'turbo' | 'pieces'
         </>
       )}
       {nom === 'turbo' && <path d="M18 3L7 18h8l-2 11 12-16h-8z" fill="currentColor" />}
-      {nom === 'pieces' && (
-        <>
-          <ellipse cx="16" cy="9" rx="9" ry="3.4" fill="currentColor" />
-          <path d="M7 9v4c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4V9M7 15v4c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4v-4M7 21v3.5c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4V21" {...traits} strokeWidth={2} />
-        </>
-      )}
     </svg>
   );
 }

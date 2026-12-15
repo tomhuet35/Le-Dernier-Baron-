@@ -43,8 +43,57 @@ const ecrire = (cle: string, valeur: string) => {
   }
 };
 
+/**
+ * Le lien avec la barre des machines : sur ordinateur, son bouton rond « tournoi » (à la place de la pièce) ouvre le
+ * tiroir et montre le rang ; tant qu'il est à l'écran, l'onglet du bord droit se retire.
+ */
+const lienBarre = { rang: null as number | null, ouvrir: null as (() => void) | null, boutons: 0, abonnes: new Set<() => void>() };
+const prevenir = () => lienBarre.abonnes.forEach((f) => f());
+const abonner = (f: () => void) => {
+  lienBarre.abonnes.add(f);
+  return () => void lienBarre.abonnes.delete(f);
+};
+/** Une valeur du lien, relue à chaque changement. */
+function useLien<T>(lire: () => T): T {
+  const [x, setX] = useState(lire);
+  useEffect(() => abonner(() => setX(lire)), [lire]);
+  return x;
+}
+const lireRang = () => lienBarre.rang;
+const lireBoutons = () => lienBarre.boutons;
+
+/** Le bouton rond du tournoi, pour la barre des machines (emblème + rang). */
+export function BoutonTournoiBarre({ className }: { className: string }) {
+  const rang = useLien(lireRang);
+  useEffect(() => {
+    lienBarre.boutons++;
+    prevenir();
+    return () => {
+      lienBarre.boutons--;
+      prevenir();
+    };
+  }, []);
+  return (
+    <button type="button" className={`${className} tn-barre-bouton`} onClick={() => lienBarre.ouvrir?.()} aria-label={tr('Tournoi éclair : classement', 'Flash tournament: leaderboard')}>
+      <img src="/cartes/tn-embleme.webp" alt="" draggable={false} />
+      {rang !== null && <b>{rangTexte(rang)}</b>}
+    </button>
+  );
+}
+
 export function TiroirTournoi({ v }: { v: VueTournoi }) {
   const [ouvert, setOuvert] = useState(false);
+  const boutonsBarre = useLien(lireBoutons);
+  useEffect(() => {
+    lienBarre.ouvrir = () => setOuvert(true);
+    return () => {
+      lienBarre.ouvrir = null;
+    };
+  }, []);
+  useEffect(() => {
+    lienBarre.rang = v.moi?.rang ?? null;
+    prevenir();
+  }, [v.moi?.rang]);
   const [replie, setReplie] = useState(() => lire('tournoi-replie') === '1');
   const [hauteur, setHauteur] = useState(() => Math.min(85, Math.max(15, Number(lire('tournoi-hauteur')) || 42)));
   const [maintenant, setMaintenant] = useState(() => Date.now());
@@ -116,7 +165,7 @@ export function TiroirTournoi({ v }: { v: VueTournoi }) {
 
   return (
     <>
-      <button
+      {boutonsBarre === 0 && <button
         type="button"
         className={`tn-onglet ${replie ? 'replie' : ''} ${fin ? 'fin' : ''} ${eclat ? 'eclat' : ''} ${v.grand ? 'grand' : ''}`}
         style={{ top: `${hauteur}%` }}
@@ -133,7 +182,7 @@ export function TiroirTournoi({ v }: { v: VueTournoi }) {
             <small>{minutes(reste)}</small>
           </>
         )}
-      </button>
+      </button>}
 
       {ouvert && (
         <div className="tn-voile" onClick={() => setOuvert(false)}>
