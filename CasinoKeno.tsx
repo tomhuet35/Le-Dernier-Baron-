@@ -22,7 +22,7 @@ const AUTOS = [0, 5, 10, 20];
 const fx = (x: number) => `×${x.toLocaleString(tr('fr-FR', 'en-US'), { maximumFractionDigits: 2 })}`;
 
 /** Toutes les images du jeu (préchargées). */
-export const IMAGES_KENO = ['lg-kn', 'kn-fond-paysage', 'kn-fond-portrait', 'kn-sphere', 'kn-boule', 'kn-boule-or', 'kn-jeton', 'kn-plateau'];
+export const IMAGES_KENO = ['kn-titre', 'kn-salle-paysage', 'kn-salle-portrait', 'kn-sphere2', 'kn-boule', 'kn-boule-or', 'kn-jeton', 'kn-plateau2', 'kn-case', 'kn-case-rouge', 'kn-plaque-jackpot', 'kn-plaque-solde', 'kn-panneau', 'kn-barre', 'kn-bouton'];
 
 interface Reglages {
   mise: number;
@@ -262,8 +262,11 @@ export function JeuKeno({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel
     <div className={`cas-ecran kn-ecran ${orientation} ${enTirage ? 'en-tirage' : ''}`}>
       {/* Le retour au salon est dans la barre du haut : ici, le logo et le solde. */}
       <header className="kn-entete">
-        <span aria-hidden="true" />
-        <img className="kn-logo" src="/cartes/lg-kn.webp" alt={tr('Le Keno du Baron', 'The Baron’s Keno')} draggable={false} />
+        <div className="kn-jackpot" title={tr('Tous tes numéros bons, sur une grille de 8 à 10 numéros', 'All your numbers hit, on an 8 to 10 number card')}>
+          <small>{tr('Jackpot · Grille parfaite', 'Jackpot · Perfect card')}</small>
+          <b>{dollars(jackpot)}</b>
+        </div>
+        <img className="kn-logo" src="/cartes/kn-titre.webp" alt={tr('Le Keno du Baron', 'The Baron’s Keno')} draggable={false} />
         <span className={`kn-solde ${gain ? 'credite' : ''}`}>
           <small>{tr('Solde', 'Balance')}</small>
           <b>{dollars(solde)}</b>
@@ -276,12 +279,8 @@ export function JeuKeno({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel
       </header>
 
       <section className="kn-sphere-zone" aria-label={tr('Le tirage', 'The draw')}>
-        <div className="kn-jackpot" title={tr('Tous tes numéros bons, sur une grille de 8 à 10 numéros', 'All your numbers hit, on an 8 to 10 number card')}>
-          <small>{tr('Jackpot · Grille parfaite', 'Jackpot · Perfect card')}</small>
-          <b>{dollars(jackpot)}</b>
-        </div>
         <div className="kn-sphere">
-          <img src="/cartes/kn-sphere.webp" alt="" draggable={false} className={enTirage ? 'tourne' : ''} />
+          <img src="/cartes/kn-sphere2.webp" alt="" draggable={false} className={enTirage ? 'tourne' : ''} />
           {derniere !== null && coup && <Boule key={`${aff?.coup}-${sorties.length}`} n={derniere} or={coup.or[derniere]} className={`sortie ${choisis.has(derniere) ? 'bonne' : ''}`} />}
         </div>
         <div className="kn-compte">

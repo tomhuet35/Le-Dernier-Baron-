@@ -157,3 +157,90 @@
 
 /* Ordinateur, tablette : le Keno prend toute la largeur (sans la colonne de 760 px de l’application). */
 #racine:has(.kn-ecran) { max-width: none; }
+
+/* ---------- Habillage de la maquette : la salle, le titre, les plaques dorées, le plateau et ses cases, le panneau des
+   gains, la barre et le bouton Tirer (images kn-*). Les chiffres et les titres en serif gras. ---------- */
+.cas-ecran.kn-ecran { --kn-serif: Georgia, 'Times New Roman', serif; background-image: url('/cartes/kn-salle-paysage.webp'); }
+.cas-ecran.kn-ecran::before { background: radial-gradient(ellipse at 50% 50%, rgba(20, 4, 6, 0) 40%, rgba(8, 2, 3, 0.4)); }
+.kn-ecran.portrait { background-image: url('/cartes/kn-salle-portrait.webp'); }
+.kn-ecran.paysage { grid-template-columns: minmax(200px, 0.9fr) minmax(0, 2.3fr) minmax(170px, 0.8fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'jp titre solde' 'sphere plateau gains' 'barre barre barre'; row-gap: 4px; }
+.kn-entete { display: contents; }
+
+/* Le titre, posé sur le haut du plateau. */
+.kn-ecran .kn-logo { grid-area: titre; justify-self: center; align-self: end; position: relative; z-index: 3; height: clamp(84px, 17dvh, 190px); width: auto; max-width: 100%; margin-bottom: calc(-1 * clamp(14px, 3.2dvh, 34px)); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6)); }
+
+/* Les plaques du jackpot et du solde. */
+.kn-ecran .kn-jackpot {
+  grid-area: jp; align-self: start; justify-self: center; display: grid; place-content: center; justify-items: center; gap: 0; width: min(100%, 360px); aspect-ratio: 800 / 344; padding: 8.6% 9% 7%; border: 0; border-radius: 0; box-shadow: none;
+  background: url('/cartes/kn-plaque-jackpot.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.kn-ecran .kn-jackpot small { font-size: clamp(10px, 1.15vw, 14px); letter-spacing: 0.05em; color: #f6e3b8; }
+.kn-ecran .kn-jackpot b { font-family: var(--kn-serif); font-weight: 700; font-size: clamp(18px, 2.6vw, 34px); line-height: 1.1; color: #ffd86b; text-shadow: 0 0 10px rgba(255, 200, 80, 0.45), 0 2px 3px #000; }
+.kn-ecran .kn-solde {
+  grid-area: solde; align-self: start; justify-self: center; display: grid; place-content: center; justify-items: center; width: min(100%, 360px); aspect-ratio: 800 / 257; padding: 7.6% 6% 1.6%; border: 0; border-radius: 0; box-shadow: none;
+  background: url('/cartes/kn-plaque-solde.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.kn-ecran .kn-solde small { font-size: clamp(11px, 1.15vw, 15px); opacity: 1; color: #f6e3b8; }
+.kn-ecran .kn-solde b { font-family: var(--kn-serif); font-weight: 700; font-size: clamp(16px, 2.15vw, 30px); line-height: 1.15; color: #fff3d6; text-shadow: 0 2px 3px #000; }
+.kn-ecran .kn-credit { right: 50%; translate: 50% 0; font-family: var(--kn-serif); font-weight: 700; }
+
+/* La sphère, les compteurs, la rampe. */
+.kn-ecran.paysage .kn-sphere-zone { grid-template-rows: minmax(0, 1fr) auto auto; }
+.kn-ecran .kn-compte span { min-width: 78px; padding: 3px 12px 4px; border-radius: 14px; border: 2px solid #d8aa4f; background: linear-gradient(180deg, rgba(48, 8, 12, 0.95), rgba(18, 3, 5, 0.95)); box-shadow: inset 0 0 0 1px rgba(255, 224, 140, 0.15), 0 4px 10px rgba(0, 0, 0, 0.5); }
+.kn-ecran .kn-compte small { color: #f6e3b8; opacity: 1; }
+.kn-ecran .kn-compte b { font-family: var(--kn-serif); font-weight: 700; color: #ffd86b; }
+.kn-ecran .kn-rampe { border: 2px solid #d8aa4f; border-radius: 16px; background: linear-gradient(180deg, rgba(30, 5, 8, 0.92), rgba(12, 2, 4, 0.92)); box-shadow: inset 0 0 0 1px rgba(255, 224, 140, 0.12), 0 6px 14px rgba(0, 0, 0, 0.5); }
+
+/* Le plateau : le cadre doré (éventails en haut et en bas), les cases ivoire et bordeaux. */
+.kn-ecran .kn-grille { width: min(100cqw, 150cqh); aspect-ratio: 1488 / 991; padding: 6.9% 5.4% 8.6%; gap: 0.5cqw 0.6cqw; background-image: url('/cartes/kn-plateau2.webp'); }
+.kn-ecran .kn-case { border: 0; border-radius: 0.6cqw; box-shadow: none; background: url('/cartes/kn-case.webp') center / 100% 100% no-repeat; font-family: var(--kn-serif); font-weight: 700; font-size: 3.3cqw; color: #3a0d14; }
+.kn-ecran .kn-case.choisie { background-image: url('/cartes/kn-case-rouge.webp'); color: #ffe6a0; box-shadow: 0 0 1.2cqw rgba(255, 200, 90, 0.45); text-shadow: 0 1px 2px #000; }
+.kn-ecran .kn-case.sortie:not(.choisie) { background-color: transparent; background-image: url('/cartes/kn-case.webp'); filter: brightness(0.7) sepia(0.25); color: rgba(58, 13, 20, 0.75); box-shadow: none; }
+.kn-ecran .kn-case.doree:not(.choisie) { filter: sepia(0.7) saturate(2.4) brightness(1.02); box-shadow: 0 0 1.4cqw rgba(255, 210, 90, 0.85); }
+.kn-ecran .kn-case.bonne { font-size: 3.6cqw; }
+
+/* Le panneau des gains. */
+.kn-ecran.paysage .kn-gains { align-self: center; gap: 4px; padding: 13% 9% 15%; border: 0; border-radius: 0; box-shadow: none; background: url('/cartes/kn-panneau.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)); }
+.kn-ecran .kn-gains h2 { font-family: var(--kn-serif); font-weight: 700; font-size: clamp(16px, 1.7vw, 22px); line-height: 1.15; color: #ffd86b; text-shadow: 0 2px 3px #000; }
+.kn-ecran .kn-gains ol { gap: 0; }
+.kn-ecran .kn-gains li { padding: 5px 8px; border-radius: 0; background: transparent; border-bottom: 1px solid rgba(216, 170, 79, 0.28); font-family: var(--kn-serif); font-weight: 700; font-size: clamp(13px, 1.3vw, 17px); color: #f6e3b8; }
+.kn-ecran .kn-gains li b { font-family: var(--kn-serif); font-weight: 700; color: #ffd86b; }
+.kn-ecran .kn-gains li.en-vue { background: rgba(224, 181, 88, 0.16); }
+.kn-ecran .kn-gains li.atteint { border-radius: 8px; }
+.kn-ecran .kn-gains .kn-astuce { font-size: clamp(11px, 1vw, 13px); color: #f6e3b8; opacity: 1; }
+
+/* La barre du bas et le bouton Tirer. */
+.kn-ecran.paysage .kn-barre { padding: clamp(16px, 2.8vh, 26px) clamp(46px, 5.6vw, 80px) clamp(14px, 2.4vh, 22px); background-image: url('/cartes/kn-barre.webp'); }
+.kn-ecran :is(.kn-petit, .kn-autos button) { border: 1.5px solid #d6a84c; border-radius: 10px; background: linear-gradient(180deg, #4a0a14, #22040a); color: #f6e0a8; font-family: var(--kn-serif); font-weight: 700; }
+.kn-ecran :is(.kn-petit, .kn-autos button).actif { background: linear-gradient(180deg, #9a1c2e, #4a0812); color: #ffe39a; }
+.kn-ecran .kn-message { font-family: var(--kn-serif); font-weight: 700; color: #f6e3b8; }
+.kn-ecran .kn-jouer { aspect-ratio: 640 / 174; height: clamp(56px, 9vh, 86px); width: auto; min-width: 0; padding: 0 8%; background-image: url('/cartes/kn-bouton.webp'); font-family: var(--kn-serif); font-weight: 700; font-size: clamp(24px, 3.2vw, 42px); color: #ffd86b; text-shadow: 0 2px 3px #000, 0 0 10px rgba(255, 200, 80, 0.35); }
+.kn-ecran .kn-mise strong { font-family: var(--kn-serif); font-weight: 700; }
+
+/* Téléphone (portrait) : le titre en haut, puis le jackpot et le solde côte à côte. */
+.kn-ecran.portrait { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; grid-template-areas: 'titre titre' 'jp solde' 'sphere sphere' 'plateau plateau' 'gains gains' 'barre barre'; }
+.kn-ecran.portrait .kn-logo { height: clamp(56px, 9dvh, 96px); margin-bottom: 0; }
+.kn-ecran.portrait .kn-jackpot b { font-size: clamp(14px, 4vw, 20px); }
+.kn-ecran.portrait .kn-jackpot small { font-size: 9px; }
+.kn-ecran.portrait .kn-solde b { font-size: clamp(13px, 3.6vw, 18px); }
+.kn-ecran.portrait .kn-solde small { font-size: 10px; }
+.kn-ecran.portrait .kn-sphere-zone { grid-template-columns: minmax(84px, 26%) minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: 'sph cpt' 'sph rmp'; }
+.kn-ecran.portrait .kn-grille { aspect-ratio: 1.2; width: min(100cqw, 120cqh); padding: 8.2% 6% 10%; gap: 0.9cqw; }
+.kn-ecran.portrait .kn-case { font-size: 4.6cqw; }
+.kn-ecran.portrait .kn-gains { border: 1.5px solid #d8aa4f; background: linear-gradient(180deg, rgba(48, 8, 12, 0.95), rgba(18, 3, 5, 0.95)); }
+.kn-ecran.portrait .kn-gains li { border-bottom: 0; }
+.kn-ecran.portrait .kn-jouer { height: 54px; font-size: 24px; }
+/* (les cases tirées et dorées gardent l'image entière de la case) */
+.kn-ecran .kn-case.sortie:not(.choisie) { background: url('/cartes/kn-case.webp') center / 100% 100% no-repeat; }
+.kn-ecran .kn-case.doree:not(.choisie) { background: url('/cartes/kn-case.webp') center / 100% 100% no-repeat; }
+.kn-ecran.paysage .kn-plateau { place-items: start center; }
+.kn-ecran .kn-solde { padding-top: 9.4%; }
+.kn-ecran.paysage :is(.kn-petit, .kn-autos button) { padding: 7px 14px; font-size: clamp(13px, 1.25vw, 16px); }
+.kn-ecran.portrait .kn-jackpot small { white-space: nowrap; font-size: 2.1vw; letter-spacing: 0; }
+.kn-ecran.portrait .kn-jackpot { padding: 9% 10% 7%; }
+.kn-ecran.portrait .kn-jouer { height: 48px; font-size: 22px; }
+.kn-ecran.portrait .kn-mise { gap: 4px; }
+.kn-ecran.paysage { grid-template-columns: minmax(190px, 0.8fr) minmax(0, 2.8fr) minmax(170px, 0.76fr); }
+.kn-ecran.portrait .kn-jackpot { grid-template-columns: minmax(0, 1fr); justify-content: center; }
+.kn-ecran.portrait .kn-mise .cas-jeton { display: none; }
+.kn-ecran.portrait .kn-mise > button { width: 38px; height: 38px; }
