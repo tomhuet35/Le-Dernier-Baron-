@@ -156,6 +156,8 @@ export interface VueCasino {
   baronWheel?: { enDirect: boolean; spectateurs: number; historique: CaseBW[]; ouverture: number | null };
   /** Le Bal du Grand Hôtel : en direct ou non, combien regardent, ses derniers résultats. */
   balWheel?: { enDirect: boolean; spectateurs: number; historique: string[] };
+  /** La Roulette Éclair en direct. */
+  eclair?: { enDirect: boolean; spectateurs: number; historique: number[] };
   /** Le jeu à l'affiche (XP doublée, bonus sur les gains) et le bonus déjà touché pendant son créneau. */
   affiche?: VueAffiche;
   /** Grand Hôtel du Baron : rubis, contrats du jour et de la semaine, album, dépannage. */
@@ -168,7 +170,7 @@ export interface VueCasino {
 
 export interface AnnonceCasino {
   nom: string;
-  jeu: 'machine' | 'roue' | 'casse' | 'roueBaron' | 'roulette' | 'nuits' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'plinko' | 'wagon' | 'contrebande' | 'keno' | 'defi' | 'tournoi';
+  jeu: 'machine' | 'roue' | 'casse' | 'roueBaron' | 'roulette' | 'nuits' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'plinko' | 'wagon' | 'contrebande' | 'keno' | 'eclair' | 'defi' | 'tournoi';
   /** Défi gagné : contre qui. */
   contre?: string;
   gain: number;

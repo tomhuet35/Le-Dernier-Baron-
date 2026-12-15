@@ -2,7 +2,7 @@
  * Ce que chaque jeu du casino charge avant d'ouvrir (écran de chargement du jeu) : images, musique et sons.
  * Fichier généré à partir du code des jeux : relancer le générateur après avoir ajouté des images à un jeu.
  */
-export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'blackjack' | 'roulette' | 'poker';
+export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'eclair' | 'blackjack' | 'roulette' | 'poker';
 export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
   machine: [
     '/cartes/lg-gh.webp',
@@ -767,6 +767,34 @@ export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
     '/cartes/son-chute-clou.mp3',
     '/cartes/son-bw-multi.mp3',
     '/cartes/son-bw-jackpot.mp3',
+  ],
+  eclair: [
+    '/cartes/lg-rf.webp',
+    '/cartes/rf-salle-paysage.webp',
+    '/cartes/rf-salle-portrait.webp',
+    '/cartes/rf-animateur.webp',
+    '/cartes/rf-animateur-foudre.webp',
+    '/cartes/rf-animateur-joie.webp',
+    '/cartes/rf-eclair-1.webp',
+    '/cartes/rf-eclair-2.webp',
+    '/cartes/rf-plaque.webp',
+    '/cartes/rf-anneau.webp',
+    '/cartes/rl-cuvette.webp',
+    '/cartes/rl-moyeu.webp',
+    '/cartes/rl-bille.webp',
+    '/cartes/rl-marqueur.webp',
+    '/cartes/musique-roulette.mp3',
+    '/cartes/son-jeton.mp3',
+    '/cartes/son-bille.mp3',
+    '/cartes/son-ex-tonnerre.mp3',
+    '/cartes/son-dr-flash.mp3',
+    '/cartes/son-bw-multi.mp3',
+    '/cartes/son-fci-bravo.mp3',
+    '/cartes/son-fn-fanfare.mp3',
+    '/cartes/son-rl-gain.mp3',
+    '/cartes/son-rl-gros.mp3',
+    '/cartes/son-rl-perdu.mp3',
+    '/cartes/son-lingots-pluie.mp3',
   ],
   tickets: [
     '/cartes/lg-tk.webp',

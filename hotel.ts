@@ -33,9 +33,10 @@ export const FACTEUR_VIP = 10;
 export const JEUX_RETIRES: JeuCasino[] = ['nuits', 'folleNuit'];
 /**
  * Les jeux qui ont leur niveau d'ouverture : ceux du casino, le Bal du Grand Hôtel (qui partage la caisse du Baron
- * Express) et The Smuggler's Fortune (une machine à sous, mais qui s'ouvre au niveau 15).
+ * Express), la Roulette Éclair (celle de la roulette) et The Smuggler's Fortune (une machine à sous, mais qui s'ouvre
+ * au niveau 15).
  */
-export type JeuNiveau = JeuCasino | 'bal' | 'contrebande';
+export type JeuNiveau = JeuCasino | 'bal' | 'contrebande' | 'eclair';
 /**
  * Le niveau du casino qui ouvre chaque jeu, en trois paliers : dès le départ (le Poker et le Keno compris), au
  * niveau 15 (≈ 105 M$ misés au total : The Smuggler's Fortune, la Course des Écuries…), au niveau 50 (≈ 1,2 Md$).
@@ -57,6 +58,7 @@ export const NIVEAUX_JEUX: Record<JeuNiveau, number> = {
   couronne: 15,
   course: 15,
   bal: 50,
+  eclair: 50,
 };
 /** Le noms des jeux qui s'ouvrent par niveau (pour annoncer les déblocages). */
 export const NOMS_JEUX_NIVEAU: Record<JeuNiveau, [string, string]> = {
@@ -76,6 +78,7 @@ export const NOMS_JEUX_NIVEAU: Record<JeuNiveau, [string, string]> = {
   couronne: ['Le Vol de la Couronne', 'The Flight of the Crown'],
   course: ['La Course des Écuries', 'The Stables’ Race'],
   bal: ['Le Bal du Grand Hôtel', 'The Grand Hotel Ball'],
+  eclair: ['La Roulette Éclair', 'Lightning Roulette'],
 };
 /** Un jeu est-il ouvert ? Oui à son niveau, ou s'il a déjà été joué (personne ne perd un jeu qu'il aimait). */
 export const jeuOuvert = (niveau: number, jeu: JeuNiveau, dejaJoue = false) => !(JEUX_RETIRES as JeuNiveau[]).includes(jeu) && (dejaJoue || niveau >= NIVEAUX_JEUX[jeu]);
