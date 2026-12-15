@@ -9,6 +9,7 @@ import { DOLLARS_PAR_RUBIS, MISES_PLINKO, MULTI_MAX_PLINKO, MULTIPLICATEURS_PLIN
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { VueTournoi } from '../../shared/tournoi';
 import { TiroirTournoi } from './CasinoTournoi';
+import { lienBoost, lireBoutonsBoost, prevenirBoost, useLienBoost } from './BoutonBoost';
 import { BOOSTS_MACHINE, SANS_FIN_CADEAU,
   CASE_VERTE_SALON,
   CASES_ROUE_SALON,
@@ -2596,6 +2597,20 @@ function BoostMachine({ vue, appel, onVue }: { vue: VueCasino; appel: Appel; onV
       window.removeEventListener('resize', placer);
     };
   }, []);
+  // Le bouton de la barre du bas (ordinateur, iPad) ouvre ce panneau ; tant qu'il est là, le bouton flottant se retire.
+  const boutonsBarre = useLienBoost(lireBoutonsBoost);
+  useEffect(() => {
+    lienBoost.ouvrir = () => setOuvert(true);
+    prevenirBoost();
+    return () => {
+      lienBoost.ouvrir = null;
+      prevenirBoost();
+    };
+  }, []);
+  useEffect(() => {
+    lienBoost.fin = fin;
+    prevenirBoost();
+  }, [fin]);
   const rubis = vue.contrats?.rubis ?? 0;
   const mmss = (ms: number) => {
     const s = Math.ceil(ms / 1000);
@@ -2614,10 +2629,10 @@ function BoostMachine({ vue, appel, onVue }: { vue: VueCasino; appel: Appel; onV
   };
   return (
     <>
-      <button type="button" className={`cas-boost ${reste > 0 ? 'actif' : ''}`} style={haut !== null ? { top: haut } : undefined} onClick={() => setOuvert(true)} aria-label={tr('Boost des machines', 'Machine boost')}>
+      {boutonsBarre === 0 && <button type="button" className={`cas-boost ${reste > 0 ? 'actif' : ''}`} style={haut !== null ? { top: haut } : undefined} onClick={() => setOuvert(true)} aria-label={tr('Boost des machines', 'Machine boost')}>
         <span aria-hidden="true">⚡</span>
         {reste > 0 ? mmss(reste) : tr('Boost', 'Boost')}
-      </button>
+      </button>}
       {ouvert && (
         <div className="cas-boost-fond" role="dialog" aria-label={tr('Boost des machines', 'Machine boost')} onClick={() => setOuvert(false)}>
           <div className="cas-boost-carte" onClick={(e) => e.stopPropagation()}>
