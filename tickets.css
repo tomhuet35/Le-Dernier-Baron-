@@ -46,3 +46,49 @@
 .tk-tout { border: 0; background: none; color: #e7c27a; text-decoration: underline; font-size: 15px; cursor: pointer; }
 .tk-acheter { width: 100%; padding: 14px 20px; border-radius: 99px; border: 2px solid #ffd774; background: linear-gradient(180deg, #c8222f, #7a0d17); color: #fff4d6; font-size: 18px; font-weight: 800; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); cursor: pointer; }
 .tk-acheter:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------- Habillage de la maquette : la table du bar, le grand titre, les plaques des trois tickets, le ticket
+   entre les deux autres en éventail, le bouton Acheter rouge et or. ---------- */
+#racine:has(.tk-ecran) { max-width: none; }
+.cas-ecran.tk-ecran { --tk-serif: Georgia, 'Times New Roman', serif; max-width: none; min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); justify-items: center; padding: 6px clamp(8px, 2vw, 28px) 14px; }
+.tk-ecran::before { background: linear-gradient(180deg, rgba(10, 4, 4, 0.1), rgba(10, 4, 4, 0.35)), url('/cartes/tk-salle-paysage.webp') center / cover no-repeat, #1a0607; }
+@media (max-aspect-ratio: 1 / 1) { .tk-ecran::before { background-image: linear-gradient(180deg, rgba(10, 4, 4, 0.1), rgba(10, 4, 4, 0.35)), url('/cartes/tk-salle-portrait.webp'); } }
+.tk-entete-page { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: 100%; min-height: 0; background: none; border: 0; box-shadow: none; }
+.tk-entete-page .cas-solde-petit { justify-self: end; }
+.tk-titre { margin: 0; }
+.tk-titre img { display: block; height: clamp(64px, 13dvh, 130px); width: auto; max-width: min(70vw, 420px); object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6)); }
+
+/* Les trois plaques (vert, bordeaux, noir), le texte au centre. */
+.tk-choix { width: min(100%, 1000px); gap: clamp(8px, 2vw, 22px); }
+.tk-choix-ticket { aspect-ratio: 3.15; justify-content: center; padding: 0 16%; border: 0; border-radius: 0; background: center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); opacity: 0.85; }
+.tk-choix-ticket.tk-veinard { background-image: url('/cartes/tk-plaque-vert.webp'); }
+.tk-choix-ticket.tk-epoque { background-image: url('/cartes/tk-plaque-rouge.webp'); }
+.tk-choix-ticket.tk-baron { background-image: url('/cartes/tk-plaque-noir.webp'); }
+.tk-choix-ticket.actif { box-shadow: none; filter: drop-shadow(0 0 14px rgba(255, 210, 110, 0.75)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+.tk-choix-ticket b { font-family: var(--tk-serif); font-weight: 700; font-size: clamp(12px, 1.5vw, 19px); color: #ffd86b; }
+.tk-choix-ticket span { font-family: var(--tk-serif); font-weight: 700; font-size: clamp(14px, 2vw, 26px); color: #fff3d6; }
+.tk-choix-ticket small { font-size: clamp(10px, 1.1vw, 14px); color: #f6e3b8; }
+
+/* Le ticket, entre les deux autres en éventail. */
+.tk-scene { position: relative; width: 100%; }
+.tk-eventail { position: absolute; left: 50%; top: 4%; width: min(100%, 440px, calc((100dvh - 330px) * 0.75)); min-width: 260px; aspect-ratio: 1086 / 1448; translate: -50% 0; pointer-events: none; }
+.tk-derriere { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; filter: brightness(0.75) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6)); }
+.tk-derriere.gauche { transform: translateX(-34%) rotate(-12deg) scale(0.9); transform-origin: 50% 100%; }
+.tk-derriere.droite { transform: translateX(34%) rotate(12deg) scale(0.9); transform-origin: 50% 100%; }
+.tk-ticket { z-index: 1; }
+.tk-regle { position: relative; z-index: 1; max-width: 560px; padding: 10px 22px; border-radius: 14px; border: 2px solid #d8aa4f; background: linear-gradient(180deg, rgba(30, 6, 8, 0.94), rgba(10, 2, 3, 0.94)); color: #f6e3b8; font-size: clamp(13px, 1.3vw, 16px); opacity: 1; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55); }
+.tk-couche-vide { background: linear-gradient(135deg, #e6e2d8, #a9a397 35%, #f1ede4 55%, #9b958a 80%, #d8d3c8); font-family: var(--tk-serif); font-size: clamp(16px, 2vw, 22px); color: #4a2a10; }
+.tk-bas { position: relative; z-index: 1; width: min(100%, 520px); }
+.tk-acheter { aspect-ratio: 640 / 174; padding: 0 12%; border: 0; border-radius: 0; background: url('/cartes/kn-bouton.webp') center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)); font-family: var(--tk-serif); font-weight: 700; font-size: clamp(17px, 2.2vw, 26px); color: #ffd86b; text-shadow: 0 2px 3px #000; }
+@media (max-width: 600px) {
+  .tk-entete-page { grid-template-columns: minmax(0, 1fr) auto; }
+  .tk-entete-page > span:first-child { display: none; }
+  .tk-titre img { max-width: 56vw; height: auto; }
+  .tk-choix { gap: 4px; }
+  .tk-choix-ticket { aspect-ratio: 2.1; min-width: 0; padding: 0 10%; background-size: 100% 100%; }
+  .tk-choix-ticket b { font-size: 10px; white-space: nowrap; }
+  .tk-choix-ticket span { font-size: 13px; }
+  .tk-choix-ticket small { font-size: 9px; white-space: nowrap; }
+  .tk-derriere.gauche { transform: translateX(-22%) rotate(-9deg) scale(0.88); }
+  .tk-derriere.droite { transform: translateX(22%) rotate(9deg) scale(0.88); }
+}
