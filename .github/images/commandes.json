@@ -1,10 +1,54 @@
 [
  {
-  "nom": "pk-table-paysage2",
+  "nom": "po-fond-paysage",
   "taille": "1536x1024",
   "autres": [
-   "pk-portrait-ref.webp"
+   "maquette-poker.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, rich warm lighting, premium casino game-art quality, deep burgundy, black and polished gold palette. Exactly the same poker table as in the second reference image (same burgundy velvet felt with subtle pattern, same thick padded black leather rail with gold trim and small gold lights, same thin gold betting line, same gold Art Deco fan inlays, same carpet with gold Art Deco patterns), but turned horizontally for a wide landscape screen: the long oval runs from left to right, seen straight from directly above (top-down, no perspective), the whole oval fully visible and centered, filling about 88% of the width and 78% of the height, carpet visible all around it. The center of the felt completely empty and plain. No chairs, no people, no cards, no chips. No text, no letters, no numbers. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in exactly the same refined 1920s Art Deco casino game-art style as the reference images (the second reference is the target screen mockup: copy its look, materials, gold trims and palette precisely), highly detailed, crisp sharp details, rich warm lighting, deep burgundy, black and polished gold. The background room of the mockup WITHOUT any user interface and WITHOUT the poker table: a luxurious 1920s Art Deco private casino poker room, wide landscape: on the far left a huge brass vault door wheel, a crystal whisky decanter and two glasses on a round wooden side table; on the far right a roulette wheel table, a green felt card table under a brass lamp and stacks of casino chips in the right foreground; gold Art Deco columns with wall lamps, red velvet curtains, crystal chandeliers glowing in the back; the center of the image is a calm, slightly darker open area of patterned burgundy carpet with gold fan motifs (the poker table will be placed there). No people. No text, no letters, no numbers. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "po-fond-portrait",
+  "taille": "1024x1536",
+  "autres": [
+   "maquette-poker.webp"
+  ],
+  "prompt": "Digital painting in exactly the same refined 1920s Art Deco casino game-art style as the reference images (the second reference is the target screen mockup: copy its look, materials, gold trims and palette precisely), highly detailed, crisp sharp details, rich warm lighting, deep burgundy, black and polished gold. The background room of the mockup WITHOUT any user interface and WITHOUT the poker table, as a tall vertical phone composition: a luxurious 1920s Art Deco private casino poker room: crystal chandeliers and red velvet curtains at the top, gold Art Deco columns with wall lamps on both sides, a crystal decanter on a side table at the bottom left edge, stacks of casino chips at the bottom right edge, the large center of the image a calm, slightly darker open area of patterned burgundy carpet with gold fan motifs (the poker table will be placed there). No people. No text, no letters, no numbers. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "po-titre",
+  "taille": "1536x1024",
+  "transparent": true,
+  "autres": [
+   "maquette-poker.webp"
+  ],
+  "prompt": "Digital painting in exactly the same refined 1920s Art Deco casino game-art style as the reference images (the second reference is the target screen mockup: copy its look, materials, gold trims and palette precisely), highly detailed, crisp sharp details, rich warm lighting, deep burgundy, black and polished gold. Exactly the POKER title emblem from the top center of the mockup: a fan of five playing cards (spades and hearts) rising above an ornate Art Deco burgundy plaque with a thick polished gold frame and small gold fan wings on both sides, the word \"POKER\" in big bold polished gold serif capital letters on the plaque. Centered, isolated on a transparent background. The only text is the word POKER, spelled exactly P-O-K-E-R. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "po-bouton",
+  "taille": "1536x1024",
+  "transparent": true,
+  "autres": [
+   "maquette-poker.webp"
+  ],
+  "prompt": "Digital painting in exactly the same refined 1920s Art Deco casino game-art style as the reference images (the second reference is the target screen mockup: copy its look, materials, gold trims and palette precisely), highly detailed, crisp sharp details, rich warm lighting, deep burgundy, black and polished gold. A single empty game button frame exactly like the 'Se lever' and 'Inviter' buttons of the mockup: a horizontal elongated Art Deco capsule plaque about 4 times wider than tall, filled with a smooth dark burgundy gradient, with a thick polished gold double rim and small pointed gold arrow tips on the left and right ends. The inside is plain and completely empty. Centered, filling the width of the image, isolated on a transparent background. No text, no letters, no numbers. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "po-barre",
+  "taille": "1536x1024",
+  "transparent": true,
+  "autres": [
+   "maquette-poker.webp"
+  ],
+  "prompt": "Digital painting in exactly the same refined 1920s Art Deco casino game-art style as the reference images (the second reference is the target screen mockup: copy its look, materials, gold trims and palette precisely), highly detailed, crisp sharp details, rich warm lighting, deep burgundy, black and polished gold. A single very long horizontal empty game panel exactly like the bottom status bar of the mockup: an elongated rounded Art Deco capsule about 7 times wider than tall, filled with a smooth dark burgundy gradient, with a thick polished gold double rim, subtle gold filigree corners and small gold fan ornaments at both rounded ends. The inside is plain and completely empty. Centered, spanning the full width of the image, isolated on a transparent background. No text, no letters, no numbers. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "po-medaillon",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "maquette-poker.webp"
+  ],
+  "prompt": "Digital painting in exactly the same refined 1920s Art Deco casino game-art style as the reference images (the second reference is the target screen mockup: copy its look, materials, gold trims and palette precisely), highly detailed, crisp sharp details, rich warm lighting, deep burgundy, black and polished gold. A single empty player portrait frame exactly like the avatar frames of the mockup: a round polished gold Art Deco medallion ring with a fine engraved double rim, a small gold sunburst fan ornament at the bottom of the ring and a tiny gold crest at the top. The inside of the ring is a plain flat dark burgundy disc (a portrait will be placed over it). Front view, centered, isolated on a transparent background. No text, no letters, no numbers. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
