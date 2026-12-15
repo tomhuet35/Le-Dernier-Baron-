@@ -1,4 +1,5 @@
 import type { IdTapis } from './niveaux';
+import type { VueSoiree } from './soiree';
 
 export type Famille = 'billets' | 'lingots' | 'lames' | 'diamants';
 export type Speciale = 'baron' | 'pickpocket' | 'homme_de_main' | 'alibi' | 'juge' | 'croupier';
@@ -402,6 +403,8 @@ export interface VueSalon {
   classe?: true;
   /** Les amis qui regardent la partie en direct (pseudos), visibles des joueurs. */
   spectateurs?: string[];
+  /** Mode « Baron Soirée » : les gorgées, les gages et les annonces de la table. */
+  soiree?: VueSoiree;
 }
 
 /** Le salon de la classe (Master IES) : les participants attendent le tirage au sort de la partie. */

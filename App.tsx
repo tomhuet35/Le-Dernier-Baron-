@@ -1,4 +1,6 @@
 import { CADEAU_COMPTE } from '../../shared/hotel';
+import { NIVEAUX_SOIREE, NOMS_NIVEAUX_SOIREE, TEXTES_NIVEAUX_SOIREE, type NiveauSoiree } from '../../shared/soiree';
+import './baronSoiree.css';
 import { createPortal } from 'react-dom';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_JOUEURS, MIN_JOUEURS, NB_AVATARS } from '../../shared/config';
@@ -1131,12 +1133,14 @@ function PageJouer({ appel, compte, enLigne, retour }: { appel: Appel; compte: E
   const [code, setCode] = useState((salonDansAdresse() ?? '').toUpperCase());
   const [occupe, setOccupe] = useState(false);
   const invite = !!salonDansAdresse();
-  const valider = async (evenement: 'creer' | 'rejoindre' | 'jouer_public' | 'tutoriel') => {
+  const valider = async (evenement: 'creer' | 'rejoindre' | 'jouer_public' | 'tutoriel', soiree?: { niveau: NiveauSoiree; sansAlcool: boolean }) => {
     ecrire(CLE_NOM, nom.trim());
     setOccupe(true);
-    await appel(evenement, { nom, code, modeTest: parametres.has('test') });
+    await appel(evenement, { nom, code, modeTest: parametres.has('test'), ...(soiree ? { soiree } : {}) });
     setOccupe(false);
   };
+  // Baron Soirée : la fenêtre de création (intensité, sans alcool, accord 18+).
+  const [soiree, setSoiree] = useState<{ niveau: NiveauSoiree; sansAlcool: boolean; majeur: boolean } | null>(null);
   return (
     <main className="accueil page-jouer">
       <div className="menu-haut">
@@ -1161,6 +1165,10 @@ function PageJouer({ appel, compte, enLigne, retour }: { appel: Appel; compte: E
             <button type="button" className="bouton-plaque sombre" disabled={!nom.trim() || occupe} onClick={() => valider('creer')}>
               <span>{tr('Partie privée', 'Private game')}</span>
             </button>
+            <button type="button" className="bouton-plaque petite sombre bouton-soiree" disabled={!nom.trim() || occupe} onClick={() => setSoiree({ niveau: 'soiree', sansAlcool: false, majeur: false })}>
+              <span>🥂 Baron Soirée</span>
+              <small>{tr('Partie privée entre amis · 18+', 'Private game with friends · 18+')}</small>
+            </button>
             <button type="button" className="bouton-plaque petite sombre" disabled={occupe} onClick={() => valider('tutoriel')}>
               <span>{tr('Apprendre à jouer', 'Learn to play')}</span>
               <small>{tr('Tutoriel guidé · 3 nuits', 'Guided tutorial · 3 nights')}</small>
@@ -1182,6 +1190,45 @@ function PageJouer({ appel, compte, enLigne, retour }: { appel: Appel; compte: E
           <span>{tr('Rejoindre', 'Join')}</span>
         </button>
       </form>
+      {soiree && (
+        <div className="voile bs-voile" role="dialog" aria-modal="true" aria-label="Baron Soirée" onClick={() => setSoiree(null)}>
+          <div className="bs-accord bs-creation" onClick={(e) => e.stopPropagation()}>
+            <span className="bs-accord-titre">Baron Soirée</span>
+            <p>
+              {tr(
+                'Une partie privée du Dernier Baron où les annonces se paient en gorgées. Invite tes amis avec le code du salon.',
+                'A private game of Le Dernier Baron where bids are paid in sips. Invite your friends with the room code.',
+              )}
+            </p>
+            <div className="bs-niveaux" role="radiogroup" aria-label={tr('Intensité', 'Intensity')}>
+              {NIVEAUX_SOIREE.map((n) => (
+                <button key={n} type="button" role="radio" aria-checked={soiree.niveau === n} className={soiree.niveau === n ? 'choisi' : ''} onClick={() => setSoiree({ ...soiree, niveau: n })}>
+                  <strong>{tr(...NOMS_NIVEAUX_SOIREE[n])}</strong>
+                  <small>{tr(...TEXTES_NIVEAUX_SOIREE[n])}</small>
+                </button>
+              ))}
+            </div>
+            <label className="bs-case">
+              <input type="checkbox" checked={soiree.sansAlcool} onChange={(e) => setSoiree({ ...soiree, sansAlcool: e.target.checked })} />
+              <span>{tr('Sans alcool : des gages à la place des gorgées', 'Alcohol-free: forfeits instead of sips')}</span>
+            </label>
+            {!soiree.sansAlcool && (
+              <label className="bs-case">
+                <input type="checkbox" checked={soiree.majeur} onChange={(e) => setSoiree({ ...soiree, majeur: e.target.checked })} />
+                <span>{tr('J’ai 18 ans ou plus et je bois avec modération', 'I’m 18 or older and I drink responsibly')}</span>
+              </label>
+            )}
+            <div className="bs-accord-boutons">
+              <button type="button" className="bs-bouton or" disabled={occupe || (!soiree.sansAlcool && !soiree.majeur)} onClick={() => void valider('creer', { niveau: soiree.niveau, sansAlcool: soiree.sansAlcool })}>
+                {tr('Créer la soirée', 'Create the party')}
+              </button>
+              <button type="button" className="bs-bouton" onClick={() => setSoiree(null)}>
+                {tr('Annuler', 'Cancel')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
@@ -1236,6 +1283,12 @@ function Lobby({ salon, appel, quitter, compte, amis }: { salon: VueSalon; appel
   return (
     <main className="lobby">
       <h1>{salon.publique ? tr('Partie en ligne', 'Online game') : tr('Partie privée', 'Private game')}</h1>
+      {salon.soiree && (
+        <p className="bs-lobby">
+          🥂 <strong>Baron Soirée</strong> · {tr(...NOMS_NIVEAUX_SOIREE[salon.soiree.niveau])}
+          {salon.soiree.sansAlcool ? tr(' · sans alcool (gages)', ' · alcohol-free (forfeits)') : tr(' · 18+, avec modération', ' · 18+, drink responsibly')}
+        </p>
+      )}
       {salon.publique ? (
         <section className="lobby-depart" aria-live="polite">
           {salon.tranche !== undefined && salon.tranche !== null && TRANCHES[salon.tranche] && (

@@ -1,4 +1,5 @@
 import type React from 'react';
+import { BaronSoiree } from './BaronSoiree';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CARTE } from '../../shared/cartes';
@@ -1142,6 +1143,7 @@ export function Table(props: { salon: VueSalon; appel: Appel; quitter: () => voi
           onFermer={() => setVueDernier(false)}
         />
       )}
+      {salon.soiree && <BaronSoiree salon={salon} appel={appel} spectateur={spectateur} />}
       {zoom && <Zoom id={zoom} onFermer={() => setZoom(null)} />}
       {fiche && <FicheJoueur joueurId={fiche} salonCode={spectateur ? undefined : salon.code} moi={!spectateur && fiche === v.moi} appel={appel} onFermer={() => setFiche(null)} />}
       {salon.tutoriel && <Tutoriel v={v} pliAffiche={pliAffiche} revelation={!!revelation} nom={nom} />}
