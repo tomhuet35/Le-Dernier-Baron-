@@ -226,12 +226,11 @@ export function JeuTickets({ vue, appel, onVue, onRetour }: { vue: VueCasino; ap
 
   return (
     <div className="cas-ecran tk-ecran">
-      <header className="cas-barre">
-        <button type="button" className="cas-retour" onClick={onRetour}>
-          ‹ {tr('Salon', 'Lounge')}
-        </button>
-        <h1 className="tk-titre jeu-logo-titre">
-          <img src="/cartes/lg-tk.webp" alt={tr('Les Tickets du Baron', 'The Baron’s Tickets')} draggable={false} style={{ height: 'clamp(36px, 7vw, 64px)', width: 'auto', maxWidth: '100%' }} />
+      {/* Le retour au salon est dans la barre du haut de l'application : ici, le logo et le solde. */}
+      <header className="cas-barre tk-entete-page">
+        <span aria-hidden="true" />
+        <h1 className="tk-titre">
+          <img src="/cartes/lg-tk.webp" alt={tr('Les Tickets du Baron', 'The Baron’s Tickets')} draggable={false} />
         </h1>
         <SoldeJeu solde={soldeAffiche} />
         <span className="cas-solde-petit">{dollars(soldeAffiche)}</span>
@@ -260,6 +259,12 @@ export function JeuTickets({ vue, appel, onVue, onRetour }: { vue: VueCasino; ap
       </nav>
 
       <section className="tk-scene">
+        {/* Les deux autres tickets, en éventail derrière celui qu'on gratte. */}
+        <div className="tk-eventail" aria-hidden="true">
+          {MODELES_TICKETS.filter((m) => m !== modele).map((m, k) => (
+            <img key={m} className={`tk-derriere ${k === 0 ? 'gauche' : 'droite'}`} src={`/cartes/ticket-${m}.webp`} alt="" draggable={false} />
+          ))}
+        </div>
         <div className={`tk-ticket tk-${modele} ${gagne ? 'gagne' : ''}`} style={{ '--tk-image': `url('/cartes/ticket-${modele}.webp')` } as CSSProperties}>
           <div className="tk-entete">
             <strong>{tr(...infos.nom)}</strong>

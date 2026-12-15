@@ -675,12 +675,11 @@ export function JeuCouronne({ vue, appel, onVue, onRetour }: { vue: VueCasino; a
 
   return (
     <div className={`cas-ecran cv-ecran`} data-phase={phase}>
-      <header className="cas-barre">
-        <button type="button" className="cas-retour" onClick={onRetour}>
-          ‹ {tr('Salon', 'Lounge')}
-        </button>
-        <h1 className="cv-titre jeu-logo-titre">
-          <img src="/cartes/lg-cv.webp" alt={tr('Le Vol de la Couronne', 'The Flight of the Crown')} draggable={false} style={{ height: 'clamp(36px, 7vw, 64px)', width: 'auto', maxWidth: '100%' }} />
+      {/* Le retour au salon est dans la barre du haut de l'application : ici, le logo et le solde. */}
+      <header className="cas-barre cv-entete">
+        <span aria-hidden="true" />
+        <h1 className="cv-titre">
+          <img src="/cartes/lg-cv.webp" alt={tr('Le Vol de la Couronne', 'The Flight of the Crown')} draggable={false} />
         </h1>
         <span className={`cas-solde-petit cv-solde ${credit ? 'credite' : ''}`}>
           {dollars(solde)}
@@ -788,6 +787,7 @@ export function JeuCouronne({ vue, appel, onVue, onRetour }: { vue: VueCasino; a
             'The crown takes off and the multiplier climbs: cash out before the magpie steals it. Two bets per flight, $1,000 to $10,000,000,000, up to ×10,000. The game returns 97% of bets on average.',
           )}
         </p>
+        <img className="cv-jumelles" src="/cartes/cv-jumelles.webp" alt="" draggable={false} />
       </aside>
 
       {pluie && <PluieLingots key={`pluie-${pluie.id}`} n={pluie.n} objets={BUTIN_PLUIE} />}
