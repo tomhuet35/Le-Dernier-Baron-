@@ -10,7 +10,9 @@
  * - Le compteur « à boire » est celui de la nuit : on boit ses gorgées à la fin de la nuit, pendant une courte pause
  *   (le temps de boire), puis il repart de zéro pour la nuit suivante. Les gorgées pas distribuées à temps le sont au
  *   hasard.
- * - Fin de partie : le dernier boit 3 gorgées (le « cul sec du Baron » en Nuit du Baron).
+ * - Le gage de la nuit : pour le plus gros écart d'annonce de la nuit, tiré dans les thèmes choisis par l'hôte
+ *   (classiques, vie de la coloc, autour des gorgées, complices). On peut le refuser : 2 gorgées à la place.
+ * - Fin de partie : le dernier boit 3 gorgées (le « cul sec du Baron » en Nuit du Baron) et reçoit le gage du Baron.
  *
  * L'intensité (Apéro, Soirée, Nuit du Baron) règle les doses. Au-delà du plafond de la partie, ou pour qui l'a choisi
  * (ou pour tous en « sans alcool »), chaque gorgée devient un gage.
@@ -41,19 +43,74 @@ export function dose(niveau: NiveauSoiree, n: number): number {
   return niveau === 'apero' ? Math.ceil(n / 2) : niveau === 'nuit' ? Math.ceil(n * 1.5) : n;
 }
 
-/** Les gages (pour qui ne boit pas, ou au-delà du plafond). */
-export const GAGES: [string, string][] = [
-  ['Imite le Baron pendant tout le pli suivant.', 'Impersonate the Baron for the whole next trick.'],
-  ['Annonce tes plis en chantant à la prochaine nuit.', 'Sing your bid at the next night.'],
-  ['Fais un compliment sincère à chaque joueur.', 'Give every player a sincere compliment.'],
-  ['Joue la prochaine nuit avec une main dans le dos.', 'Play the next night with one hand behind your back.'],
-  ['Raconte ta pire anecdote de soirée.', 'Tell your worst party story.'],
-  ['Parle avec un accent jusqu’à la fin de la nuit.', 'Speak with an accent until the end of the night.'],
-  ['Tes voisins choisissent ton surnom pour la partie.', 'Your neighbours choose your nickname for the game.'],
-  ['Fais 10 squats, tout de suite.', 'Do 10 squats, right now.'],
-  ['Mime ta dernière carte jouée.', 'Mime the last card you played.'],
-  ['Le gagnant du prochain pli te pose une question : réponds franchement.', 'The winner of the next trick asks you a question: answer honestly.'],
-];
+/**
+ * Les gages, par thème (l'hôte choisit les thèmes de la partie). {autre} : un autre joueur, tiré au hasard.
+ * On peut toujours refuser un gage : 2 gorgées à la place.
+ */
+export type CategorieGage = 'classiques' | 'coloc' | 'gorgees' | 'complices';
+export const CATEGORIES_GAGES: CategorieGage[] = ['classiques', 'coloc', 'gorgees', 'complices'];
+export const NOMS_CATEGORIES_GAGES: Record<CategorieGage, [string, string]> = {
+  classiques: ['Classiques', 'Classics'],
+  coloc: ['Vie de la coloc', 'Flatshare life'],
+  gorgees: ['Autour des gorgées', 'About sips'],
+  complices: ['Complices', 'Close'],
+};
+export const TEXTES_CATEGORIES_GAGES: Record<CategorieGage, [string, string]> = {
+  classiques: ['Imitations, anecdotes, chansons…', 'Impressions, stories, songs…'],
+  coloc: ['Vaisselle, poubelles, courses, ménage…', 'Dishes, bins, shopping, cleaning…'],
+  gorgees: ['Trinquer, boire de la main gauche, servir tout le monde…', 'Toasts, left-handed sips, pouring for everyone…'],
+  complices: ['Bises, câlins, slow, massage des épaules… si tout le monde est d’accord', 'Cheek kisses, hugs, slow dance, shoulder rub… if everyone agrees'],
+};
+export const GAGES_PAR_CATEGORIE: Record<CategorieGage, [string, string][]> = {
+  classiques: [
+    ['Imite le Baron pendant tout le pli suivant.', 'Impersonate the Baron for the whole next trick.'],
+    ['Annonce tes plis en chantant à la prochaine nuit.', 'Sing your bid at the next night.'],
+    ['Fais un compliment sincère à chaque joueur.', 'Give every player a sincere compliment.'],
+    ['Joue la prochaine nuit avec une main dans le dos.', 'Play the next night with one hand behind your back.'],
+    ['Raconte ta pire anecdote de soirée.', 'Tell your worst party story.'],
+    ['Parle avec un accent jusqu’à la fin de la nuit.', 'Speak with an accent until the end of the night.'],
+    ['Les autres choisissent ton surnom pour la partie.', 'The others choose your nickname for the game.'],
+    ['Fais 10 squats, tout de suite.', 'Do 10 squats, right now.'],
+    ['Mime ta dernière carte jouée.', 'Mime the last card you played.'],
+    ['{autre} te pose une question : réponds franchement.', '{autre} asks you a question: answer honestly.'],
+  ],
+  coloc: [
+    ['Tu fais la vaisselle demain.', 'You do the dishes tomorrow.'],
+    ['Tu sors les poubelles cette semaine.', 'You take the bins out this week.'],
+    ['Tu prépares le petit-déjeuner de demain pour toute la coloc.', 'You make tomorrow’s breakfast for the whole flat.'],
+    ['Tu passes l’aspirateur dans le salon demain.', 'You vacuum the living room tomorrow.'],
+    ['Tu ranges le salon avant d’aller dormir.', 'You tidy the living room before bed.'],
+    ['Tu fais les prochaines courses.', 'You do the next grocery run.'],
+    ['Tu nettoies la salle de bain cette semaine.', 'You clean the bathroom this week.'],
+    ['{autre} choisit le film de demain soir.', '{autre} picks tomorrow night’s film.'],
+    ['Tu cuisines le prochain dîner de la coloc.', 'You cook the flat’s next dinner.'],
+    ['Tu changes le rouleau de papier toilette la prochaine fois, sans râler.', 'You replace the toilet roll next time, without complaining.'],
+  ],
+  gorgees: [
+    ['Tu bois tes prochaines gorgées de la main gauche.', 'You drink your next sips left-handed.'],
+    ['Tu trinques avec {autre} et vous buvez une gorgée ensemble.', 'You toast with {autre} and you both drink a sip.'],
+    ['Tu remplis le verre de tout le monde.', 'You top up everyone’s glass.'],
+    ['Tu inventes un toast, et tout le monde trinque.', 'You make up a toast, and everyone clinks glasses.'],
+    ['Interdit de dire « boire » jusqu’à la nuit suivante, sinon 1 gorgée.', 'Don’t say “drink” until the next night, or 1 sip.'],
+    ['{autre} devient ton compagnon de verre : il boit quand tu bois, jusqu’à la nuit suivante.', '{autre} becomes your drinking buddy: they drink when you drink, until the next night.'],
+    ['Tu bois ta prochaine gorgée bras dessus, bras dessous avec {autre}.', 'You drink your next sip arm in arm with {autre}.'],
+    ['Tu prépares un verre d’eau pour chacun : on boit aussi de l’eau.', 'You pour everyone a glass of water: water counts too.'],
+  ],
+  complices: [
+    ['Fais la bise à {autre}.', 'Give {autre} a kiss on the cheek.'],
+    ['Fais un câlin de 10 secondes à {autre}.', 'Give {autre} a 10-second hug.'],
+    ['Masse les épaules de {autre} pendant une minute.', 'Rub {autre}’s shoulders for one minute.'],
+    ['Danse un slow de 30 secondes avec {autre}.', 'Slow dance with {autre} for 30 seconds.'],
+    ['Tiens la main de {autre} pendant tout le prochain pli.', 'Hold {autre}’s hand for the whole next trick.'],
+    ['Regarde {autre} dans les yeux 15 secondes sans rire.', 'Look {autre} in the eyes for 15 seconds without laughing.'],
+    ['Fais ton plus beau compliment charmeur à {autre}.', 'Give {autre} your most charming compliment.'],
+    ['Assieds-toi épaule contre épaule avec {autre} jusqu’à la nuit suivante.', 'Sit shoulder to shoulder with {autre} until the next night.'],
+    ['Fais un baisemain à {autre}.', 'Kiss {autre}’s hand like a true Baron.'],
+    ['Échange un accessoire avec {autre} jusqu’à la fin de la partie.', 'Swap an accessory with {autre} until the end of the game.'],
+  ],
+};
+/** Rétrocompatibilité : les gages classiques. */
+export const GAGES = GAGES_PAR_CATEGORIE.classiques;
 
 export interface JoueurSoiree {
   /** Cette nuit : gorgées à boire, gages, gorgées encore à distribuer. */
@@ -66,13 +123,15 @@ export interface JoueurSoiree {
   donne: number;
   /** Ce joueur a choisi les gages plutôt que l'alcool. */
   sansAlcool: boolean;
+  /** Le gage de la nuit (le plus gros écart d'annonce de la nuit, ou le dernier de la partie). */
+  gageNuit: [string, string] | null;
 }
-export type TypeAnnonceSoiree = 'nuit' | 'distribue' | 'boit' | 'fin';
+export type TypeAnnonceSoiree = 'nuit' | 'distribue' | 'boit' | 'fin' | 'gage';
 export interface AnnonceSoiree {
   n: number;
   type: TypeAnnonceSoiree;
   texte: [string, string];
-  /** Annonce plein écran (fin de partie). */
+  /** Annonce plein écran (gage de la nuit, fin de partie). */
   grande?: boolean;
   /** Les joueurs concernés (qui boivent ou distribuent). */
   joueurs?: string[];
@@ -83,7 +142,7 @@ export interface AnnonceSoiree {
 export interface PauseBoire {
   fin: number;
   nuit: number;
-  liste: { id: string; gorgees: number; gages: number }[];
+  liste: { id: string; gorgees: number; gages: number; gage?: [string, string] }[];
   /** La fin de la partie (pas de nuit suivante). */
   derniere?: boolean;
 }
@@ -92,6 +151,8 @@ export interface EtatSoiree {
   /** « Sans alcool » : tout le monde en gages. */
   sansAlcool: boolean;
   plafond: number;
+  /** Les thèmes de gages de la partie. */
+  categories: CategorieGage[];
   joueurs: Record<string, JoueurSoiree>;
   annonces: AnnonceSoiree[];
   compteur: number;
@@ -101,22 +162,33 @@ export interface VueSoiree {
   niveau: NiveauSoiree;
   sansAlcool: boolean;
   plafond: number;
+  categories: CategorieGage[];
   joueurs: Record<string, JoueurSoiree>;
   annonces: AnnonceSoiree[];
   boire: (Omit<PauseBoire, 'fin'> & { finDans: number }) | null;
 }
 
-export function creerSoiree(niveau: NiveauSoiree, sansAlcool: boolean): EtatSoiree {
-  return { niveau, sansAlcool, plafond: PLAFOND_SOIREE[niveau], joueurs: {}, annonces: [], compteur: 0, boire: null };
+export function creerSoiree(niveau: NiveauSoiree, sansAlcool: boolean, categories: CategorieGage[] = ['classiques', 'coloc', 'gorgees']): EtatSoiree {
+  const c = categories.filter((x) => CATEGORIES_GAGES.includes(x));
+  return { niveau, sansAlcool, plafond: PLAFOND_SOIREE[niveau], categories: c.length ? c : ['classiques'], joueurs: {}, annonces: [], compteur: 0, boire: null };
+}
+
+/** Un gage tiré dans les thèmes de la partie ({autre} : un autre joueur, au hasard). */
+export function tirerGage(s: EtatSoiree, id: string, nom: (id: string) => string, hasard: Hasard = hasardParDefaut): [string, string] {
+  const tous = s.categories.flatMap((c) => GAGES_PAR_CATEGORIE[c]);
+  const [fr, en] = tous[hasard(tous.length)];
+  const autres = Object.keys(s.joueurs).filter((x) => x !== id);
+  const autre = autres.length ? nom(autres[hasard(autres.length)]) : '?';
+  return [fr.replaceAll('{autre}', autre), en.replaceAll('{autre}', autre)];
 }
 /** Une nouvelle partie (ou une revanche) : les compteurs repartent de zéro, les choix « sans alcool » restent. */
 export function remettreSoiree(s: EtatSoiree) {
-  for (const j of Object.values(s.joueurs)) Object.assign(j, { aBoire: 0, gagesNuit: 0, aDistribuer: 0, bu: 0, gages: 0, donne: 0 });
+  for (const j of Object.values(s.joueurs)) Object.assign(j, { aBoire: 0, gagesNuit: 0, aDistribuer: 0, bu: 0, gages: 0, donne: 0, gageNuit: null });
   s.annonces = [];
   s.boire = null;
 }
 export function joueurSoiree(s: EtatSoiree, id: string): JoueurSoiree {
-  return (s.joueurs[id] ??= { aBoire: 0, gagesNuit: 0, aDistribuer: 0, bu: 0, gages: 0, donne: 0, sansAlcool: false });
+  return (s.joueurs[id] ??= { aBoire: 0, gagesNuit: 0, aDistribuer: 0, bu: 0, gages: 0, donne: 0, sansAlcool: false, gageNuit: null });
 }
 
 function annoncer(s: EtatSoiree, a: Omit<AnnonceSoiree, 'n'>) {
@@ -150,7 +222,7 @@ export function boire(s: EtatSoiree, id: string, n: number, raison: [string, str
     type: 'boit',
     joueurs: [id],
     texte: [`${nom(id)} : ${quoi[0]} à boire (${raison[0]})`, `${nom(id)}: ${quoi[1]} to drink (${raison[1]})`],
-    ...(gages ? { gage: GAGES[hasard(GAGES.length)] } : {}),
+    ...(gages ? { gage: tirerGage(s, id, nom, hasard) } : {}),
   });
 }
 
@@ -181,11 +253,21 @@ function distribuerLeReste(s: EtatSoiree, partie: EtatPartie, nom: (id: string) 
   }
 }
 
+/** Le gage de la nuit (ou de fin de partie) : annoncé en grand, et montré pendant la pause pour boire. */
+function donnerGage(s: EtatSoiree, id: string, titre: [string, string], nom: (id: string) => string, hasard: Hasard) {
+  const g = tirerGage(s, id, nom, hasard);
+  joueurSoiree(s, id).gageNuit = g;
+  annoncer(s, { type: 'gage', grande: true, joueurs: [id], gage: g, texte: [`${titre[0]} : ${nom(id)}`, `${titre[1]}: ${nom(id)}`] });
+}
+
 /** La pause pour boire : ce que chacun boit cette nuit, puis les compteurs de la nuit repartent de zéro. */
 function pauseBoire(s: EtatSoiree, partie: EtatPartie, nuit: number, maintenant: number, derniere: boolean) {
-  const liste = partie.joueurs.map((j) => ({ id: j.id, gorgees: s.joueurs[j.id]?.aBoire ?? 0, gages: s.joueurs[j.id]?.gagesNuit ?? 0 }));
+  const liste = partie.joueurs.map((j) => {
+    const x = s.joueurs[j.id];
+    return { id: j.id, gorgees: x?.aBoire ?? 0, gages: x?.gagesNuit ?? 0, ...(x?.gageNuit ? { gage: x.gageNuit } : {}) };
+  });
   s.boire = { fin: maintenant + DUREE_BOIRE_MS, nuit, liste, ...(derniere ? { derniere: true } : {}) };
-  if (!derniere) for (const j of partie.joueurs) Object.assign(joueurSoiree(s, j.id), { aBoire: 0, gagesNuit: 0, aDistribuer: 0 });
+  if (!derniere) for (const j of partie.joueurs) Object.assign(joueurSoiree(s, j.id), { aBoire: 0, gagesNuit: 0, aDistribuer: 0, gageNuit: null });
 }
 
 /**
@@ -215,6 +297,13 @@ export function suivreSoiree(s: EtatSoiree, avant: EtatPartie | null, apres: Eta
           boire(s, sc.joueurId, dose(s.niveau, ecart), [`annonce ratée de ${ecart}`, `bid missed by ${ecart}`], nom, hasard);
         }
       }
+      // Le gage de la nuit : pour le plus gros écart d'annonce (au hasard entre les ex aequo).
+      const ecarts = bilan.scores.map((sc) => ({ id: sc.joueurId, e: Math.abs(sc.plis - sc.annonce) }));
+      const max = Math.max(0, ...ecarts.map((x) => x.e));
+      if (max > 0) {
+        const pires = ecarts.filter((x) => x.e === max);
+        donnerGage(s, pires[hasard(pires.length)].id, [`Gage de la nuit ${bilan.nuit}`, `Forfeit of night ${bilan.nuit}`], nom, hasard);
+      }
     }
   }
 
@@ -231,6 +320,7 @@ export function suivreSoiree(s: EtatSoiree, avant: EtatPartie | null, apres: Eta
         ? [`Le cul sec du Baron pour ${derniers.map(nom).join(' et ')} !`, `The Baron’s bottoms-up for ${derniers.map(nom).join(' and ')}!`]
         : [`Dernier de la partie : ${derniers.map(nom).join(' et ')} boit 3 gorgées !`, `Last of the game: ${derniers.map(nom).join(' and ')} drinks 3 sips!`],
     });
+    for (const id of derniers) donnerGage(s, id, ['Gage du Baron, pour le dernier', 'The Baron’s forfeit, for the last'], nom, hasard);
     for (const id of derniers) boire(s, id, culSec ? 5 : dose(s.niveau, 3), culSec ? ['cul sec du Baron', 'the Baron’s bottoms-up'] : ['dernier de la partie', 'last of the game'], nom, hasard);
     distribuerLeReste(s, apres, nom, hasard);
     pauseBoire(s, apres, apres.bilans[apres.bilans.length - 1]?.nuit ?? avant.nuit, maintenant, true);
@@ -257,6 +347,7 @@ export function vueSoiree(s: EtatSoiree, maintenant: number): VueSoiree {
     niveau: s.niveau,
     sansAlcool: s.sansAlcool,
     plafond: s.plafond,
+    categories: s.categories,
     joueurs: s.joueurs,
     annonces: s.annonces.slice(-12),
     boire: b ? { nuit: b.nuit, liste: b.liste, finDans: Math.max(0, b.fin - maintenant), ...(b.derniere ? { derniere: true } : {}) } : null,

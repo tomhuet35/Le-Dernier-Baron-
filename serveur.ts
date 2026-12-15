@@ -50,7 +50,7 @@ import type {
   VueSalon,
 } from '../shared/types';
 import { vuePourJoueur, vueSpectateur } from '../shared/vue';
-import { creerSoiree, distribuer as distribuerSoiree, joueurSoiree, niveauSoireeValide, remettreSoiree, resteBoire, suivreSoiree, vueSoiree, type EtatSoiree } from '../shared/soiree';
+import { CATEGORIES_GAGES, creerSoiree, distribuer as distribuerSoiree, type CategorieGage, joueurSoiree, niveauSoireeValide, remettreSoiree, resteBoire, suivreSoiree, vueSoiree, type EtatSoiree } from '../shared/soiree';
 import { creerCasino, type OptionsCasino } from './salonCasino';
 import { creerClassement } from './classement';
 import { profilDe, relationEntre, type Identite, type ResultatDemande, type ServiceComptes, type StatsCompte } from './comptes';
@@ -1052,14 +1052,14 @@ export function demarrerServeur(options: OptionsServeur = {}) {
       joueur.compte = resume;
     };
 
-    socket.on('creer', (data: { nom?: string; modeTest?: boolean; vitesse?: string; soiree?: { niveau?: unknown; sansAlcool?: unknown } } = {}, rappel?: Rappel) => {
+    socket.on('creer', (data: { nom?: string; modeTest?: boolean; vitesse?: string; soiree?: { niveau?: unknown; sansAlcool?: unknown; categories?: unknown } } = {}, rappel?: Rappel) => {
       const nom = nettoyerNom(data?.nom);
       if (!nom) return repondre(rappel, { ok: false, erreur: L('Choisis un pseudo.', 'Choose a nickname.') });
       quitterSalonActuel();
       const salon = nouveauSalon(false, !!data?.modeTest);
       salon.vitesse = vitesseDe(data?.vitesse);
       // Baron Soirée (partie privée seulement).
-      if (data?.soiree && niveauSoireeValide(data.soiree.niveau)) salon.soiree = creerSoiree(data.soiree.niveau, !!data.soiree.sansAlcool);
+      if (data?.soiree && niveauSoireeValide(data.soiree.niveau)) salon.soiree = creerSoiree(data.soiree.niveau, !!data.soiree.sansAlcool, Array.isArray(data.soiree.categories) ? (data.soiree.categories.filter((c) => CATEGORIES_GAGES.includes(c as CategorieGage)) as CategorieGage[]) : undefined);
       const joueur = nouveauJoueur(salon, nom);
       lierCompte(salon, joueur);
       attacher(socket, salon, joueur);

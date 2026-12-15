@@ -1,5 +1,5 @@
 import { CADEAU_COMPTE } from '../../shared/hotel';
-import { NIVEAUX_SOIREE, NOMS_NIVEAUX_SOIREE, TEXTES_NIVEAUX_SOIREE, type NiveauSoiree } from '../../shared/soiree';
+import { CATEGORIES_GAGES, NIVEAUX_SOIREE, NOMS_CATEGORIES_GAGES, NOMS_NIVEAUX_SOIREE, TEXTES_CATEGORIES_GAGES, TEXTES_NIVEAUX_SOIREE, type CategorieGage, type NiveauSoiree } from '../../shared/soiree';
 import './baronSoiree.css';
 import { createPortal } from 'react-dom';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1133,14 +1133,14 @@ function PageJouer({ appel, compte, enLigne, retour }: { appel: Appel; compte: E
   const [code, setCode] = useState((salonDansAdresse() ?? '').toUpperCase());
   const [occupe, setOccupe] = useState(false);
   const invite = !!salonDansAdresse();
-  const valider = async (evenement: 'creer' | 'rejoindre' | 'jouer_public' | 'tutoriel', soiree?: { niveau: NiveauSoiree; sansAlcool: boolean }) => {
+  const valider = async (evenement: 'creer' | 'rejoindre' | 'jouer_public' | 'tutoriel', soiree?: { niveau: NiveauSoiree; sansAlcool: boolean; categories: CategorieGage[] }) => {
     ecrire(CLE_NOM, nom.trim());
     setOccupe(true);
     await appel(evenement, { nom, code, modeTest: parametres.has('test'), ...(soiree ? { soiree } : {}) });
     setOccupe(false);
   };
   // Baron Soirée : la fenêtre de création (intensité, sans alcool, accord 18+).
-  const [soiree, setSoiree] = useState<{ niveau: NiveauSoiree; sansAlcool: boolean; majeur: boolean } | null>(null);
+  const [soiree, setSoiree] = useState<{ niveau: NiveauSoiree; sansAlcool: boolean; majeur: boolean; categories: CategorieGage[] } | null>(null);
   return (
     <main className="accueil page-jouer">
       <div className="menu-haut">
@@ -1165,7 +1165,7 @@ function PageJouer({ appel, compte, enLigne, retour }: { appel: Appel; compte: E
             <button type="button" className="bouton-plaque sombre" disabled={!nom.trim() || occupe} onClick={() => valider('creer')}>
               <span>{tr('Partie privée', 'Private game')}</span>
             </button>
-            <button type="button" className="bouton-plaque petite sombre bouton-soiree" disabled={!nom.trim() || occupe} onClick={() => setSoiree({ niveau: 'soiree', sansAlcool: false, majeur: false })}>
+            <button type="button" className="bouton-plaque petite sombre bouton-soiree" disabled={!nom.trim() || occupe} onClick={() => setSoiree({ niveau: 'soiree', sansAlcool: false, majeur: false, categories: ['classiques', 'coloc', 'gorgees'] })}>
               <span>🥂 Baron Soirée</span>
               <small>{tr('Partie privée entre amis · 18+', 'Private game with friends · 18+')}</small>
             </button>
@@ -1208,6 +1208,26 @@ function PageJouer({ appel, compte, enLigne, retour }: { appel: Appel; compte: E
                 </button>
               ))}
             </div>
+            <fieldset className="bs-themes">
+              <legend>{tr('Les gages de la partie', 'The game’s forfeits')}</legend>
+              {CATEGORIES_GAGES.map((c) => (
+                <label key={c} className="bs-case">
+                  <input
+                    type="checkbox"
+                    checked={soiree.categories.includes(c)}
+                    onChange={(e) => {
+                      const categories = e.target.checked ? [...soiree.categories, c] : soiree.categories.filter((x) => x !== c);
+                      if (categories.length) setSoiree({ ...soiree, categories });
+                    }}
+                  />
+                  <span>
+                    <strong>{tr(...NOMS_CATEGORIES_GAGES[c])}</strong>
+                    <small>{tr(...TEXTES_CATEGORIES_GAGES[c])}</small>
+                  </span>
+                </label>
+              ))}
+              <small>{tr('Un gage chaque nuit pour le plus gros écart d’annonce, et le gage du Baron pour le dernier. On peut toujours refuser un gage : 2 gorgées à la place.', 'A forfeit each night for the biggest bid miss, and the Baron’s forfeit for the last player. A forfeit can always be refused: 2 sips instead.')}</small>
+            </fieldset>
             <label className="bs-case">
               <input type="checkbox" checked={soiree.sansAlcool} onChange={(e) => setSoiree({ ...soiree, sansAlcool: e.target.checked })} />
               <span>{tr('Sans alcool : des gages à la place des gorgées', 'Alcohol-free: forfeits instead of sips')}</span>
@@ -1219,7 +1239,7 @@ function PageJouer({ appel, compte, enLigne, retour }: { appel: Appel; compte: E
               </label>
             )}
             <div className="bs-accord-boutons">
-              <button type="button" className="bs-bouton or" disabled={occupe || (!soiree.sansAlcool && !soiree.majeur)} onClick={() => void valider('creer', { niveau: soiree.niveau, sansAlcool: soiree.sansAlcool })}>
+              <button type="button" className="bs-bouton or" disabled={occupe || (!soiree.sansAlcool && !soiree.majeur)} onClick={() => void valider('creer', { niveau: soiree.niveau, sansAlcool: soiree.sansAlcool, categories: soiree.categories })}>
                 {tr('Créer la soirée', 'Create the party')}
               </button>
               <button type="button" className="bs-bouton" onClick={() => setSoiree(null)}>

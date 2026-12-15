@@ -53,7 +53,7 @@ describe('Baron Soirée', () => {
   it('nouvelle nuit : pause pour boire, la liste de la nuit, les compteurs remis à zéro, le reste distribué au hasard', () => {
     const s = creerSoiree('soiree', false);
     const p = partie();
-    s.joueurs.a = { aBoire: 3, gagesNuit: 0, aDistribuer: 2, bu: 3, gages: 0, donne: 0, sansAlcool: false };
+    s.joueurs.a = { aBoire: 3, gagesNuit: 0, aDistribuer: 2, bu: 3, gages: 0, donne: 0, sansAlcool: false, gageNuit: null };
     const pause = suivreSoiree(s, { ...p, nuit: 2, phase: 'FIN_DE_NUIT' }, { ...p, nuit: 3, phase: 'ANNONCES' }, nom, 1000, () => 0);
     expect(pause).toBe(true);
     expect(s.boire?.nuit).toBe(2);
@@ -76,10 +76,25 @@ describe('Baron Soirée', () => {
     expect(t.joueurs.b.gagesNuit).toBe(3);
     expect(t.annonces.at(-1)?.gage).toBeTruthy();
   });
+  it('le gage de la nuit va au plus gros écart, dans les thèmes choisis, avec le nom d’un autre joueur', () => {
+    const s = creerSoiree('soiree', false, ['complices']);
+    const p = partie();
+    suivreSoiree(s, { ...p, nuit: 5, phase: 'PLI' }, { ...p, nuit: 5, phase: 'FIN_DE_NUIT', bilans: [{ nuit: 5, evenement: null, scores: [score('a', 2, 2), score('b', 3, 1), score('c', 1, 0)] }] }, nom, 0, () => 0);
+    const g = s.joueurs.b.gageNuit;
+    expect(g).toBeTruthy();
+    expect(g![0]).not.toContain('{autre}');
+    expect(g![0]).toMatch(/A|C/);
+    expect(s.joueurs.a.gageNuit).toBeNull();
+    expect(s.annonces.some((a) => a.type === 'gage' && a.grande)).toBe(true);
+    // La nuit suivante : le gage est montré pendant la pause, puis remis à zéro.
+    suivreSoiree(s, { ...p, nuit: 5, phase: 'FIN_DE_NUIT' }, { ...p, nuit: 6, phase: 'ANNONCES' }, nom, 0, () => 0);
+    expect(s.boire?.liste.find((x) => x.id === 'b')?.gage).toEqual(g);
+    expect(s.joueurs.b.gageNuit).toBeNull();
+  });
   it('distribuer une ou plusieurs gorgées', () => {
     const s = creerSoiree('soiree', false);
     const p = partie();
-    s.joueurs.a = { aBoire: 0, gagesNuit: 0, aDistribuer: 2, bu: 0, gages: 0, donne: 0, sansAlcool: false };
+    s.joueurs.a = { aBoire: 0, gagesNuit: 0, aDistribuer: 2, bu: 0, gages: 0, donne: 0, sansAlcool: false, gageNuit: null };
     expect(distribuer(s, p, 'a', 'a', nom)).toBeTruthy();
     expect(distribuer(s, p, 'a', 'b', nom)).toBeNull();
     expect(distribuer(s, p, 'a', 'b', nom)).toBeNull();

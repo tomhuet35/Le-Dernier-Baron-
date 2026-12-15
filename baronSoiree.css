@@ -92,3 +92,14 @@
 .bs-liste-boire b { font-family: var(--titre); font-weight: 400; font-size: 19px; color: #ffd86b; white-space: nowrap; }
 .bs-chargement { display: block; height: 10px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(216, 170, 79, 0.6); }
 .bs-chargement i { display: block; height: 100%; background: linear-gradient(90deg, #b88c3e, #ffd86b); transition: width 0.2s linear; }
+
+/* Les gages : les thèmes à la création, le gage en grand, le gage dans la liste de la pause. */
+.bs-themes { display: grid; gap: 6px; margin: 0; padding: 8px 10px 10px; border-radius: 12px; border: 1px solid rgba(216, 170, 79, 0.5); text-align: left; }
+.bs-themes legend { padding: 0 6px; font-family: var(--titre); font-size: 15px; color: #ffe39a; }
+.bs-themes .bs-case span { display: grid; gap: 1px; }
+.bs-themes .bs-case strong { color: #ffe39a; font-weight: 600; }
+.bs-themes .bs-case small, .bs-themes > small { font-size: 12px; opacity: 0.85; }
+.bs-grande-gage { padding: 8px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.35); font-style: normal; font-size: clamp(16px, 3.6vw, 20px); color: #fff3d6; }
+.bs-grande small { font-size: 12px; opacity: 0.8; color: #f6e3b8; }
+.bs-liste-boire li:has(.bs-liste-gage) { grid-template-areas: 'av nom val' 'gage gage gage'; }
+.bs-liste-gage { grid-column: 1 / -1; padding: 4px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); font-style: normal; font-size: 13px; color: #fff3d6; }
