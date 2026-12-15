@@ -9,12 +9,12 @@ import { CAVE_MAX_BB, CAVE_MIN_BB, NOMS_MAINS_PK, PALIERS_PK, palierOuvert, type
 import { miseMaxNiveau } from '../../shared/profilCasino';
 import type { Appel } from './App';
 import { CarteJeu } from './CasinoBlackjack';
-import { dollars, niveauJoueur } from './casinoOutils';
+import { dollars, dollarsCourt, niveauJoueur } from './casinoOutils';
 import { tr } from './traduction';
 import { Fenetre, jouerEffet } from './ui';
 import './poker.css';
 
-const court = (n: number) => dollars(n).replace(/\s?\$$/, ' $');
+const court = (n: number) => dollarsCourt(n);
 
 // ---------------------------------------------------------------------------------------------------------------
 // La fenêtre des tables
@@ -127,20 +127,20 @@ export function FenetrePoker({ vue, appel, onTable, onVue, onFermer }: { vue: Vu
 /** Les six places autour du tapis (en % de la scène), ma place d'abord (en bas), puis dans le sens des aiguilles. */
 const POSITIONS: Record<'paysage' | 'portrait', [number, number][]> = {
   paysage: [
-    [50, 84],
-    [17, 70],
-    [17, 26],
-    [50, 12],
-    [83, 26],
-    [83, 70],
+    [50, 83],
+    [14, 69],
+    [14, 25],
+    [50, 10],
+    [86, 25],
+    [86, 69],
   ],
   portrait: [
     [50, 86],
-    [16, 66],
-    [16, 33],
-    [50, 13],
-    [84, 33],
-    [84, 66],
+    [13, 69],
+    [13, 29],
+    [50, 12],
+    [87, 29],
+    [87, 69],
   ],
 };
 
@@ -175,9 +175,9 @@ function Chrono({ reste, duree }: { reste: number; duree: number }) {
 }
 
 function Place({ p, pos, v, tour }: { p: PlaceVuePK; pos: [number, number]; v: VueTablePK; tour: boolean }) {
-  // La mise posée devant le joueur : un tiers du chemin vers le centre.
-  const mx = pos[0] + (50 - pos[0]) * 0.42;
-  const my = pos[1] + (48 - pos[1]) * 0.42;
+  // La mise posée devant le joueur : un tiers du chemin vers le centre (sans toucher le board).
+  const mx = pos[0] + (50 - pos[0]) * 0.24;
+  const my = pos[1] + (48 - pos[1]) * 0.34;
   const gagne = (p.gain ?? 0) > 0;
   return (
     <>

@@ -34,9 +34,9 @@
 /* Le centre : le board (5 cartes) et le pot. */
 .pk-centre { position: absolute; left: 50%; top: 48%; translate: -50% -50%; display: grid; justify-items: center; gap: 2.2cqw; }
 .pk-board { display: flex; gap: 1.2cqw; }
-.pk-carte-board, .pk-emplacement { --carte: 8.6cqw; width: 8.6cqw; }
-.pk-ecran.portrait .pk-carte-board, .pk-ecran.portrait .pk-emplacement { --carte: 14.5cqw; width: 14.5cqw; }
-.pk-ecran.portrait .pk-board { gap: 1.6cqw; }
+.pk-carte-board, .pk-emplacement { --carte: 7.6cqw; width: 7.6cqw; }
+.pk-ecran.portrait .pk-carte-board, .pk-ecran.portrait .pk-emplacement { --carte: 11.5cqw; width: 11.5cqw; }
+.pk-ecran.portrait .pk-board { gap: 1.3cqw; }
 .pk-emplacement { aspect-ratio: 5 / 7; border-radius: 6px; border: 1px dashed rgba(224, 173, 76, 0.35); background: rgba(0, 0, 0, 0.12); }
 .pk-pot { display: flex; align-items: center; gap: 1cqw; padding: 0.6cqw 2cqw 0.6cqw 0.8cqw; border-radius: 99px; background: rgba(15, 4, 6, 0.75); border: 1px solid rgba(224, 173, 76, 0.6); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); }
 .pk-pot img { width: 5.5cqw; height: auto; }
@@ -47,7 +47,7 @@
 
 /* Une place : l'avatar (et son chrono), une plaque avec le nom et le tapis, l'action, les cartes. */
 .pk-place { --a: 9cqw; position: absolute; translate: -50% -50%; display: grid; justify-items: center; gap: 0.4cqw; width: 18cqw; transition: opacity 0.3s, filter 0.3s; }
-.pk-ecran.portrait .pk-place { --a: 15cqw; width: 30cqw; }
+.pk-ecran.portrait .pk-place { --a: 14cqw; width: 25cqw; }
 .pk-place.couche, .pk-place.absent { opacity: 0.55; filter: grayscale(0.6); }
 .pk-avatar { position: relative; width: var(--a); aspect-ratio: 1; }
 .pk-avatar > img:first-child { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #e0ad4c; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
@@ -94,7 +94,7 @@
 .pk-mes-cartes .pk-ma-carte:first-child { transform: rotate(-6deg); }
 .pk-mes-cartes .pk-ma-carte:nth-child(2) { transform: rotate(6deg) translateY(2px); }
 .pk-mes-cartes.couche { opacity: 0.5; filter: grayscale(0.7); }
-.pk-ma-force { position: absolute; left: 50%; bottom: -4px; translate: -50% 100%; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; white-space: nowrap; background: linear-gradient(180deg, #f3c45c, #9a6416); color: #2a1206; }
+.pk-ma-force { position: absolute; left: 50%; top: -6px; translate: -50% -100%; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; white-space: nowrap; background: linear-gradient(180deg, #f3c45c, #9a6416); color: #2a1206; }
 .pk-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; min-height: 48px; }
 .pk-btn { min-width: 96px; padding: 11px 16px; border-radius: 12px; border: 2px solid #e0ad4c; font-weight: 800; font-size: 15px; color: #fff3d6; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); font-variant-numeric: tabular-nums; }
 .pk-btn.coucher { background: linear-gradient(180deg, #4a3a32, #241a15); border-color: #8a7a6a; }

@@ -1006,6 +1006,10 @@ export function creerCasino(options: OptionsCasino) {
     banque: {
       solde: banque.solde,
       joueur: banque.joueur,
+      ouvert: (uid) => {
+        const p = portes.get(uid);
+        return !!p && ouvertPour(p, 'poker');
+      },
       miseMax: (uid) => {
         const p = portes.get(uid);
         return p ? miseMaxNiveau(niveauDe(p)) : 0;

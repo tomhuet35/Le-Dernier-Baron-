@@ -33,6 +33,7 @@ import {
   type StyleBotPK,
   type VueTablePK,
 } from '../shared/poker';
+import { NIVEAUX_JEUX } from '../shared/hotel';
 import type { Identite } from './comptes';
 import { PROFILS_FICTIFS } from './fictifs';
 
@@ -42,6 +43,8 @@ type Rappel = (r: Reponse) => void;
 /** Le porte-monnaie du salon, vu par les tables de poker. */
 export interface BanquePoker {
   solde(uid: string): number;
+  /** Le poker est-il ouvert à ce joueur (son niveau) ? */
+  ouvert(uid: string): boolean;
   /** La mise maximale du joueur (son niveau) : elle ouvre les tables. */
   miseMax(uid: string): number;
   /** Sort la cave du solde (ce n'est pas une mise). */
@@ -95,6 +98,7 @@ interface Table {
 }
 
 const LETTRES = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const NIVEAU_POKER = NIVEAUX_JEUX.poker;
 
 export function creerTablesPoker(options: { io: Server; banque: BanquePoker; horloge?: () => number; hasard?: (n: number) => number; delais?: Partial<DelaisPoker>; aleatoire?: () => number }) {
   const { io, banque } = options;
@@ -368,6 +372,7 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
       const id = await ctx.acces(rappel);
       if (!id) return;
       if (!ctx.enSalon(id.uid)) return repondre(rappel, { ok: false, erreur: 'Introuvable.' });
+      if (!banque.ouvert(id.uid)) return erreur(rappel, `Le poker s’ouvre au niveau ${NIVEAU_POKER}.`, `Poker opens at level ${NIVEAU_POKER}.`);
       const palier = Math.floor(Number(data?.palier) || 0);
       if (!PALIERS_PK[palier]) return erreur(rappel, 'Table inconnue.', 'Unknown table.');
       if (!palierOuvert(palier, banque.miseMax(id.uid))) return erreur(rappel, 'Cette table s’ouvre avec ton niveau : monte encore un peu !', 'This table opens with your level: keep climbing!');
@@ -396,6 +401,7 @@ export function creerTablesPoker(options: { io: Server; banque: BanquePoker; hor
       if (!t) return erreur(rappel, 'Cette table est fermée.', 'This table is closed.');
       const deja = t.sieges.find((s) => s.uid === id.uid);
       if (!deja) {
+        if (!banque.ouvert(id.uid)) return erreur(rappel, `Le poker s’ouvre au niveau ${NIVEAU_POKER}.`, `Poker opens at level ${NIVEAU_POKER}.`);
         if (!palierOuvert(t.palier, banque.miseMax(id.uid))) return erreur(rappel, 'Cette table s’ouvre avec ton niveau : monte encore un peu !', 'This table opens with your level: keep climbing!');
         // Table pleine : un bot (pas dans la main en cours) cède sa place.
         if (t.sieges.length >= PLACES_PK) {
