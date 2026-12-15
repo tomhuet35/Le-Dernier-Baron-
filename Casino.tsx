@@ -65,6 +65,7 @@ import { JeuChambreForte } from './CasinoChambreForte';
 import { JeuCourse } from './CasinoCourse';
 import { BandeauOuvertureBW, JeuBaronWheel } from './CasinoBaronWheel';
 import { JeuBalWheel } from './CasinoBalWheel';
+import { JeuEclair } from './CasinoEclair';
 import { BandeauAffiche, PuceAffiche } from './CasinoAffiche';
 import { BarreXp, CadreAvatar, CelebrationNiveau, EcranAmis, EcranDefis, EcranProfil, PuceDefi, texteDefi, texteSocial, type FeteNiveau } from './CasinoSocial';
 import { JEUX_CASINO, type JeuCasino, type PositionCasino, type VueDefi } from '../../shared/profilCasino';
@@ -1255,7 +1256,7 @@ function FenetreFete({ fete, onFermer }: { fete: FeteMachine; onFermer: () => vo
 // ---------------------------------------------------------------------------------------------------------------
 // Le salon
 
-const JEUX: { id: 'baronWheel' | 'balWheel' | 'folleNuit' | 'machines' | 'machine' | 'wagon' | 'contrebande' | 'roulette' | 'blackjack' | 'couronne' | 'festin' | 'chute' | 'course' | 'tickets' | 'toits' | 'poker' | 'keno'; nom: [string, string]; image: string; repli: string; carre?: string }[] = [
+const JEUX: { id: 'baronWheel' | 'balWheel' | 'folleNuit' | 'machines' | 'machine' | 'wagon' | 'contrebande' | 'roulette' | 'blackjack' | 'couronne' | 'festin' | 'chute' | 'course' | 'tickets' | 'toits' | 'poker' | 'keno' | 'eclair'; nom: [string, string]; image: string; repli: string; carre?: string }[] = [
   { id: 'baronWheel', nom: ['Le Baron Express', 'The Baron Express'], image: '/cartes/casino-baron-wheel-affiche.webp', repli: '/cartes/casino-baron-wheel-bandeau-petit.webp' },
   { id: 'balWheel', nom: ['Le Bal du Grand Hôtel', 'The Grand Hotel Ball'], image: '/cartes/casino-bal-affiche.webp', repli: '/cartes/bal-decor-paysage.webp' },
   { id: 'folleNuit', nom: ['La Folle Nuit', 'Crazy Night'], image: '/cartes/casino-folle-nuit-affiche.webp', repli: '/cartes/casino-folle-nuit.webp' },
@@ -1273,6 +1274,7 @@ const JEUX: { id: 'baronWheel' | 'balWheel' | 'folleNuit' | 'machines' | 'machin
   { id: 'toits', nom: ['Sur les toits', 'On the Rooftops'], image: '/cartes/casino-toits-affiche.webp', repli: '/cartes/casino-toits.webp' },
   { id: 'poker', nom: ['Poker', 'Poker'], image: '/cartes/casino-poker.webp', repli: '/cartes/baron.webp' },
   { id: 'keno', nom: ['Le Keno du Baron', 'The Baron’s Keno'], image: '/cartes/casino-keno.webp', repli: '/cartes/baron.webp' },
+  { id: 'eclair', nom: ['La Roulette Éclair', 'Lightning Roulette'], image: '/cartes/casino-eclair-affiche.webp', repli: '/cartes/rf-salle-portrait.webp' },
 ];
 
 /** Le menu des machines à sous : on choisit sa machine, puis on y joue. */
@@ -1392,6 +1394,10 @@ function rubanJeu(id: (typeof JEUX)[number]['id'], vue: VueCasino): string | und
                       ? vue.balWheel?.enDirect && vue.balWheel.spectateurs
                         ? tr('En direct', 'Live')
                         : tr('Nouveau', 'New')
+                    : id === 'eclair'
+                      ? vue.eclair?.enDirect && vue.eclair.spectateurs
+                        ? tr('En direct', 'Live')
+                        : tr('Nouveau', 'New')
                     : id === 'course'
                       ? vue.course?.enDirect && vue.course.spectateurs
                         ? tr('En direct', 'Live')
@@ -1447,6 +1453,8 @@ function Annonce({ annonce }: { annonce: AnnonceCasino }) {
         ? annonce.grosLot
           ? tr(`${annonce.nom} a rempli une grille parfaite au Keno du Baron : ${dollars(annonce.gain)} !`, `${annonce.nom} hit a perfect card on the Baron’s Keno: ${dollars(annonce.gain)}!`)
           : tr(`${annonce.nom} a gagné ${dollars(annonce.gain)} au Keno du Baron !`, `${annonce.nom} won ${dollars(annonce.gain)} on the Baron’s Keno!`)
+      : annonce.jeu === 'eclair'
+        ? tr(`${annonce.nom} a été foudroyé de chance à la Roulette Éclair : ${dollars(annonce.gain)} !`, `${annonce.nom} was struck lucky at Lightning Roulette: ${dollars(annonce.gain)}!`)
       : annonce.jeu === 'toits'
         ? tr(`${annonce.nom} a raflé ${dollars(annonce.gain)} sur les toits du train !`, `${annonce.nom} grabbed ${dollars(annonce.gain)} on the train’s rooftops!`)
       : annonce.jeu === 'tickets'
@@ -1615,6 +1623,7 @@ const JEU_DE_VIGNETTE: Record<IdVignette, JeuNiveau | null> = {
   blackjack: 'blackjack',
   baronWheel: 'baronWheel',
   balWheel: 'bal',
+  eclair: 'eclair',
   folleNuit: 'folleNuit',
   festin: 'coffres',
   couronne: 'couronne',
@@ -1632,7 +1641,7 @@ const niveauDuJeu = (id: IdVignette) => {
 /** Une carte est-elle ouverte (son niveau, ou un jeu déjà joué) ? */
 const vignetteOuverte = (id: IdVignette, niveau: number, joues: JeuCasino[], sfJoue = false) => {
   const j = JEU_DE_VIGNETTE[id];
-  return !!j && jeuOuvert(niveau, j, j === 'contrebande' ? sfJoue : j !== 'bal' && joues.includes(j));
+  return !!j && jeuOuvert(niveau, j, j === 'contrebande' ? sfJoue : j !== 'bal' && j !== 'eclair' && joues.includes(j));
 };
 /**
  * Les jeux de l'accueil, sur une seule rangée qu'on fait défiler, rangés par niveau d'ouverture : « Dès le départ »,
@@ -1655,6 +1664,8 @@ const RANGEE: { id: IdVignette; grand?: true }[] = [
   { id: 'chute' },
   { id: 'couronne' },
   { id: 'balWheel', grand: true },
+  // Niveau 50 : la Roulette Éclair en grande affiche, à côté du Bal.
+  { id: 'eclair', grand: true },
   { id: 'course' },
 ];
 /** Les rubriques : les jeux d'un même niveau, en blocs (une grande affiche, ou une colonne de deux carrés). */
@@ -1676,12 +1687,12 @@ function rubriques(): { id: string; nom: [string, string]; blocs: (IdVignette | 
   return res;
 }
 /** L'ordre des jeux de même niveau dans la grille. */
-const ORDRE_JEUX: (typeof JEUX)[number]['id'][] = ['machines', 'tickets', 'festin', 'toits', 'blackjack', 'roulette', 'baronWheel', 'balWheel', 'course', 'couronne', 'chute'];
+const ORDRE_JEUX: (typeof JEUX)[number]['id'][] = ['machines', 'tickets', 'festin', 'toits', 'blackjack', 'roulette', 'eclair', 'baronWheel', 'balWheel', 'course', 'couronne', 'chute'];
 
 /** Les jeux de chaque étage de l'hôtel (cartes de l'accueil). La Folle Nuit a sa propre carte, sur la scène. */
 const JEUX_ETAGE: Record<Etage, (typeof JEUX)[number]['id'][]> = {
   bar: ['machines', 'machine', 'wagon', 'contrebande', 'festin', 'tickets', 'toits', 'keno'],
-  tables: ['blackjack', 'roulette', 'poker'],
+  tables: ['blackjack', 'roulette', 'poker', 'eclair'],
   scene: ['baronWheel', 'balWheel', 'course', 'couronne', 'chute'],
   penthouse: [],
 };
@@ -2715,7 +2726,7 @@ export default function Casino({
   const monNom = useRef<string | null>(null);
   monNom.current = vue?.nom ?? null;
   const contexteSalon = useMemo(() => ({ compte, appel }), [compte, appel]);
-  const [ecran, setEcran] = useState<'salon' | 'machines' | 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'table' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'profil' | 'amis' | 'defis' | 'contrats' | 'album' | 'ventes' | 'bureau' | 'cercles' | 'bourse' | 'marche' | 'tailleur'>('salon');
+  const [ecran, setEcran] = useState<'salon' | 'machines' | 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'table' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'eclair' | 'profil' | 'amis' | 'defis' | 'contrats' | 'album' | 'ventes' | 'bureau' | 'cercles' | 'bourse' | 'marche' | 'tailleur'>('salon');
   /** Grand Hôtel : l'étage ouvert, l'étage fermé montré par le Groom, la Semaine du Baron. */
   const [etageActif, setEtageActif] = useState<Etage>('bar');
   const [etageFerme, setEtageFerme] = useState<Etage | null>(null);
@@ -2931,9 +2942,9 @@ export default function Casino({
   /** Ouvre un jeu du salon (depuis le bandeau du jeu à l'affiche). */
   const niveauHotel = vue?.hotel?.niveau ?? 1;
   /** Un étage fermé (niveau trop bas) : le Groom l'explique au lieu d'ouvrir. */
-  const etageBloque = (j: JeuCasino | 'balWheel') => {
+  const etageBloque = (j: JeuCasino | 'balWheel' | 'eclair') => {
     const x: JeuNiveau = j === 'balWheel' ? 'bal' : j;
-    if (jeuOuvert(niveauHotel, x, x !== 'bal' && (vue?.hotel?.joues ?? []).includes(x))) return false;
+    if (jeuOuvert(niveauHotel, x, x !== 'bal' && x !== 'eclair' && (vue?.hotel?.joues ?? []).includes(x))) return false;
     setJeuFerme(x);
     return true;
   };
@@ -3097,6 +3108,7 @@ export default function Casino({
   else if (ecran === 'course') contenu = <JeuCourse vue={vue} appel={appel} onRetour={() => retourEtage('course')} />;
   else if (ecran === 'baronWheel') contenu = <JeuBaronWheel vue={vue} appel={appel} onRetour={() => retourEtage('baronWheel')} />;
   else if (ecran === 'balWheel') contenu = <JeuBalWheel vue={vue} appel={appel} onRetour={() => retourEtage('baronWheel')} />;
+  else if (ecran === 'eclair') contenu = <JeuEclair vue={vue} appel={appel} onRetour={() => retourEtage('roulette')} />;
   else if (ecran === 'profil')
     contenu = (
       <EcranProfil
@@ -3172,7 +3184,7 @@ export default function Casino({
   const jeuACharger: JeuACharger | null =
     ecran === 'table' && table
       ? table.jeu
-      : ecran === 'machine' || ecran === 'nuits' || ecran === 'wagon' || ecran === 'contrebande' || ecran === 'folleNuit' || ecran === 'festin' || ecran === 'couronne' || ecran === 'chute' || ecran === 'course' || ecran === 'baronWheel' || ecran === 'balWheel' || ecran === 'tickets' || ecran === 'toits' || ecran === 'keno'
+      : ecran === 'machine' || ecran === 'nuits' || ecran === 'wagon' || ecran === 'contrebande' || ecran === 'folleNuit' || ecran === 'festin' || ecran === 'couronne' || ecran === 'chute' || ecran === 'course' || ecran === 'baronWheel' || ecran === 'balWheel' || ecran === 'tickets' || ecran === 'toits' || ecran === 'keno' || ecran === 'eclair'
         ? ecran
         : null;
   if (vue && jeuACharger) contenu = <ChargementJeu key={jeuACharger} jeu={jeuACharger}>{contenu}</ChargementJeu>;

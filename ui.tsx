@@ -1223,7 +1223,7 @@ export function musiqueDuSalon(actif: boolean) {
 }
 
 /** Où l'on est dans le Salon privé : le salon lui-même, ou l'un de ses jeux. */
-export type LieuCasino = 'salon' | 'machine' | 'contrebande' | 'nuits' | 'blackjack' | 'poker' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'keno' | 'express';
+export type LieuCasino = 'salon' | 'machine' | 'contrebande' | 'nuits' | 'blackjack' | 'poker' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'keno' | 'eclair' | 'express';
 
 /** Chaque jeu du salon a sa musique (boucle d'environ une minute), le salon garde son jazz de cabaret. */
 const MUSIQUES_CASINO: Record<LieuCasino, string> = {
@@ -1236,6 +1236,7 @@ const MUSIQUES_CASINO: Record<LieuCasino, string> = {
   // Le poker : le jazz feutré du blackjack, même étage.
   poker: '/cartes/musique-blackjack.mp3',
   roulette: '/cartes/musique-roulette.mp3',
+  eclair: '/cartes/musique-roulette.mp3',
   folleNuit: '/cartes/musique-folle-nuit.mp3',
   coffres: '/cartes/musique-coffres.mp3',
   couronne: '/cartes/musique-couronne.mp3',
@@ -1259,6 +1260,7 @@ const SONS_DES_JEUX: Record<LieuCasino, EffetSonore[]> = {
   blackjack: ['bj_carte', 'bj_tour', 'bj_gain', 'bj_blackjack', 'bj_perdu'],
   poker: ['bj_carte', 'bj_tour', 'bj_gain', 'jeton'],
   roulette: ['rl_gain', 'rl_gros', 'rl_perdu'],
+  eclair: ['jeton', 'bille', 'rl_gain', 'rl_gros', 'rl_perdu', 'ex_tonnerre', 'dr_flash', 'fn_fanfare', 'fci_bravo', 'course_foule', 'bw_multi', 'lingots_pluie'],
   folleNuit: ['fn_intro', 'fn_depart', 'fn_tic', 'fn_gain', 'fn_fanfare', 'fn_perdu'],
   coffres: ['cf_ouvre', 'cf_butin', 'cf_police', 'cf_encaisse', 'cf_gros', 'cf_perdu'],
   couronne: ['cv_tic', 'cv_envol', 'cv_pie', 'cv_perdu', 'cv_encaisse', 'cv_gros'],

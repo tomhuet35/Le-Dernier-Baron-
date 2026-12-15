@@ -20,9 +20,9 @@ import './blackjack.css';
 
 const dollars = (n: number) => formatDollars(n, EN);
 /** Montant court écrit sur un jeton : 25k, 1,5M… */
-const court = (n: number) => (n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${+(n / 1000).toFixed(n % 1000 ? 1 : 0)}k` : String(n));
+export const court = (n: number) => (n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${+(n / 1000).toFixed(n % 1000 ? 1 : 0)}k` : String(n));
 /** Les jetons du Baron (communs au blackjack) ; au-delà de 500K (tables VIP), le 500K. */
-const imageJeton = (v: number) => (v >= 100_000_000_000 ? 'diamant' : v >= 50_000_000_000 ? 'emeraude' : v >= 25_000_000_000 ? 'rubis' : v >= 10_000_000_000 ? 'or' : v >= 1_000_000_000 ? 'argent' : v >= 100_000_000 ? 'violet' : v >= 10_000_000 ? 'bj-10m' : v >= 1_000_000 ? 'bj-1m' : v >= 500_000 ? 'bj-500k' : v >= 100_000 ? 'bj-100k' : v >= 25_000 ? 'bj-25k' : v >= 5_000 ? 'bj-5k' : 'bj-1k');
+export const imageJeton = (v: number) => (v >= 100_000_000_000 ? 'diamant' : v >= 50_000_000_000 ? 'emeraude' : v >= 25_000_000_000 ? 'rubis' : v >= 10_000_000_000 ? 'or' : v >= 1_000_000_000 ? 'argent' : v >= 100_000_000 ? 'violet' : v >= 10_000_000 ? 'bj-10m' : v >= 1_000_000 ? 'bj-1m' : v >= 500_000 ? 'bj-500k' : v >= 100_000 ? 'bj-100k' : v >= 25_000 ? 'bj-25k' : v >= 5_000 ? 'bj-5k' : 'bj-1k');
 const COULEURS = { rouge: '#8e1c14', noir: '#141010', vert: '#0f6b3a' };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -76,7 +76,7 @@ export function FenetreInviter({ appel, onFermer }: { appel: Appel; onFermer: ()
 // ---------------------------------------------------------------------------------------------------------------
 // Le tapis
 
-type Sens = 'h' | 'v';
+export type Sens = 'h' | 'v';
 interface Rect {
   x: number;
   y: number;
@@ -179,18 +179,27 @@ function pointMise(cle: string, sens: Sens, zones: Map<string, Zone>): { x: numb
   return { x: p.x * e.x, y: p.y * e.y };
 }
 
-function Tapis({
+/** Ce que le tapis lit d'une table (la Roulette Éclair en fabrique un à partir de sa propre vue). */
+export type VueTapis = Pick<VueTableRoulette, 'phase' | 'tirage' | 'jetons' | 'places' | 'closes' | 'numero'>;
+/** Ce que le cylindre lit d'une table. */
+export type VueCylindre = Pick<VueTableRoulette, 'phase' | 'tirage' | 'numero' | 'reste'>;
+/** Un numéro foudroyé (Roulette Éclair) : son multiplicateur s'affiche sur la case et sur le cylindre. */
+export type FoudreNumero = { n: number; x: number };
+
+export function Tapis({
   v,
   sens,
   onMiser,
   survol,
   onSurvol,
+  eclairs,
 }: {
-  v: VueTableRoulette;
+  v: VueTapis;
   sens: Sens;
   onMiser: (cle: string) => void;
   survol: string | null;
   onSurvol: (cle: string | null) => void;
+  eclairs?: FoudreNumero[];
 }) {
   const e = ECHELLE[sens];
   const [lg, ht] = sens === 'h' ? [14, 5] : [5, 14];
@@ -222,9 +231,10 @@ function Tapis({
       {Array.from({ length: 37 }, (_, n) => {
         const r = R(caseNumero(n, sens));
         const col = couleurNumero(n);
-        const cl = `rl-case ${couverts.has(n) ? 'couverte' : ''} ${sorti === n && resultat ? 'sortie' : ''}`;
+        const foudre = eclairs?.find((x) => x.n === n);
+        const cl = `rl-case ${couverts.has(n) ? 'couverte' : ''} ${sorti === n && resultat ? 'sortie' : ''} ${foudre ? 'foudroyee' : ''}`;
         return (
-          <g key={n} className={cl} {...attrs(`plein-${n}`)}>
+          <g key={n} className={cl} data-n={n} {...attrs(`plein-${n}`)}>
             <rect {...r} className="rl-fond-case" />
             {n === 0 ? (
               <text x={r.x + r.width / 2} y={r.y + r.height / 2} className="rl-num zero">
@@ -237,6 +247,14 @@ function Tapis({
                   {n}
                 </text>
               </>
+            )}
+            {foudre && (
+              <g className="rl-foudre" pointerEvents="none">
+                <rect {...r} className="rl-foudre-halo" />
+                <text x={r.x + r.width / 2} y={r.y + r.height * (sens === 'h' ? 0.88 : 0.84)} className="rl-foudre-x" style={{ fontSize: Math.min(r.width, r.height) * (sens === 'h' ? 0.24 : 0.3) }}>
+                  ×{foudre.x}
+                </text>
+              </g>
             )}
           </g>
         );
@@ -324,7 +342,7 @@ function arc(r1: number, r2: number, a1: number, a2: number) {
   return `M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4} Z`;
 }
 
-function Cylindre({ v }: { v: VueTableRoulette }) {
+export function Cylindre({ v, eclairs }: { v: VueCylindre; eclairs?: FoudreNumero[] }) {
   const [roue, setRoue] = useState(0);
   const [bille, setBille] = useState<{ angle: number; anime: boolean; tour: number } | null>(null);
   const roueRef = useRef(0);
@@ -387,6 +405,7 @@ function Cylindre({ v }: { v: VueTableRoulette }) {
               <text transform={`rotate(${a})`} y="-77.5" className="rl-cyl-num">
                 {n}
               </text>
+              {eclairs?.some((x) => x.n === n) && <path d={arc(56, 88, a - ANGLE / 2, a + ANGLE / 2)} className="rl-cyl-foudre" />}
             </g>
           );
         })}
@@ -437,7 +456,7 @@ function Minuteur({ v }: { v: VueTableRoulette }) {
   );
 }
 
-function useSens(): Sens {
+export function useSens(): Sens {
   const requete = '(min-aspect-ratio: 1/1)';
   const [large, setLarge] = useState(() => typeof window !== 'undefined' && window.matchMedia(requete).matches);
   useEffect(() => {
@@ -709,7 +728,7 @@ export function TableRoulette({ v, appel, onQuitter }: { v: VueTableRoulette; ap
 }
 
 /** Ce que couvre une mise (aide affichée au survol du tapis). */
-function descriptionMise(cle: string): string {
+export function descriptionMise(cle: string): string {
   const m = MISES_ROULETTE.get(cle);
   if (!m) return '';
   const noms: Record<string, [string, string]> = {

@@ -126,6 +126,7 @@ import { creerContrebande } from './contrebandeCasino';
 import { creerCourse } from './courseCasino';
 import { creerBaronWheel } from './baronWheelCasino';
 import { creerBalWheel } from './balWheelCasino';
+import { creerEclair } from './eclairCasino';
 import { PROFILS_FICTIFS } from './fictifs';
 import { botsTournoi as botsDuTournoi, cagnotteTournoi, etatTournoiVide, noterGainTournoi, noterMiseTournoi, scoreBot, scoreTournoi, tournoiA, TOURNOI, type CreneauTournoi, type EtatTournoi, type LigneTournoi, type VueTournoi } from '../shared/tournoi';
 import { GROOM, compterGroom, gainGroom, pointsPossibles, tirerChutesGroom, type ChuteGroom } from '../shared/groom';
@@ -213,6 +214,8 @@ export interface OptionsCasino {
   hasardToits?: (n: number) => number;
   /** Le hasard des tirages du Keno (tests) ; au hasard sinon. */
   hasardKeno?: (n: number) => number;
+  /** Les durées de la Roulette Éclair (raccourcies dans les tests). */
+  delaisEclair?: Partial<typeof import('../shared/eclair').DUREES_ECLAIR>;
   /** Le Vol de la Couronne : délais, vitesse de montée et point de la pie imposé (tests, démonstration). */
   delaisCouronne?: Partial<DureesCouronne>;
   kCouronne?: number;
@@ -951,7 +954,7 @@ export function creerCasino(options: OptionsCasino) {
   /** Le porte-monnaie vu par un jeu : chaque mise, gain et remboursement y est suivi (XP, statistiques, défis). */
   /** Le jeu est-il ouvert pour ce joueur (son niveau, ou un jeu auquel il a déjà misé) ? */
   const ouvertPour = (p: Porte, jeu: JeuNiveau) =>
-    jeuOuvert(niveauDe(p), jeu, jeu === 'contrebande' ? p.salonJ.debutSF.tours > 0 : jeu !== 'bal' && (p.jeux[jeu]?.mise ?? 0) > 0);
+    jeuOuvert(niveauDe(p), jeu, jeu === 'contrebande' ? p.salonJ.debutSF.tours > 0 : jeu !== 'bal' && jeu !== 'eclair' && (p.jeux[jeu]?.mise ?? 0) > 0);
   const banqueDe = (jeu: JeuCasino, acces: JeuNiveau = jeu): BanqueCasino => ({
     solde: banque.solde,
     joueur: banque.joueur,
@@ -1103,6 +1106,20 @@ export function creerCasino(options: OptionsCasino) {
     mission: (uid, m) => mission(uid, { jeu: 'bal', ...m }),
     horloge,
     ...(options.delaisBaronWheel ? { delais: { mises: 2_000, tour: 1_000, resultat: 1_000 }, delaisBonus: options.delaisBaronWheel } : {}),
+    annoncer: (a) => annoncer(a),
+  });
+  // La Roulette Éclair : en direct, la caisse et l'XP de la roulette, ouverte au niveau 50.
+  const eclair = creerEclair({
+    io,
+    banque: banqueDe('roulette', 'eclair'),
+    ouvert: (uid) => {
+      const p = portes.get(uid);
+      return !!p && ouvertPour(p, 'eclair');
+    },
+    niveau: NIVEAUX_JEUX.eclair,
+    amis,
+    horloge,
+    ...(options.delaisEclair ? { delais: options.delaisEclair } : {}),
     annoncer: (a) => annoncer(a),
   });
   // -------------------------------------------------------------------------------------------------------------
@@ -1390,6 +1407,7 @@ export function creerCasino(options: OptionsCasino) {
       course: course.resume(),
       baronWheel: roueBW.resume(),
       balWheel: roueBal.resume(),
+      eclair: eclair.resume(),
       ...(p ? { profil: { ...progressionCasino(p.mise + p.bonusXp), demandes: p.recues.length, invitations: defis.invitations(uid), defi: defis.enCours(uid) } } : {}),
       ...(p ? { contrats: vueContrats(uid, p) } : {}),
       ventes: ventes.vue(),
@@ -1555,6 +1573,7 @@ export function creerCasino(options: OptionsCasino) {
     course.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     roueBW.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     roueBal.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
+    eclair.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
 
     socket.on('casino_entrer', async (_data: unknown, rappel?: Rappel) => {
       const id = await acces(rappel);
@@ -1601,6 +1620,7 @@ export function creerCasino(options: OptionsCasino) {
       course.sortir(socket.id);
       roueBW.sortir(socket.id);
       roueBal.sortir(socket.id);
+      eclair.sortir(socket.id);
       void socket.leave(SALLE);
       dans = false;
       partir();
@@ -2509,7 +2529,7 @@ export function creerCasino(options: OptionsCasino) {
    * une mise dont le coup ne sera jamais joué.
    */
   async function vider() {
-    for (const jeu of [tables, roulettes, poker, show, couronne, course, roueBW, roueBal, coffres, toits, contrebande]) {
+    for (const jeu of [tables, roulettes, poker, show, couronne, course, roueBW, roueBal, eclair, coffres, toits, contrebande]) {
       try {
         jeu.rendreMisesEnCours();
       } catch (e) {
@@ -2524,6 +2544,7 @@ export function creerCasino(options: OptionsCasino) {
     course.fermer();
     roueBW.fermer();
     roueBal.fermer();
+    eclair.fermer();
     chute.fermer();
     tickets.fermer();
     defis.fermer();
