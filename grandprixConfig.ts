@@ -24,9 +24,9 @@ export const GAIN_MAX_GP = 10_000;
 // Les symboles
 
 /** Quatre symboles forts, puis cinq plaques émaillées. */
-export const PAYANTS_GP = ['pilote', 'bugatti', 'trophee', 'casque', 'a', 'r', 'd', 'v', 'dix'] as const;
+export const PAYANTS_GP = ['pilote', 'bolide', 'trophee', 'casque', 'a', 'r', 'd', 'v', 'dix'] as const;
 export type PayantGP = (typeof PAYANTS_GP)[number];
-export const FORTS_GP: PayantGP[] = ['pilote', 'bugatti', 'trophee', 'casque'];
+export const FORTS_GP: PayantGP[] = ['pilote', 'bolide', 'trophee', 'casque'];
 /** wild : le Baron au volant (tribune seulement) ; feu : les feux de départ (la course) ; cle : la clé (les stands). */
 export type SymboleGP = PayantGP | 'wild' | 'feu' | 'cle';
 
@@ -37,7 +37,7 @@ export type SymboleGP = PayantGP | 'wild' | 'feu' | 'cle';
  */
 export const GAINS_GP: Record<PayantGP, [number, number, number, number]> = {
   pilote: [0.5, 1.5, 4, 10],
-  bugatti: [0.4, 1, 3, 7.5],
+  bolide: [0.4, 1, 3, 7.5],
   trophee: [0.3, 0.75, 2, 5],
   casque: [0.25, 0.6, 1.5, 4],
   a: [0.15, 0.3, 0.6, 1.5],
@@ -46,8 +46,12 @@ export const GAINS_GP: Record<PayantGP, [number, number, number, number]> = {
   v: [0.1, 0.2, 0.4, 1],
   dix: [0.1, 0.2, 0.4, 1],
 };
-/** Un réglage d'ensemble des gains (la simulation l'ajuste pour viser le retour moyen). */
-export const ECHELLE_GAINS_GP = 0.17;
+/**
+ * Un réglage d'ensemble des gains (la simulation l'ajuste pour viser le retour moyen). Simulation (rtp-grandprix.ts,
+ * 14 millions de tours) : retour moyen ≈ 96 % — jeu de base 50 %, course 26 % (1 tour sur 550, 143 fois la mise en
+ * moyenne), Pole Position 11 % (1 sur 165), jackpots 6 %, Stands 3 % (1 sur 310). Le Turbo passe 1 tour sur 29.
+ */
+export const ECHELLE_GAINS_GP = 0.169;
 
 /**
  * La hauteur de chaque rouleau à chaque tour (avec ses poids) : de 2 à 7 cases pour les rouleaux 1 et 6, de 2 à 6 pour
@@ -60,18 +64,18 @@ export const HAUTEURS_BORDS_COURSE_GP: [number, number][] = [[2, 10], [3, 22], [
 export const HAUTEURS_MILIEU_COURSE_GP: [number, number][] = [[2, 12], [3, 24], [4, 28], [5, 22], [6, 14]];
 
 /** Le poids de chaque symbole dans une case des rouleaux (jeu de base). */
-export const POIDS_BASE_GP: Record<PayantGP | 'feu' | 'cle', number> = { pilote: 4, bugatti: 5, trophee: 6, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, feu: 1.75, cle: 0.9 };
+export const POIDS_BASE_GP: Record<PayantGP | 'feu' | 'cle', number> = { pilote: 4, bolide: 5, trophee: 6, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, feu: 1.75, cle: 0.9 };
 /** Pendant la course : les mêmes symboles, pas de clés. */
-export const POIDS_COURSE_GP: Record<PayantGP | 'feu' | 'cle', number> = { pilote: 4, bugatti: 5, trophee: 6, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, feu: 1.6, cle: 0 };
+export const POIDS_COURSE_GP: Record<PayantGP | 'feu' | 'cle', number> = { pilote: 4, bolide: 5, trophee: 6, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, feu: 1.6, cle: 0 };
 /** La tribune : le Baron au volant y tombe (jamais de feux ni de clés). */
-export const POIDS_TRIBUNE_GP: Record<PayantGP | 'wild', number> = { pilote: 4, bugatti: 5, trophee: 5, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, wild: 6 };
-export const POIDS_TRIBUNE_COURSE_GP: Record<PayantGP | 'wild', number> = { pilote: 4, bugatti: 5, trophee: 5, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, wild: 6 };
+export const POIDS_TRIBUNE_GP: Record<PayantGP | 'wild', number> = { pilote: 4, bolide: 5, trophee: 5, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, wild: 6 };
+export const POIDS_TRIBUNE_COURSE_GP: Record<PayantGP | 'wild', number> = { pilote: 4, bolide: 5, trophee: 5, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, wild: 6 };
 
 // ---------------------------------------------------------------------------------------------------------------
 // Les fonctions du jeu de base
 
-/** Le Turbo : une Bugatti traverse l'écran et change un rouleau entier (tribune comprise) en un symbole fort. */
-export const TURBO_GP = { chance: 0.035, poids: [['pilote', 15], ['bugatti', 25], ['trophee', 30], ['casque', 30]] as [PayantGP, number][] };
+/** Le Turbo : un bolide traverse l'écran et change un rouleau entier (tribune comprise) en un symbole fort. */
+export const TURBO_GP = { chance: 0.035, poids: [['pilote', 15], ['bolide', 25], ['trophee', 30], ['casque', 30]] as [PayantGP, number][] };
 
 /**
  * Les Stands : 3 clés ou plus (sur la grille finale, cascades comprises) ouvrent le mini-jeu des pneus. Trois pneus
@@ -99,7 +103,7 @@ export const TOURS_MAX_GP = 50;
 
 export type RepereGP = 'sainteDevote' | 'casino' | 'tunnel' | 'chicane' | 'port' | 'arrivee';
 /**
- * Le circuit : chaque cascade gagnante fait avancer la Bugatti d'une case. Les repères :
+ * Le circuit : chaque cascade gagnante fait avancer le bolide d'une case. Les repères :
  * - Sainte-Dévote : +1 au multiplicateur ;
  * - le Casino : le multiplicateur double ;
  * - le Tunnel : 3 tours en plus ;

@@ -61,7 +61,7 @@ const court = (n: number) => dollarsCourt(n);
 
 const IMAGE_SYMBOLE: Record<SymboleGP, string> = {
   pilote: 'gp-sym-pilote',
-  bugatti: 'gp-sym-bugatti',
+  bolide: 'gp-sym-bolide',
   trophee: 'gp-sym-trophee',
   casque: 'gp-sym-casque',
   a: 'gp-sym-a',
@@ -75,7 +75,7 @@ const IMAGE_SYMBOLE: Record<SymboleGP, string> = {
 };
 const NOMS: Record<PayantGP, [string, string]> = {
   pilote: ['Pilote', 'Driver'],
-  bugatti: ['Bugatti', 'Bugatti'],
+  bolide: ['Bolide', 'Racer'],
   trophee: ['Trophée', 'Trophy'],
   casque: ['Casque', 'Helmet'],
   a: ['As', 'Ace'],
@@ -122,13 +122,13 @@ function grilleDepart(): GrilleGP {
   return {
     rouleaux: [
       ['a', 'pilote', 'dix', 'casque', 'r'],
-      ['trophee', 'v', 'bugatti', 'd'],
+      ['trophee', 'v', 'bolide', 'd'],
       ['r', 'casque', 'feu', 'pilote', 'a', 'v'],
-      ['bugatti', 'dix', 'trophee'],
+      ['bolide', 'dix', 'trophee'],
       ['d', 'a', 'cle', 'pilote', 'r'],
-      ['v', 'trophee', 'r', 'bugatti', 'casque', 'a'],
+      ['v', 'trophee', 'r', 'bolide', 'casque', 'a'],
     ],
-    tribune: ['pilote', 'wild', 'trophee', 'bugatti'],
+    tribune: ['pilote', 'wild', 'trophee', 'bolide'],
   };
 }
 
@@ -173,7 +173,7 @@ const RADIO: Record<string, [string, string][]> = {
   port: [['Le long du port, les yachts saluent le Baron.', 'Along the harbour, the yachts salute the Baron.']],
   arrivee: [['Il franchit la ligne ! La Coupe du Prince est à lui !', 'He crosses the line! The Prince’s Cup is his!']],
   multi: [['Ça accélère, ça accélère !', 'Faster and faster!'], ['Le Baron ne lève pas le pied !', 'The Baron keeps his foot down!']],
-  turbo: [['Une Bugatti surgit, plein gaz !', 'A Bugatti bursts through, full throttle!']],
+  turbo: [['Un bolide surgit, plein gaz !', 'A racer bursts through, full throttle!']],
   stands: [['Arrêt aux stands ! Les mécaniciens s’affairent…', 'Pit stop! The mechanics rush in…']],
   pole: [['Pole Position ! Toute la grille est à lui !', 'Pole Position! The whole grid is his!']],
   podium: [['Le podium ! Champagne pour le Baron !', 'The podium! Champagne for the Baron!']],
@@ -208,7 +208,7 @@ function useMiseEnPage(ecran: RefObject<HTMLDivElement | null>, scene: RefObject
       if (W > 0 && H > 0) {
         // Grand écran : le Baron (ou la carte de la course), la machine et les jackpots côte à côte.
         // Téléphone : les jackpots (ou la course), la légende et la machine les uns sous les autres.
-        const ch = Math.max(22, Math.floor(grand ? Math.min(H / 8.75, W / 13.4) : Math.min(H / (course ? 10.6 : 9.9), W / 7.05)));
+        const ch = Math.max(22, Math.floor(grand ? Math.min(H / 8.75, W / (course ? 15.2 : 13.6)) : Math.min(H / (course ? 11.2 : 9.9), W / 7.05)));
         ec.style.setProperty('--ch', `${ch}px`);
         ec.style.setProperty('--cw', `${Math.floor(ch * 1.02)}px`);
       }
@@ -252,7 +252,7 @@ function Decor({ course }: { course: boolean }) {
   );
 }
 
-/** La carte du circuit : le tracé, les repères, la Bugatti à sa case. */
+/** La carte du circuit : le tracé, les repères, le bolide à sa case. */
 function Carte({ position, tour, eclaire }: { position: number; tour: number; eclaire: RepereGP | null }) {
   const [x, y] = POINTS[position];
   return (
@@ -323,7 +323,7 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
         </div>
         <div className="gp-regle">
           <img src={IMG('gp-voiture-dessus')} alt="" className="tourne" />
-          <p>{tr('LE TURBO : à n’importe quel tour, une Bugatti peut traverser un rouleau (2 à 5) et le changer entier, tribune comprise, en un symbole fort.', 'TURBO: on any spin, a Bugatti may race through a reel (2 to 5) and turn all of it, grandstand included, into a high symbol.')}</p>
+          <p>{tr('LE TURBO : à n’importe quel tour, un bolide peut traverser un rouleau (2 à 5) et le changer entier, tribune comprise, en un symbole fort.', 'TURBO: on any spin, a racer may race through a reel (2 to 5) and turn all of it, grandstand included, into a high symbol.')}</p>
         </div>
         <div className="gp-regle">
           <img src={IMG('gp-sym-cle')} alt="" />
@@ -347,8 +347,8 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
           <img src={IMG('gp-sym-feu')} alt="" />
           <p>
             {tr(
-              `LA COURSE : 4, 5 ou 6 feux de départ (après les cascades) lancent ${FEUX_GP[4]}, ${FEUX_GP[5]} ou ${FEUX_GP[6]} tours gratuits. Le multiplicateur monte d’un cran à chaque cascade gagnante et ne redescend jamais ; à chaque cascade, la Bugatti avance d’une case sur le circuit : Sainte-Dévote +1 au multiplicateur, le Casino le double, le Tunnel +3 tours, la Chicane un dépassement (+${DEPASSEMENT_GP[0][0]} à +${DEPASSEMENT_GP[DEPASSEMENT_GP.length - 1][0]}), l’Arrivée la Coupe du Prince (${bornes(COUPE_GP)}). 4 feux pendant la course : +${RELANCE_GP} tours (${TOURS_MAX_GP} au plus). À la fin, le podium : 1re place (Coupe gagnée) ${court(PODIUM_GP.premier * mise)}, 2e (Chicane passée) ${court(PODIUM_GP.deuxieme * mise)}, 3e ${court(PODIUM_GP.troisieme * mise)}.`,
-              `THE RACE: 4, 5 or 6 starting lights (after the cascades) launch ${FEUX_GP[4]}, ${FEUX_GP[5]} or ${FEUX_GP[6]} free laps. The multiplier climbs at every winning cascade and never goes down; at every cascade the Bugatti moves one square on the circuit: Sainte-Dévote +1 to the multiplier, the Casino doubles it, the Tunnel +3 laps, the Chicane an overtake (+${DEPASSEMENT_GP[0][0]} to +${DEPASSEMENT_GP[DEPASSEMENT_GP.length - 1][0]}), the Finish the Prince’s Cup (${bornes(COUPE_GP)}). 4 lights during the race: +${RELANCE_GP} laps (${TOURS_MAX_GP} at most). At the end, the podium: 1st (Cup won) ${court(PODIUM_GP.premier * mise)}, 2nd (Chicane passed) ${court(PODIUM_GP.deuxieme * mise)}, 3rd ${court(PODIUM_GP.troisieme * mise)}.`,
+              `LA COURSE : 4, 5 ou 6 feux de départ (après les cascades) lancent ${FEUX_GP[4]}, ${FEUX_GP[5]} ou ${FEUX_GP[6]} tours gratuits. Le multiplicateur monte d’un cran à chaque cascade gagnante et ne redescend jamais ; à chaque cascade, le bolide avance d’une case sur le circuit : Sainte-Dévote +1 au multiplicateur, le Casino le double, le Tunnel +3 tours, la Chicane un dépassement (+${DEPASSEMENT_GP[0][0]} à +${DEPASSEMENT_GP[DEPASSEMENT_GP.length - 1][0]}), l’Arrivée la Coupe du Prince (${bornes(COUPE_GP)}). 4 feux pendant la course : +${RELANCE_GP} tours (${TOURS_MAX_GP} au plus). À la fin, le podium : 1re place (Coupe gagnée) ${court(PODIUM_GP.premier * mise)}, 2e (Chicane passée) ${court(PODIUM_GP.deuxieme * mise)}, 3e ${court(PODIUM_GP.troisieme * mise)}.`,
+              `THE RACE: 4, 5 or 6 starting lights (after the cascades) launch ${FEUX_GP[4]}, ${FEUX_GP[5]} or ${FEUX_GP[6]} free laps. The multiplier climbs at every winning cascade and never goes down; at every cascade the racer moves one square on the circuit: Sainte-Dévote +1 to the multiplier, the Casino doubles it, the Tunnel +3 laps, the Chicane an overtake (+${DEPASSEMENT_GP[0][0]} to +${DEPASSEMENT_GP[DEPASSEMENT_GP.length - 1][0]}), the Finish the Prince’s Cup (${bornes(COUPE_GP)}). 4 lights during the race: +${RELANCE_GP} laps (${TOURS_MAX_GP} at most). At the end, the podium: 1st (Cup won) ${court(PODIUM_GP.premier * mise)}, 2nd (Chicane passed) ${court(PODIUM_GP.deuxieme * mise)}, 3rd ${court(PODIUM_GP.troisieme * mise)}.`,
             )}
           </p>
         </div>
@@ -368,8 +368,8 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
         </p>
         <p className="gp-petit">
           {tr(
-            `Retour moyen au joueur : 96 % environ (vérifié sur 12 millions de tours simulés). Gain plafonné à ${GAIN_MAX_GP.toLocaleString('fr-FR')} fois la mise par tour. Tous les résultats, la course et le pneu des Stands compris, sont tirés par le serveur avant l'animation. Argent fictif : rien ne se gagne ni ne se perd pour de vrai.`,
-            `Return to player: about 96% (checked over 12 million simulated spins). Wins are capped at ${GAIN_MAX_GP.toLocaleString('en-US')} times the bet per spin. Every result, the race and the pit tyre included, is drawn by the server before the animation. Play money: nothing is won or lost for real.`,
+            `Retour moyen au joueur : 96 % environ (vérifié sur 14 millions de tours simulés). Gain plafonné à ${GAIN_MAX_GP.toLocaleString('fr-FR')} fois la mise par tour. Tous les résultats, la course et le pneu des Stands compris, sont tirés par le serveur avant l'animation. Argent fictif : rien ne se gagne ni ne se perd pour de vrai.`,
+            `Return to player: about 96% (checked over 14 million simulated spins). Wins are capped at ${GAIN_MAX_GP.toLocaleString('en-US')} times the bet per spin. Every result, the race and the pit tyre included, is drawn by the server before the animation. Play money: nothing is won or lost for real.`,
           )}
         </p>
       </div>
@@ -733,10 +733,10 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
   };
 
   /**
-   * Joue les cascades d'une chute. `apresEtape(i)` : ce qui suit chaque cascade (les drapeaux, la Bugatti sur le
+   * Joue les cascades d'une chute. `apresEtape(i)` : ce qui suit chaque cascade (les drapeaux, le bolide sur le
    * circuit…). Rend le gain des cascades.
    */
-  const jouerEtapes = async (c: ChuteGP, cumulAvant: number, apresEtape?: (i: number) => Promise<void>) => {
+  const jouerEtapes = async (c: ChuteGP, cumulAvant: number, apresEtape?: (i: number, cumul: number) => Promise<void>, extra: () => number = () => 0) => {
     let cumul = cumulAvant;
     let g = c.turbo?.grille ?? c.depart;
     if (c.grandPrix?.etape === -1) await feterJackpot('grandPrix', c.grandPrix.gain);
@@ -744,14 +744,14 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
       if (!vivant.current) return cumul;
       setGagnantes(new Set(e.cases));
       cumul += e.gain;
-      setResultat({ gain: cumul, texte: `${texteGains(e.gains, e.multi)}  ·  +${court(e.gain)}` });
+      setResultat({ gain: cumul + extra(), texte: `${texteGains(e.gains, e.multi)}  ·  +${court(e.gain)}` });
       jouerEffet(e.gain >= 5 * mise ? 'bandit_gain' : 'machine_pieces');
       if (e.gain >= 10 * mise) setFete({ cle: cle.current++, n: e.gain >= 40 * mise ? 26 : 10 });
       await attendre(950);
       if (!vivant.current) return cumul;
       await cascader(g, e.cases, e.apres);
       g = e.apres;
-      if (apresEtape) await apresEtape(i);
+      if (apresEtape) await apresEtape(i, cumul);
       if (c.grandPrix?.etape === i) await feterJackpot('grandPrix', c.grandPrix.gain);
     }
     return cumul;
@@ -759,7 +759,7 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
 
   // ----- Les fonctions -----
 
-  /** Le Turbo : la Bugatti descend un rouleau ; derrière elle, les cases changent. */
+  /** Le Turbo : le bolide descend un rouleau ; derrière lui, les cases changent. */
   const jouerTurbo = async (t: NonNullable<ChuteGP['turbo']>) => {
     commenter('turbo');
     setTurboRoute({ rouleau: t.rouleau, cle: cle.current++ });
@@ -821,7 +821,7 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
     setStands(null);
   };
 
-  /** La course : les feux de départ, puis les tours gratuits, la Bugatti sur le circuit, et le podium. */
+  /** La course : les feux de départ, puis les tours gratuits, le bolide sur le circuit, et le podium. */
   const jouerCourse = async (c: CourseGP, cumulAvant: number) => {
     effacer();
     tours.arreter();
@@ -854,9 +854,10 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
       if (!vivant.current) return cumul;
       let coupe = 0;
       const avant = cumul;
-      cumul = await jouerEtapes(t.chute, cumul, async (j) => {
+      cumul = await jouerEtapes(t.chute, cumul, async (j, enCours) => {
         const p = t.pas[j];
-        // La Bugatti avance d'une case ; le multiplicateur monte (et le repère fait son effet).
+        setCourse((h) => (h ? { ...h, gain: gainCourse + enCours - avant + coupe } : h));
+        // Le bolide avance d'une case ; le multiplicateur monte (et le repère fait son effet).
         setCourse((h) => (h ? { ...h, position: p.case, multi: p.multi, monte: h.monte + 1, eclaire: p.repere, boucle: h.boucle + (p.repere === 'arrivee' ? 1 : 0) } : h));
         jouerEffet('bw_multi');
         if (p.repere) {
@@ -882,12 +883,12 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
           }
           if (p.coupe) {
             coupe += p.coupe * miseTour.current;
-            setResultat({ gain: cumul + coupe, texte: tr(`COUPE DU PRINCE  +${court(p.coupe * miseTour.current)}`, `PRINCE’S CUP  +${court(p.coupe * miseTour.current)}`) });
+            setResultat({ gain: enCours + coupe, texte: tr(`COUPE DU PRINCE  +${court(p.coupe * miseTour.current)}`, `PRINCE’S CUP  +${court(p.coupe * miseTour.current)}`) });
             setFete({ cle: cle.current++, n: 18 });
           }
           await attendre(p.repere === 'arrivee' ? 1500 : 900);
         } else await attendre(260);
-      });
+      }, () => coupe);
       cumul += coupe + (t.chute.grandPrix ? t.chute.grandPrix.gain : 0);
       gainCourse += cumul - avant;
       if (t.total > total) {
@@ -1219,6 +1220,15 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
       <Decor course={!!course} />
       <header className="gp-haut">
         <img className="gp-logo" src={IMG('lg-gp')} alt="Le Grand Prix de Monaco 1929" draggable={false} />
+        {radio && (
+          <div className="gp-radio" key={radio.cle} role="status">
+            <img src={IMG('gp-tsf')} alt="" draggable={false} />
+            <span>
+              <small>RADIO MONTE-CARLO</small>
+              {radio.texte}
+            </span>
+          </div>
+        )}
         <div className="gp-boutons-haut">
           {testDispo && (
             <button type="button" className="gp-rond test" onClick={() => setPanneau('test')} aria-label={tr('Interface de test', 'Test panel')}>
@@ -1261,15 +1271,6 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
                 </div>
               )}
             </div>
-            {radio && (
-              <div className="gp-radio" key={radio.cle} role="status">
-                <img src={IMG('gp-tsf')} alt="" draggable={false} />
-                <span>
-                  <small>RADIO MONTE-CARLO</small>
-                  {radio.texte}
-                </span>
-              </div>
-            )}
           </div>
         </div>
       </section>

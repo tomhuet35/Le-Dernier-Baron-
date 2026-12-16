@@ -1350,7 +1350,7 @@ function ChoixMachines({ vue, onMachine, onRetour, onFermee }: { vue: VueCasino;
                   {tr('Gros lot', 'Jackpot')} : <b>{dollars(vue.grosLot)}</b>
                 </em>
               ) : (
-                <em>{tr('Mise jusqu’à 100 Md $ · gains jusqu’à ×5 000', 'Bets up to $100B · wins up to ×5,000')}</em>
+                <em>{m.id === 'grandprix' ? tr('Mise jusqu’à 100 Md $ · gains jusqu’à ×10 000', 'Bets up to $100B · wins up to ×10,000') : tr('Mise jusqu’à 100 Md $ · gains jusqu’à ×5 000', 'Bets up to $100B · wins up to ×5,000')}</em>
               )}
             </span>
           </button>

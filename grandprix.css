@@ -65,6 +65,7 @@
 
 /* La légende : feux de départ, façons de gagner, clés. */
 .gp-legende, .gp-hud { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--ch) * 0.12); width: calc(var(--cw) * 6 + var(--ch) * 0.36); height: calc(var(--ch) * 0.78); }
+.gp-hud { height: calc(var(--ch) * 0.95); }
 .gp-puce { display: flex; align-items: center; gap: calc(var(--ch) * 0.06); padding: 0 calc(var(--ch) * 0.16) 0 calc(var(--ch) * 0.04); height: calc(var(--ch) * 0.66); border-radius: 999px; background: linear-gradient(180deg, rgba(14, 36, 68, 0.92), rgba(6, 16, 34, 0.92)); border: 1.5px solid rgba(233, 184, 74, 0.8); }
 .gp-puce img { width: calc(var(--ch) * 0.6); height: calc(var(--ch) * 0.6); object-fit: contain; }
 .gp-puce-texte { display: grid; gap: 2px; }
@@ -76,7 +77,7 @@
 .gp-puce.chaude { animation: gp-chaud 0.45s ease-in-out infinite alternate; }
 .gp-puce.pleine { border-color: #fff0b8; box-shadow: 0 0 16px rgba(255, 220, 130, 0.85); }
 @keyframes gp-chaud { to { transform: scale(1.05); } }
-.gp-facons { display: grid; justify-items: center; line-height: 1; }
+.gp-facons { display: grid; justify-items: center; line-height: 1; padding: calc(var(--ch) * 0.05) calc(var(--ch) * 0.26); border-radius: 12px; background: linear-gradient(180deg, rgba(14, 36, 68, 0.94), rgba(6, 16, 34, 0.94)); border: 1.5px solid rgba(233, 184, 74, 0.8); }
 .gp-facons b { font: 400 calc(var(--ch) * 0.36) / 1 'Limelight', var(--titre), serif; color: var(--or-clair); text-shadow: 0 0 10px rgba(255, 200, 90, 0.6), 0 2px 0 #0a1a33; font-variant-numeric: tabular-nums; animation: gp-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .gp-facons small { font-size: calc(var(--ch) * 0.12); font-weight: 800; letter-spacing: 0.22em; color: var(--or); }
 @keyframes gp-pop { from { transform: scale(0.7); opacity: 0.3; } }
@@ -86,7 +87,7 @@
 .gp-hud-case small { font-size: calc(var(--ch) * 0.12); font-weight: 800; letter-spacing: 0.12em; color: var(--or); }
 .gp-hud-case b { font: 400 calc(var(--ch) * 0.27) / 1.05 'Limelight', var(--titre), serif; color: var(--or-clair); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gp-hud-case em { position: absolute; right: -10px; top: -12px; font-style: normal; font-weight: 800; color: #9cf5b8; text-shadow: 0 0 8px rgba(80, 230, 140, 0.9); animation: gp-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.gp-hud-multi { display: grid; place-items: center; min-width: calc(var(--ch) * 0.82); height: calc(var(--ch) * 0.82); padding: 0 calc(var(--ch) * 0.12); border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff3c4, #e9b84a 45%, #8a5a10); border: 3px solid #fff0b8; box-shadow: 0 0 16px rgba(255, 210, 110, 0.75), inset 0 -4px 8px rgba(80, 40, 0, 0.5); font: 400 calc(var(--ch) * 0.34) / 1 'Limelight', var(--titre), serif; color: #3a1d00; }
+.gp-hud-multi { display: grid; place-items: center; min-width: calc(var(--ch) * 0.95); height: calc(var(--ch) * 0.95); padding: 0 calc(var(--ch) * 0.12); border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff3c4, #e9b84a 45%, #8a5a10); border: 3px solid #fff0b8; box-shadow: 0 0 16px rgba(255, 210, 110, 0.75), inset 0 -4px 8px rgba(80, 40, 0, 0.5); font: 400 calc(var(--ch) * 0.38) / 1 'Limelight', var(--titre), serif; color: #3a1d00; position: relative; z-index: 2; }
 .gp-hud-multi.monte { animation: gp-monte 0.55s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes gp-monte { 0% { transform: scale(1); } 40% { transform: scale(1.4); filter: brightness(1.5) drop-shadow(0 0 14px #ffd76e); } 100% { transform: scale(1); } }
 
@@ -100,7 +101,7 @@
 
 .gp-fenetre { position: relative; display: grid; grid-template-columns: repeat(6, var(--cw)); grid-template-rows: var(--ch) calc(var(--ch) * 6); overflow: hidden; border-radius: calc(var(--ch) * 0.1); background: radial-gradient(ellipse at 50% 30%, rgba(40, 92, 160, 0.55), transparent 70%), repeating-linear-gradient(90deg, rgba(233, 184, 74, 0.05) 0 1px, transparent 1px 14px), linear-gradient(180deg, #0d2a52, #071530); box-shadow: inset 0 0 calc(var(--ch) * 0.4) rgba(0, 0, 0, 0.8); }
 /* Le store rayé de la tribune, au-dessus des rouleaux 2 à 5. */
-.gp-auvent { grid-row: 1; grid-column: 2 / 6; background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.35)), repeating-linear-gradient(90deg, #1d5fa8 0 calc(var(--cw) * 0.25), #f4ead2 calc(var(--cw) * 0.25) calc(var(--cw) * 0.5)); border-bottom: 3px solid var(--or); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
+.gp-auvent { grid-row: 1; grid-column: 2 / 6; background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.35)), repeating-linear-gradient(90deg, #17457c 0 calc(var(--cw) * 0.25), #8a8370 calc(var(--cw) * 0.25) calc(var(--cw) * 0.5)); border-bottom: 3px solid var(--or); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
 .gp-auvent::after { content: ''; position: absolute; left: var(--cw); right: var(--cw); top: calc(var(--ch) - 3px); height: calc(var(--ch) * 0.14); background: radial-gradient(circle at 50% 0, #f4ead2 60%, transparent 62%) 0 0 / calc(var(--cw) * 0.25) 100% repeat-x; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); pointer-events: none; z-index: 2; }
 .gp-rouleau { position: relative; overflow: hidden; grid-row: 2; }
 .gp-rouleau.r0, .gp-rouleau.r5 { grid-row: 1 / 3; }
@@ -149,9 +150,9 @@
 @keyframes gp-tombe { from { transform: translateY(calc(-100% * var(--d))); } }
 @keyframes gp-atterrit { 40% { transform: translateY(4%); } }
 
-/* Le Turbo : la Bugatti (vue du dessus) descend le rouleau à pleine vitesse. */
+/* Le Turbo : le bolide (vu du dessus) descend le rouleau à pleine vitesse. */
 .gp-turbo-route { position: absolute; z-index: 4; top: 0; bottom: 0; left: calc(var(--cw) * var(--r)); width: var(--cw); pointer-events: none; }
-.gp-turbo-route img { position: absolute; left: 50%; width: calc(var(--ch) * 1.9); height: auto; translate: -50% -50%; rotate: 90deg; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); animation: gp-descend 1.1s cubic-bezier(0.4, 0.1, 0.6, 1) both; }
+.gp-turbo-route img { position: absolute; left: 50%; width: calc(var(--ch) * 2.1); max-width: none; height: auto; translate: -50% -50%; rotate: 90deg; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); animation: gp-descend 1.1s cubic-bezier(0.4, 0.1, 0.6, 1) both; }
 .gp-turbo-route::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 240, 200, 0.6), rgba(255, 210, 120, 0.15)); animation: gp-sillage 1.1s ease-out both; }
 @keyframes gp-descend { from { top: -25%; } to { top: 125%; } }
 @keyframes gp-sillage { from { clip-path: inset(0 0 100% 0); } 60% { clip-path: inset(0); opacity: 1; } to { opacity: 0; } }
@@ -163,8 +164,8 @@
 .gp-erreur { position: fixed; left: 50%; bottom: 140px; translate: -50% 0; z-index: 30; }
 
 /* ---------- Le Baron et la carte ---------- */
-.gp-baron-place { position: relative; display: grid; justify-items: center; align-items: end; height: calc(var(--ch) * 7.6); overflow: visible; }
-.gp-baron { height: calc(var(--ch) * 7.9); width: auto; max-width: none; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6)); animation: gp-respire 5s ease-in-out infinite; transform-origin: 50% 100%; }
+.gp-baron-place { position: relative; display: grid; justify-items: end; align-items: end; width: 100%; height: calc(var(--ch) * 7.6); overflow: visible; }
+.gp-baron { height: calc(var(--ch) * 7.9); width: auto; max-width: none; margin-right: calc(var(--ch) * 0.15); object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6)); animation: gp-respire 5s ease-in-out infinite; transform-origin: 50% 100%; }
 .gp-baron.joie { animation: gp-baron-joie 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both, gp-respire 5s 0.7s ease-in-out infinite; }
 @keyframes gp-respire { 50% { transform: scale(1.012) translateY(-1px); } }
 @keyframes gp-baron-joie { from { transform: scale(0.94) translateY(3%); opacity: 0.4; } }
@@ -181,17 +182,19 @@
 .gp-repere img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)); }
 .gp-repere.eclaire { z-index: 3; transform: scale(1.6); animation: gp-repere 0.6s ease-in-out infinite alternate; }
 @keyframes gp-repere { to { filter: drop-shadow(0 0 12px rgba(255, 226, 140, 1)) brightness(1.25); } }
-.gp-carte-voiture { position: absolute; z-index: 2; width: calc(var(--ch) * 0.62); height: auto; translate: -50% -50%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); transition: left 0.55s ease-in-out, top 0.55s ease-in-out, rotate 0.55s ease-in-out; }
+.gp-carte-voiture { position: absolute; z-index: 4; width: calc(var(--ch) * 0.62); height: auto; translate: -50% -50%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); transition: left 0.55s ease-in-out, top 0.55s ease-in-out, rotate 0.55s ease-in-out; }
 .gp-carte-tour { position: absolute; left: 6px; top: 5px; padding: 2px 9px; border-radius: 99px; background: rgba(6, 16, 34, 0.85); border: 1px solid var(--or); font-size: calc(var(--ch) * 0.13); font-weight: 800; letter-spacing: 0.06em; color: var(--or-clair); }
 @keyframes gp-entree { from { opacity: 0; transform: scale(0.96); } }
 
 /* ---------- Grand écran : le Baron (ou la carte), la machine, les jackpots côte à côte ---------- */
 @media (min-aspect-ratio: 5 / 4) and (min-width: 640px) {
-  .gp-ecran.grand .gp-machine { grid-template-areas: 'gauche centre droite'; grid-template-columns: calc(var(--ch) * 3.4) auto calc(var(--ch) * 2.1); column-gap: calc(var(--ch) * 0.3); align-items: center; }
-  .gp-ecran.grand.en-course .gp-machine { grid-template-areas: 'gauche centre droite'; }
+  /* La console (BarreMachine) est posée en bas de l'écran : la scène s'arrête au-dessus. */
+  .cas-ecran.gp-ecran.grand { --hc: clamp(100px, min(17dvh, 8.6vw), 170px); grid-template-rows: auto minmax(0, 1fr); padding-bottom: calc(var(--hc) + 8px); }
+  .gp-ecran.grand .gp-machine { grid-template-areas: 'gauche centre droite'; grid-template-columns: calc(var(--ch) * 3.6) auto calc(var(--ch) * 2.1); column-gap: calc(var(--ch) * 0.3); align-items: center; }
+  .gp-ecran.grand.en-course .gp-machine { grid-template-areas: 'gauche centre droite'; grid-template-columns: calc(var(--ch) * 5.3) auto calc(var(--ch) * 2.1); }
   .gp-ecran.grand.en-course .gp-droite { display: grid; }
   .gp-ecran.grand .gp-gauche { width: 100%; display: grid; align-items: center; justify-items: center; }
-  .gp-ecran.grand .gp-gauche .gp-carte { width: calc(var(--ch) * 3.4); height: calc(var(--ch) * 4.6); }
+  .gp-ecran.grand .gp-gauche .gp-carte { width: calc(var(--ch) * 5.3); height: calc(var(--ch) * 3.53); }
   .gp-ecran.grand .gp-droite { align-self: stretch; align-content: space-between; padding: calc(var(--ch) * 0.3) 0; }
   .gp-ecran.grand .gp-jackpots { flex-direction: column; align-items: center; gap: calc(var(--ch) * 0.16); }
   .gp-ecran.grand .gp-jackpot { width: calc(var(--ch) * 1.7); }
@@ -203,9 +206,14 @@
   .gp-ecran.grand .gp-boutons-haut { left: 0; right: auto; }
   .gp-ecran.grand .gp-radio { left: auto; right: 0; top: 50%; translate: 0 -50%; }
 }
-/* Grand écran bas (téléphone couché, petit portable) : pas de logo, pas de Baron (la carte, oui, pendant la course). */
+@media (min-aspect-ratio: 5 / 4) and (min-width: 900px) and (max-height: 700px) {
+  .cas-ecran.gp-ecran.grand { --hc: clamp(76px, min(15dvh, 8.6vw), 170px); }
+}
+/* Grand écran bas (téléphone couché, petit portable) : pas de logo, pas de Baron (la carte, oui, pendant la course), une console plus basse. */
 @media (orientation: landscape) and (max-height: 500px) {
   .cas-ecran.gp-ecran { min-height: 0; height: calc(100dvh - 58px); gap: 2px; padding: 0 6px max(4px, env(safe-area-inset-bottom)); }
+  .cas-ecran.gp-ecran.grand, .gp-ecran .bm-large { --hc: 70px; }
+  .cas-ecran.gp-ecran.grand { padding-bottom: calc(var(--hc) + 4px); }
   .gp-haut { min-height: 0; height: 0; }
   .gp-logo { display: none; }
   .gp-boutons-haut { top: 18px; }
@@ -250,10 +258,13 @@
 .gp-pneu:nth-child(3) > img { animation-delay: -1.6s; }
 @keyframes gp-pneu { 50% { transform: translateY(-3%) rotate(4deg); } }
 .gp-pneu:not(:disabled):hover > img { transform: scale(1.06); filter: drop-shadow(0 0 16px rgba(255, 210, 110, 0.85)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.75)); }
-.gp-pneu:disabled { cursor: default; }
+.gp-pneu:disabled { cursor: default; opacity: 1; }
 .gp-pneu.choisi > img { animation: gp-roule 0.65s cubic-bezier(0.3, 1.2, 0.5, 1) both; }
 @keyframes gp-roule { 50% { transform: rotate(200deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1.08); } }
-.gp-pneu.autre { opacity: 0.55; filter: grayscale(0.55); }
+.gp-pneu.autre > img { opacity: 0.5; filter: grayscale(0.6) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.75)); animation: none; }
+.gp-pneu.autre em { opacity: 0.75; transform: scale(0.85); }
+.gp-pneu.gagne { z-index: 2; transform: scale(1.12); transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.gp-pneu.gagne > img { filter: drop-shadow(0 0 22px rgba(255, 214, 110, 0.95)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.75)); }
 .gp-pneu em { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; padding: 4px 12px; border-radius: 10px; background: rgba(4, 12, 28, 0.9); border: 2px solid var(--or); font: 400 calc(var(--p) * 0.15) / 1.1 'Limelight', var(--titre), serif; font-style: normal; color: var(--or-clair); white-space: nowrap; animation: gp-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .gp-pneu.gagne em { font-size: calc(var(--p) * 0.19); box-shadow: 0 0 18px rgba(255, 210, 110, 0.9); }
 .gp-stands-total { font: 400 clamp(30px, 8vw, 60px) / 1 'Limelight', var(--titre), serif; color: var(--or-clair); text-shadow: 0 0 18px rgba(255, 200, 90, 0.9), 0 3px 0 #1a0f02; animation: gp-plaque 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; }

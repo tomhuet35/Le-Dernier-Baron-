@@ -5,10 +5,10 @@
  *   Un symbole paie s'il est sur 3 rouleaux qui se suivent ou plus, depuis la gauche (n'importe où sur chaque rouleau).
  *   Le Baron au volant (tribune seulement) remplace tous les symboles qui paient.
  * - Les cascades : les symboles gagnants disparaissent, ceux du dessus tombent, de nouveaux arrivent ; on recompte.
- * - Le Turbo (une Bugatti change un rouleau en symbole fort), les Stands (3 clés : le mini-jeu des pneus), le drapeau à
+ * - Le Turbo (un bolide change un rouleau en symbole fort), les Stands (3 clés : le mini-jeu des pneus), le drapeau à
  *   damier (un par cascade gagnante ; à 10, un tour Pole Position, tous les rouleaux à 7 cases).
  * - La course (4 feux de départ) : des tours gratuits avec un multiplicateur qui monte à chaque cascade gagnante et
- *   ne redescend jamais, et la Bugatti qui avance sur le circuit (Sainte-Dévote, le Casino, le Tunnel, la Chicane, le
+ *   ne redescend jamais, et le bolide qui avance sur le circuit (Sainte-Dévote, le Casino, le Tunnel, la Chicane, le
  *   Port, l'Arrivée et sa Coupe du Prince), puis le podium.
  * - Les jackpots : Bronze, Argent et Or au hasard ; Grand Prix quand la tribune se remplit de 4 trophées.
  *
@@ -215,7 +215,7 @@ export interface ChuteGP {
 
 /**
  * Joue un tour de rouleaux. En course, `multi` est le multiplicateur de départ ; `apresCascade` est appelé après chaque
- * cascade gagnante (la Bugatti avance, les repères changent le multiplicateur) et rend le multiplicateur suivant.
+ * cascade gagnante (le bolide avance, les repères changent le multiplicateur) et rend le multiplicateur suivant.
  */
 export function jouerChuteGP(mode: ModeGP, mise: number, h: HasardGP, opts: { multi?: number; apresCascade?: (multi: number) => number; turbo?: boolean; grandPrixDispo?: boolean; tribune?: SymboleGP[] } = {}): ChuteGP {
   const hauteurs = tirerHauteursGP(mode, h);
@@ -273,7 +273,7 @@ export function jouerStandsGP(cles: number, mise: number, h: HasardGP): StandsGP
 // ---------------------------------------------------------------------------------------------------------------
 // La course
 
-/** Un pas de la Bugatti sur le circuit (après une cascade gagnante). */
+/** Un pas de le bolide sur le circuit (après une cascade gagnante). */
 export interface PasGP {
   /** La case d'arrivée (0 à CIRCUIT_GP.length − 1), et le repère qu'elle porte. */
   case: number;
@@ -321,7 +321,7 @@ export function jouerCourseGP(depart: number, mise: number, h: HasardGP): Course
     let coupes = 0;
     const chute = jouerChuteGP('course', mise, h, {
       multi,
-      // Après chaque cascade gagnante : +1 au multiplicateur, la Bugatti avance d'une case, le repère agit.
+      // Après chaque cascade gagnante : +1 au multiplicateur, le bolide avance d'une case, le repère agit.
       apresCascade: (m) => {
         let mm = m + 1;
         position = (position + 1) % CIRCUIT_GP.length;

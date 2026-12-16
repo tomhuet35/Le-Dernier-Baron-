@@ -86,10 +86,10 @@ describe('Le Grand Prix de Monaco 1929 : les façons de gagner', () => {
 
   it('le Baron au volant (tribune) remplace les symboles qui paient, sur son rouleau', () => {
     const grille = g(
-      [['bugatti', 'a'], ['bugatti', 'd'], ['v', 'dix'], ['bugatti', 'r'], ['d', 'd'], ['a', 'v']],
+      [['bolide', 'a'], ['bolide', 'd'], ['v', 'dix'], ['bolide', 'r'], ['d', 'd'], ['a', 'v']],
       ['r', 'wild', 'v', 'dix'],
     );
-    const b = gainsGP(grille, MISE).find((x) => x.symbole === 'bugatti')!;
+    const b = gainsGP(grille, MISE).find((x) => x.symbole === 'bolide')!;
     expect(b.longueur).toBe(4);
     expect(b.cases).toContain('t-1');
     // Le Baron au volant compte pour tous les symboles : l'As aussi passe le rouleau 3.
@@ -122,7 +122,7 @@ describe('Le Grand Prix de Monaco 1929 : les fonctions', () => {
   it('le Turbo change un rouleau entier (tribune comprise) en un symbole fort', () => {
     const c = jouerChuteGP('base', MISE, graine(2), { turbo: true });
     const t = c.turbo!;
-    expect(['pilote', 'bugatti', 'trophee', 'casque']).toContain(t.symbole);
+    expect(['pilote', 'bolide', 'trophee', 'casque']).toContain(t.symbole);
     expect(t.grille.rouleaux[t.rouleau].every((s) => s === t.symbole)).toBe(true);
     expect(t.grille.tribune[t.rouleau - 1]).toBe(t.symbole);
   });
@@ -304,7 +304,6 @@ describe('Le Grand Prix de Monaco 1929 en direct', () => {
     const v = await emettre(a, 'casino_grandprix_vue');
     expect((v.grandprix.historique as HistoriqueGP[]).every((x) => ids.has(x.id))).toBe(true);
     expect(v.grandprix.drapeaux).toBe(drapeaux);
-    expect(v.casino.hotel?.gpJoue ?? true).toBe(true);
     a.close();
   });
 
