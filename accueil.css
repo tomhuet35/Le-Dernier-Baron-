@@ -920,38 +920,60 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-barre.en-jeu .ac-menu, .ac-barre.en-jeu .ac-menu img { width: 38px !important; height: 38px !important; }
 }
 
-/* ---------- La console du bas (socle doré, ac-dock-fond.webp, 5,52 fois plus large que haute) et le tiroir de gauche ---------- */
-.ac { --socle-l: min(100vw, 980px, 93dvh); --socle-h: calc(var(--socle-l) / 5.52); --dock: calc(var(--socle-h) + 4px + env(safe-area-inset-bottom)) !important; }
-.ac-socle { position: fixed; z-index: 30; left: 50%; bottom: 0; translate: -50% 0; width: var(--socle-l); height: calc(var(--socle-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); pointer-events: none; }
-.ac-socle::after { content: ''; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: calc(var(--socle-h) * 0.55 + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, rgba(8, 2, 4, 0.85)); pointer-events: none; }
-.ac-socle-fond { position: absolute; left: 0; bottom: env(safe-area-inset-bottom); width: 100%; height: var(--socle-h); filter: drop-shadow(0 -6px 14px rgba(0, 0, 0, 0.55)); pointer-events: none; }
-.ac-socle-boutons { position: absolute; left: 6.5%; right: 6.5%; bottom: calc(env(safe-area-inset-bottom) + var(--socle-h) * 0.12); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; pointer-events: auto; }
-.ac-socle .ac-dock-bouton { position: relative; display: grid; justify-items: center; gap: 0; min-height: 0; padding: 0; border: 0; background: none; }
-.ac-socle .ac-dock-icone { width: calc(var(--socle-h) * 0.74); height: calc(var(--socle-h) * 0.74); max-width: 100%; transition: transform 0.2s; }
+/* ---------- La barre du bas : le velours bordeaux de la barre du haut, sur toute la largeur, bords droits collés à
+   l'écran ; au milieu, l'arche dorée et son éventail (barre-bas-centre.webp, 696 × 337) ; de chaque côté, la bande
+   (barre-bas-cote.webp, sa hauteur est celle de la bande : 203 sur 337). Et le tiroir de gauche. ---------- */
+.ac { --bande: clamp(62px, 10.5dvh, 104px); --socle-k: calc(var(--bande) / 203); --dock: calc(var(--bande) + 6px + env(safe-area-inset-bottom)) !important; }
+.ac-socle { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; height: calc(var(--bande) + env(safe-area-inset-bottom)); background: #3b0610; pointer-events: none; }
+.ac-socle::before { content: ''; position: absolute; left: 0; right: 0; bottom: env(safe-area-inset-bottom); height: var(--bande); background: url('/cartes/barre-bas-cote.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 -6px 12px rgba(0, 0, 0, 0.55)); }
+.ac-socle-centre { position: absolute; left: 50%; bottom: env(safe-area-inset-bottom); translate: -50% 0; width: calc(var(--socle-k) * 696); height: calc(var(--socle-k) * 337); max-width: none; pointer-events: none; filter: drop-shadow(0 -6px 10px rgba(0, 0, 0, 0.45)); }
+.ac-socle-boutons { position: absolute; left: 0; right: 0; bottom: env(safe-area-inset-bottom); height: var(--bande); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; max-width: 1100px; margin: 0 auto; padding: 0 max(8px, env(safe-area-inset-left)); pointer-events: auto; }
+.ac-socle .ac-dock-bouton { position: relative; display: grid; grid-template-rows: auto auto; justify-items: center; gap: 0; min-height: 0; padding: 0 0 calc(var(--bande) * 0.07); border: 0; background: none; }
+.ac-socle .ac-dock-icone { width: calc(var(--bande) * 0.78); height: calc(var(--bande) * 0.78); max-width: 92%; transition: transform 0.2s; }
 .ac-socle .ac-dock-bouton:hover .ac-dock-icone { transform: translateY(-3px) scale(1.05); }
 .ac-socle .ac-dock-icone > img { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65)); }
-.ac-socle .ac-dock-nom { margin-top: calc(var(--socle-h) * -0.04); font: 400 clamp(9px, calc(var(--socle-h) * 0.13), 17px) / 1.1 'Limelight', var(--titre), serif; letter-spacing: 0.03em; text-transform: none; color: #ffe9a8; text-shadow: 0 1px 0 #2a0a0a, 0 0 6px rgba(0, 0, 0, 0.8); }
-.ac-socle .ac-dock-info { top: auto; bottom: calc(var(--socle-h) * 0.15); padding: 0 6px; border-radius: 99px; background: rgba(20, 6, 10, 0.92); border: 1px solid #d9a63c; font-size: clamp(8.5px, calc(var(--socle-h) * 0.1), 12px); color: #ffe9a8; }
-.ac-socle .pastille-nombre { position: absolute; top: 0; right: 14%; }
+.ac-socle .ac-dock-nom { position: relative; z-index: 1; margin-top: 1px; font: 400 clamp(10px, calc(var(--bande) * 0.15), 15px) / 1.15 'Limelight', var(--titre), serif; letter-spacing: 0.03em; text-transform: none; color: #ffe9a8; text-shadow: 0 1px 0 #2a0a0a, 0 0 5px rgba(0, 0, 0, 0.9); white-space: nowrap; }
+.ac-socle .ac-dock-info { top: auto; bottom: calc(var(--bande) * 0.28); z-index: 1; padding: 0 6px; border-radius: 99px; background: rgba(20, 6, 10, 0.92); border: 1px solid #d9a63c; font-size: clamp(8.5px, calc(var(--bande) * 0.1), 11px); line-height: 1.4; color: #ffe9a8; }
+.ac-socle .pastille-nombre { position: absolute; top: calc(var(--bande) * -0.06); right: calc(50% - var(--bande) * 0.42); }
 
-.ac-tiroir { position: fixed; z-index: 31; left: max(6px, env(safe-area-inset-left)); top: 54%; translate: 0 -50%; display: flex; align-items: center; pointer-events: none; }
-.ac-tiroir-liste { display: grid; width: 74px; padding: 6px 0; border-radius: 26px; background: linear-gradient(180deg, rgba(34, 10, 16, 0.94), rgba(14, 4, 8, 0.94)); border: 1.5px solid rgba(217, 166, 60, 0.85); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 233, 168, 0.15); pointer-events: auto; transform-origin: left center; transition: transform 0.28s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.2s; }
+/* Le tiroir : un petit panneau de velours bordeaux cerclé d'or, coiffé d'un éventail, aux logos dorés. */
+.ac-tiroir { position: fixed; z-index: 31; left: max(6px, env(safe-area-inset-left)); top: 55%; translate: 0 -50%; display: flex; align-items: center; pointer-events: none; }
+.ac-tiroir-liste { position: relative; display: grid; width: 62px; padding: 12px 0 6px; border-radius: 12px; background: linear-gradient(180deg, rgba(255, 220, 150, 0.06), rgba(0, 0, 0, 0.25)), url('/cartes/barre-pc-bas-milieu.webp') center / 700% 100%, #4a0a14; border: 2px solid #c9942e; box-shadow: inset 0 0 0 1px rgba(60, 30, 4, 0.9), inset 0 0 0 3px rgba(255, 220, 140, 0.18), 0 10px 22px rgba(0, 0, 0, 0.6); pointer-events: auto; transform-origin: left center; transition: transform 0.28s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.2s; }
+.ac-tiroir-liste::before { content: ''; position: absolute; left: 50%; top: -15px; translate: -50% 0; width: 44px; height: 24px; background: url('/cartes/barre-pc-bas-eventail.webp') center bottom / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
 .ac-tiroir:not(.ouvert) .ac-tiroir-liste { transform: scaleX(0.2) translateX(-40px); opacity: 0; pointer-events: none; width: 0; padding: 0; border-width: 0; }
-.ac-tiroir-bouton { position: relative; display: grid; justify-items: center; gap: 3px; min-height: 0; padding: 10px 4px; border: 0; border-radius: 0; background: none; color: #f6ecd6; }
-.ac-tiroir-bouton + .ac-tiroir-bouton::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: linear-gradient(90deg, transparent, rgba(217, 166, 60, 0.55), transparent); }
-.ac-tiroir-bouton svg { width: 28px; height: 28px; fill: none; stroke: #f2c75c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(255, 200, 90, 0.35)); transition: transform 0.2s; }
-.ac-tiroir-bouton:hover svg { transform: scale(1.1); stroke: #ffe9a8; }
-.ac-tiroir-nom { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.ac-tiroir-info { font-size: 9px; color: #d9a63c; font-variant-numeric: tabular-nums; }
-.ac-tiroir-bouton .pastille-nombre { position: absolute; top: 4px; right: 10px; }
-.ac-tiroir-poignee { position: relative; display: grid; place-items: center; width: 22px; height: 64px; min-height: 0; margin-left: -2px; padding: 0; border-radius: 0 12px 12px 0; border: 1.5px solid rgba(217, 166, 60, 0.85); border-left: 0; background: linear-gradient(180deg, rgba(34, 10, 16, 0.94), rgba(14, 4, 8, 0.94)); color: #f2c75c; font-size: 20px; line-height: 1; pointer-events: auto; }
-.ac-tiroir:not(.ouvert) .ac-tiroir-poignee { margin-left: 0; border-left: 1.5px solid rgba(217, 166, 60, 0.85); border-radius: 12px; }
+.ac-tiroir:not(.ouvert) .ac-tiroir-liste::before { display: none; }
+.ac-tiroir-bouton { position: relative; display: grid; justify-items: center; gap: 3px; min-height: 0; padding: 8px 2px; border: 0; border-radius: 0; background: none; color: #f3dca0; }
+.ac-tiroir-bouton + .ac-tiroir-bouton::before { content: ''; position: absolute; top: 0; left: 12px; right: 12px; height: 1px; background: linear-gradient(90deg, transparent, rgba(233, 184, 74, 0.7), transparent); }
+.ac-tiroir-bouton svg { width: 24px; height: 24px; fill: none; stroke: #e9c06a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); transition: transform 0.2s, stroke 0.2s; }
+.ac-tiroir-bouton:hover svg { transform: scale(1.1); stroke: #fff1c4; }
+.ac-tiroir-nom { font: 400 10px / 1.1 'Limelight', var(--titre), serif; letter-spacing: 0.02em; color: #f3dca0; text-shadow: 0 1px 2px #000; }
+.ac-tiroir-info { font-size: 8.5px; color: #d9a63c; font-variant-numeric: tabular-nums; }
+.ac-tiroir-bouton .pastille-nombre { position: absolute; top: 2px; right: 8px; }
+.ac-tiroir-poignee { position: relative; display: grid; place-items: center; width: 18px; height: 50px; min-height: 0; margin-left: -2px; padding: 0; border-radius: 0 10px 10px 0; border: 2px solid #c9942e; border-left: 0; background: url('/cartes/barre-pc-bas-milieu.webp') center / cover, #4a0a14; color: #f2c75c; font-size: 16px; line-height: 1; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5); pointer-events: auto; }
+.ac-tiroir:not(.ouvert) .ac-tiroir-poignee { margin-left: 0; border-left: 2px solid #c9942e; border-radius: 10px; }
 .ac-tiroir-point { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e0242f; box-shadow: 0 0 0 2px #14060a; }
 @media (orientation: landscape) and (max-height: 500px) {
-  .ac { --socle-l: min(100vw, 620px, 140dvh); }
-  .ac-tiroir-liste { width: 62px; padding: 2px 0; }
-  .ac-tiroir-bouton { padding: 5px 4px; }
-  .ac-tiroir-bouton svg { width: 22px; height: 22px; }
+  .ac { --bande: 56px; }
+  .ac-tiroir-liste { width: 56px; padding: 8px 0 2px; }
+  .ac-tiroir-bouton { padding: 4px 2px; }
+  .ac-tiroir-bouton svg { width: 20px; height: 20px; }
   .ac-tiroir-nom { font-size: 8.5px; }
   .ac-tiroir-info { display: none; }
+}
+
+/* Les deux pôles de la barre du bas : les pièces à ramasser (gauche) et la roue du jour (droite), plus grands. */
+.ac-socle-boutons { grid-template-columns: 1.3fr repeat(6, minmax(0, 1fr)) 1.3fr; max-width: 1280px; }
+.ac-pod { position: relative; display: grid; justify-items: center; align-self: end; min-height: 0; padding: 0 0 calc(var(--bande) * 0.07); border: 0; background: none; }
+.ac-pod > img { width: calc(var(--bande) * 1.08); height: calc(var(--bande) * 1.08); max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.65)); transition: transform 0.2s; }
+.ac-pod:hover > img { transform: translateY(-3px) scale(1.04); }
+.ac-pod.pret > img { animation: ac-pod 1.8s ease-in-out infinite; }
+@keyframes ac-pod { 50% { transform: translateY(-3px); filter: drop-shadow(0 0 14px rgba(255, 214, 110, 0.85)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.65)); } }
+.ac-pod-nom { position: relative; z-index: 1; margin-top: calc(var(--bande) * -0.12); padding: 1px 8px; border-radius: 99px; background: rgba(30, 4, 10, 0.88); border: 1px solid #d9a63c; font: 400 clamp(10px, calc(var(--bande) * 0.14), 14px) / 1.2 'Limelight', var(--titre), serif; color: #ffe9a8; white-space: nowrap; }
+.ac-pod .pastille-nombre { position: absolute; top: calc(var(--bande) * -0.02); right: 14%; }
+.ac-pod-gain { position: fixed; z-index: 32; left: max(14px, env(safe-area-inset-left)); bottom: calc(var(--bande) * 1.25 + env(safe-area-inset-bottom)); padding: 4px 14px; border-radius: 99px; background: linear-gradient(180deg, #a3121f, #5a0710); border: 2px solid #ffe08a; font: 400 20px / 1.2 'Limelight', var(--titre), serif; color: #ffe9a8; box-shadow: 0 0 18px rgba(255, 210, 110, 0.7); animation: ac-pod-gain 2.2s ease-out both; pointer-events: none; }
+@keyframes ac-pod-gain { 0% { opacity: 0; transform: translateY(14px) scale(0.8); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-20px); } }
+@media (max-width: 600px) {
+  .ac-socle-boutons { grid-template-columns: 1.15fr repeat(6, minmax(0, 1fr)) 1.15fr; padding: 0 2px; }
+  .ac-socle .ac-dock-nom { font-size: 9px; }
+  .ac-pod-nom { font-size: 9px; padding: 0 5px; }
 }

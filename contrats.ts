@@ -233,6 +233,8 @@ export interface EtatSalonJoueur {
   boostMachine: number;
   /** Le Carnet du Baron (passe de saison, shared/passe.ts). */
   passe: EtatPasse;
+  /** Les pièces du Baron : l'instant à partir duquel les piles se comptent (ms ; 0 : jamais vues). */
+  pieces: number;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -300,6 +302,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     debutMachines: {},
     boostMachine: 0,
     passe: passeVide(),
+    pieces: 0,
   };
 }
 
@@ -569,6 +572,8 @@ export interface VueContrats {
   gagnes: Partial<Record<JeuCasino, number>>;
   /** Le Carnet du Baron : palier atteint, points, récompenses à réclamer, voie Prestige. */
   passe?: { palier: number; points: number; aReclamer: number; prestige: boolean };
+  /** Les pièces du Baron : les piles prêtes, ce qu'elles valent, et l'heure de la prochaine pile (ms). */
+  pieces?: { piles: number; montant: number; prochaine: number };
 }
 
 /** Ce que le serveur envoie au téléphone quand un contrat se termine, un morceau se colle, ou une page se complète. */
@@ -700,8 +705,36 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
   }
   e.boostMachine = typeof b.boostMachine === 'number' && Number.isFinite(b.boostMachine) ? Math.max(0, b.boostMachine) : 0;
   e.passe = normaliserPasse(b.passe);
+  e.pieces = typeof b.pieces === 'number' && Number.isFinite(b.pieces) ? Math.max(0, b.pieces) : 0;
   e.arriveeMachine = am && typeof am.jour === 'string' && (am.jeu === 'cf' || am.jeu === 'wg' || am.jeu === 'sf' || am.jeu === 'gp') && typeof am.debut === 'number' ? { jour: am.jour, jeu: am.jeu, debut: am.debut } : null;
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');
   return e;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les pièces du Baron (en bas à gauche de l'accueil) : une pile de pièces toutes les heures, jusqu'à PILES_MAX, à
+// ramasser quand on passe.
+
+export const PILES_MAX = 6;
+export const HEURE_PILE = 60 * 60 * 1000;
+/** Une pile : autant qu’un contrat du jour, selon le niveau. */
+export const montantPile = (niveau: number) => dollarsContrat(niveau);
+/** Les piles prêtes à l'instant t (la première visite en donne une tout de suite). */
+export function pilesPretes(depuis: number, t: number): number {
+  if (!depuis) return 1;
+  return Math.max(0, Math.min(PILES_MAX, Math.floor((t - depuis) / HEURE_PILE)));
+}
+/** L'instant de la prochaine pile. */
+export function prochainePile(depuis: number, t: number): number {
+  if (!depuis) return t;
+  const n = pilesPretes(depuis, t);
+  return n >= PILES_MAX ? t : depuis + (n + 1) * HEURE_PILE;
+}
+/** Ramasser : rend les piles prises, et le nouveau départ (le temps en cours vers la pile suivante est gardé). */
+export function ramasserPieces(depuis: number, t: number): { piles: number; depuis: number } {
+  const piles = pilesPretes(depuis, t);
+  if (!piles) return { piles: 0, depuis };
+  if (!depuis || piles >= PILES_MAX) return { piles, depuis: t };
+  return { piles, depuis: depuis + piles * HEURE_PILE };
 }

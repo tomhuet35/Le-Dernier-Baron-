@@ -125,3 +125,19 @@ describe('Le Carnet du Baron : les récompenses', () => {
     expect(normaliserPasse(null)).toEqual(passeVide());
   });
 });
+
+describe('Les pièces du Baron', () => {
+  it('une pile par heure, 6 au plus, la première tout de suite ; le temps entamé est gardé', async () => {
+    const { pilesPretes, prochainePile, ramasserPieces, HEURE_PILE, PILES_MAX } = await import('../shared/contrats');
+    const t = 1_000_000_000_000;
+    expect(pilesPretes(0, t)).toBe(1);
+    expect(ramasserPieces(0, t)).toEqual({ piles: 1, depuis: t });
+    expect(pilesPretes(t, t + HEURE_PILE - 1)).toBe(0);
+    expect(prochainePile(t, t + 10)).toBe(t + HEURE_PILE);
+    expect(pilesPretes(t, t + 2.5 * HEURE_PILE)).toBe(2);
+    expect(ramasserPieces(t, t + 2.5 * HEURE_PILE)).toEqual({ piles: 2, depuis: t + 2 * HEURE_PILE });
+    expect(pilesPretes(t, t + 40 * HEURE_PILE)).toBe(PILES_MAX);
+    expect(ramasserPieces(t, t + 40 * HEURE_PILE)).toEqual({ piles: PILES_MAX, depuis: t + 40 * HEURE_PILE });
+    expect(ramasserPieces(t, t + 5)).toEqual({ piles: 0, depuis: t });
+  });
+});

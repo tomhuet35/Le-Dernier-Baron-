@@ -2172,6 +2172,8 @@ function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; mu
   );
 }
 
+const c0 = (v: VueCasino) => v.contrats;
+
 /** Les logos du tiroir : des traits dorés, sobres (24 × 24). */
 const LOGOS_TIROIR: Record<'amis' | 'defis' | 'bureau' | 'ventes' | 'album', ReactNode> = {
   amis: (
@@ -2460,6 +2462,22 @@ function Accueil({
   const [coffreRubis, setCoffreRubis] = useState(false);
   const [luxe, setLuxe] = useState(false);
   const [passe, setPasse] = useState(false);
+  // Les pièces du Baron (en bas à gauche) : une pile par heure, à ramasser.
+  const attentePieces = useAttente(c0(vue)?.pieces?.piles ? null : c0(vue)?.pieces?.prochaine);
+  const [ramasse, setRamasse] = useState(false);
+  const [gainPieces, setGainPieces] = useState<{ montant: number; cle: number } | null>(null);
+  const ramasser = async () => {
+    if (ramasse) return;
+    setRamasse(true);
+    const r = (await appel('casino_pieces')) as { ok: boolean; montant?: number; casino?: VueCasino };
+    setRamasse(false);
+    if (r.casino) onVue(r.casino);
+    if (r.ok && r.montant) {
+      jouerEffet('machine_pieces');
+      setGainPieces({ montant: r.montant, cle: Date.now() });
+      window.setTimeout(() => setGainPieces(null), 2200);
+    }
+  };
   const onPasse = () => setPasse(true);
   // Le tiroir de gauche : ouvert d'office sur grand écran, refermé sur téléphone ; le choix du joueur est retenu.
   const [tiroir, setTiroir] = useState(() => {
@@ -2628,15 +2646,30 @@ function Accueil({
 
       {/* La console du bas : les six rendez-vous du salon, sur son socle doré. */}
       <nav className="ac-socle" aria-label={tr('Le salon', 'The lounge')}>
-        <img className="ac-socle-fond" src="/cartes/ac-dock-fond.webp" alt="" aria-hidden="true" draggable={false} />
+        <img className="ac-socle-centre" src="/cartes/barre-bas-centre.webp" alt="" aria-hidden="true" draggable={false} />
         <div className="ac-socle-boutons">
+          <button type="button" className={`ac-pod gauche ${c?.pieces?.piles ? 'pret' : ''}`} onClick={() => void ramasser()} disabled={ramasse} aria-label={tr('Ramasser les pièces', 'Collect coins')}>
+            <img src="/cartes/icone-pieces.webp" alt="" draggable={false} />
+            {!!c?.pieces?.piles && <span className="pastille-nombre">{c.pieces.piles}</span>}
+            <span className="ac-pod-nom">{c?.pieces?.piles ? tr('Pièces', 'Coins') : attentePieces ?? tr('Pièces', 'Coins')}</span>
+          </button>
           <BoutonDock rond={false} icone={<img src="/cartes/icone-semaine.webp" alt="" />} nom={tr('Semaine', 'Week')} pastille={vue.hotel?.semaine.cadeau ? 1 : null} info={vue.hotel ? `${vue.hotel.semaine.pris.length}/7` : null} onClick={onSemaine} />
           <BoutonDock rond={false} icone={<img src="/cartes/icone-contrats.webp" alt="" />} nom={tr('Contrats', 'Contracts')} pastille={restants || null} onClick={onContrats} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-passe.webp" alt="" />} nom={tr('Carnet', 'Notebook')} pastille={c?.passe?.aReclamer || null} info={c?.passe ? tr(`Palier ${c.passe.palier}`, `Tier ${c.passe.palier}`) : null} onClick={onPasse} />
+          <BoutonDock rond={false} icone={<img src="/cartes/icone-passe.webp" alt="" />} nom={tr('Pass', 'Pass')} pastille={c?.passe?.aReclamer || null} onClick={onPasse} />
           <BoutonDock rond={false} icone={<img src="/cartes/icone-cercles.webp" alt="" />} nom={tr('Cercles', 'Circles')} onClick={onCercles} />
           <BoutonDock rond={false} icone={<img src="/cartes/icone-bourse.webp" alt="" />} nom={tr('Bourse', 'Exchange')} onClick={onBourse} />
           <BoutonDock rond={false} icone={<img src="/cartes/icone-riches.webp" alt="" />} nom={tr('Riches', 'Richest')} onClick={() => setRiches(true)} />
+          <button type="button" className={`ac-pod droite ${attenteRoue ? '' : 'pret'}`} onClick={onRoue} aria-label={tr('La roue du jour', 'Daily wheel')}>
+            <img src="/cartes/icone-roue-jour.webp" alt="" draggable={false} />
+            {!attenteRoue && <span className="pastille-nombre">1</span>}
+            <span className="ac-pod-nom">{attenteRoue ?? tr('Roue du jour', 'Daily wheel')}</span>
+          </button>
         </div>
+        {gainPieces && (
+          <span className="ac-pod-gain" key={gainPieces.cle}>
+            +{dollarsCourt(gainPieces.montant)}
+          </span>
+        )}
       </nav>
 
       {menu && <MenuSalon onFermer={() => setMenu(false)} onProfil={onProfil} onAmis={onAmis} onDefis={onDefis} onBureau={onBureau} onRiches={() => setRiches(true)} onQuitter={onQuitter} />}

@@ -49,6 +49,10 @@ import {
   collerMorceau,
   dollarsDepannage,
   hasardGraine,
+  montantPile,
+  pilesPretes,
+  prochainePile,
+  ramasserPieces,
   normaliserEtatSalon,
   noterEvenement,
   PRIX_CHANGER_CONTRAT,
@@ -871,6 +875,7 @@ export function creerCasino(options: OptionsCasino) {
       trophees: e.trophees,
       gagnes: e.gagnes,
       passe: { palier: palierAtteint(e.passe.points), points: e.passe.points, aReclamer: aReclamer(e.passe), prestige: e.passe.prestige },
+      pieces: { piles: pilesPretes(e.pieces, t), montant: pilesPretes(e.pieces, t) * montantPile(niveauDe(p)), prochaine: prochainePile(e.pieces, t) },
     };
   }
 
@@ -2179,6 +2184,23 @@ export function creerCasino(options: OptionsCasino) {
       p.salonAEcrire = true;
       planifier(id.uid, p);
       repondre(rappel, { ok: true, casino: vue(id.uid) });
+    });
+
+    // Les pièces du Baron : ramasser les piles prêtes.
+    socket.on('casino_pieces', async (_d: unknown, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      if (p.occupe) return repondre(rappel, { ok: false, erreur: L('Patiente une seconde.', 'Wait a second.') });
+      const r = ramasserPieces(p.salonJ.pieces, horloge());
+      if (!r.piles) return repondre(rappel, { ok: false, erreur: L('Pas encore de pièces : repasse dans un moment.', 'No coins yet: come back in a while.'), casino: vue(id.uid) });
+      const montant = r.piles * montantPile(niveauDe(p));
+      p.salonJ.pieces = r.depuis;
+      mouvement(id.uid, p, montant);
+      p.salonAEcrire = true;
+      planifier(id.uid, p);
+      repondre(rappel, { ok: true, montant, piles: r.piles, casino: vue(id.uid) });
     });
 
     // Le Carnet du Baron : la vue, réclamer un palier (ou tout), acheter la voie Prestige.
