@@ -320,3 +320,27 @@
 }
 @media (max-width: 700px) and (max-height: 760px) { .ps-defis li > span .ps-defi-jauge { display: none; } .ps-gros-cadeau { display: none; } }
 @media (max-width: 700px) and (max-height: 690px) { .ps-defis { display: none; } }
+
+/* ---------- Tailles calées sur la place réelle (iPad, etc.) : la piste prend la hauteur qui lui reste, le texte du
+   bouton Prestige suit la largeur du bouton. ---------- */
+.ps-piste-zone { container-type: size; }
+.ps-piste, .ps-voies { --c: clamp(56px, min(10.4vw, calc((100cqh - 66px) / 2.32)), 150px) !important; }
+.ps-piste { height: 100%; }
+.ps-prestige { container-type: inline-size; }
+.ps-prestige span { left: 31%; right: 10%; font-size: 7.4cqw !important; }
+.ps-prestige small { font-size: 7cqw !important; }
+.ps-palier small, .ps-palier em { font-size: 0.85em; }
+.ps-bas h3 { font-size: clamp(15px, 1.7vw, 22px); }
+.ps-defis li, .ps-points li { font-size: clamp(12.5px, 1.25vw, 16px); }
+.ps-points li em, .ps-pilule { font-size: clamp(13px, 1.4vw, 18px) !important; }
+.ps-piste, .ps-voies { --c: clamp(56px, min(12vw, calc((100cqh - 66px) / 2.32)), 160px) !important; }
+.ps-piste { align-items: center; }
+.ps-prestige span { font-size: 6.6cqw !important; }
+.ps-prestige small { font-size: 6.4cqw !important; }
+@media (min-width: 701px) and (max-height: 920px) and (min-height: 501px) { .ps-prestige { width: clamp(220px, 23vw, 300px); } }
+@media (max-width: 700px) {
+  .ps-piste, .ps-voies { --c: clamp(60px, calc((100cqh - 66px) / 2.32), 108px) !important; }
+  .ps-prestige span { font-size: 7.6cqw !important; }
+  .ps-prestige small { font-size: 7.4cqw !important; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .ps-piste, .ps-voies { --c: clamp(50px, calc((100cqh - 50px) / 2.32), 80px) !important; } .ps-prestige span, .ps-prestige small { font-size: 8cqw !important; } }
