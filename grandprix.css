@@ -1,6 +1,6 @@
 /* Le Grand Prix de Monaco 1929 : la Riviera, la machine aux rouleaux variables, la course et ses scènes.
    Les mesures suivent --ch et --cw (hauteur et largeur d'une case pleine), calculées par le jeu d'après la place de la
-   scène ; un rouleau mesure 7 cases de haut (les rouleaux 2 à 5 : 6, sous la tribune) et ses cases s'y partagent. */
+   scène ; un rouleau mesure 6 cases de haut (les rouleaux 2 à 5 : 5, sous la tribune) et ses cases s'y partagent. */
 .cas-ecran.gp-ecran { --ch: 60px; --cw: 61px; --or: #e9b84a; --or-clair: #ffe9a8; --azur: #1d5fa8; --marine: #0c1f3f; --ivoire: #f6ecd6; position: relative; width: 100%; max-width: none; min-height: calc(100dvh - 60px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 6px; padding: 4px 10px max(10px, env(safe-area-inset-bottom)); overflow-x: clip; color: var(--ivoire); }
 #racine:has(.gp-ecran) { max-width: none; }
 @media (min-width: 601px) { .cas-ecran.gp-ecran { min-height: calc(100dvh - 80px - var(--barre-sup, 0px)); } }
@@ -8,8 +8,8 @@
 
 /* ---------- Le décor ---------- */
 .gp-decor { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: #0b2340; }
-.gp-decor-boite { position: absolute; inset: 0; background: url('/cartes/gp-fond-portrait.webp') center / cover no-repeat; filter: saturate(1.05); transition: filter 0.8s; }
-.gp-decor-boite::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 55%, rgba(6, 18, 38, 0.45), transparent 75%), linear-gradient(180deg, rgba(6, 18, 38, 0.05), rgba(6, 18, 38, 0) 35%, rgba(6, 18, 38, 0.5)); }
+.gp-decor-boite { position: absolute; inset: 0; background: url('/cartes/gp-fond-portrait.webp') center / cover no-repeat; transition: filter 0.8s; }
+.gp-decor-boite::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 55% 50% at 50% 55%, rgba(6, 18, 38, 0.3), transparent 75%), linear-gradient(180deg, rgba(6, 18, 38, 0), rgba(6, 18, 38, 0) 60%, rgba(6, 18, 38, 0.35)); }
 @media (min-aspect-ratio: 5 / 4) { .gp-decor-boite { background-image: url('/cartes/gp-fond-paysage.webp'); } }
 .gp-decor.course .gp-decor-boite { filter: saturate(1.25) brightness(1.06) sepia(0.12); }
 .gp-reflet { position: absolute; width: 18px; height: 2px; border-radius: 2px; background: rgba(255, 246, 214, 0.85); box-shadow: 0 0 6px rgba(255, 240, 190, 0.9); opacity: 0; animation: gp-reflet 4s ease-in-out infinite; }
@@ -17,7 +17,7 @@
 
 /* ---------- Le haut : le logo, la radio ---------- */
 .gp-haut { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 0; }
-.gp-logo { position: relative; z-index: 1; height: clamp(44px, 10dvh, 110px); width: auto; max-width: 74%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)); animation: gp-logo 7s ease-in-out infinite; pointer-events: none; }
+.gp-logo { position: relative; z-index: 1; height: clamp(50px, 16.5dvh, 210px); width: auto; max-width: 80%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)); animation: gp-logo 7s ease-in-out infinite; pointer-events: none; }
 @keyframes gp-logo { 50% { transform: translateY(-2px) scale(1.015); filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)) brightness(1.08); } }
 .gp-boutons-haut { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: flex; gap: 6px; z-index: 2; }
 .gp-rond { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--or); background: rgba(8, 22, 44, 0.85); color: var(--or-clair); font-weight: 800; }
@@ -35,74 +35,75 @@
 .gp-ecran.en-course:not(.grand) .gp-droite { display: none; }
 .gp-gauche { grid-area: gauche; }
 .gp-droite { grid-area: droite; display: grid; justify-items: center; gap: calc(var(--ch) * 0.08); }
-.gp-centre { grid-area: centre; position: relative; display: grid; justify-items: center; row-gap: calc(var(--ch) * 0.1); }
-.gp-carte-place { grid-area: carte; width: calc(var(--cw) * 6 + var(--ch) * 0.36); height: calc(var(--ch) * 2.6); }
+.gp-centre { grid-area: centre; position: relative; z-index: 1; display: grid; justify-items: center; row-gap: calc(var(--ch) * 0.1); }
+.gp-carte-place { grid-area: carte; width: calc(var(--cw) * 6 + var(--ch) * 0.5); height: calc(var(--ch) * 2.6); }
 
 /* Les jackpots : quatre plaques et leur montant. */
 .gp-jackpots { display: flex; align-items: flex-end; gap: calc(var(--ch) * 0.1); }
-.gp-jackpot { position: relative; display: grid; justify-items: center; width: calc(var(--ch) * 1.45); }
-.gp-jackpot img { width: 100%; height: calc(var(--ch) * 0.62); object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
-.gp-jackpot b { position: relative; display: grid; justify-items: center; margin-top: calc(var(--ch) * -0.06); padding: calc(var(--ch) * 0.03) calc(var(--ch) * 0.12); border-radius: 999px; background: linear-gradient(180deg, rgba(12, 31, 63, 0.95), rgba(4, 12, 28, 0.95)); border: 1.5px solid var(--or); font: 400 calc(var(--ch) * 0.2) / 1.05 'Limelight', var(--titre), serif; color: var(--or-clair); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.gp-jackpot b small { font: 800 calc(var(--ch) * 0.11) / 1 var(--texte, system-ui), sans-serif; letter-spacing: 0.12em; color: var(--or); }
-.gp-jackpot.grandPrix { width: calc(var(--ch) * 1.7); }
-.gp-jackpot.grandPrix img { height: calc(var(--ch) * 0.74); }
+.gp-jackpot { position: relative; display: grid; justify-items: center; width: calc(var(--ch) * 1.5); }
+.gp-jackpot img { width: 100%; height: calc(var(--ch) * 0.7); object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
+.gp-jackpot b { position: relative; display: grid; justify-items: center; min-width: 88%; margin-top: calc(var(--ch) * -0.14); padding: calc(var(--ch) * 0.05) calc(var(--ch) * 0.16); border-radius: calc(var(--ch) * 0.16); background: linear-gradient(180deg, #16120c, #050403); border: 2px solid #d9a63c; box-shadow: inset 0 0 0 1px rgba(255, 230, 160, 0.25), 0 6px 12px rgba(0, 0, 0, 0.6); font: 400 calc(var(--ch) * 0.26) / 1.05 'Limelight', var(--titre), serif; color: #ffe9a8; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 0 8px rgba(255, 200, 90, 0.5); }
+.gp-jackpot b small { font: 800 calc(var(--ch) * 0.13) / 1.1 var(--texte, system-ui), sans-serif; letter-spacing: 0.1em; color: #f2c75c; text-shadow: none; }
+.gp-jackpot.grandPrix { width: calc(var(--ch) * 1.85); }
+.gp-jackpot.grandPrix img { height: calc(var(--ch) * 0.9); }
 .gp-jackpot.grandPrix b { border-color: #ffe08a; box-shadow: 0 0 12px rgba(255, 214, 110, 0.55); animation: gp-gp 2.4s ease-in-out infinite; }
 .gp-jackpot.bronze b small { color: #e2a06a; }
 .gp-jackpot.argent b small { color: #d8e2ee; }
 @keyframes gp-gp { 50% { box-shadow: 0 0 22px rgba(255, 214, 110, 0.9); } }
 
 /* Le drapeau à damier : la jauge vers la Pole Position. */
-.gp-drapeaux { display: flex; align-items: center; gap: calc(var(--ch) * 0.1); padding: calc(var(--ch) * 0.04) calc(var(--ch) * 0.16) calc(var(--ch) * 0.04) calc(var(--ch) * 0.04); border-radius: 999px; background: rgba(6, 16, 34, 0.82); border: 1.5px solid rgba(233, 184, 74, 0.75); }
+.gp-drapeaux { display: grid; justify-items: center; gap: calc(var(--ch) * 0.08); padding: calc(var(--ch) * 0.1) calc(var(--ch) * 0.16); border-radius: calc(var(--ch) * 0.18); background: linear-gradient(180deg, #16120c, #050403); border: 2px solid #d9a63c; box-shadow: inset 0 0 0 1px rgba(255, 230, 160, 0.22), 0 8px 16px rgba(0, 0, 0, 0.55); }
+.gp-drapeaux-haut { display: flex; align-items: center; gap: calc(var(--ch) * 0.12); }
 .gp-drapeaux img { width: calc(var(--ch) * 0.46); height: calc(var(--ch) * 0.46); object-fit: contain; transform-origin: 20% 90%; }
 .gp-drapeaux img.pose { animation: gp-drapeau 0.7s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes gp-drapeau { 0% { transform: rotate(-30deg) scale(0.7); } 50% { transform: rotate(14deg) scale(1.25); } 100% { transform: none; } }
-.gp-drapeaux-barre { position: relative; width: calc(var(--ch) * 2.2); height: calc(var(--ch) * 0.16); border-radius: 99px; overflow: hidden; background: repeating-linear-gradient(90deg, #1c2638 0 6px, #2a3550 6px 12px); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8); }
-.gp-drapeaux-barre i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: repeating-conic-gradient(#111 0 25%, #f4ead2 0 50%) 0 0 / calc(var(--ch) * 0.16) calc(var(--ch) * 0.16); box-shadow: 0 0 8px rgba(255, 226, 150, 0.8); transition: width 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
-.gp-drapeaux b { font: 400 calc(var(--ch) * 0.2) / 1 'Limelight', var(--titre), serif; color: var(--or-clair); font-variant-numeric: tabular-nums; }
-.gp-drapeaux small { font-size: calc(var(--ch) * 0.11); font-weight: 800; letter-spacing: 0.14em; color: var(--or); }
+.gp-drapeaux-pilules { display: flex; gap: calc(var(--ch) * 0.04); }
+.gp-drapeaux-pilules i { width: calc(var(--ch) * 0.16); height: calc(var(--ch) * 0.16); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3a3a3a, #121212); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(217, 166, 60, 0.35); }
+.gp-drapeaux-pilules i.mi { background: radial-gradient(circle at 40% 35%, #fff4cc, #b8862a 70%); opacity: 0.55; }
+.gp-drapeaux-pilules i.on { background: radial-gradient(circle at 40% 35%, #fff8dc, #f0c45a 50%, #8a5c14); box-shadow: 0 0 6px rgba(255, 214, 110, 0.9); }
+.gp-drapeaux b { font: 400 calc(var(--ch) * 0.3) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; font-variant-numeric: tabular-nums; }
+.gp-drapeaux small { font-size: calc(var(--ch) * 0.15); font-weight: 800; letter-spacing: 0.14em; color: #f2c75c; }
 .gp-drapeaux.pleine { animation: gp-pleine 0.6s ease-in-out infinite alternate; }
 @keyframes gp-pleine { to { box-shadow: 0 0 18px rgba(255, 220, 130, 0.9); border-color: #fff0b8; } }
 
 /* La légende : feux de départ, façons de gagner, clés. */
-.gp-legende, .gp-hud { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--ch) * 0.12); width: calc(var(--cw) * 6 + var(--ch) * 0.36); height: calc(var(--ch) * 0.78); }
+.gp-legende, .gp-hud { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--ch) * 0.1); width: calc(var(--cw) * 6 + var(--ch) * 0.5); height: calc(var(--ch) * 1); }
 .gp-hud { height: calc(var(--ch) * 0.95); }
-.gp-puce { display: flex; align-items: center; gap: calc(var(--ch) * 0.06); padding: 0 calc(var(--ch) * 0.16) 0 calc(var(--ch) * 0.04); height: calc(var(--ch) * 0.66); border-radius: 999px; background: linear-gradient(180deg, rgba(14, 36, 68, 0.92), rgba(6, 16, 34, 0.92)); border: 1.5px solid rgba(233, 184, 74, 0.8); }
-.gp-puce img { width: calc(var(--ch) * 0.6); height: calc(var(--ch) * 0.6); object-fit: contain; }
+.gp-puce { display: flex; align-items: center; justify-content: center; gap: calc(var(--ch) * 0.1); width: 29%; height: 100%; padding: 0 calc(var(--ch) * 0.2); background: url('/cartes/gp-plaque.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+.gp-puce img { width: calc(var(--ch) * 0.52); height: calc(var(--ch) * 0.52); object-fit: contain; }
 .gp-puce-texte { display: grid; gap: 2px; }
-.gp-puce-texte b { font: 800 calc(var(--ch) * 0.16) / 1 var(--texte, system-ui), sans-serif; letter-spacing: 0.1em; color: var(--or-clair); }
+.gp-puce-texte b { font: 400 calc(var(--ch) * 0.24) / 1 'Limelight', var(--titre), serif; letter-spacing: 0.04em; color: #ffe9a8; }
 .gp-puce-texte i { display: flex; gap: 3px; }
-.gp-puce-texte s { width: calc(var(--ch) * 0.11); height: calc(var(--ch) * 0.11); border-radius: 50%; background: #233150; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8); }
+.gp-puce-texte s { width: calc(var(--ch) * 0.13); height: calc(var(--ch) * 0.13); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3a3a3a, #121212); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9); }
 .gp-puce.feu .gp-puce-texte s.on { background: radial-gradient(circle at 40% 35%, #ffd0c0, #ff3b2f 55%, #8a0d08); box-shadow: 0 0 7px rgba(255, 60, 40, 0.9); }
 .gp-puce.cle .gp-puce-texte s.on { background: radial-gradient(circle at 40% 35%, #fff6d0, #e9b84a 55%, #7a5210); box-shadow: 0 0 7px rgba(255, 210, 110, 0.9); }
 .gp-puce.chaude { animation: gp-chaud 0.45s ease-in-out infinite alternate; }
-.gp-puce.pleine { border-color: #fff0b8; box-shadow: 0 0 16px rgba(255, 220, 130, 0.85); }
+.gp-puce.pleine { filter: drop-shadow(0 0 14px rgba(255, 220, 130, 0.9)); }
 @keyframes gp-chaud { to { transform: scale(1.05); } }
-.gp-facons { display: grid; justify-items: center; line-height: 1; padding: calc(var(--ch) * 0.05) calc(var(--ch) * 0.26); border-radius: 12px; background: linear-gradient(180deg, rgba(14, 36, 68, 0.94), rgba(6, 16, 34, 0.94)); border: 1.5px solid rgba(233, 184, 74, 0.8); }
-.gp-facons b { font: 400 calc(var(--ch) * 0.36) / 1 'Limelight', var(--titre), serif; color: var(--or-clair); text-shadow: 0 0 10px rgba(255, 200, 90, 0.6), 0 2px 0 #0a1a33; font-variant-numeric: tabular-nums; animation: gp-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.gp-facons small { font-size: calc(var(--ch) * 0.12); font-weight: 800; letter-spacing: 0.22em; color: var(--or); }
+.gp-facons { display: grid; place-content: center; justify-items: center; line-height: 1; width: 40%; height: 112%; padding: 0 calc(var(--ch) * 0.3); background: url('/cartes/gp-plaque-centre.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+.gp-facons b { font: 400 calc(var(--ch) * 0.4) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 0 10px rgba(255, 200, 90, 0.6), 0 2px 0 #1a0f02; font-variant-numeric: tabular-nums; animation: gp-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.gp-facons small { margin-top: 2px; font: 400 calc(var(--ch) * 0.15) / 1 'Limelight', var(--titre), serif; letter-spacing: 0.06em; color: #f2c75c; white-space: nowrap; }
 @keyframes gp-pop { from { transform: scale(0.7); opacity: 0.3; } }
 
 /* La course : tours, multiplicateur, gain. */
-.gp-hud-case { position: relative; display: grid; justify-items: center; min-width: calc(var(--ch) * 1.5); padding: calc(var(--ch) * 0.04) calc(var(--ch) * 0.2); border-radius: 12px; background: linear-gradient(180deg, rgba(14, 36, 68, 0.95), rgba(6, 16, 34, 0.95)); border: 2px solid var(--or); line-height: 1; }
-.gp-hud-case small { font-size: calc(var(--ch) * 0.12); font-weight: 800; letter-spacing: 0.12em; color: var(--or); }
-.gp-hud-case b { font: 400 calc(var(--ch) * 0.27) / 1.05 'Limelight', var(--titre), serif; color: var(--or-clair); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gp-hud-case { position: relative; display: grid; place-content: center; justify-items: center; width: 29%; height: 100%; padding: 0 calc(var(--ch) * 0.2); background: url('/cartes/gp-plaque.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); line-height: 1; }
+.gp-hud-case small { font: 400 calc(var(--ch) * 0.15) / 1 'Limelight', var(--titre), serif; letter-spacing: 0.08em; color: #f2c75c; }
+.gp-hud-case b { font: 400 calc(var(--ch) * 0.32) / 1.05 'Limelight', var(--titre), serif; color: #ffe9a8; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gp-hud-case em { position: absolute; right: -10px; top: -12px; font-style: normal; font-weight: 800; color: #9cf5b8; text-shadow: 0 0 8px rgba(80, 230, 140, 0.9); animation: gp-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .gp-hud-multi { display: grid; place-items: center; min-width: calc(var(--ch) * 0.95); height: calc(var(--ch) * 0.95); padding: 0 calc(var(--ch) * 0.12); border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff3c4, #e9b84a 45%, #8a5a10); border: 3px solid #fff0b8; box-shadow: 0 0 16px rgba(255, 210, 110, 0.75), inset 0 -4px 8px rgba(80, 40, 0, 0.5); font: 400 calc(var(--ch) * 0.38) / 1 'Limelight', var(--titre), serif; color: #3a1d00; position: relative; z-index: 2; }
 .gp-hud-multi.monte { animation: gp-monte 0.55s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes gp-monte { 0% { transform: scale(1); } 40% { transform: scale(1.4); filter: brightness(1.5) drop-shadow(0 0 14px #ffd76e); } 100% { transform: scale(1); } }
 
 /* ---------- Le cadre et les rouleaux ---------- */
-.gp-cadre { position: relative; padding: calc(var(--ch) * 0.18); border-radius: calc(var(--ch) * 0.22); background: linear-gradient(135deg, #fff1b8 0%, #e3ae45 18%, #8a5c14 36%, #f3cf72 52%, #9a6a1a 70%, #ffe39a 86%, #b07a22 100%); box-shadow: 0 0 0 2px #3c2606, 0 16px 30px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(255, 246, 210, 0.6); transition: box-shadow 0.4s; }
-.gp-cadre::before { content: ''; position: absolute; inset: calc(var(--ch) * 0.07); border-radius: calc(var(--ch) * 0.16); border: 1.5px solid rgba(60, 38, 6, 0.65); pointer-events: none; }
-.gp-cadre.course { box-shadow: 0 0 0 2px #3c2606, 0 0 calc(var(--ch) * 0.4) rgba(255, 200, 90, 0.7), 0 16px 30px rgba(0, 0, 0, 0.65); }
-.gp-cadre.pole { box-shadow: 0 0 0 2px #3c2606, 0 0 calc(var(--ch) * 0.5) rgba(255, 255, 255, 0.75), 0 16px 30px rgba(0, 0, 0, 0.65); }
+/* Le cadre doré (gp-cadre.webp, en 9 tranches : ses coins à pans gardent leur forme) est posé par-dessus les rouleaux. */
+.gp-cadre { position: relative; padding: calc(var(--ch) * 0.25); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6)); transition: filter 0.4s; }
+.gp-cadre::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border: solid transparent; border-width: calc(var(--ch) * 0.46); border-image: url('/cartes/gp-cadre.webp') 125 stretch; }
+.gp-cadre.course { filter: drop-shadow(0 0 calc(var(--ch) * 0.3) rgba(255, 200, 90, 0.75)) drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6)); }
+.gp-cadre.pole { filter: drop-shadow(0 0 calc(var(--ch) * 0.4) rgba(255, 255, 255, 0.75)) drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6)); }
 .gp-cadre.brille { animation: gp-brille 0.9s ease-in-out 3; }
-@keyframes gp-brille { 50% { box-shadow: 0 0 0 2px #3c2606, 0 0 calc(var(--ch) * 0.7) rgba(255, 220, 130, 0.95); } }
+@keyframes gp-brille { 50% { filter: drop-shadow(0 0 calc(var(--ch) * 0.5) rgba(255, 220, 130, 0.95)) drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6)); } }
 
-.gp-fenetre { position: relative; display: grid; grid-template-columns: repeat(6, var(--cw)); grid-template-rows: var(--ch) calc(var(--ch) * 6); overflow: hidden; border-radius: calc(var(--ch) * 0.1); background: radial-gradient(ellipse at 50% 30%, rgba(40, 92, 160, 0.55), transparent 70%), repeating-linear-gradient(90deg, rgba(233, 184, 74, 0.05) 0 1px, transparent 1px 14px), linear-gradient(180deg, #0d2a52, #071530); box-shadow: inset 0 0 calc(var(--ch) * 0.4) rgba(0, 0, 0, 0.8); }
-/* Le store rayé de la tribune, au-dessus des rouleaux 2 à 5. */
-.gp-auvent { grid-row: 1; grid-column: 2 / 6; background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.35)), repeating-linear-gradient(90deg, #17457c 0 calc(var(--cw) * 0.25), #8a8370 calc(var(--cw) * 0.25) calc(var(--cw) * 0.5)); border-bottom: 3px solid var(--or); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
-.gp-auvent::after { content: ''; position: absolute; left: var(--cw); right: var(--cw); top: calc(var(--ch) - 3px); height: calc(var(--ch) * 0.14); background: radial-gradient(circle at 50% 0, #f4ead2 60%, transparent 62%) 0 0 / calc(var(--cw) * 0.25) 100% repeat-x; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); pointer-events: none; z-index: 2; }
+.gp-fenetre { position: relative; display: grid; grid-template-columns: repeat(6, var(--cw)); grid-template-rows: var(--ch) calc(var(--ch) * 5); overflow: hidden; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 var(--cw), rgba(0, 0, 0, 0.12) var(--cw) calc(var(--cw) * 2)), radial-gradient(ellipse at 50% 35%, rgba(36, 70, 128, 0.6), transparent 75%), linear-gradient(180deg, #0f2347, #060f24); box-shadow: inset 0 0 calc(var(--ch) * 0.5) rgba(0, 0, 0, 0.85); }
 .gp-rouleau { position: relative; overflow: hidden; grid-row: 2; }
 .gp-rouleau.r0, .gp-rouleau.r5 { grid-row: 1 / 3; }
 .gp-rouleau.r0 { grid-column: 1; }
@@ -126,24 +127,22 @@
 .gp-bande { display: grid; }
 .gp-bande.cachee { visibility: hidden; }
 .gp-bande.tourne { position: absolute; left: 0; right: 0; top: 0; display: block; height: calc(var(--hr) * var(--tot)); transition-property: transform; transition-timing-function: cubic-bezier(0.15, 0.6, 0.25, 1.04); will-change: transform; }
-.gp-bande.tourne .gp-case { filter: blur(0.6px); }
 .gp-rouleau.pose > .gp-bande:not(.tourne) { animation: gp-rebond 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
 @keyframes gp-rebond { from { transform: translateY(-6%); } }
 
 .gp-case { position: relative; display: grid; place-items: center; width: var(--cw); height: calc(var(--hr) / var(--n)); }
 .gp-case.tribune { height: var(--ch); }
-.gp-symbole { width: 92%; height: 92%; max-height: calc(var(--ch) * 1.5); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); }
-.gp-case.tribune .gp-symbole { width: 86%; height: 86%; }
+.gp-symbole { width: min(var(--ch), calc(var(--cw) * 0.88)); height: min(var(--ch), calc(var(--cw) * 0.88)); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); }
 .gp-symbole.s-wild { animation: gp-wild 2.6s ease-in-out infinite; }
 @keyframes gp-wild { 50% { filter: drop-shadow(0 0 10px rgba(255, 226, 140, 0.95)) brightness(1.1); } }
 .gp-symbole.s-feu { animation: gp-feu 1.6s ease-in-out infinite; }
 @keyframes gp-feu { 50% { filter: drop-shadow(0 0 10px rgba(255, 60, 40, 0.95)); } }
 .gp-case.gagne .gp-symbole { animation: gp-gagne 0.5s ease-in-out infinite alternate; }
 @keyframes gp-gagne { to { transform: scale(1.1); filter: drop-shadow(0 0 12px rgba(255, 226, 140, 1)) brightness(1.18); } }
-.gp-case.gagne::before { content: ''; position: absolute; inset: 3%; border-radius: 12%; border: 2px solid rgba(255, 228, 150, 0.95); box-shadow: 0 0 12px rgba(255, 210, 110, 0.85), inset 0 0 12px rgba(255, 210, 110, 0.45); }
+.gp-case.gagne::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--cw) * 0.94); height: calc(var(--ch) * 1.02); max-height: 100%; translate: -50% -50%; border-radius: 14%; border: 2px solid rgba(255, 228, 150, 0.95); box-shadow: 0 0 12px rgba(255, 210, 110, 0.85), inset 0 0 12px rgba(255, 210, 110, 0.45); }
 .gp-case.eteinte { opacity: 0.38; filter: grayscale(0.5); transition: opacity 0.25s; }
 .gp-case.explose .gp-symbole { animation: gp-explose 0.42s ease-in forwards; }
-.gp-case.explose::after { content: ''; position: absolute; inset: 10%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 250, 220, 0.95), rgba(255, 200, 90, 0.5) 50%, transparent); animation: gp-eclair 0.42s ease-out forwards; }
+.gp-case.explose::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--ch); height: var(--ch); translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 250, 220, 0.95), rgba(255, 200, 90, 0.5) 50%, transparent); animation: gp-eclair 0.42s ease-out forwards; }
 @keyframes gp-explose { 40% { transform: scale(1.3); filter: brightness(2) drop-shadow(0 0 16px #ffe9a8); opacity: 1; } 100% { transform: scale(0.2); opacity: 0; } }
 @keyframes gp-eclair { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .gp-case.tombe { animation: gp-tombe calc(0.28s + var(--d) * 0.05s) cubic-bezier(0.5, 0, 0.75, 0.4) both, gp-atterrit 0.22s calc(0.28s + var(--d) * 0.05s) cubic-bezier(0.3, 1.8, 0.5, 1); }
@@ -164,8 +163,8 @@
 .gp-erreur { position: fixed; left: 50%; bottom: 140px; translate: -50% 0; z-index: 30; }
 
 /* ---------- Le Baron et la carte ---------- */
-.gp-baron-place { position: relative; display: grid; justify-items: end; align-items: end; width: 100%; height: calc(var(--ch) * 7.6); overflow: visible; }
-.gp-baron { height: calc(var(--ch) * 7.9); width: auto; max-width: none; margin-right: calc(var(--ch) * 0.15); object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6)); animation: gp-respire 5s ease-in-out infinite; transform-origin: 50% 100%; }
+.gp-baron-place { position: relative; width: 100%; height: calc(var(--ch) * 6.9); overflow: visible; }
+.gp-baron { position: absolute; z-index: 0; right: calc(var(--ch) * -0.55); bottom: calc(var(--ch) * -1.3); height: calc(var(--ch) * 9.6); width: auto; max-width: none; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6)); animation: gp-respire 5s ease-in-out infinite; transform-origin: 50% 100%; }
 .gp-baron.joie { animation: gp-baron-joie 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both, gp-respire 5s 0.7s ease-in-out infinite; }
 @keyframes gp-respire { 50% { transform: scale(1.012) translateY(-1px); } }
 @keyframes gp-baron-joie { from { transform: scale(0.94) translateY(3%); opacity: 0.4; } }
@@ -190,19 +189,20 @@
 @media (min-aspect-ratio: 5 / 4) and (min-width: 640px) {
   /* La console (BarreMachine) est posée en bas de l'écran : la scène s'arrête au-dessus. */
   .cas-ecran.gp-ecran.grand { --hc: clamp(100px, min(17dvh, 8.6vw), 170px); grid-template-rows: auto minmax(0, 1fr); padding-bottom: calc(var(--hc) + 8px); }
-  .gp-ecran.grand .gp-machine { grid-template-areas: 'gauche centre droite'; grid-template-columns: calc(var(--ch) * 3.6) auto calc(var(--ch) * 2.1); column-gap: calc(var(--ch) * 0.3); align-items: center; }
-  .gp-ecran.grand.en-course .gp-machine { grid-template-areas: 'gauche centre droite'; grid-template-columns: calc(var(--ch) * 5.3) auto calc(var(--ch) * 2.1); }
+  .gp-ecran.grand .gp-machine { grid-template-areas: 'gauche centre droite'; grid-template-columns: calc(var(--ch) * 3.5) auto calc(var(--ch) * 2.9); column-gap: calc(var(--ch) * 0.3); align-items: center; }
+  .gp-ecran.grand.en-course .gp-machine { grid-template-areas: 'gauche centre droite'; grid-template-columns: calc(var(--ch) * 5.3) auto calc(var(--ch) * 2.9); }
   .gp-ecran.grand.en-course .gp-droite { display: grid; }
   .gp-ecran.grand .gp-gauche { width: 100%; display: grid; align-items: center; justify-items: center; }
   .gp-ecran.grand .gp-gauche .gp-carte { width: calc(var(--ch) * 5.3); height: calc(var(--ch) * 3.53); }
   .gp-ecran.grand .gp-droite { align-self: stretch; align-content: space-between; padding: calc(var(--ch) * 0.3) 0; }
   .gp-ecran.grand .gp-jackpots { flex-direction: column; align-items: center; gap: calc(var(--ch) * 0.16); }
-  .gp-ecran.grand .gp-jackpot { width: calc(var(--ch) * 1.7); }
-  .gp-ecran.grand .gp-jackpot img { height: calc(var(--ch) * 0.78); }
-  .gp-ecran.grand .gp-jackpot.grandPrix { width: calc(var(--ch) * 2); }
-  .gp-ecran.grand .gp-jackpot.grandPrix img { height: calc(var(--ch) * 0.95); }
-  .gp-ecran.grand .gp-drapeaux { flex-wrap: wrap; justify-content: center; width: calc(var(--ch) * 2); padding: calc(var(--ch) * 0.08); border-radius: 14px; }
-  .gp-ecran.grand .gp-drapeaux-barre { width: 100%; order: 3; }
+  .gp-ecran.grand .gp-jackpot { width: calc(var(--ch) * 2.3); }
+  .gp-ecran.grand .gp-jackpot img { height: calc(var(--ch) * 1); }
+  .gp-ecran.grand .gp-jackpot.grandPrix { width: calc(var(--ch) * 2.8); }
+  .gp-ecran.grand .gp-jackpot.grandPrix img { height: calc(var(--ch) * 1.3); }
+  .gp-ecran.grand .gp-jackpot b { font-size: calc(var(--ch) * 0.32); }
+  .gp-ecran.grand .gp-jackpot b small { font-size: calc(var(--ch) * 0.15); }
+  .gp-ecran.grand .gp-drapeaux { width: calc(var(--ch) * 2.7); }
   .gp-ecran.grand .gp-boutons-haut { left: 0; right: auto; }
   .gp-ecran.grand .gp-radio { left: auto; right: 0; top: 50%; translate: 0 -50%; }
 }
@@ -218,7 +218,7 @@
   .gp-logo { display: none; }
   .gp-boutons-haut { top: 18px; }
   .gp-radio { top: 4px; }
-  .gp-ecran.grand:not(.en-course) .gp-machine { grid-template-areas: 'centre droite'; grid-template-columns: auto calc(var(--ch) * 2.1); }
+  .gp-ecran.grand:not(.en-course) .gp-machine { grid-template-areas: 'centre droite'; grid-template-columns: auto calc(var(--ch) * 2.6); }
   .gp-ecran.grand:not(.en-course) .gp-gauche { display: none; }
 }
 

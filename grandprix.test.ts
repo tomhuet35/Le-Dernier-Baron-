@@ -39,14 +39,14 @@ const MISE = 1_000;
 const g = (rouleaux: SymboleGP[][], tribune: SymboleGP[]): GrilleGP => ({ rouleaux, tribune });
 
 describe('Le Grand Prix de Monaco 1929 : les façons de gagner', () => {
-  it('6 rouleaux de 2 à 7 cases, la tribune au-dessus des rouleaux 2 à 5 : 117 649 façons au plus', () => {
+  it('6 rouleaux de 2 à 6 cases (5 sous la tribune) : 46 656 façons au plus', () => {
     const h = graine(5);
     for (let i = 0; i < 2000; i++) {
       const hs = tirerHauteursGP('base', h);
       expect(hs).toHaveLength(6);
       hs.forEach((n, r) => {
         expect(n).toBeGreaterThanOrEqual(2);
-        expect(n).toBeLessThanOrEqual(r === 0 || r === 5 ? 7 : 6);
+        expect(n).toBeLessThanOrEqual(r === 0 || r === 5 ? 6 : 5);
       });
       const grille = tirerGrilleGP(hs, 'base', h);
       expect(grille.tribune).toHaveLength(4);
@@ -58,7 +58,7 @@ describe('Le Grand Prix de Monaco 1929 : les façons de gagner', () => {
       }
       expect(grille.tribune.some((s) => s === 'feu' || s === 'cle')).toBe(false);
     }
-    expect(nombreFaconsGP(tirerGrilleGP(tirerHauteursGP('pole', h), 'pole', h))).toBe(117_649);
+    expect(nombreFaconsGP(tirerGrilleGP(tirerHauteursGP('pole', h), 'pole', h))).toBe(46_656);
   });
 
   it('paie de gauche à droite, 3 rouleaux qui se suivent au moins, multiplié par le nombre de façons', () => {
@@ -139,7 +139,7 @@ describe('Le Grand Prix de Monaco 1929 : les fonctions', () => {
     }
   });
 
-  it('les drapeaux à damier : un par cascade enchaînée (dès la 3e) ; à 40, la Pole Position et ses 117 649 façons', () => {
+  it('les drapeaux à damier : un par cascade enchaînée (dès la 3e) ; à 30, la Pole Position et ses 46 656 façons', () => {
     const h = graine(21);
     let d = 0;
     let poles = 0;
@@ -151,7 +151,7 @@ describe('Le Grand Prix de Monaco 1929 : les fonctions', () => {
         poles++;
         expect(d + t.drapeaux.gagnes).toBeGreaterThanOrEqual(DRAPEAUX_GP);
         expect(t.drapeaux.apres).toBe(0);
-        expect(nombreFaconsGP(t.pole.depart)).toBe(117_649);
+        expect(nombreFaconsGP(t.pole.depart)).toBe(46_656);
       } else expect(t.drapeaux.apres).toBe(d + t.drapeaux.gagnes);
       d = t.drapeaux.apres;
     }
