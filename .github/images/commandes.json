@@ -1,12 +1,12 @@
 [
  {
-  "nom": "barre-bas-poles",
+  "nom": "barre-bas-poles2",
   "taille": "1536x1024",
   "transparent": true,
   "autres": [
    "barre-haut-ref.webp",
    "forme-barre.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality. A bottom menu bar for the same casino game as the second reference image, made of exactly the same deep bordeaux crimson velvet with the same polished gold rim and gold Art Deco fan ornaments. Its silhouette follows the red line drawn in the third reference image: a long low horizontal band across the middle, and at the far left and the far right ends the bar rises into two raised platforms, each about 1.8 times taller than the middle band and about one fifth of the total width, joined to the lower middle band by smooth rounded Art Deco shoulders. The polished gold rim runs along the whole top edge, following the shape. The left, right and bottom outer edges are perfectly straight and square, cut flat, so that the bar sits flush against the bottom and the sides of a screen. A small gold fan ornament crowns each raised platform. The velvet surface is empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a transparent background above the bar. No text, no letters, no numbers, no icons anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality. A bottom menu bar for the same casino game as the second reference image, made of exactly the same deep bordeaux crimson velvet with the same polished gold rim and gold Art Deco fan ornaments. Its silhouette follows the red line drawn in the third reference image: a long low horizontal band across the middle, and at the far left and the far right ends the bar rises into two raised platforms, each about 1.8 times taller than the middle band and NARROW: each raised platform is only about 9% of the total width (barely wider than it is tall), so that the low middle band takes more than 75% of the width, joined to the lower middle band by smooth rounded Art Deco shoulders. The polished gold rim runs along the whole top edge, following the shape. The left, right and bottom outer edges are perfectly straight and square, cut flat, so that the bar sits flush against the bottom and the sides of a screen. A very small gold fan ornament crowns each raised platform. The velvet surface is empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a transparent background above the bar. No text, no letters, no numbers, no icons anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
