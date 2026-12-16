@@ -1096,3 +1096,5 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
 @media (orientation: landscape) and (max-height: 500px) { .ac { --bande: 64px; } }
 .ac-socle-milieu > .ac-dock-bouton { flex: 1 1 0 !important; min-width: calc(var(--bande) * 0.7); }
 @media (max-width: 600px) { .ac-socle-milieu > .ac-dock-bouton { flex: 0 0 56px !important; min-width: 0; } }
+/* Le premier médaillon ne passe plus sous le tas de pièces. */
+.ac-socle-boutons { grid-template-columns: calc(var(--pieces-l) * 0.97) minmax(0, 1fr) calc(var(--roue-l) * 0.92) !important; }

@@ -2588,7 +2588,6 @@ function Accueil({
           <BoutonDock rond={false} icone={<img src="/cartes/dock-album.webp" alt="" />} nom={tr('Album', 'Album')} info={`${pieces}/${JEUX_CASINO.length * MORCEAUX_PAGE}`} onClick={onAlbum} />
           <BoutonDock rond={false} icone={<img src="/cartes/dock-cercles.webp" alt="" />} nom={tr('Cercles', 'Circles')} onClick={onCercles} />
           <BoutonDock rond={false} icone={<img src="/cartes/dock-bourse.webp" alt="" />} nom={tr('Bourse', 'Exchange')} onClick={onBourse} />
-          <BoutonDock rond={false} icone={<img src="/cartes/dock-riches.webp" alt="" />} nom={tr('Riches', 'Richest')} onClick={() => setRiches(true)} />
           <BoutonDock rond={false} icone={<img src="/cartes/dock-ventes.webp" alt="" />} nom={tr('Ventes', 'Auctions')} onClick={onVentes} />
           <BoutonDock rond={false} icone={<img src="/cartes/dock-bureau.webp" alt="" />} nom={tr('Bureau', 'Office')} onClick={onBureau} />
           </div>
@@ -2651,6 +2650,9 @@ function MenuSalon(p: { onFermer: () => void; onProfil: () => void; onAmis: () =
         </button>
         <button type="button" onClick={puis(p.onBureau)}>
           <img src="/cartes/icone-bureau.webp" alt="" /> {tr('Mon bureau', 'My office')}
+        </button>
+        <button type="button" onClick={puis(p.onRiches)}>
+          <img src="/cartes/icone-riches.webp" alt="" /> {tr('Les plus riches', 'Richest players')}
         </button>
         {p.onVentes && (
           <button type="button" onClick={puis(p.onVentes)}>
