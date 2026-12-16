@@ -3,9 +3,9 @@
  * semaine et ce qui rapporte des points. Tout est compté et versé par le serveur ; l'écran ne fait que montrer et
  * demander.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatDollars, type VueCasino } from '../../shared/casino';
-import { texteContrat } from '../../shared/contrats';
+import { modeleContrat, texteContrat } from '../../shared/contrats';
 import { CADRES_PASSE, PALIERS_PASSE, PLAFOND_JEU_JOUR, POINTS_BONUS, POINTS_CONTRAT, POINTS_DEFI, POINTS_GROS_COUP, POINTS_PALIER, POINTS_TOUS_CONTRATS, PRIX_PRESTIGE, type ObjetPasse, type VuePasse, type Voie } from '../../shared/passe';
 import { tenue as tenueDe } from '../../shared/tailleur';
 import type { Appel } from './App';
@@ -66,6 +66,45 @@ function Objet({ o, petit }: { o: ObjetPasse; petit?: boolean }) {
     </span>
   );
 }
+
+/** Petits pictos dorés (24 × 24) des défis et des façons de gagner des points. */
+const PICTOS: Record<string, string> = {
+  rouleaux: 'M3 5h18v14H3zM9 5v14M15 5v14M5.5 10.5h1.5M11.5 12.5h1.5M17 10.5h1.5',
+  cartes: 'M4 6.5 11 4l4 13-7 2.5zM13 4.5 20 7l-4.2 12.4M7.4 10.6l1 3',
+  trophee: 'M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9.5 17h5',
+  pieces: 'M12 7.5a7 2.5 0 1 0 0.01 0M5 7.5v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 11.5v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4',
+  cheval: 'M7 20l1.5-6.5L6 11l2-6 3 1 4-2 3 4-2.5 1.5L17 20M10 9h.1',
+  grille: 'M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16',
+  roue: 'M12 3a9 9 0 1 0 .01 0M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4',
+  calendrier: 'M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 16.5h2M11 16.5h2',
+  contrat: 'M6 3h9l3 3v15H6zM15 3v3h3M9 9h6M9 12.5h6M9 16h4',
+  etoile: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z',
+};
+function Picto({ nom }: { nom: string }) {
+  return (
+    <svg className="ps-picto" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PICTOS[nom] ?? PICTOS.etoile} />
+    </svg>
+  );
+}
+const pictoDefi = (id: string) => {
+  const m = modeleContrat(id);
+  if (!m) return 'etoile';
+  if (m.jeu === 'keno') return 'grille';
+  if (m.jeu === 'course') return 'cheval';
+  if (m.jeu === 'blackjack' || m.jeu === 'duel' || m.jeu === 'poker') return 'cartes';
+  if (m.jeu === 'roulette' || m.jeu === 'baronWheel' || m.jeu === 'sicbo') return 'roue';
+  if (m.mesure === 'mise' || m.mesure === 'gain') return 'pieces';
+  if (m.mesure === 'victoires' || m.mesure === 'gros' || m.mesure === 'evenement') return 'trophee';
+  return 'rouleaux';
+};
+const Lauriers = ({ children }: { children: ReactNode }) => (
+  <span className="ps-lauriers">
+    <img src="/cartes/passe-laurier.webp" alt="" aria-hidden="true" />
+    {children}
+    <img className="miroir" src="/cartes/passe-laurier.webp" alt="" aria-hidden="true" />
+  </span>
+);
 
 function compteARebours(fin: number, maintenant: number) {
   const ms = Math.max(0, fin - maintenant);
@@ -166,11 +205,13 @@ export function EcranPasse({ appel, onVue, onFermer }: { appel: Appel; onVue: (v
 
       <section className="ps-bandeau" style={{ '--couverture': `url(/cartes/${v.saison.couverture}.webp)` } as CSSProperties}>
         <div className="ps-bandeau-texte">
-          <span className="ps-palier">
-            <small>{tr('Palier', 'Tier')}</small>
-            <b>{v.palier}</b>
-            <em>/ {PALIERS_PASSE}</em>
-          </span>
+          <Lauriers>
+            <span className="ps-palier">
+              <small>{tr('Palier', 'Tier')}</small>
+              <b>{v.palier}</b>
+              <em>/ {PALIERS_PASSE}</em>
+            </span>
+          </Lauriers>
           <span className="ps-jauge" aria-label={tr(`${dansPalier} points sur ${taillePalier}`, `${dansPalier} of ${taillePalier} points`)}>
             <i style={{ width: `${(dansPalier / taillePalier) * 100}%` }} />
             <small>
@@ -184,7 +225,6 @@ export function EcranPasse({ appel, onVue, onFermer }: { appel: Appel; onVue: (v
             </span>
           ) : (
             <button type="button" className="ps-prestige" onClick={() => setAchat(true)}>
-              <img src={IMG('passe-sceau')} alt="" />
               <span>
                 {tr('Voie Prestige', 'Prestige track')}
                 <small>
@@ -245,49 +285,64 @@ export function EcranPasse({ appel, onVue, onFermer }: { appel: Appel; onVue: (v
 
       <section className="ps-bas">
         <div className="ps-defis">
-          <h3>{tr('Défis de la semaine', 'Weekly challenges')}</h3>
+          <h3>
+            <Lauriers>{tr('Défis de la semaine', 'Weekly challenges')}</Lauriers>
+          </h3>
           <ul>
             {defis.map((d) => (
               <li key={d.id} className={d.fait ? 'fait' : ''}>
-                <span>{tr(...texteContrat(d, formatDollars))}</span>
-                <i className="ps-defi-jauge">
-                  <s style={{ width: `${Math.min(1, d.progres / d.cible) * 100}%` }} />
-                </i>
-                <em>{d.fait ? '✓' : `+${POINTS_DEFI.toLocaleString('fr-FR')}`}</em>
+                <Picto nom={pictoDefi(d.id)} />
+                <span>
+                  {tr(...texteContrat(d, formatDollars))}
+                  <i className="ps-defi-jauge">
+                    <s style={{ width: `${Math.min(1, d.progres / d.cible) * 100}%` }} />
+                  </i>
+                </span>
+                <em className="ps-pilule">{d.fait ? '✓' : <>+{POINTS_DEFI.toLocaleString('fr-FR')}<small>pts</small></>}</em>
               </li>
             ))}
           </ul>
         </div>
         <div className="ps-points">
-          <h3>{tr('Gagner des points', 'Earning points')}</h3>
+          <h3>
+            <Lauriers>{tr('Gagner des points', 'Earning points')}</Lauriers>
+          </h3>
           <ul>
             <li>
+              <Picto nom="calendrier" />
               <span>{tr('En jouant (aujourd’hui)', 'Playing (today)')}</span>
               <em>
                 {v.jeuJour.toLocaleString('fr-FR')} / {PLAFOND_JEU_JOUR.toLocaleString('fr-FR')}
               </em>
             </li>
             <li>
+              <Picto nom="contrat" />
               <span>{tr('Un contrat du jour', 'A daily contract')}</span>
               <em>+{POINTS_CONTRAT}</em>
             </li>
             <li>
+              <Picto nom="rouleaux" />
               <span>{tr('Les 3 contrats du jour', 'All 3 daily contracts')}</span>
               <em>+{POINTS_TOUS_CONTRATS}</em>
             </li>
             <li>
+              <Picto nom="trophee" />
               <span>{tr('Un gros coup de la semaine', 'A weekly big score')}</span>
               <em>+{POINTS_GROS_COUP.toLocaleString('fr-FR')}</em>
             </li>
             <li>
+              <Picto nom="etoile" />
               <span>{tr('Le jeu à l’affiche', 'The featured game')}</span>
               <em>×2</em>
             </li>
           </ul>
         </div>
-        <button type="button" className="ps-tout principal" disabled={!v.aReclamer || occupe} onClick={() => void agir('casino_passe_reclamer', { tout: true })}>
+        <div className="ps-coin">
+        <img className="ps-gros-cadeau" src={IMG('passe-gros-cadeau')} alt="" aria-hidden="true" />
+        <button type="button" className="ps-tout" disabled={!v.aReclamer || occupe} onClick={() => void agir('casino_passe_reclamer', { tout: true })}>
           {v.aReclamer ? tr(`Tout réclamer (${v.aReclamer})`, `Claim all (${v.aReclamer})`) : tr('Rien à réclamer', 'Nothing to claim')}
         </button>
+        </div>
       </section>
       {erreur && <p className="ps-erreur">{erreur}</p>}
 
