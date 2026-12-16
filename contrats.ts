@@ -18,11 +18,12 @@ import { normaliserMissions, type IdTrophee } from './missions';
 import { JEUX_CASINO, NOMS_JEUX_CASINO, type JeuCasino } from './profilCasino';
 import { normaliserCollection, type Collection } from './ventes';
 import { normaliserPortefeuille, type Portefeuille } from './bourse';
-import { CADRES_MARCHE, normaliserMarche, type EtatMarche } from './marche';
+import { CADRES_MARCHE, CADRES_PASSE, normaliserMarche, type EtatMarche } from './marche';
 import { estTenue, normaliserTenues } from './tailleur';
 import { normaliserPubs, pubsVides, type EtatPubs, type TypePub } from './pubs';
 import { JAUGE_SEUIL_MAX_CF, type EtatJaugeCF } from './chambreForte';
 import { MISES_WG, type JaugesWG } from './wagon';
+import { normaliserPasse, passeVide, type EtatPasse } from './passe';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Réglages
@@ -230,6 +231,8 @@ export interface EtatSalonJoueur {
   debutMachines: Record<string, { tours: number; cibles: Record<string, number> }>;
   /** Le boost des machines à sous payé en rubis : sa fin (ms ; 0 : aucun). */
   boostMachine: number;
+  /** Le Carnet du Baron (passe de saison, shared/passe.ts). */
+  passe: EtatPasse;
 }
 
 /** Petit hasard reproductible (le même jour donne les mêmes contrats, même si le serveur redémarre). */
@@ -296,6 +299,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     grandPrix: { tours: 0, drapeaux: 0, debut: { turbo: 0, stands: 0, course: 0, pole: 0 } },
     debutMachines: {},
     boostMachine: 0,
+    passe: passeVide(),
   };
 }
 
@@ -406,7 +410,8 @@ function apport(m: ModeleContrat, ev: EvenementJeu, nouveauJeu: boolean): number
   return 0;
 }
 
-function avancer(liste: Contrat[], ev: EvenementJeu, nouveauJeu: boolean): Contrat[] {
+/** Fait avancer une liste de contrats (modifiée en place) ; rend ceux qui viennent d'être remplis. */
+export function avancerContrats(liste: Contrat[], ev: EvenementJeu, nouveauJeu: boolean): Contrat[] {
   const finis: Contrat[] = [];
   for (const c of liste) {
     if (c.fait) continue;
@@ -445,14 +450,14 @@ export function noterEvenement(e: EtatSalonJoueur, ev: EvenementJeu, niveau: num
       nouvelleSemaine = true;
     }
   }
-  for (const f of avancer(c.liste, ev, nouveauJour)) {
+  for (const f of avancerContrats(c.liste, ev, nouveauJour)) {
     const m = modeleContrat(f.id);
     r.contrats.push({ id: f.id, cible: f.cible, semaine: false });
     r.rubis += RUBIS_CONTRAT;
     r.dollars += dollarsContrat(niveau);
     r.morceaux.push(m?.jeu ?? null);
   }
-  for (const f of avancer(c.grosCoups, ev, nouvelleSemaine)) {
+  for (const f of avancerContrats(c.grosCoups, ev, nouvelleSemaine)) {
     r.contrats.push({ id: f.id, cible: f.cible, semaine: true });
     r.rubis += RUBIS_GROS_COUP;
   }
@@ -562,6 +567,8 @@ export interface VueContrats {
   trophees: IdTrophee[];
   /** Missions permanentes : coups gagnants à chaque jeu. */
   gagnes: Partial<Record<JeuCasino, number>>;
+  /** Le Carnet du Baron : palier atteint, points, récompenses à réclamer, voie Prestige. */
+  passe?: { palier: number; points: number; aReclamer: number; prestige: boolean };
 }
 
 /** Ce que le serveur envoie au téléphone quand un contrat se termine, un morceau se colle, ou une page se complète. */
@@ -630,7 +637,7 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
   }
   e.collection = normaliserCollection(b.collection);
   e.collectionComplete = b.collectionComplete === true;
-  e.cadres = Array.isArray(b.cadres) ? [...new Set(b.cadres.filter((x): x is string => x === 'collectionneur' || x === 'mecene' || CADRES_MARCHE.includes(x as never)))] : [];
+  e.cadres = Array.isArray(b.cadres) ? [...new Set(b.cadres.filter((x): x is string => x === 'collectionneur' || x === 'mecene' || CADRES_MARCHE.includes(x as never) || x in CADRES_PASSE))] : [];
   const sb = (b.semaineBaron && typeof b.semaineBaron === 'object' ? b.semaineBaron : {}) as Record<string, unknown>;
   e.semaineBaron = { semaine: texte(sb.semaine), pris: Array.isArray(sb.pris) ? [...new Set(sb.pris.filter((x): x is number => Number.isInteger(x) && x >= 0 && x <= 6))] : [] };
   const pe = (b.pertes && typeof b.pertes === 'object' ? b.pertes : {}) as Record<string, unknown>;
@@ -692,6 +699,7 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
     }
   }
   e.boostMachine = typeof b.boostMachine === 'number' && Number.isFinite(b.boostMachine) ? Math.max(0, b.boostMachine) : 0;
+  e.passe = normaliserPasse(b.passe);
   e.arriveeMachine = am && typeof am.jour === 'string' && (am.jeu === 'cf' || am.jeu === 'wg' || am.jeu === 'sf' || am.jeu === 'gp') && typeof am.debut === 'number' ? { jour: am.jour, jeu: am.jeu, debut: am.debut } : null;
   // L'album complet donne son cadre (comptes d'avant le cadre compris).
   if (e.albumComplet && !e.cadres.includes('collectionneur')) e.cadres.push('collectionneur');

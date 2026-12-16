@@ -919,3 +919,39 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-barre.en-jeu .ac-boutique, .ac-barre.en-jeu .ac-boutique > img { width: 36px !important; height: 36px !important; }
   .ac-barre.en-jeu .ac-menu, .ac-barre.en-jeu .ac-menu img { width: 38px !important; height: 38px !important; }
 }
+
+/* ---------- La console du bas (socle doré, ac-dock-fond.webp, 5,52 fois plus large que haute) et le tiroir de gauche ---------- */
+.ac { --socle-l: min(100vw, 980px, 93dvh); --socle-h: calc(var(--socle-l) / 5.52); --dock: calc(var(--socle-h) + 4px + env(safe-area-inset-bottom)) !important; }
+.ac-socle { position: fixed; z-index: 30; left: 50%; bottom: 0; translate: -50% 0; width: var(--socle-l); height: calc(var(--socle-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); pointer-events: none; }
+.ac-socle::after { content: ''; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: calc(var(--socle-h) * 0.55 + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, rgba(8, 2, 4, 0.85)); pointer-events: none; }
+.ac-socle-fond { position: absolute; left: 0; bottom: env(safe-area-inset-bottom); width: 100%; height: var(--socle-h); filter: drop-shadow(0 -6px 14px rgba(0, 0, 0, 0.55)); pointer-events: none; }
+.ac-socle-boutons { position: absolute; left: 6.5%; right: 6.5%; bottom: calc(env(safe-area-inset-bottom) + var(--socle-h) * 0.12); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; pointer-events: auto; }
+.ac-socle .ac-dock-bouton { position: relative; display: grid; justify-items: center; gap: 0; min-height: 0; padding: 0; border: 0; background: none; }
+.ac-socle .ac-dock-icone { width: calc(var(--socle-h) * 0.74); height: calc(var(--socle-h) * 0.74); max-width: 100%; transition: transform 0.2s; }
+.ac-socle .ac-dock-bouton:hover .ac-dock-icone { transform: translateY(-3px) scale(1.05); }
+.ac-socle .ac-dock-icone > img { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65)); }
+.ac-socle .ac-dock-nom { margin-top: calc(var(--socle-h) * -0.04); font: 400 clamp(9px, calc(var(--socle-h) * 0.13), 17px) / 1.1 'Limelight', var(--titre), serif; letter-spacing: 0.03em; text-transform: none; color: #ffe9a8; text-shadow: 0 1px 0 #2a0a0a, 0 0 6px rgba(0, 0, 0, 0.8); }
+.ac-socle .ac-dock-info { top: auto; bottom: calc(var(--socle-h) * 0.15); padding: 0 6px; border-radius: 99px; background: rgba(20, 6, 10, 0.92); border: 1px solid #d9a63c; font-size: clamp(8.5px, calc(var(--socle-h) * 0.1), 12px); color: #ffe9a8; }
+.ac-socle .pastille-nombre { position: absolute; top: 0; right: 14%; }
+
+.ac-tiroir { position: fixed; z-index: 31; left: max(6px, env(safe-area-inset-left)); top: 54%; translate: 0 -50%; display: flex; align-items: center; pointer-events: none; }
+.ac-tiroir-liste { display: grid; width: 74px; padding: 6px 0; border-radius: 26px; background: linear-gradient(180deg, rgba(34, 10, 16, 0.94), rgba(14, 4, 8, 0.94)); border: 1.5px solid rgba(217, 166, 60, 0.85); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 233, 168, 0.15); pointer-events: auto; transform-origin: left center; transition: transform 0.28s cubic-bezier(0.3, 1.2, 0.5, 1), opacity 0.2s; }
+.ac-tiroir:not(.ouvert) .ac-tiroir-liste { transform: scaleX(0.2) translateX(-40px); opacity: 0; pointer-events: none; width: 0; padding: 0; border-width: 0; }
+.ac-tiroir-bouton { position: relative; display: grid; justify-items: center; gap: 3px; min-height: 0; padding: 10px 4px; border: 0; border-radius: 0; background: none; color: #f6ecd6; }
+.ac-tiroir-bouton + .ac-tiroir-bouton::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: linear-gradient(90deg, transparent, rgba(217, 166, 60, 0.55), transparent); }
+.ac-tiroir-bouton svg { width: 28px; height: 28px; fill: none; stroke: #f2c75c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(255, 200, 90, 0.35)); transition: transform 0.2s; }
+.ac-tiroir-bouton:hover svg { transform: scale(1.1); stroke: #ffe9a8; }
+.ac-tiroir-nom { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ac-tiroir-info { font-size: 9px; color: #d9a63c; font-variant-numeric: tabular-nums; }
+.ac-tiroir-bouton .pastille-nombre { position: absolute; top: 4px; right: 10px; }
+.ac-tiroir-poignee { position: relative; display: grid; place-items: center; width: 22px; height: 64px; min-height: 0; margin-left: -2px; padding: 0; border-radius: 0 12px 12px 0; border: 1.5px solid rgba(217, 166, 60, 0.85); border-left: 0; background: linear-gradient(180deg, rgba(34, 10, 16, 0.94), rgba(14, 4, 8, 0.94)); color: #f2c75c; font-size: 20px; line-height: 1; pointer-events: auto; }
+.ac-tiroir:not(.ouvert) .ac-tiroir-poignee { margin-left: 0; border-left: 1.5px solid rgba(217, 166, 60, 0.85); border-radius: 12px; }
+.ac-tiroir-point { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e0242f; box-shadow: 0 0 0 2px #14060a; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .ac { --socle-l: min(100vw, 620px, 140dvh); }
+  .ac-tiroir-liste { width: 62px; padding: 2px 0; }
+  .ac-tiroir-bouton { padding: 5px 4px; }
+  .ac-tiroir-bouton svg { width: 22px; height: 22px; }
+  .ac-tiroir-nom { font-size: 8.5px; }
+  .ac-tiroir-info { display: none; }
+}

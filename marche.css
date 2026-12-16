@@ -32,3 +32,5 @@
 .cs-avatar.special-prohibition { --anneau: conic-gradient(from 0deg, #4a2a10, #c98a4b, #2a1408, #e9c27a, #4a2a10); --lueur: rgba(201, 138, 75, 0.55); }
 .cs-avatar.special-velours { --anneau: conic-gradient(from 0deg, #4a0610, #ff4d6d, #7a0d1c, #ffd0d8, #4a0610); --lueur: rgba(255, 77, 109, 0.6); }
 .cs-avatar.special-neon { --anneau: conic-gradient(from 0deg, #ffb300, #fff1c4, #ff6d00, #ffe08a, #ffb300); --lueur: rgba(255, 200, 60, 0.85); }
+.cs-avatar.special-hiver { --anneau: conic-gradient(from 0deg, #0e2a4a, #e8f6ff, #8fc6ef, #fff8dc, #c9a24a, #e8f6ff, #0e2a4a); --lueur: rgba(170, 220, 255, 0.8); }
+.cs-avatar.special-saison { --anneau: conic-gradient(from 0deg, #6b0f1a, #ffe9a8, #c9a24a, #fff1c4, #6b0f1a); --lueur: rgba(255, 214, 110, 0.75); }

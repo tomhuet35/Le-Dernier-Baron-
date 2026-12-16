@@ -66,7 +66,7 @@ function avanceParis(t: number): number {
 }
 
 /** Minuit, heure de Paris, de ce jour du calendrier. */
-function minuitParis(an: number, mois: number, jour: number): number {
+export function minuitParis(an: number, mois: number, jour: number): number {
   const utc = Date.UTC(an, mois - 1, jour);
   const t = utc - avanceParis(utc);
   const corrige = utc - avanceParis(t); // changement d'heure entre les deux instants
