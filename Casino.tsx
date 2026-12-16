@@ -2065,7 +2065,7 @@ function Plinko({ vue, appel, onVue, onFermer }: { vue: VueCasino; appel: Appel;
   );
 }
 
-function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; multRoue?: number; appel: Appel; onVue: (v: VueCasino) => void; pubs?: Record<TypePub, number>; onLuxe: () => void; onFermer: () => void; ouvrir: (f: () => void) => void; onRoue: () => void; onMarche: () => void; onTailleur: () => void; onCoffre: () => void }) {
+function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; multRoue?: number; appel: Appel; onVue: (v: VueCasino) => void; pubs?: Record<TypePub, number>; onLuxe: () => void; onFermer: () => void; ouvrir: (f: () => void) => void; onRoue: () => void; onMarche: () => void; onTailleur: () => void; onCoffre: () => void; onVentes?: () => void }) {
   const { attenteRoue, ouvrir } = props;
   const [rayon, setRayon] = useState(props.rayon && RAYONS_OFFRES.some((x) => x.id === props.rayon) ? props.rayon : 'debutant');
   const offres = useRef<HTMLElement>(null);
@@ -2166,6 +2166,15 @@ function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; mu
               <small>{tr('Les tenues du salon', 'The lounge outfits')}</small>
             </span>
           </button>
+          {props.onVentes && (
+            <button type="button" className="bq-rayon" onClick={() => ouvrir(props.onVentes!)}>
+              <img src="/cartes/icone-ventes.webp" alt="" />
+              <span>
+                <b>{tr('La Salle des ventes', 'The Auction House')}</b>
+                <small>{tr('Les enchères du jour', 'Today’s auctions')}</small>
+              </span>
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -2173,62 +2182,6 @@ function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; mu
 }
 
 const c0 = (v: VueCasino) => v.contrats;
-
-/** Les logos du tiroir : des traits dorés, sobres (24 × 24). */
-const LOGOS_TIROIR: Record<'amis' | 'defis' | 'bureau' | 'ventes' | 'album', ReactNode> = {
-  amis: (
-    <>
-      <circle cx="9" cy="8" r="3.2" />
-      <path d="M3.5 19.5c.6-3.4 2.8-5.3 5.5-5.3s4.9 1.9 5.5 5.3" />
-      <circle cx="16.5" cy="9" r="2.6" />
-      <path d="M15.2 14.4c2.6-.4 4.7 1.2 5.3 4.6" />
-    </>
-  ),
-  defis: (
-    <>
-      <path d="M4 4l9.5 9.5M20 4l-9.5 9.5" />
-      <path d="M11.5 15.5l-3 3M12.5 15.5l3 3" />
-      <path d="M6.5 17.5l-2.5 2.5M17.5 17.5l2.5 2.5" />
-      <path d="M8 14l2 2M16 14l-2 2" />
-    </>
-  ),
-  bureau: (
-    <>
-      <path d="M3 12.5h18M5 12.5V20M19 12.5V20M5 16h14" />
-      <path d="M14.5 12.5V9.5l3.5-4" />
-      <path d="M16.6 4.2l2.8 2.4-1.6 1.2" />
-      <path d="M7 12.5v-2.5h4v2.5" />
-    </>
-  ),
-  ventes: (
-    <>
-      <path d="M13.5 4.5l6 6M11 7l6 6M12.2 5.8l-4 4M18.2 11.8l-4 4" />
-      <path d="M10.2 11.8L4 18" />
-      <path d="M3 21h10" />
-    </>
-  ),
-  album: (
-    <>
-      <rect x="4.5" y="3.5" width="15" height="17" rx="1.6" />
-      <path d="M8 3.5v17" />
-      <rect x="10.5" y="7" width="6" height="5" rx=".6" />
-      <path d="M10.5 15h6M10.5 17.5h4" />
-    </>
-  ),
-};
-
-function BoutonTiroir({ logo, nom, pastille, info, onClick }: { logo: keyof typeof LOGOS_TIROIR; nom: string; pastille?: number | string | null; info?: string | null; onClick: () => void }) {
-  return (
-    <button type="button" className="ac-tiroir-bouton" onClick={onClick}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        {LOGOS_TIROIR[logo]}
-      </svg>
-      <span className="ac-tiroir-nom">{nom}</span>
-      {info && <small className="ac-tiroir-info">{info}</small>}
-      {!!pastille && <span className="pastille-nombre">{pastille}</span>}
-    </button>
-  );
-}
 
 function BoutonDock({ icone, nom, pastille, info, onClick, rond = true }: { icone: ReactNode; nom: string; pastille?: number | string | null; info?: string | null; onClick: () => void; rond?: boolean }) {
   return (
@@ -2331,7 +2284,7 @@ function ALaUne({ elements }: { elements: ElementUne[] }) {
 }
 
 /** La barre du haut (profil, rubis, dollars, Boutique, menu) : à l'accueil, et aussi au-dessus de chaque jeu. */
-function BarreHaut({ vue, onProfil, onBoutique, onMenu, enJeu, onSalon }: { vue: VueCasino; onProfil: () => void; onBoutique: (rayon: string) => void; onMenu: () => void; enJeu?: boolean; onSalon?: () => void }) {
+function BarreHaut({ vue, onProfil, onBoutique, onMenu, enJeu, onSalon, onAmis }: { vue: VueCasino; onProfil: () => void; onBoutique: (rayon: string) => void; onMenu: () => void; enJeu?: boolean; onSalon?: () => void; onAmis?: () => void }) {
   // Dans un jeu, la barre suit le solde que le jeu montre (mis à jour dès la mise) plutôt que celui du salon.
   const duJeu = useSoldeDuJeu();
   const solde = useSoldeDefilant(enJeu && duJeu !== null ? duJeu : vue.solde);
@@ -2374,9 +2327,16 @@ function BarreHaut({ vue, onProfil, onBoutique, onMenu, enJeu, onSalon }: { vue:
       <span>{tr('Boutique', 'Shop')}</span>
       {!attenteRoue && <span className="pastille-nombre">1</span>}
     </button>
+    {onAmis ? (
+      <button type="button" className="ac-amis" style={{ marginLeft: 'auto' }} onClick={onAmis} aria-label={tr('Amis', 'Friends')}>
+        <img src="/cartes/icone-amis-dock.webp" alt="" />
+        {!!vue.profil?.demandes && <span className="pastille-nombre">{vue.profil.demandes}</span>}
+      </button>
+    ) : (
     <span className="ac-carte-membre" style={{ marginLeft: 'auto' }}>
       <CarteDeMembre vue={vue} />
     </span>
+    )}
     <button type="button" className="ac-menu" onClick={() => onMenu()} aria-label={tr('Menu du salon', 'Lounge menu')}>
       <img src="/cartes/bouton-menu.webp" alt="" />
     </button>
@@ -2479,24 +2439,6 @@ function Accueil({
     }
   };
   const onPasse = () => setPasse(true);
-  // Le tiroir de gauche : ouvert d'office sur grand écran, refermé sur téléphone ; le choix du joueur est retenu.
-  const [tiroir, setTiroir] = useState(() => {
-    try {
-      const v = localStorage.getItem('baron-tiroir');
-      if (v) return v === '1';
-    } catch {
-      /* navigation privée */
-    }
-    return typeof window !== 'undefined' && window.innerWidth >= 900;
-  });
-  const basculerTiroir = (o: boolean) => {
-    setTiroir(o);
-    try {
-      localStorage.setItem('baron-tiroir', o ? '1' : '0');
-    } catch {
-      /* rien */
-    }
-  };
   useEffect(() => {
     if (!ouverture) return;
     if (ouverture.boutique) setBoutique(ouverture.boutique);
@@ -2579,7 +2521,7 @@ function Accueil({
 
   return (
     <div className="ac ac-sans-etages">
-      <BarreHaut vue={vue} onProfil={onProfil} onBoutique={setBoutique} onMenu={() => setMenu(true)} />
+      <BarreHaut vue={vue} onProfil={onProfil} onBoutique={setBoutique} onMenu={() => setMenu(true)} onAmis={onAmis} />
 
       <div className="ac-une-haut">
         <ALaUne elements={une} />
@@ -2629,24 +2571,10 @@ function Accueil({
 
       <PremiersPas vue={vue} appel={appel} onVue={onVue} onRoue={onRoue} onMachines={() => onVignette('machine')} onExpress={() => onVignette('baronWheel')} />
 
-      {/* Le tiroir de gauche : ce qu'on ouvre moins souvent, en logos sobres. */}
-      <aside className={`ac-tiroir ${tiroir ? 'ouvert' : ''}`} aria-label={tr('Plus', 'More')}>
-        <div className="ac-tiroir-liste" aria-hidden={!tiroir}>
-          <BoutonTiroir logo="amis" nom={tr('Amis', 'Friends')} pastille={vue.profil?.demandes || null} onClick={onAmis} />
-          <BoutonTiroir logo="defis" nom={tr('Défis', 'Challenges')} pastille={vue.profil?.invitations || (vue.profil?.defi ? '•' : null)} onClick={onDefis} />
-          <BoutonTiroir logo="bureau" nom={tr('Bureau', 'Office')} onClick={onBureau} />
-          <BoutonTiroir logo="ventes" nom={tr('Ventes', 'Auctions')} info={finVentes} onClick={onVentes} />
-          <BoutonTiroir logo="album" nom={tr('Album', 'Album')} info={`${pieces}/${JEUX_CASINO.length * MORCEAUX_PAGE}`} onClick={onAlbum} />
-        </div>
-        <button type="button" className="ac-tiroir-poignee" onClick={() => basculerTiroir(!tiroir)} aria-expanded={tiroir} aria-label={tiroir ? tr('Refermer', 'Close') : tr('Plus', 'More')}>
-          <span aria-hidden="true">{tiroir ? '‹' : '›'}</span>
-          {!tiroir && (vue.profil?.demandes || vue.profil?.invitations) ? <i className="ac-tiroir-point" /> : null}
-        </button>
-      </aside>
-
       {/* La console du bas : les six rendez-vous du salon, sur son socle doré. */}
       <nav className="ac-socle" aria-label={tr('Le salon', 'The lounge')}>
-        <img className="ac-socle-centre" src="/cartes/barre-bas-centre.webp" alt="" aria-hidden="true" draggable={false} />
+        <img className="ac-socle-pole gauche" src="/cartes/barre-bas-pole-g.webp" alt="" aria-hidden="true" draggable={false} />
+        <img className="ac-socle-pole droite" src="/cartes/barre-bas-pole-d.webp" alt="" aria-hidden="true" draggable={false} />
         <div className="ac-socle-boutons">
           <button type="button" className={`ac-pod gauche ${c?.pieces?.piles ? 'pret' : ''}`} onClick={() => void ramasser()} disabled={ramasse} aria-label={tr('Ramasser les pièces', 'Collect coins')}>
             <img src="/cartes/icone-pieces.webp" alt="" draggable={false} />
@@ -2656,6 +2584,7 @@ function Accueil({
           <BoutonDock rond={false} icone={<img src="/cartes/icone-semaine.webp" alt="" />} nom={tr('Semaine', 'Week')} pastille={vue.hotel?.semaine.cadeau ? 1 : null} info={vue.hotel ? `${vue.hotel.semaine.pris.length}/7` : null} onClick={onSemaine} />
           <BoutonDock rond={false} icone={<img src="/cartes/icone-contrats.webp" alt="" />} nom={tr('Contrats', 'Contracts')} pastille={restants || null} onClick={onContrats} />
           <BoutonDock rond={false} icone={<img src="/cartes/icone-passe.webp" alt="" />} nom={tr('Pass', 'Pass')} pastille={c?.passe?.aReclamer || null} onClick={onPasse} />
+          <BoutonDock rond={false} icone={<img src="/cartes/icone-album.webp" alt="" />} nom={tr('Album', 'Album')} info={`${pieces}/${JEUX_CASINO.length * MORCEAUX_PAGE}`} onClick={onAlbum} />
           <BoutonDock rond={false} icone={<img src="/cartes/icone-cercles.webp" alt="" />} nom={tr('Cercles', 'Circles')} onClick={onCercles} />
           <BoutonDock rond={false} icone={<img src="/cartes/icone-bourse.webp" alt="" />} nom={tr('Bourse', 'Exchange')} onClick={onBourse} />
           <BoutonDock rond={false} icone={<img src="/cartes/icone-riches.webp" alt="" />} nom={tr('Riches', 'Richest')} onClick={() => setRiches(true)} />
@@ -2672,7 +2601,7 @@ function Accueil({
         )}
       </nav>
 
-      {menu && <MenuSalon onFermer={() => setMenu(false)} onProfil={onProfil} onAmis={onAmis} onDefis={onDefis} onBureau={onBureau} onRiches={() => setRiches(true)} onQuitter={onQuitter} />}
+      {menu && <MenuSalon onFermer={() => setMenu(false)} onProfil={onProfil} onAmis={onAmis} onDefis={onDefis} onBureau={onBureau} onVentes={onVentes} onRiches={() => setRiches(true)} onQuitter={onQuitter} />}
       {boutique && (
         <FenetreBoutique
           rayon={boutique}
@@ -2690,6 +2619,7 @@ function Accueil({
           onRoue={onRoue}
           onMarche={onMarche}
           onTailleur={onTailleur}
+          onVentes={onVentes}
           onCoffre={() => setCoffreRubis(true)}
         />
       )}
@@ -2702,7 +2632,7 @@ function Accueil({
 }
 
 /** Le menu du salon (aussi ouvert depuis un jeu, par-dessus la partie). */
-function MenuSalon(p: { onFermer: () => void; onProfil: () => void; onAmis: () => void; onDefis: () => void; onBureau: () => void; onRiches: () => void; onQuitter: () => void }) {
+function MenuSalon(p: { onFermer: () => void; onProfil: () => void; onAmis: () => void; onDefis: () => void; onBureau: () => void; onVentes?: () => void; onRiches: () => void; onQuitter: () => void }) {
   const puis = (f: () => void) => () => (p.onFermer(), f());
   const [parametres, setParametres] = useState(false);
   if (parametres) return <FenetreParametres onFermer={p.onFermer} onQuitter={p.onQuitter} />;
@@ -2712,18 +2642,17 @@ function MenuSalon(p: { onFermer: () => void; onProfil: () => void; onAmis: () =
         <button type="button" onClick={puis(p.onProfil)}>
           <img src="/cartes/icone-profil.webp" alt="" /> {tr('Mon profil', 'My profile')}
         </button>
-        <button type="button" onClick={puis(p.onAmis)}>
-          <img src="/cartes/icone-amis-dock.webp" alt="" /> {tr('Amis', 'Friends')}
-        </button>
         <button type="button" onClick={puis(p.onDefis)}>
           <img src="/cartes/icone-defis.webp" alt="" /> {tr('Défis', 'Challenges')}
         </button>
         <button type="button" onClick={puis(p.onBureau)}>
           <img src="/cartes/icone-bureau.webp" alt="" /> {tr('Mon bureau', 'My office')}
         </button>
-        <button type="button" onClick={puis(p.onRiches)}>
-          <img src="/cartes/icone-riches.webp" alt="" /> {tr('Les plus riches', 'Richest players')}
-        </button>
+        {p.onVentes && (
+          <button type="button" onClick={puis(p.onVentes)}>
+            <img src="/cartes/icone-ventes.webp" alt="" /> {tr('La Salle des ventes', 'The Auction House')}
+          </button>
+        )}
         <button type="button" onClick={() => setParametres(true)}>
           <IconeParametres /> {tr('Paramètres', 'Settings')}
           <small className="ac-menu-sous">{tr('Son, animations, pause, compte…', 'Sound, animations, breaks, account…')}</small>
@@ -3291,6 +3220,7 @@ export default function Casino({
         onRejoindre={(p) => void rejoindre(p)}
         onDefier={(uid) => ouvrirDefis(uid)}
         onBureau={(uid) => ouvrirBureau(uid === moi ? null : uid)}
+        onMesDefis={() => ouvrirDefis()}
       />
     );
   else if (ecran === 'amis')
@@ -3392,6 +3322,7 @@ export default function Casino({
               onRejoindre={(p) => (setCalque(null), void rejoindre(p))}
               onDefier={(uid) => depuisJeu(() => ouvrirDefis(uid))}
               onBureau={(uid) => depuisJeu(() => ouvrirBureau(uid === moi ? null : uid))}
+              onMesDefis={() => depuisJeu(() => ouvrirDefis())}
             />
           )}
           {calque.ecran === 'tailleur' && <EcranTailleur vue={vue} appel={appel} onVue={setVue} onRetour={() => setCalque(calque.retour ? { ecran: calque.retour } : null)} />}

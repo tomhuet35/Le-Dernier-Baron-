@@ -977,3 +977,39 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-socle .ac-dock-nom { font-size: 9px; }
   .ac-pod-nom { font-size: 9px; padding: 0 5px; }
 }
+
+/* ---------- La barre du bas, d'après le croquis : une bande basse et plate (barre-bas-milieu.webp, 680 × 148), et deux
+   pôles plus hauts collés aux bords (barre-bas-pole-g/d.webp, 232 × 279) pour les pièces et la roue du jour. ---------- */
+.ac { --bande: clamp(56px, 8dvh, 84px); --pole-h: calc(var(--bande) * 279 / 148); --pole-l: calc(var(--bande) * 232 / 148); }
+.ac-socle::before { background: url('/cartes/barre-bas-milieu.webp') 0 0 / 100% 100% no-repeat; }
+.ac-socle-centre { display: none; }
+.ac-socle-pole { position: absolute; bottom: env(safe-area-inset-bottom); width: var(--pole-l); height: var(--pole-h); max-width: none; pointer-events: none; filter: drop-shadow(0 -6px 10px rgba(0, 0, 0, 0.45)); }
+.ac-socle-pole.gauche { left: 0; }
+.ac-socle-pole.droite { right: 0; }
+.ac-socle-boutons { max-width: none; padding: 0; grid-template-columns: var(--pole-l) repeat(7, minmax(0, 1fr)) var(--pole-l); grid-template-rows: var(--bande); align-content: end; }
+.ac-socle-boutons > .ac-dock-bouton { max-width: 130px; justify-self: center; width: 100%; }
+.ac-pod { height: var(--pole-h); align-self: end; align-content: end; padding-bottom: calc(var(--bande) * 0.1); }
+.ac-pod > img { width: calc(var(--pole-l) * 0.92); height: calc(var(--pole-h) * 0.72); }
+.ac-pod-nom { margin-top: calc(var(--bande) * -0.1); }
+.ac-socle .ac-dock-icone { width: calc(var(--bande) * 0.72); height: calc(var(--bande) * 0.72); }
+.ac-amis { position: relative; width: 54px; height: 54px; min-height: 0; padding: 0; border: 0; background: none; }
+.ac-amis img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); }
+.ac-amis .pastille-nombre { position: absolute; top: -4px; right: -6px; }
+.ac-tiroir { display: none; }
+@media (max-width: 600px) {
+  .ac-socle .ac-dock-nom { font-size: 8.5px; }
+  .ac-socle .ac-dock-icone { width: calc(var(--bande) * 0.66); height: calc(var(--bande) * 0.66); }
+  .ac-socle .ac-dock-info { display: none; }
+  .ac-amis { width: 38px; height: 38px; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .ac { --bande: 50px; } .ac-amis { width: 36px; height: 36px; } }
+.ac-socle-boutons { grid-template-columns: calc(var(--pole-l) * 0.8) repeat(7, minmax(0, 1fr)) calc(var(--pole-l) * 0.8); }
+.ac-pod { justify-self: start; width: var(--pole-l); }
+.ac-pod:last-child { justify-self: end; }
+@media (max-width: 600px) {
+  .ac { --bande: 54px; }
+  .ac-socle .ac-dock-nom { font-size: 7.5px; letter-spacing: 0; }
+  .ac-socle .ac-dock-icone { width: 34px; height: 34px; }
+  .ac-socle .pastille-nombre { transform: scale(0.8); right: 0; }
+  .ac-pod-nom { font-size: 8px; }
+}
