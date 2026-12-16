@@ -180,6 +180,7 @@ export function EcranProfil({
   onRejoindre,
   onDefier,
   onBureau,
+  onMesDefis,
 }: {
   uid: string | null;
   /** Le compte du joueur : un invité peut créer le sien depuis son profil. */
@@ -194,6 +195,8 @@ export function EcranProfil({
   onDefier: (uid: string) => void;
   /** Bureau du Baron : la collection de ce joueur. */
   onBureau?: (uid: string) => void;
+  /** Ses propres défis (depuis son profil). */
+  onMesDefis?: () => void;
 }) {
   const [p, setP] = useState<ProfilCasino | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -354,6 +357,16 @@ export function EcranProfil({
               <span>
                 <strong>{moi ? tr('Mon bureau', 'My office') : tr('Visiter son bureau', 'Visit their office')}</strong>
                 <small>{tr('Sa collection d’objets de la Salle des ventes', 'Their auction-house collection')}</small>
+              </span>
+            </button>
+          )}
+
+          {moi && onMesDefis && (
+            <button type="button" className="ct-bouton cs-bouton-bureau" onClick={onMesDefis}>
+              <img src="/cartes/icone-defis.webp" alt="" />
+              <span>
+                <strong>{tr('Mes défis', 'My challenges')}</strong>
+                <small>{tr('Défier un ami, répondre aux défis reçus', 'Challenge a friend, answer received challenges')}</small>
               </span>
             </button>
           )}
