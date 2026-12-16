@@ -1356,8 +1356,11 @@ function ChoixMachines({ vue, onMachine, onRetour, onFermee }: { vue: VueCasino;
 function Vignette({ jeu, onOuvrir, ruban, affiche, carre }: { jeu: (typeof JEUX)[number]; onOuvrir?: () => void; ruban?: string; affiche?: boolean; carre?: boolean }) {
   const [src, setSrc] = useState((carre && jeu.carre) || jeu.image);
   const bientot = !onOuvrir;
+  // « duel » est déjà la classe de l'animation plein écran du Dernier Baron (styles.css) : la vignette du Duel du Baron
+  // prend un autre nom, sinon elle deviendrait invisible.
+  const classe = jeu.id === 'duel' ? 'duel-du-baron' : jeu.id;
   return (
-    <button type="button" className={`cas-vignette ${jeu.id} ${bientot ? 'bientot' : ''} ${affiche ? 'a-l-affiche' : ''}`} onClick={onOuvrir} disabled={bientot}>
+    <button type="button" className={`cas-vignette ${classe} ${bientot ? 'bientot' : ''} ${affiche ? 'a-l-affiche' : ''}`} onClick={onOuvrir} disabled={bientot}>
       <img src={src} alt="" draggable={false} onError={() => setSrc(jeu.repli)} />
       <span className="cas-vignette-nom">{tr(...jeu.nom)}</span>
       {bientot && <span className="cas-bientot">{tr('Bientôt', 'Soon')}</span>}

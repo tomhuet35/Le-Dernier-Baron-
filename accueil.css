@@ -871,3 +871,51 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
 /* À la une, le jeu à l'affiche (et l'ouverture du Baron Express) : son logo actuel, en grand, sur le décor du jeu. */
 .ac-une-carte .ac-une-contenu[data-fond='affiche'] > .ac-une-logo, .ac-une-carte .ac-une-contenu[data-fond='ouverture-bw'] > .ac-une-logo { width: 78% !important; top: 6% !important; }
 .ac-une-haut .ac-une-contenu[data-fond='affiche'] > .ac-une-logo, .ac-une-haut .ac-une-contenu[data-fond='ouverture-bw'] > .ac-une-logo { width: 96px !important; }
+
+/* ---------- Téléphone en paysage (écran large mais bas) ----------
+   Un iPhone couché fait plus de 820 px de large : sans ce bloc, il prendrait la disposition des tablettes, dont la barre
+   du haut et le dock mangent plus de la moitié de la hauteur. Ici : des barres fines, et les affiches prennent tout le
+   reste ; les rubans (Happy Hour, XP ×2) rapetissent pour ne plus se chevaucher. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ac { --dock: calc(84px + env(safe-area-inset-bottom)) !important; gap: 2px !important; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .ac-barre:not(.en-jeu) { min-height: 50px !important; padding-top: max(2px, env(safe-area-inset-top)) !important; padding-bottom: 2px !important; gap: 10px !important; border-image-width: 0 44px !important; padding-inline: max(48px, env(safe-area-inset-left)) !important; }
+  .ac-barre:not(.en-jeu) .ac-moi .cs-avatar { --taille: 38px !important; width: 38px !important; height: 38px !important; }
+  .ac-barre:not(.en-jeu) .ac-niveau { width: 56px !important; }
+  .ac-barre:not(.en-jeu) .ac-niveau b { font-size: 13px !important; }
+  .ac-barre:not(.en-jeu) .ac-compteur { height: 32px !important; padding-right: 26px !important; min-width: 0 !important; }
+  .ac-barre:not(.en-jeu) .ac-compteur b { font-size: 16px !important; }
+  .ac-barre:not(.en-jeu) .ac-compteur > img:first-child { width: 30px !important; height: 30px !important; }
+  .ac-barre:not(.en-jeu) .ac-plus { width: 24px !important; height: 24px !important; }
+  .ac-barre:not(.en-jeu) .ac-boutique > img { width: 36px !important; height: 36px !important; }
+  .ac-barre:not(.en-jeu) .ac-boutique > span:not(.pastille-nombre) { display: none; }
+  .ac-barre:not(.en-jeu) .ac-carte-membre { display: none !important; }
+  .ac-barre:not(.en-jeu) .ac-menu { width: 38px !important; height: 38px !important; }
+  .ac-dock { height: var(--dock) !important; padding: 14px 60px calc(18px + env(safe-area-inset-bottom)) !important; border-image-width: 14px 52px 22px !important; }
+  .ac-dock::before { width: 64px; height: 16px; }
+  .ac-dock-bouton { flex: 1 0 58px !important; gap: 0; }
+  .ac-dock-icone { width: 34px !important; height: 34px !important; }
+  .ac-dock-info { top: 26px !important; padding: 0 5px; font-size: 8.5px !important; line-height: 1.35; }
+  .ac-dock-nom { margin-top: 4px !important; font-size: 9px !important; line-height: 1.1 !important; }
+  .ac-dock-bouton .pastille-nombre { min-width: 16px; height: 16px; font-size: 9px; line-height: 16px; top: -2px; }
+  .ac-une-haut { display: none; }
+  .ac-grille-zone { padding: 0 0 2px !important; }
+  .ac-page { padding: 12px clamp(14px, 4vw, 40px) 2px !important; }
+  .ac-categorie-nom { margin: 0 0 3px 4px; font-size: 14px; }
+  .ac-page .ac-categorie-jeux > .ac-carte { height: calc(100cqh - 32px) !important; }
+  .ac-paire { height: calc(100cqh - 32px); gap: 6px; }
+  .ac-page .ac-paire > .ac-carte.carre { height: calc((100cqh - 32px - 6px) / 2) !important; }
+  .ac-neon-badge { top: -1%; max-width: 104%; padding: 1px 7px; font-size: 9.5px; letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; }
+  .ac-carte.carre .ac-neon-badge { top: -4%; padding: 0 5px; font-size: 8px; }
+  .ac-page .ac-cadenas small { padding: 1px 6px; font-size: 10px; }
+  .ac-fleche { width: 36px; height: 36px; font-size: 20px; }
+  /* La barre du haut des jeux, fine elle aussi : les jeux retirent 58 px de la hauteur. */
+  .ac-barre.en-jeu { min-height: 50px !important; padding-top: max(2px, env(safe-area-inset-top)) !important; padding-bottom: 2px !important; }
+  .ac-barre.en-jeu .ac-salon { height: 34px !important; min-width: 0 !important; padding: 0 14px !important; font-size: 14px !important; }
+  .ac-barre.en-jeu .ac-moi .cs-avatar { --taille: 38px !important; width: 38px !important; height: 38px !important; }
+  .ac-barre.en-jeu .ac-niveau b { font-size: 13px !important; }
+  .ac-barre.en-jeu .ac-compteur { height: 32px !important; }
+  .ac-barre.en-jeu .ac-compteur b { font-size: 16px !important; }
+  .ac-barre.en-jeu .ac-compteur > img:first-child { width: 30px !important; height: 30px !important; }
+  .ac-barre.en-jeu .ac-boutique, .ac-barre.en-jeu .ac-boutique > img { width: 36px !important; height: 36px !important; }
+  .ac-barre.en-jeu .ac-menu, .ac-barre.en-jeu .ac-menu img { width: 38px !important; height: 38px !important; }
+}
