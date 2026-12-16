@@ -1,75 +1,77 @@
 [
  {
-  "nom": "lg-gp",
-  "taille": "1536x1024",
-  "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. Title logo of a slot machine: the words \"GRAND PRIX\" on a first line in very big thick polished gold 3D Art Deco capital letters with a fine navy outline, and \"MONACO 1929\" on a second smaller line in ivory and gold, on an azure blue enamel Art Deco plaque with gold edges and gold sunburst rays; two crossed checkered racing flags behind the plaque, gold laurel branches on both sides, and a small blue vintage race car silhouette in gold at the top center. The only text is GRAND PRIX and MONACO 1929, spelled exactly. Centered, the whole object fully visible, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "gp-fond-paysage",
-  "taille": "1536x1024",
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. Background only, no people, no interface: the harbor of Monaco in 1929 seen from an elegant Art Deco grandstand, golden late afternoon light, azure Mediterranean sea with white yachts, the Monte-Carlo casino and pastel villas on the green hillside, mountains behind, striped awnings and checkered bunting on the grandstand at the left and right edges. The middle of the image is calm and slightly darker, uncluttered, for slot machine reels. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "gp-fond-portrait",
-  "taille": "1024x1536",
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. Background only, no people, no interface, vertical format: the harbor of Monaco in 1929 seen from an elegant Art Deco grandstand, golden late afternoon light, azure Mediterranean sea with white yachts, the Monte-Carlo casino and pastel villas on the green hillside, mountains at the top, striped awnings and checkered bunting at the top corners. The middle of the image is calm and slightly darker, uncluttered, for slot machine reels. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "gp-sym-pilote",
+  "nom": "gp-sym-wild",
   "taille": "1024x1024",
   "transparent": true,
   "autres": [
-   "sym-cadre-ref.webp"
+   "gp-ref-pilote.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. The character: a dashing 1920s Grand Prix racing champion, about 30, confident grin, leather racing helmet with goggles pushed up on the forehead, white racing overalls, a silk scarf flying, a gold laurel wreath around his shoulders. Composed exactly like the second reference image: a square slot machine symbol, the character framed in a thick polished gold Art Deco square frame with stepped corners, on a dark royal blue sunburst background inside the frame. The whole framed symbol fully visible, filling the image, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. The character is exactly the gentleman of the first reference image: same face, same curled mustache, same black top hat with a red band, same red waistcoat and bow tie, same white gloves. A square slot machine symbol framed exactly like the second reference image (same thick polished gold Art Deco frame, same proportions): inside the frame, the gentleman drives a blue 1929 Bugatti Type 35 race car toward the viewer, gloved hands on the wooden steering wheel, racing goggles strapped over his top hat, white silk scarf flying, big triumphant grin, azure sky with gold sunburst rays behind. Across the bottom of the frame, a polished gold ribbon banner with the word \"WILD\" in thick navy Art Deco capital letters. The only text is WILD, spelled exactly. The whole object fully visible, centered, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-sym-bugatti",
+  "nom": "gp-sym-feu",
   "taille": "1024x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. The object: a 1920s French racing blue Bugatti Type 35 Grand Prix race car with spoked aluminium wheels, horseshoe radiator grille, seen in three-quarter front view, speeding with a little dust. A slot machine symbol: the object alone, large, centered, slightly three-quarter view, glossy, with a soft golden rim light, fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A slot machine symbol: a 1920s racing start light gantry, a polished brass and navy enamel Art Deco post holding three big round lamps in a vertical column, all three lamps glowing bright red with a warm halo, gold sunburst ornaments, a small checkered pennant on top. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-sym-trophee",
+  "nom": "gp-sym-cle",
   "taille": "1024x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. The object: a tall shining gold Grand Prix trophy cup with two handles, Art Deco engravings and a small laurel wreath, on an ebony base with gold trim. A slot machine symbol: the object alone, large, centered, slightly three-quarter view, glossy, with a soft golden rim light, fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A slot machine symbol: two crossed vintage mechanic's wrenches in polished gold and chrome, Art Deco engraving on the handles, in front of a small spoked racing wheel hub in navy enamel and gold, a few golden sparkles. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-sym-casque",
+  "nom": "gp-drapeau",
   "taille": "1024x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. The object: a 1920s brown leather racing helmet with large brass and glass driving goggles strapped on it, and a white silk scarf. A slot machine symbol: the object alone, large, centered, slightly three-quarter view, glossy, with a soft golden rim light, fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A black and ivory checkered racing flag waving dynamically on a polished gold Art Deco pole with a gold finial, the fabric rippling with soft shading, seen from the front. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-sym-a",
-  "taille": "1024x1024",
+  "nom": "gp-baron",
+  "taille": "1024x1536",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A slot machine card symbol: the single character \"A\" in a bold elegant Art Deco serif, thick polished gold 3D letter with a fine dark outline, set on a small rounded enamel plaque of deep racing blue with a thin gold border and tiny sunburst rays. The only text is A. Centered, the whole symbol fully visible, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. The character is exactly the gentleman of the first reference image: same face, same curled mustache, same black top hat with a red band, same red waistcoat and bow tie, same white gloves. He is dressed as a 1929 gentleman racing driver: a white racing overall open over his red waistcoat and bow tie, brown leather driving gloves instead of white ones, vintage racing goggles strapped around his top hat, a long white silk scarf. Seen from head to mid-thigh, standing three-quarter view, holding a rolled checkered flag under one arm and tipping his top hat with the other hand, a confident mischievous smile. The whole character fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-sym-r",
-  "taille": "1024x1024",
+  "nom": "gp-baron-joie",
+  "taille": "1024x1536",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A slot machine card symbol: the single character \"R\" in a bold elegant Art Deco serif, thick polished gold 3D letter with a fine dark outline, set on a small rounded enamel plaque of deep crimson red with a thin gold border and tiny sunburst rays. The only text is R. Centered, the whole symbol fully visible, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. The character is exactly the gentleman of the first reference image: same face, same curled mustache, same black top hat with a red band, same red waistcoat and bow tie, same white gloves. He is dressed as a 1929 gentleman racing driver: a white racing overall open over his red waistcoat and bow tie, brown leather driving gloves, vintage racing goggles strapped around his top hat, a long white silk scarf. Seen from head to mid-thigh: he laughs heartily and waves a big black and ivory checkered flag high above his head in triumph, gold confetti and sparkles around him. The whole character fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-sym-d",
-  "taille": "1024x1024",
-  "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A slot machine card symbol: the single character \"D\" in a bold elegant Art Deco serif, thick polished gold 3D letter with a fine dark outline, set on a small rounded enamel plaque of emerald green with a thin gold border and tiny sunburst rays. The only text is D. Centered, the whole symbol fully visible, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "nom": "gp-carte-fond",
+  "taille": "1536x1024",
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A vintage illustrated bird's-eye map of Monaco in 1929, painted like an Art Deco travel poster map: the harbor basin in the center filled with azure water and small white yachts seen from above, the rock of Monaco with its palace on one side, Monte-Carlo with the casino and gardens on the hillside, terracotta roofs, palm trees, the sea at the bottom, green hills at the top. Calm, softly lit, slightly muted colors so that a race track drawn on top stays readable. Decorative gold Art Deco border around the edges. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-sym-v",
-  "taille": "1024x1024",
+  "nom": "gp-voiture-dessus",
+  "taille": "1536x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A slot machine card symbol: the single character \"V\" in a bold elegant Art Deco serif, thick polished gold 3D letter with a fine dark outline, set on a small rounded enamel plaque of royal purple with a thin gold border and tiny sunburst rays. The only text is V. Centered, the whole symbol fully visible, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A blue 1929 Bugatti Type 35 race car seen exactly from directly above (top-down bird's-eye view), pointing to the right, long horseshoe radiator at the front, the spoked wheels sticking out, a tiny driver with a leather helmet in the cockpit, polished gold trim, crisp silhouette. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-sym-10",
+  "nom": "gp-pneu",
   "taille": "1024x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A slot machine card symbol: the single character \"10\" in a bold elegant Art Deco serif, thick polished gold 3D letter with a fine dark outline, set on a small rounded enamel plaque of warm amber orange with a thin gold border and tiny sunburst rays. The only text is 10. Centered, the whole symbol fully visible, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. A single vintage 1929 racing wheel seen from the front: a black treaded tyre on a polished gold and chrome wire-spoke rim with a navy enamel center hub and Art Deco engraving, slightly tilted, glossy highlights. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "gp-stand-fond",
+  "taille": "1536x1024",
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. Background only, no people, no interface: the pit lane of the Monaco Grand Prix in 1929, an elegant wooden and navy enamel pit stand with striped awnings, stacks of spare racing wheels, fuel cans, gold toolboxes and wrenches on a workbench, the harbor and yachts glimpsed behind in golden afternoon light, checkered bunting. The middle and bottom of the image are calm and uncluttered for three big tyres to be placed there. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "gp-podium",
+  "taille": "1536x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. An Art Deco winners' podium for a 1929 motor race: three steps in ivory marble with polished gold edges, the tallest in the middle, gold, silver and bronze laurel medallions on the front of the steps, navy and red carpet draped over, a few flower garlands. Seen from the front, empty, nobody on it. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "casino-grandprix-affiche",
+  "taille": "1024x1536",
+  "autres": [
+   "lg-gp-ref.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue and polished gold. The character is exactly the gentleman of the first reference image: same face, same curled mustache, same black top hat with a red band, same red waistcoat and bow tie, same white gloves. A vertical casino game poster. At the top, the title logo of the second reference image reproduced exactly (GRAND PRIX, MONACO 1929, same plaque, flags and laurels), fully visible. Below the logo: the gentleman, dressed as a 1929 gentleman racing driver (white racing overall open over his red waistcoat, racing goggles strapped around his top hat, white silk scarf flying), drives a blue 1929 Bugatti Type 35 race car at full speed toward the viewer along the harbor of Monaco, waving one gloved hand, the casino of Monte-Carlo, palm trees, yachts and a cheering grandstand with checkered flags behind him, golden late afternoon light, dust and speed. The only text is GRAND PRIX and MONACO 1929 in the logo, spelled exactly. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
