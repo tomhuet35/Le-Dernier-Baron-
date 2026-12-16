@@ -1043,3 +1043,56 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-socle .ac-dock-icone { width: 44px; height: 44px; }
 }
 @media (max-width: 600px) { .ac-socle-milieu { padding-left: calc(var(--pole-l) * 0.2); padding-right: calc(var(--pole-l) * 0.2); scroll-padding: 0 calc(var(--pole-l) * 0.2); } }
+
+/* =========================================================================================================
+   Barre du bas d'après la maquette : une bande droite de velours bordeaux à double filet d'or (dock-bande.webp),
+   le tas de pièces posé à gauche et la grande roue posée à droite, qui débordent au-dessus de la bande,
+   et onze médaillons ronds (dock-*.webp) avec leur nom en lettres d'or.
+   ========================================================================================================= */
+.ac { --bande: clamp(84px, 11dvh, 122px); --pieces-l: calc(var(--bande) * 1.95); --roue-l: calc(var(--bande) * 1.6); --dock: calc(var(--bande) + 4px + env(safe-area-inset-bottom)) !important; }
+.ac-socle::before { background: url('/cartes/dock-bande.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 -6px 14px rgba(0, 0, 0, 0.6)); }
+.ac-socle-pole, .ac-socle-centre { display: none !important; }
+.ac-socle-boutons { grid-template-columns: calc(var(--pieces-l) * 0.88) minmax(0, 1fr) calc(var(--roue-l) * 0.9) !important; grid-template-rows: var(--bande); align-content: end; }
+.ac-socle-milieu { margin: 0 !important; padding: calc(var(--bande) * 0.1) 0 calc(var(--bande) * 0.12) !important; -webkit-mask-image: none; mask-image: none; justify-content: space-evenly; align-items: center; }
+.ac-socle-milieu > .ac-dock-bouton { flex: 1 0 calc(var(--bande) * 0.86) !important; max-width: 150px; padding: 0; }
+.ac-socle .ac-dock-icone { width: calc(var(--bande) * 0.58) !important; height: calc(var(--bande) * 0.58) !important; max-width: none; }
+.ac-socle .ac-dock-icone > img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7)); }
+.ac-socle .ac-dock-nom { margin-top: calc(var(--bande) * 0.03); font: 400 clamp(11px, calc(var(--bande) * 0.155), 19px) / 1.1 'Limelight', var(--titre), serif !important; letter-spacing: 0.01em; color: #ffd86e; background: linear-gradient(180deg, #fff3c0, #ffd25a 55%, #d99a2b); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 #2a0606) drop-shadow(0 0 2px rgba(0, 0, 0, 0.9)); text-shadow: none; }
+.ac-socle .ac-dock-info { position: absolute; top: auto; bottom: calc(var(--bande) * 0.25); left: 50%; translate: -50% 0; padding: 0 7px; border-radius: 99px; background: rgba(18, 6, 8, 0.92); border: 1.5px solid #e9b84a; font-size: clamp(10px, calc(var(--bande) * 0.11), 13px); }
+.ac-socle .pastille-nombre { top: calc(var(--bande) * 0.02) !important; right: calc(50% - var(--bande) * 0.36) !important; transform: none !important; }
+.ac-pod { position: relative; z-index: 2; width: auto !important; height: auto !important; align-self: end; justify-self: stretch !important; display: grid; justify-items: center; align-content: end; padding: 0 !important; }
+.ac-pod > img { display: block; width: var(--pieces-l) !important; height: auto !important; max-width: none !important; margin-bottom: calc(var(--bande) * 0.02); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)) !important; }
+.ac-pod.gauche { justify-items: start; }
+.ac-pod.gauche > img { margin-left: calc(var(--bande) * -0.06); }
+.ac-pod.droite { justify-items: end; }
+.ac-pod.droite > img { width: var(--roue-l) !important; margin-right: calc(var(--bande) * -0.02); }
+.ac-pod-nom { position: absolute !important; bottom: calc(var(--bande) * 0.1); left: 50%; translate: -50% 0; margin: 0 !important; padding: calc(var(--bande) * 0.025) calc(var(--bande) * 0.22) !important; border-radius: 99px; background: linear-gradient(180deg, #2a0c10, #0e0406) !important; border: 2px solid #e9b84a !important; box-shadow: 0 0 0 1px #5a3a0c, 0 3px 6px rgba(0, 0, 0, 0.6); font: 400 clamp(12px, calc(var(--bande) * 0.19), 22px) / 1.15 'Limelight', var(--titre), serif !important; color: #fff1c4 !important; white-space: nowrap; }
+.ac-pod.gauche .ac-pod-nom { left: calc(var(--pieces-l) * 0.48); }
+.ac-pod.droite .ac-pod-nom { left: auto; right: calc(var(--roue-l) * 0.5); translate: 50% 0; }
+.ac-pod .pastille-nombre { top: 4% !important; right: auto !important; left: calc(var(--pieces-l) * 0.78); }
+.ac-pod.droite .pastille-nombre { left: auto; right: 8% !important; }
+.ac-pod.pret > img { animation: ac-pod 1.8s ease-in-out infinite; }
+@media (max-width: 600px) {
+  .ac { --bande: 74px; }
+  .ac-socle-milieu { justify-content: flex-start; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 12px), transparent); mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 12px), transparent); }
+  .ac-socle-milieu > .ac-dock-bouton { flex: 0 0 60px !important; }
+  .ac-socle .ac-dock-nom { font-size: 11px !important; }
+  .ac-socle .ac-dock-info { display: none; }
+  .ac-pod-nom { font-size: 12px !important; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .ac { --bande: 62px; } }
+.ac-socle-milieu { padding: calc(var(--bande) * 0.12) 0 calc(var(--bande) * 0.17) !important; }
+.ac-socle .ac-dock-icone { width: calc(var(--bande) * 0.5) !important; height: calc(var(--bande) * 0.5) !important; }
+.ac-socle .ac-dock-nom { font-size: clamp(11px, calc(var(--bande) * 0.14), 18px) !important; }
+@media (max-width: 600px) { .ac-socle .ac-dock-icone { width: 38px !important; height: 38px !important; } .ac-socle .ac-dock-nom { font-size: 10.5px !important; } }
+.ac { --bande: clamp(88px, 12dvh, 130px); }
+.ac-socle .ac-dock-icone { width: calc(var(--bande) * 0.54) !important; height: calc(var(--bande) * 0.54) !important; }
+@media (max-width: 600px) {
+  .ac { --bande: 74px; --pieces-l: calc(var(--bande) * 1.45); --roue-l: calc(var(--bande) * 1.2); }
+  .ac-socle .ac-dock-icone { width: 40px !important; height: 40px !important; }
+  .ac-socle-milieu > .ac-dock-bouton { flex: 0 0 56px !important; }
+  .ac-pod-nom { font-size: 11px !important; padding: 1px 8px !important; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .ac { --bande: 64px; } }
+.ac-socle-milieu > .ac-dock-bouton { flex: 1 1 0 !important; min-width: calc(var(--bande) * 0.7); }
+@media (max-width: 600px) { .ac-socle-milieu > .ac-dock-bouton { flex: 0 0 56px !important; min-width: 0; } }
