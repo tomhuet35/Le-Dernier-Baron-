@@ -124,6 +124,7 @@ import { NIVEAUX_JEUX } from '../shared/hotel';
 const NIVEAUX_JEUX_KENO = NIVEAUX_JEUX.keno;
 import { creerContrebande } from './contrebandeCasino';
 import { creerGrandPrix } from './grandprixCasino';
+import { forcerDebutGP, noterDebutGP } from '../shared/grandprix';
 import { creerCourse } from './courseCasino';
 import { creerBaronWheel } from './baronWheelCasino';
 import { creerBalWheel } from './balWheelCasino';
@@ -1389,6 +1390,21 @@ export function creerCasino(options: OptionsCasino) {
         p.salonJ.grandPrix.tours++;
         p.salonJ.grandPrix.drapeaux = n;
         p.salonAEcrire = true;
+      },
+    },
+    // Les 50 premiers tours de chaque joueur : tous les bonus, chacun à un tour tiré au hasard (s'il ne vient pas avant).
+    debutant: {
+      avant: (uid) => {
+        const p = portes.get(uid);
+        if (!p) return {};
+        const g = p.salonJ.grandPrix;
+        const f = forcerDebutGP(g.tours, g.debut, (n) => randomInt(n));
+        p.salonAEcrire = true;
+        return f;
+      },
+      apres: (uid, r) => {
+        const p = portes.get(uid);
+        if (p) noterDebutGP(p.salonJ.grandPrix.debut, r);
       },
     },
     hasard: options.hasardGrandPrix,

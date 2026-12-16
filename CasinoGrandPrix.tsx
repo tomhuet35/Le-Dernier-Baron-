@@ -366,6 +366,12 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
             'The Podium jackpots (Bronze, Silver, Gold) drop at random on any spin. The GRAND PRIX jackpot: the grandstand filled with 4 trophies, on any cascade.',
           )}
         </p>
+        <p>
+          {tr(
+            'Bienvenue sur la piste : pendant tes 50 premiers tours au Grand Prix, tu vois chaque bonus au moins une fois (Turbo, Stands, course et Pole Position).',
+            'Welcome to the track: during your first 50 spins on the Grand Prix, you get every bonus at least once (Turbo, Pits, race and Pole Position).',
+          )}
+        </p>
         <p className="gp-petit">
           {tr(
             `Retour moyen au joueur : 96 % environ (vérifié sur 10 millions de tours simulés). Gain plafonné à ${GAIN_MAX_GP.toLocaleString('fr-FR')} fois la mise par tour. Tous les résultats, la course et le pneu des Stands compris, sont tirés par le serveur avant l'animation. Argent fictif : rien ne se gagne ni ne se perd pour de vrai.`,

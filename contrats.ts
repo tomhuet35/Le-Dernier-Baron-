@@ -224,7 +224,7 @@ export interface EtatSalonJoueur {
   debutSF: { tours: number; braquage: number; foreuse: number };
   /** Le Grand Prix de Monaco 1929 : les tours joués (le jeu reste ouvert à qui y a joué), et les drapeaux à damier gagnés
    * (à DRAPEAUX_GP, un tour Pole Position). */
-  grandPrix: { tours: number; drapeaux: number };
+  grandPrix: { tours: number; drapeaux: number; debut: Record<'turbo' | 'stands' | 'course' | 'pole', number> };
   /** Les autres machines (cf : The Golden Heist, wg : The Conductor's Gold) : leurs bonus offerts pendant les 20 premiers
    * tours (les tours joués, et le tour où chaque bonus tombe ; -1 : déjà eu). */
   debutMachines: Record<string, { tours: number; cibles: Record<string, number> }>;
@@ -293,7 +293,7 @@ export function etatSalonVide(): EtatSalonJoueur {
     bonusOfferts: [],
     arriveeMachine: null,
     debutSF: { tours: 0, braquage: 0, foreuse: 0 },
-    grandPrix: { tours: 0, drapeaux: 0 },
+    grandPrix: { tours: 0, drapeaux: 0, debut: { turbo: 0, stands: 0, course: 0, pole: 0 } },
     debutMachines: {},
     boostMachine: 0,
   };
@@ -679,7 +679,9 @@ export function normaliserEtatSalon(brut: unknown): EtatSalonJoueur {
     e.debutSF = { tours: Math.max(0, n(d.tours)), braquage: n(d.braquage), foreuse: n(d.foreuse) };
     const g = (b.grandPrix && typeof b.grandPrix === 'object' ? b.grandPrix : {}) as Record<string, unknown>;
     const entier = (x: unknown, max: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.min(max, Math.floor(x))) : 0);
-    e.grandPrix = { tours: entier(g.tours, 1e12), drapeaux: entier(g.drapeaux, 1000) };
+    const gd = (g.debut && typeof g.debut === 'object' ? g.debut : {}) as Record<string, unknown>;
+    const cible = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(-1, Math.min(100, Math.floor(x))) : 0);
+    e.grandPrix = { tours: entier(g.tours, 1e12), drapeaux: entier(g.drapeaux, 1000), debut: { turbo: cible(gd.turbo), stands: cible(gd.stands), course: cible(gd.course), pole: cible(gd.pole) } };
     const m = (b.debutMachines && typeof b.debutMachines === 'object' ? b.debutMachines : {}) as Record<string, { tours?: unknown; cibles?: unknown }>;
     e.debutMachines = {};
     for (const [jeu, v] of Object.entries(m)) {

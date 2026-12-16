@@ -12,7 +12,11 @@ import {
   JACKPOTS_GP,
   PODIUM_GP,
   STANDS_GP,
+  TOURS_DEBUT_GP,
   TOURS_MAX_GP,
+  debutVideGP,
+  forcerDebutGP,
+  noterDebutGP,
   gainsGP,
   jouerChuteGP,
   jouerCourseGP,
@@ -168,6 +172,35 @@ describe('Le Grand Prix de Monaco 1929 : les fonctions', () => {
   });
 });
 
+describe('Le Grand Prix de Monaco 1929 : les 50 premiers tours', () => {
+  it('chaque bonus (Turbo, Stands, course, Pole Position) tombe au moins une fois, chacun à son tour', () => {
+    for (let k = 0; k < 300; k++) {
+      const h = graine(500 + k);
+      const entier = (n: number) => Math.floor(h() * n);
+      const d = debutVideGP();
+      // Un joueur qui a déjà joué quelques tours avant (0 à 30) les garde aussi jusqu'au 50e.
+      const depart = k % 31;
+      const vus = new Set<string>();
+      let drapeaux = 0;
+      for (let tours = depart; tours < TOURS_DEBUT_GP; tours++) {
+        const f = forcerDebutGP(tours, d, entier);
+        const t = jouerGP(MISE, drapeaux, h, f);
+        drapeaux = t.drapeaux.apres;
+        noterDebutGP(d, t);
+        if (t.base.turbo) vus.add('turbo');
+        if (t.stands) vus.add('stands');
+        if (t.course) vus.add('course');
+        if (t.pole) vus.add('pole');
+      }
+      expect([...vus].sort()).toEqual(['course', 'pole', 'stands', 'turbo']);
+      expect(Object.values(d).every((x) => x === -1)).toBe(true);
+      // Après le 50e tour, plus rien n'est offert.
+      expect(forcerDebutGP(TOURS_DEBUT_GP, d, entier)).toEqual({});
+    }
+    expect(forcerDebutGP(60, debutVideGP(), () => 0)).toEqual({});
+  });
+});
+
 describe('Le Grand Prix de Monaco 1929 : la course', () => {
   it('4, 5, 6 feux : 10, 12, 15 tours ; le multiplicateur monte à chaque cascade et ne redescend jamais', () => {
     for (const n of [4, 5, 6] as const) {
@@ -251,7 +284,7 @@ describe('Le Grand Prix de Monaco 1929 : un tour', () => {
 
 // ---------- De bout en bout, avec le serveur ----------
 
-const identites = { 'jeton-gp': { uid: 'uid-gp', nom: 'Lucas', email: 'gp@gmail.com' }, 'jeton-nouveau': { uid: 'uid-nouveau', nom: 'Jade', email: 'jade@gmail.com' } };
+const identites = { 'jeton-debut': { uid: 'uid-debut', nom: 'Léa', email: 'lea@gmail.com' }, 'jeton-gp': { uid: 'uid-gp', nom: 'Lucas', email: 'gp@gmail.com' }, 'jeton-nouveau': { uid: 'uid-nouveau', nom: 'Jade', email: 'jade@gmail.com' } };
 const stockage = stockageMemoire();
 const service = creerServiceComptes({ configWeb: { apiKey: 'cle', authDomain: 'test.firebaseapp.com', projectId: 'test' }, authentification: authentificationTest(identites), stockage });
 let serveur: Awaited<ReturnType<typeof demarrerServeur>>;
@@ -266,6 +299,8 @@ beforeAll(async () => {
   await service.preparer('uid-gp', 'Lucas');
   await service.donnerBadgeCreateur('uid-gp');
   await service.preparer('uid-nouveau', 'Jade');
+  await service.preparer('uid-debut', 'Léa');
+  await service.donnerBadgeCreateur('uid-debut');
   serveur = await demarrerServeur({
     port: 0,
     servirClient: false,
@@ -327,6 +362,25 @@ describe('Le Grand Prix de Monaco 1929 en direct', () => {
     expect(r.casino.solde).toBe(solde);
     a.close();
   });
+
+  it('les 50 premiers tours d’un joueur lui offrent tous les bonus', async () => {
+    const a = connecter();
+    await emettre(a, 'identifier', { jeton: 'jeton-debut' });
+    await emettre(a, 'casino_entrer');
+    const vus = new Set<string>();
+    for (let i = 0; i < 50; i++) {
+      await pause();
+      const r = await emettre(a, 'casino_grandprix', { mise: 1_000 });
+      expect(r.ok).toBe(true);
+      const t = r.grandprix as TourServeurGP;
+      if (t.base.turbo) vus.add('turbo');
+      if (t.stands) vus.add('stands');
+      if (t.course) vus.add('course');
+      if (t.pole) vus.add('pole');
+    }
+    expect([...vus].sort()).toEqual(['course', 'pole', 'stands', 'turbo']);
+    a.close();
+  }, 60_000);
 
   it('fermé sous le niveau 30', async () => {
     const a = connecter();
