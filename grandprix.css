@@ -36,6 +36,7 @@
 .gp-gauche { grid-area: gauche; }
 .gp-droite { grid-area: droite; display: grid; justify-items: center; gap: calc(var(--ch) * 0.08); }
 .gp-centre { grid-area: centre; position: relative; z-index: 1; display: grid; justify-items: center; row-gap: calc(var(--ch) * 0.1); }
+.gp-centre > .gp-cadre { margin-top: calc(var(--ch) * 0.42); }
 .gp-carte-place { grid-area: carte; width: calc(var(--cw) * 6 + var(--ch) * 0.5); height: calc(var(--ch) * 2.6); }
 
 /* Les jackpots : quatre plaques et leur montant. */
@@ -103,7 +104,7 @@
 .gp-cadre.brille { animation: gp-brille 0.9s ease-in-out 3; }
 @keyframes gp-brille { 50% { filter: drop-shadow(0 0 calc(var(--ch) * 0.5) rgba(255, 220, 130, 0.95)) drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6)); } }
 
-.gp-fenetre { position: relative; display: grid; grid-template-columns: repeat(6, var(--cw)); grid-template-rows: var(--ch) calc(var(--ch) * 5); overflow: hidden; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 var(--cw), rgba(0, 0, 0, 0.12) var(--cw) calc(var(--cw) * 2)), radial-gradient(ellipse at 50% 35%, rgba(36, 70, 128, 0.6), transparent 75%), linear-gradient(180deg, #0f2347, #060f24); box-shadow: inset 0 0 calc(var(--ch) * 0.5) rgba(0, 0, 0, 0.85); }
+.gp-fenetre { position: relative; display: grid; grid-template-columns: repeat(6, var(--cw)); grid-template-rows: calc(var(--ch) * 1.25) calc(var(--ch) * 5); overflow: hidden; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 var(--cw), rgba(0, 0, 0, 0.12) var(--cw) calc(var(--cw) * 2)), radial-gradient(ellipse at 50% 35%, rgba(36, 70, 128, 0.6), transparent 75%), linear-gradient(180deg, #0f2347, #060f24); box-shadow: inset 0 0 calc(var(--ch) * 0.5) rgba(0, 0, 0, 0.85); }
 .gp-rouleau { position: relative; overflow: hidden; grid-row: 2; }
 .gp-rouleau.r0, .gp-rouleau.r5 { grid-row: 1 / 3; }
 .gp-rouleau.r0 { grid-column: 1; }
@@ -117,7 +118,10 @@
 @keyframes gp-attente { to { box-shadow: inset 0 0 calc(var(--ch) * 0.5) rgba(255, 80, 60, 0.7); } }
 .gp-rouleau.turbo { animation: gp-turbo-col 0.9s ease-out; }
 @keyframes gp-turbo-col { 0% { box-shadow: inset 0 0 calc(var(--ch) * 0.8) rgba(255, 240, 190, 1); background: rgba(255, 230, 160, 0.35); } }
-.gp-tribune { position: relative; overflow: hidden; grid-row: 1; z-index: 1; }
+.gp-tribune { position: relative; overflow: hidden; grid-row: 1; z-index: 1; padding-top: calc(var(--ch) * 0.25); background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(246, 236, 214, 0.07) 30%, rgba(246, 236, 214, 0.03)); }
+.gp-tribune > .gp-bande.tourne { top: calc(var(--ch) * 0.25); }
+/* Le toit de la tribune (gp-tribune.webp, 5,27 fois plus large que haut) : ses montants se posent sur le haut des rouleaux 2 à 5. */
+.gp-tribune-toit { position: absolute; z-index: 5; left: calc(var(--ch) * 0.25 + var(--cw)); top: calc(var(--ch) * 0.5 - var(--cw) * 4 / 5.27); width: calc(var(--cw) * 4); height: auto; max-width: none; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); }
 .gp-tribune.t0 { grid-column: 2; }
 .gp-tribune.t1 { grid-column: 3; }
 .gp-tribune.t2 { grid-column: 4; }
@@ -159,7 +163,7 @@
 
 .gp-resultat { position: absolute; left: 50%; bottom: calc(var(--ch) * -0.12); translate: -50% 0; z-index: 5; max-width: calc(100% + var(--ch) * 0.6); pointer-events: none; animation: gp-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .gp-resultat span { display: block; padding: calc(var(--ch) * 0.05) calc(var(--ch) * 0.24); border-radius: 999px; background: linear-gradient(180deg, rgba(14, 36, 68, 0.97), rgba(4, 12, 28, 0.97)); border: 2px solid var(--or); font: 800 calc(var(--ch) * 0.2) / 1.2 var(--texte, system-ui), sans-serif; color: var(--or-clair); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55); }
-.gp-ruban-test { position: absolute; left: 50%; top: calc(var(--ch) * -0.1); translate: -50% 0; z-index: 6; padding: 2px 10px; border-radius: 6px; background: #b0201a; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap; }
+.gp-ruban-test { position: absolute; left: 50%; top: calc(var(--ch) * -0.72); translate: -50% 0; z-index: 6; padding: 2px 10px; border-radius: 6px; background: #b0201a; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap; }
 .gp-erreur { position: fixed; left: 50%; bottom: 140px; translate: -50% 0; z-index: 30; }
 
 /* ---------- Le Baron et la carte ---------- */
