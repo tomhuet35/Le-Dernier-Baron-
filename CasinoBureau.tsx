@@ -110,6 +110,25 @@ function CarteLot({ l, moi, solde, rubis, onEncherir }: { l: VueLot; moi: string
   );
 }
 
+export type OngletBureau = 'bureau' | 'ventes';
+/** Le Bureau et la Salle des ventes ne font qu'un : deux onglets en tête d'écran. */
+function OngletsBureau({ actif, onOnglet }: { actif: OngletBureau; onOnglet: (o: OngletBureau) => void }) {
+  return (
+    <nav className="bv-onglets" aria-label={tr('Le bureau du Baron', 'The Baron’s office')}>
+      {(
+        [
+          ['bureau', tr('Ma collection', 'My collection')],
+          ['ventes', tr('Salle des ventes', 'Auction house')],
+        ] as const
+      ).map(([o, nom]) => (
+        <button key={o} type="button" className={o === actif ? 'actif' : ''} aria-pressed={o === actif} onClick={() => o !== actif && onOnglet(o)}>
+          {nom}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 export function EcranVentes({ vue, appel, moi, onVue, onRetour, onBureau }: { vue: VueCasino; appel: Appel; moi: string; onVue: (v: VueCasino) => void; onRetour: () => void; onBureau: () => void }) {
   const v = vue.ventes;
   const fin = useAttente(v?.fin);
@@ -145,7 +164,7 @@ export function EcranVentes({ vue, appel, moi, onVue, onRetour, onBureau }: { vu
         <button type="button" className="cas-retour" onClick={onRetour}>
           ‹ {tr('Salon', 'Lounge')}
         </button>
-        <h1>{tr('Salle des ventes', 'Auction house')}</h1>
+        <OngletsBureau actif="ventes" onOnglet={onBureau} />
         <Rubis n={rubis} taille={22} className="ct-rubis-barre" />
       </header>
       <section className="bv-scene">
@@ -166,9 +185,6 @@ export function EcranVentes({ vue, appel, moi, onVue, onRetour, onBureau }: { vu
           'Your bid is held until midnight. If someone outbids you, it comes straight back. At midnight, the highest bid takes the item to your office.',
         )}
       </p>
-      <button type="button" className="bv-lien" onClick={onBureau}>
-        {tr('Voir mon bureau', 'See my office')} ›
-      </button>
       {lotActuel && (
         <div className="voile" role="dialog" aria-modal="true" onClick={() => setChoix(null)}>
           <div className="fenetre bv-fenetre" onClick={(e) => e.stopPropagation()}>
@@ -219,7 +235,7 @@ export function EcranBureau({ uid, appel, onRetour, onVentes, onProfil }: { uid:
         <button type="button" className="cas-retour garde" onClick={onRetour}>
           ‹ {tr('Retour', 'Back')}
         </button>
-        <h1>{b && !b.moi ? tr('Son bureau', 'Their office') : tr('Mon bureau', 'My office')}</h1>
+        {uid === null ? <OngletsBureau actif="bureau" onOnglet={onVentes} /> : <h1>{b && !b.moi ? tr('Son bureau', 'Their office') : tr('Mon bureau', 'My office')}</h1>}
         <span className="cas-barre-vide" />
       </header>
       {!b ? (
