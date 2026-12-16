@@ -33,10 +33,10 @@ export const FACTEUR_VIP = 10;
 export const JEUX_RETIRES: JeuCasino[] = ['nuits', 'folleNuit'];
 /**
  * Les jeux qui ont leur niveau d'ouverture : ceux du casino, le Bal du Grand Hôtel (qui partage la caisse du Baron
- * Express), la Roulette Éclair (celle de la roulette) et The Smuggler's Fortune (une machine à sous, mais qui s'ouvre
- * au niveau 15).
+ * Express), la Roulette Éclair (celle de la roulette), The Smuggler's Fortune (une machine à sous, mais qui s'ouvre
+ * au niveau 15) et Le Grand Prix de Monaco 1929 (une machine à sous du niveau 30).
  */
-export type JeuNiveau = JeuCasino | 'bal' | 'contrebande' | 'eclair';
+export type JeuNiveau = JeuCasino | 'bal' | 'contrebande' | 'eclair' | 'grandprix';
 /**
  * Le niveau du casino qui ouvre chaque jeu, en trois paliers : dès le départ (le Poker et le Keno compris), au
  * niveau 15 (≈ 105 M$ misés au total : The Smuggler's Fortune, la Course des Écuries…), au niveau 50 (≈ 1,2 Md$).
@@ -59,6 +59,7 @@ export const NIVEAUX_JEUX: Record<JeuNiveau, number> = {
   couronne: 15,
   course: 15,
   sicbo: 15,
+  grandprix: 30,
   bal: 50,
   eclair: 50,
 };
@@ -81,6 +82,7 @@ export const NOMS_JEUX_NIVEAU: Record<JeuNiveau, [string, string]> = {
   course: ['La Course des Écuries', 'The Stables’ Race'],
   sicbo: ['Le Sic Bo du Baron', 'The Baron’s Sic Bo'],
   duel: ['Le Duel du Baron', 'The Baron’s Duel'],
+  grandprix: ['Le Grand Prix de Monaco 1929', 'The 1929 Monaco Grand Prix'],
   bal: ['Le Bal du Grand Hôtel', 'The Grand Hotel Ball'],
   eclair: ['La Roulette Éclair', 'Lightning Roulette'],
 };
@@ -182,6 +184,8 @@ export interface VueHotel {
   joues?: JeuCasino[];
   /** A-t-il déjà joué à The Smuggler's Fortune (il la garde, même sous le niveau 15) ? */
   sfJoue?: boolean;
+  /** Le Grand Prix de Monaco 1929 a déjà été joué (il reste ouvert, quel que soit le niveau). */
+  gpJoue?: boolean;
   /** La visite guidée du Groom (seulement tant qu'elle n'est pas finie, pour les nouveaux) : les étapes faites. */
   premiersPas?: { roue: boolean; machine: boolean; express: boolean };
 }

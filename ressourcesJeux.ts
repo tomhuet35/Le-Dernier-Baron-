@@ -2,7 +2,7 @@
  * Ce que chaque jeu du casino charge avant d'ouvrir (écran de chargement du jeu) : images, musique et sons.
  * Fichier généré à partir du code des jeux : relancer le générateur après avoir ajouté des images à un jeu.
  */
-export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'eclair' | 'sicbo' | 'duel' | 'blackjack' | 'roulette' | 'poker';
+export type JeuACharger = 'machine' | 'nuits' | 'wagon' | 'contrebande' | 'grandprix' | 'folleNuit' | 'festin' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'balWheel' | 'tickets' | 'toits' | 'keno' | 'eclair' | 'sicbo' | 'duel' | 'blackjack' | 'roulette' | 'poker';
 export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
   machine: [
     '/cartes/lg-gh.webp',
@@ -802,6 +802,11 @@ export const RESSOURCES_JEUX: Record<JeuACharger, string[]> = {
     '/cartes/son-rl-gros.mp3',
     '/cartes/son-rl-perdu.mp3',
     '/cartes/son-lingots-pluie.mp3',
+  ],
+  grandprix: [
+    ...['gp-fond-paysage', 'gp-fond-portrait', 'lg-gp', 'gp-baron', 'gp-baron-joie', 'gp-drapeau', 'gp-voiture-dessus', 'gp-carte-fond', 'gp-sym-pilote', 'gp-sym-bolide', 'gp-sym-trophee', 'gp-sym-casque', 'gp-sym-a', 'gp-sym-r', 'gp-sym-d', 'gp-sym-v', 'gp-sym-10', 'gp-sym-wild', 'gp-sym-feu', 'gp-sym-cle', 'gp-pneu', 'gp-stand-fond', 'gp-podium', 'gp-coupe', 'gp-tsf', 'gp-jp-bronze', 'gp-jp-argent', 'gp-jp-or', 'gp-jp-grandPrix', 'gp-rep-sainteDevote', 'gp-rep-casino', 'gp-rep-tunnel', 'gp-rep-chicane', 'gp-rep-port', 'gp-rep-arrivee'].map((n) => `/cartes/${n}.webp`),
+    '/cartes/musique-course.mp3',
+    ...['machine-levier', 'machine-arret', 'pieces', 'bandit-gain', 'bandit-jackpot', 'fc-ting', 'bw-poincon', 'suspense', 'casino-annonce', 'jeton', 'bw-multi', 'bw-jackpot', 'cf-ouvre', 'ex-freins', 'ex-tunnel', 'ev-moteur', 'ev-passage', 'course-depart', 'course-foule', 'fn-fanfare', 'fci-bravo', 'lingots-pluie'].map((n) => `/cartes/son-${n}.mp3`),
   ],
   sicbo: [
     '/cartes/lg-sb.webp',
