@@ -76,12 +76,15 @@ function CarteLot({ l, moi, solde, rubis, onEncherir }: { l: VueLot; moi: string
   const enTete = l.meilleure?.uid === moi;
   const peut = (l.monnaie === 'rubis' ? rubis : solde) >= l.minimum;
   return (
-    <li className={`bv-lot rarete-${OBJETS[l.objet].rarete} ${enTete ? 'en-tete' : ''}`} style={{ '--i': l.index } as CSSProperties}>
+    <li className={`bv-lot rarete-${OBJETS[l.objet].rarete} monnaie-${l.monnaie} ${enTete ? 'en-tete' : ''}`} style={{ '--i': l.index } as CSSProperties}>
       <div className="bv-socle">
-        <img src={imageObjet(l.objet)} alt={nomObjet(l.objet)} />
+        <img className="bv-laurier" src="/cartes/passe-laurier.webp" alt="" aria-hidden="true" />
+        <img className="bv-laurier miroir" src="/cartes/passe-laurier.webp" alt="" aria-hidden="true" />
+        <img className="bv-objet" src={imageObjet(l.objet)} alt={nomObjet(l.objet)} />
       </div>
       <div className="bv-infos">
         <span className="bv-rarete">
+          {l.monnaie === 'rubis' && <img src="/cartes/rubis-icone.webp" alt="" />}
           {tr(`Lot ${l.index + 1}`, `Lot ${l.index + 1}`)} · {rarete(l.objet)} {l.monnaie === 'rubis' && <>· {tr('en rubis', 'in rubies')}</>}
         </span>
         <strong className="bv-nom">{nomObjet(l.objet)}</strong>
@@ -93,10 +96,16 @@ function CarteLot({ l, moi, solde, rubis, onEncherir }: { l: VueLot; moi: string
           </span>
         ) : (
           <span className="bv-depart">
+            <img className="bv-marteau" src="/cartes/marteau-encheres.webp" alt="" />
             {tr('Mise de départ', 'Starting bid')} : <Montant m={l.monnaie} n={l.prixDepart} court />
           </span>
         )}
-        <small className="discret">{l.encheres ? tr(`${l.encheres} enchère${l.encheres > 1 ? 's' : ''}`, `${l.encheres} bid${l.encheres > 1 ? 's' : ''}`) : tr('Aucune enchère', 'No bids yet')}</small>
+        <small className="discret bv-nb">
+          <img className="bv-marteau" src="/cartes/marteau-encheres.webp" alt="" />
+          {l.encheres ? tr(`${l.encheres} enchère${l.encheres > 1 ? 's' : ''}`, `${l.encheres} bid${l.encheres > 1 ? 's' : ''}`) : tr('Aucune enchère', 'No bids yet')}
+        </small>
+      </div>
+      <div className="bv-action">
         {enTete ? (
           <span className="bv-tete">{tr('Tu es en tête !', 'You’re in the lead!')}</span>
         ) : (
