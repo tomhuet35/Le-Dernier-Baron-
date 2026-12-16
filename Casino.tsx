@@ -82,7 +82,7 @@ import { EcranMarche } from './CasinoMarche';
 import { EcranTailleur } from './CasinoTailleur';
 import { cadreSpecial, type VueVentes } from '../../shared/ventes';
 import { AccueilGroom, AnnoncesHotel, CadeauBienvenue, BandeauHappyHour, CarteDeMembre, EtageFerme, FenetreSemaine, JeuFerme, Penthouse, PremiersPas } from './CasinoHotel';
-import { ContexteSalon, FenetreParametres, IconeParametres, RappelPause } from './CasinoParametres';
+import { ContexteSalon, FenetreParametres, RappelPause } from './CasinoParametres';
 import { CARTES_MEMBRE, etage, etageDuJeu, etageOuvert, ETAGES, jeuOuvert, NIVEAUX_JEUX, type CadeauSemaine, type Etage, type JeuNiveau } from '../../shared/hotel';
 import { MORCEAUX_PAGE, morceauxDe } from '../../shared/contrats';
 import { Depannage } from './CasinoContrats';
@@ -129,11 +129,13 @@ export function Symbole({ s, className }: { s: SymboleMachine; className?: strin
  */
 const POSITION_CASE = [1, 2, 3, 4, 5, 6, 7, 0];
 export function RoueIllustree({ image, libelles, rotation, tourne, gagnante, petit }: { image: string; libelles: [string, string, string][]; rotation: number; tourne: boolean; gagnante: number | null; petit?: boolean }) {
+  // La roue du jour a sa nouvelle face (roue-jour2) et son support à volutes (roue-support2).
+  const v2 = image === 'roue-jour2';
   return (
-    <div className={`rj ${tourne ? 'tourne' : ''} ${petit ? 'petit' : ''}`}>
+    <div className={`rj ${tourne ? 'tourne' : ''} ${petit ? 'petit' : ''} ${v2 ? 'v2' : ''}`}>
       {/* Pendant que la roue tourne, on zoome sur elle (le support sort du cadre). */}
       <div className="rj-zoom">
-      <img className="rj-support" src="/cartes/roue-support.webp" alt="" draggable={false} />
+      <img className="rj-support" src={v2 ? '/cartes/roue-support2.webp' : '/cartes/roue-support.webp'} alt="" draggable={false} />
       <div className="rj-roue" style={{ transform: `rotate(${rotation}deg)`, transitionDuration: tourne ? `${DUREE_ROUE_MS}ms` : '0ms' }}>
         <img src={`/cartes/${image}.webp`} alt="" draggable={false} />
         {libelles.map(([a, b, icone], i) => (
@@ -209,8 +211,8 @@ function FenetreRoueSalon({ vue, appel, onVue, onFermer }: { vue: VueCasino; app
   };
 
   return (
-    <Fenetre titre={tr('Roulette du salon', 'Lounge wheel')} onFermer={tourne ? undefined : onFermer} large>
-      <RoueIllustree image="roue-jour" libelles={libellesJour(multRoue(vue))} rotation={rotation} tourne={tourne} gagnante={resultat?.case ?? null} />
+    <Fenetre titre={tr('Roulette du salon', 'Lounge wheel')} onFermer={tourne ? undefined : onFermer} large luxe>
+      <RoueIllustree image="roue-jour2" libelles={libellesJour(multRoue(vue))} rotation={rotation} tourne={tourne} gagnante={resultat?.case ?? null} />
       {resultat ? (
         <div className="roulette-resultat" role="status">
           <div>
@@ -219,9 +221,17 @@ function FenetreRoueSalon({ vue, appel, onVue, onFermer }: { vue: VueCasino; app
           </div>
         </div>
       ) : (
-        <button type="button" className="principal large bouton-tourner" disabled={!disponible} onClick={() => void tourner()}>
-          {tourne ? tr('La roue tourne…', 'Spinning…') : attente ? tr(`Prochain tour dans ${attente}`, `Next spin in ${attente}`) : tr('Tourner la roue', 'Spin the wheel')}
-        </button>
+        attente && !tourne ? (
+          <p className="rs-attente">
+            <img src="/cartes/ui-sablier.webp" alt="" />
+            <span>{tr('Prochain tour dans', 'Next spin in')}</span>
+            <b>{attente}</b>
+          </p>
+        ) : (
+          <button type="button" className="principal large bouton-tourner rs-tourner" disabled={!disponible} onClick={() => void tourner()}>
+            {tourne ? tr('La roue tourne…', 'Spinning…') : tr('Tourner la roue', 'Spin the wheel')}
+          </button>
+        )
       )}
       {!tourne && (resultat || attente) && (
         <BoutonPub
@@ -2085,7 +2095,11 @@ function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; mu
     <div className="voile bq-voile" role="dialog" aria-modal="true" aria-label={tr('La boutique', 'The shop')} onClick={props.onFermer}>
       <div className="bq" onClick={(e) => e.stopPropagation()}>
         <header className="bq-tete">
-          <img src="/cartes/icone-boutique.webp" alt="" />
+          <span className="bq-blason" aria-hidden="true">
+            <img src="/cartes/ui-blason.webp" alt="" />
+            <b>B</b>
+          </span>
+          <img className="bq-chapeau" src="/cartes/ui-haut-de-forme.webp" alt="" aria-hidden="true" />
           <h2>{tr('La Boutique', 'The Shop')}</h2>
           <button type="button" className="fermer" onClick={props.onFermer} aria-label={tr('Fermer', 'Close')}>
             ✕
@@ -2094,10 +2108,13 @@ function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; mu
 
         <section className="bq-roues">
           <button type="button" className="bq-roue" onClick={() => ouvrir(props.onRoue)}>
-            <RoueIllustree image="roue-jour" libelles={libellesJour(props.multRoue)} rotation={0} tourne={false} gagnante={null} petit />
+            <RoueIllustree image="roue-jour2" libelles={libellesJour(props.multRoue)} rotation={0} tourne={false} gagnante={null} petit />
             <span className="bq-roue-texte">
               <b>{tr('Roue du jour', 'Daily wheel')}</b>
-              <small>{attenteRoue ? tr(`Prochain tour dans ${attenteRoue}`, `Next spin in ${attenteRoue}`) : tr('Gratuite : un tour t’attend !', 'Free: a spin awaits you!')}</small>
+              <small className={attenteRoue ? 'bq-attente' : ''}>
+                {attenteRoue && <img src="/cartes/ui-sablier.webp" alt="" />}
+                {attenteRoue ? tr(`Prochain tour dans ${attenteRoue}`, `Next spin in ${attenteRoue}`) : tr('Gratuite : un tour t’attend !', 'Free: a spin awaits you!')}
+              </small>
               <i className={`bq-bouton ${attenteRoue ? 'gris' : ''}`}>{attenteRoue ? tr('Revenir plus tard', 'Come back later') : tr('Tourner', 'Spin')}</i>
             </span>
             {!attenteRoue && <span className="pastille-nombre">1</span>}
@@ -2637,27 +2654,33 @@ function MenuSalon(p: { onFermer: () => void; onProfil: () => void; onAmis: () =
   const puis = (f: () => void) => () => (p.onFermer(), f());
   const [parametres, setParametres] = useState(false);
   if (parametres) return <FenetreParametres onFermer={p.onFermer} onQuitter={p.onQuitter} />;
+  // Chaque entrée : médaillon, titre et sous-titre, petite illustration à droite, chevron.
+  const entrees: { icone: string; vignette: string; titre: string; sous: string; onClick: () => void }[] = [
+    { icone: 'menu-profil', vignette: 'menu-v-profil', titre: tr('Mon profil', 'My profile'), sous: tr('Mon compte, statistiques et progression', 'Account, stats and progress'), onClick: puis(p.onProfil) },
+    { icone: 'dock-defis', vignette: 'menu-v-defis', titre: tr('Défis', 'Challenges'), sous: tr('Défier un ami, répondre aux défis reçus', 'Challenge a friend, answer challenges'), onClick: puis(p.onDefis) },
+    { icone: 'dock-bureau', vignette: 'menu-v-bureau', titre: tr('Mon bureau et la Salle des ventes', 'My office & auctions'), sous: tr('Ma collection, mes objets et les enchères', 'My collection, items and auctions'), onClick: puis(p.onBureau) },
+    { icone: 'dock-riches', vignette: 'menu-v-riches', titre: tr('Les plus riches', 'Richest players'), sous: tr('Classement des plus grandes fortunes', 'The biggest fortunes'), onClick: puis(p.onRiches) },
+    { icone: 'menu-reglages', vignette: 'menu-v-reglages', titre: tr('Paramètres', 'Settings'), sous: tr('Son, animations, pause, compte…', 'Sound, animations, breaks, account…'), onClick: () => setParametres(true) },
+  ];
   return (
-    <Fenetre titre={tr('Salon privé', 'Private lounge')} onFermer={p.onFermer}>
-      <div className="ac-menu-liste">
-        <button type="button" onClick={puis(p.onProfil)}>
-          <img src="/cartes/icone-profil.webp" alt="" /> {tr('Mon profil', 'My profile')}
-        </button>
-        <button type="button" onClick={puis(p.onDefis)}>
-          <img src="/cartes/icone-defis.webp" alt="" /> {tr('Défis', 'Challenges')}
-        </button>
-        <button type="button" onClick={puis(p.onBureau)}>
-          <img src="/cartes/icone-bureau.webp" alt="" /> {tr('Mon bureau et la Salle des ventes', 'My office & auctions')}
-        </button>
-        <button type="button" onClick={puis(p.onRiches)}>
-          <img src="/cartes/icone-riches.webp" alt="" /> {tr('Les plus riches', 'Richest players')}
-        </button>
-        <button type="button" onClick={() => setParametres(true)}>
-          <IconeParametres /> {tr('Paramètres', 'Settings')}
-          <small className="ac-menu-sous">{tr('Son, animations, pause, compte…', 'Sound, animations, breaks, account…')}</small>
-        </button>
-        <button type="button" className="ac-quitter" onClick={puis(p.onQuitter)}>
-          ‹ {tr('Quitter le salon', 'Leave the lounge')}
+    <Fenetre titre={tr('Salon privé', 'Private lounge')} onFermer={p.onFermer} luxe>
+      <div className="ac-menu-liste ms-liste">
+        {entrees.map((e) => (
+          <button key={e.icone} type="button" className="ms-entree" onClick={e.onClick}>
+            <img className="ms-icone" src={`/cartes/${e.icone}.webp`} alt="" />
+            <span className="ms-texte">
+              <b>{e.titre}</b>
+              <small>{e.sous}</small>
+            </span>
+            <img className="ms-vignette" src={`/cartes/${e.vignette}.webp`} alt="" aria-hidden="true" />
+            <i className="ms-chevron" aria-hidden="true">
+              ›
+            </i>
+          </button>
+        ))}
+        <button type="button" className="ac-quitter ms-quitter" onClick={puis(p.onQuitter)}>
+          <img src="/cartes/ui-porte.webp" alt="" />
+          {tr('Quitter le salon', 'Leave the lounge')}
         </button>
       </div>
       <p className="cas-mention">{tr('Argent fictif, sans aucune valeur réelle.', 'Play money, with no real value.')}</p>

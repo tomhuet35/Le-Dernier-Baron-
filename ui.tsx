@@ -320,10 +320,10 @@ export class Garde extends Component<{ children: ReactNode; onRetour?: () => voi
   }
 }
 
-export function Fenetre({ titre, onFermer, children, large }: { titre: string; onFermer?: () => void; children: ReactNode; large?: boolean }) {
+export function Fenetre({ titre, onFermer, children, large, luxe }: { titre: string; onFermer?: () => void; children: ReactNode; large?: boolean; luxe?: boolean }) {
   return (
-    <div className="voile" role="dialog" aria-modal="true" aria-label={titre} onClick={onFermer}>
-      <div className={`fenetre ${large ? 'large' : ''}`} onClick={(e) => e.stopPropagation()}>
+    <div className={`voile ${luxe ? 'voile-luxe' : ''}`} role="dialog" aria-modal="true" aria-label={titre} onClick={onFermer}>
+      <div className={`fenetre ${large ? 'large' : ''} ${luxe ? 'fenetre-luxe' : ''}`} onClick={(e) => e.stopPropagation()}>
         <div className="fenetre-tete">
           <h2>{titre}</h2>
           {onFermer && (

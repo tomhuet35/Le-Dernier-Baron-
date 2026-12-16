@@ -47,8 +47,10 @@ export function useAttente(fin: number | null | undefined): string | null {
   }, [fin]);
   if (!fin || fin <= maintenant) return null;
   const reste = fin - maintenant;
-  const h = Math.floor(reste / 3_600_000);
-  const min = Math.max(1, Math.ceil((reste % 3_600_000) / 60_000));
+  // Minutes arrondies au-dessus, puis heures : jamais « 3 h 60 » (c'est « 4 h 00 »).
+  const total = Math.max(1, Math.ceil(reste / 60_000));
+  const h = Math.floor(total / 60);
+  const min = total % 60;
   return h > 0 ? `${h} h ${String(min).padStart(2, '0')}` : `${min} min`;
 }
 
