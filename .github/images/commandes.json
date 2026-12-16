@@ -1,20 +1,20 @@
 [
  {
-  "nom": "dock-roue2",
+  "nom": "dock-pieces2",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "dock-ref-pieces.webp"
+  ],
+  "prompt": "Reproduce exactly, as faithfully as possible, the pile of gold coins shown in the second reference image: the same several stacks of shiny gold coins of different heights arranged the same way, the same large gold coin standing in front engraved with a crown, the same bright golden star sparkle on its upper left. Show the whole pile complete, not cropped. Same colours, same shapes, same details, same lighting, same Art Deco casino game-art painting style. Isolated alone on a fully transparent background, nothing else around it (no bar, no label, no background). No text, no letters, no numbers. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "dock-roue3",
   "taille": "1024x1536",
   "transparent": true,
   "autres": [
-   "dock-maquette.webp"
+   "dock-ref-roue.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. Exactly like the bottom-right corner of the second reference image: a large fortune wheel seen straight from the front, alternating crimson-red and cream segments, a thick polished gold rim studded with little glowing light bulbs, a gold hub with a small crown, a gold pointer with a fan ornament on top, standing on an ornate gold Art Deco base. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-bande2",
-  "taille": "1536x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. Only the long horizontal bar itself from the bottom of the second reference image, empty: a long straight horizontal band about 7 times wider than tall, made of deep bordeaux crimson velvet with a subtle Art Deco damask pattern and soft vertical light sheen, with a polished gold double rim running straight along its whole top edge and a polished gold double rim along its whole bottom edge. The left and right ends are cut perfectly straight and square. No icons, nothing on it, perfectly straight, seen from the front. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+  "prompt": "Reproduce exactly, as faithfully as possible, the fortune wheel shown in the second reference image: the same wheel with alternating crimson-red and cream segments, the same thick polished gold rim studded with small glowing light bulbs, the same gold hub with a small crown, the same ornate gold Art Deco pointer with a red jewel on top, standing on the same gold Art Deco base with a crimson band. Show the whole wheel and its base complete, not cropped, seen straight from the front. Same colours, same shapes, same details, same lighting, same Art Deco casino game-art painting style. Isolated alone on a fully transparent background, nothing else around it (no bar, no label, no background). No text, no letters, no numbers. NOT photorealistic, NOT anime, NOT cartoon."
  }
 ]
