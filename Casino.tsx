@@ -2551,7 +2551,6 @@ function Accueil({
             )}
             {rubriques().map((cat) => (
               <section key={cat.id} className={`ac-categorie ${cat.id}`} aria-label={tr(...cat.nom)}>
-                <h2 className="ac-categorie-nom">{tr(...cat.nom)}</h2>
                 <div className="ac-categorie-jeux">
                   {cat.blocs.map((b) =>
                     Array.isArray(b) ? (

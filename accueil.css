@@ -1098,3 +1098,19 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
 @media (max-width: 600px) { .ac-socle-milieu > .ac-dock-bouton { flex: 0 0 56px !important; min-width: 0; } }
 /* Le premier médaillon ne passe plus sous le tas de pièces. */
 .ac-socle-boutons { grid-template-columns: calc(var(--pieces-l) * 0.97) minmax(0, 1fr) calc(var(--roue-l) * 0.92) !important; }
+
+/* ---------- Plus de titres de rubrique (« Dès le départ », « Niveau 15 »…) : les jeux fermés portent leur cadenas et
+   leur niveau. Les affiches prennent toute la hauteur, avec le même écart sous la barre du haut et au-dessus de la
+   barre du bas. ---------- */
+.ac-categorie-nom { display: none; }
+@media (min-width: 601px) {
+  .ac { --ecart: clamp(26px, 4dvh, 46px); }
+  .ac.ac-sans-etages { row-gap: 0 !important; grid-template-rows: auto 0 minmax(0, 1fr) !important; }
+  .ac.ac-sans-etages .ac-une-haut { display: none; }
+  .ac-sans-etages .ac-grille-zone { padding: 0 !important; margin: 0 !important; }
+  .ac-sans-etages .ac-page { padding-top: var(--ecart) !important; padding-bottom: calc(var(--ecart) - 4px) !important; box-sizing: border-box; }
+  .ac-sans-etages .ac-categorie { justify-content: center; }
+  .ac-sans-etages .ac-categorie-jeux { flex: none; height: 100%; }
+  .ac-sans-etages .ac-page .ac-categorie-jeux > .ac-carte, .ac-sans-etages .ac-page .ac-une-carte { height: calc(100cqh - 2 * var(--ecart) + 4px) !important; }
+  .ac-sans-etages .ac-page .ac-paire > .ac-carte.carre { height: calc((100cqh - 2 * var(--ecart) + 4px - clamp(8px, 1.6vh, 14px)) / 2) !important; }
+}
