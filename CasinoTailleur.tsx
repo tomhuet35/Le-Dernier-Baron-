@@ -17,7 +17,7 @@ const court = (n: number) => (n >= 1e9 ? `${n / 1e9} Md $` : n >= 1e6 ? `${n / 1
 
 /** Une tenue de mission pas encore gagnée : où la gagner. */
 function AGagner({ t }: { t: Tenue }) {
-  return <>{t.mission === 'bal' ? tr('À gagner : ×1 000 au Bal du Grand Hôtel', 'Win it: ×1,000 at the Grand Hotel Ball') : tr('À gagner : ×1 000 au Baron Express', 'Win it: ×1,000 at the Baron Express')}</>;
+  return <>{t.mission === 'carnet' ? tr('À gagner : palier 50 du Carnet du Baron (Prestige)', 'Win it: tier 50 of the Baron’s Notebook (Prestige)') : t.mission === 'bal' ? tr('À gagner : ×1 000 au Bal du Grand Hôtel', 'Win it: ×1,000 at the Grand Hotel Ball') : tr('À gagner : ×1 000 au Baron Express', 'Win it: ×1,000 at the Baron Express')}</>;
 }
 
 export function EcranTailleur({ vue, appel, onVue, onRetour }: { vue: VueCasino; appel: Appel; onVue: (v: VueCasino) => void; onRetour: () => void }) {

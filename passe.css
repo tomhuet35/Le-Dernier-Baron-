@@ -1,0 +1,135 @@
+/* Le Carnet du Baron : la piste de 50 paliers (voie gratuite en haut, voie Prestige en bas). */
+.ps-ecran { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); color: #f6ecd6; overflow: hidden; animation: ps-entree 0.35s ease-out both; }
+@keyframes ps-entree { from { opacity: 0; transform: scale(0.98); } }
+.ps-fond { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 4, 8, 0.55), rgba(10, 4, 8, 0.25) 40%, rgba(10, 4, 8, 0.8)), url('/cartes/passe-fond-portrait.webp') center / cover no-repeat, #1a0a10; }
+@media (min-aspect-ratio: 1 / 1) { .ps-fond { background-image: linear-gradient(180deg, rgba(10, 4, 8, 0.55), rgba(10, 4, 8, 0.25) 40%, rgba(10, 4, 8, 0.8)), url('/cartes/passe-fond.webp'); } }
+.ps-attente { place-self: center; grid-row: 2 / 4; font-style: italic; }
+
+.ps-haut { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 12px; }
+.ps-retour { width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid #d9a63c; background: rgba(20, 6, 10, 0.85); color: #ffe9a8; font-size: 26px; line-height: 1; }
+.ps-titre { display: grid; line-height: 1.1; min-width: 0; }
+.ps-titre small { font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #e9b84a; }
+.ps-titre strong { font: 400 clamp(20px, 3.4vw, 32px) / 1.1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 2px 0 #2a0a0a, 0 0 14px rgba(255, 200, 90, 0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps-fin, .ps-rubis { display: grid; justify-items: center; padding: 4px 12px; border-radius: 12px; background: rgba(20, 6, 10, 0.85); border: 1.5px solid rgba(217, 166, 60, 0.8); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ps-fin small { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #e9b84a; }
+.ps-rubis { display: flex; align-items: center; gap: 6px; font-size: 17px; }
+.ps-rubis img { width: 22px; height: 22px; object-fit: contain; }
+
+/* Le bandeau : la couverture de la saison, le palier, la jauge, la voie Prestige. */
+.ps-bandeau { position: relative; min-height: clamp(110px, 22dvh, 210px); border-radius: 18px; overflow: hidden; border: 2px solid #d9a63c; background: var(--couverture) 50% 16% / cover no-repeat, #2a0a10; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55); }
+.ps-bandeau::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14, 4, 8, 0.92) 0%, rgba(14, 4, 8, 0.75) 38%, rgba(14, 4, 8, 0) 70%); }
+.ps-bandeau-texte { position: relative; display: grid; justify-items: start; align-content: center; gap: 10px; height: 100%; padding: 14px 18px; max-width: min(520px, 70%); }
+.ps-palier { display: flex; align-items: baseline; gap: 8px; }
+.ps-palier small { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #e9b84a; }
+.ps-palier b { font: 400 clamp(34px, 6vw, 56px) / 1 'Limelight', var(--titre), serif; color: #ffe9a8; text-shadow: 0 0 16px rgba(255, 200, 90, 0.6); }
+.ps-palier em { font-style: normal; font-size: 18px; opacity: 0.8; }
+.ps-jauge { position: relative; width: min(340px, 100%); height: 18px; border-radius: 99px; overflow: hidden; background: rgba(0, 0, 0, 0.6); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1.5px rgba(217, 166, 60, 0.7); }
+.ps-jauge i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, #8a5c14, #f0c45a 60%, #fff1c4); box-shadow: 0 0 10px rgba(255, 214, 110, 0.7); transition: width 0.6s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.ps-jauge small { position: relative; display: block; text-align: center; font-size: 11px; font-weight: 800; line-height: 18px; color: #fff; text-shadow: 0 1px 2px #000; }
+.ps-prestige, .ps-prestige-ok { display: flex; align-items: center; gap: 8px; min-height: 0; padding: 6px 16px 6px 6px; border-radius: 99px; border: 2px solid #ffe08a; background: linear-gradient(180deg, #a3121f, #5a0710); color: #ffe9a8; font: 400 17px / 1.1 'Limelight', var(--titre), serif; box-shadow: 0 0 16px rgba(255, 200, 90, 0.45); }
+.ps-prestige img, .ps-prestige-ok img { width: 40px; height: 40px; object-fit: contain; }
+.ps-prestige span { display: grid; text-align: left; }
+.ps-prestige small { display: flex; align-items: center; gap: 4px; font: 800 13px / 1 var(--texte, system-ui), sans-serif; }
+.ps-prestige small img { width: 16px; height: 16px; }
+.ps-prestige { animation: ps-appel 2.4s ease-in-out infinite; }
+@keyframes ps-appel { 50% { box-shadow: 0 0 26px rgba(255, 214, 110, 0.85); } }
+.ps-prestige-ok { background: linear-gradient(180deg, #3a2a10, #1a1206); }
+
+/* La piste. */
+.ps-piste-zone { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
+.ps-voies { display: grid; grid-template-rows: minmax(0, calc(var(--c) * 1.2)) 30px minmax(0, calc(var(--c) * 1.2)); align-content: center; align-items: center; --c: clamp(84px, min(11vw, 16.5dvh), 146px); }
+.ps-voies span:last-child { grid-row: 3; }
+.ps-voies span { writing-mode: vertical-rl; rotate: 180deg; justify-self: center; padding: 10px 5px; border-radius: 10px; background: rgba(20, 6, 10, 0.85); border: 1.5px solid rgba(217, 166, 60, 0.6); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #f6ecd6; }
+.ps-voies span.prestige { background: linear-gradient(180deg, #a3121f, #5a0710); border-color: #ffe08a; color: #ffe9a8; }
+.ps-piste { --c: clamp(84px, min(11vw, 16.5dvh), 146px); position: relative; display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth; padding: 4px 4px 6px; scrollbar-width: thin; scrollbar-color: #d9a63c transparent; }
+.ps-colonne { flex: none; display: grid; grid-template-rows: calc(var(--c) * 1.2) 30px calc(var(--c) * 1.2); gap: 0; width: var(--c); }
+.ps-colonne .ps-case.libre { grid-row: 1; }
+.ps-colonne .ps-numero { grid-row: 2; }
+.ps-colonne .ps-case.prestige { grid-row: 3; }
+.ps-case { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: 2px; min-height: 0; padding: 6px 4px; border-radius: 14px; border: 1.5px solid rgba(217, 166, 60, 0.45); background: linear-gradient(180deg, rgba(40, 14, 20, 0.92), rgba(16, 6, 10, 0.92)); color: inherit; cursor: default; opacity: 1; transition: transform 0.2s, box-shadow 0.2s; }
+.ps-case.prestige { background: linear-gradient(180deg, rgba(110, 14, 26, 0.92), rgba(40, 6, 12, 0.92)); border-color: rgba(255, 224, 138, 0.55); }
+.ps-case.loin { filter: saturate(0.75) brightness(0.8); }
+.ps-case.pret { cursor: pointer; border-color: #ffe08a; box-shadow: 0 0 0 2px rgba(255, 224, 138, 0.5), 0 0 18px rgba(255, 210, 110, 0.75); animation: ps-pret 1.4s ease-in-out infinite; }
+@keyframes ps-pret { 50% { transform: translateY(-3px); box-shadow: 0 0 0 2px rgba(255, 224, 138, 0.8), 0 0 26px rgba(255, 214, 110, 0.95); } }
+.ps-case.pris { filter: grayscale(0.45) brightness(0.75); }
+.ps-case.ferme { filter: brightness(0.7); }
+.ps-case:disabled { opacity: 1; }
+.ps-coche { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #2f8a4f; color: #fff; font-size: 13px; font-weight: 900; filter: none; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); }
+.ps-verrou { position: absolute; right: 6px; top: 6px; width: 16px; height: 16px; border-radius: 4px 4px 3px 3px; background: #d9a63c; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); }
+.ps-verrou::before { content: ''; position: absolute; left: 3px; right: 3px; top: -7px; height: 9px; border: 2.5px solid #d9a63c; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.ps-numero { position: relative; display: grid; place-items: center; height: 30px; }
+.ps-numero::before { content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 4px; translate: 0 -50%; background: rgba(217, 166, 60, 0.25); }
+.ps-colonne.atteint .ps-numero::before { background: linear-gradient(90deg, #b8862a, #ffe08a); box-shadow: 0 0 8px rgba(255, 214, 110, 0.7); }
+.ps-numero b { position: relative; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 99px; background: #1a0a10; border: 2px solid rgba(217, 166, 60, 0.6); font: 800 13px / 1 var(--texte, system-ui), sans-serif; }
+.ps-colonne.atteint .ps-numero b { background: linear-gradient(180deg, #ffe9a8, #c9902a); color: #2a0a0a; border-color: #fff1c4; }
+.ps-colonne.courant .ps-numero b { visibility: hidden; }
+.ps-colonne.majeur .ps-numero b { min-width: 34px; height: 30px; font-size: 14px; }
+.ps-pion { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7)); animation: ps-pion 1.6s ease-in-out infinite; }
+@keyframes ps-pion { 50% { transform: translateY(-4px); } }
+.ps-colonne.bonus { grid-template-rows: calc(var(--c) * 1.2) auto; width: calc(var(--c) * 1.6); }
+.ps-colonne.bonus .ps-case { grid-row: 1; }
+.ps-bonus-texte { margin: 0; font-size: 11px; text-align: center; opacity: 0.85; }
+.ps-pastille { position: absolute; right: 6px; top: 6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #e0242f; color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; }
+
+.ps-objet { display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.ps-objet img { width: calc(var(--c, 96px) * 0.56); height: calc(var(--c, 96px) * 0.56); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+.ps-objet.petit img { width: calc(var(--c, 96px) * 0.36); height: calc(var(--c, 96px) * 0.36); }
+.ps-objet.tenue img { border-radius: 10px; border: 2px solid #ffe08a; }
+.ps-objet b { font-size: 12.5px; font-weight: 800; color: #ffe9a8; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.ps-boost { display: grid; place-items: center; width: calc(var(--c, 96px) * 0.48); height: calc(var(--c, 96px) * 0.48); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff3c4, #e9b84a 45%, #8a5a10); font-size: calc(var(--c, 96px) * 0.26); font-style: normal; box-shadow: 0 0 10px rgba(255, 210, 110, 0.6); }
+.ps-objet.petit .ps-cadre-apercu { width: calc(var(--c, 96px) * 0.3); height: calc(var(--c, 96px) * 0.3); }
+.ps-boost svg { width: 58%; height: 58%; fill: #5a2c00; stroke: #fff1c4; stroke-width: 0.8; stroke-linejoin: round; }
+.ps-objet.petit .ps-boost { width: calc(var(--c, 96px) * 0.34); height: calc(var(--c, 96px) * 0.34); font-size: calc(var(--c, 96px) * 0.18); }
+.ps-cadre-apercu { display: block; width: calc(var(--c, 96px) * 0.48); height: calc(var(--c, 96px) * 0.48); border-radius: 50%; background: radial-gradient(circle, #1a0a10 54%, transparent 56%), var(--anneau, conic-gradient(#ffe9a8, #8a5c14, #ffe9a8)); box-shadow: 0 0 14px var(--lueur, rgba(255, 214, 110, 0.6)); }
+.ps-cadre-apercu.special-hiver { --anneau: conic-gradient(from 0deg, #0e2a4a, #e8f6ff, #8fc6ef, #fff8dc, #c9a24a, #e8f6ff, #0e2a4a); --lueur: rgba(170, 220, 255, 0.8); }
+.ps-cadre-apercu.special-saison { --anneau: conic-gradient(from 0deg, #6b0f1a, #ffe9a8, #c9a24a, #fff1c4, #6b0f1a); --lueur: rgba(255, 214, 110, 0.75); }
+
+/* Le bas : défis de la semaine, comment gagner des points, tout réclamer. */
+.ps-bas { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.ps-defis, .ps-points { padding: 10px 14px; border-radius: 14px; background: rgba(20, 6, 10, 0.86); border: 1.5px solid rgba(217, 166, 60, 0.6); }
+.ps-bas h3 { margin: 0 0 6px; font: 400 15px / 1.2 'Limelight', var(--titre), serif; color: #ffe9a8; }
+.ps-bas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.ps-defis li { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto; align-items: center; gap: 8px; font-size: 13px; }
+.ps-defis li.fait span { opacity: 0.6; text-decoration: line-through; }
+.ps-defi-jauge { position: relative; height: 8px; border-radius: 99px; background: rgba(0, 0, 0, 0.6); overflow: hidden; }
+.ps-defi-jauge s { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #b8862a, #ffe08a); }
+.ps-bas em { font-style: normal; font-weight: 800; color: #ffe08a; white-space: nowrap; }
+.ps-points li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.ps-tout { min-height: 52px; padding: 0 22px; font-size: 16px; white-space: nowrap; }
+.ps-erreur { position: fixed; left: 50%; bottom: 90px; translate: -50% 0; z-index: 3; padding: 8px 14px; border-radius: 10px; background: #7a0d1c; color: #fff; font-weight: 700; }
+
+.ps-voile { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: rgba(6, 2, 4, 0.75); animation: ps-entree 0.25s ease-out both; }
+.ps-achat, .ps-gain { display: grid; justify-items: center; gap: 10px; width: min(440px, 100%); padding: 22px; border-radius: 20px; text-align: center; background: linear-gradient(180deg, #3a0c14, #14060a); border: 2px solid #d9a63c; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7); }
+.ps-achat > img { width: 110px; height: 110px; object-fit: contain; }
+.ps-achat h3, .ps-gain h3 { margin: 0; font: 400 24px / 1.1 'Limelight', var(--titre), serif; color: #ffe9a8; }
+.ps-achat p { margin: 0; line-height: 1.45; font-size: 14px; }
+.ps-achat-boutons { display: flex; gap: 10px; }
+.ps-achat-boutons img { width: 18px; height: 18px; vertical-align: -3px; }
+.ps-manque { color: #ff9aa6; font-size: 13px; }
+.ps-gain-objets { --c: 110px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-height: 50dvh; overflow-y: auto; }
+.ps-gain-objets .ps-objet { animation: ps-objet 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes ps-objet { from { transform: scale(0.3); opacity: 0; } }
+
+/* Téléphone debout : la piste plus étroite, le bas empilé. */
+@media (max-width: 700px) {
+  .ps-ecran { gap: 8px; }
+  .ps-haut { grid-template-columns: auto 1fr auto; }
+  .ps-fin { display: none; }
+  .ps-bandeau-texte { max-width: 100%; padding: 12px; }
+  .ps-bandeau::before { background: linear-gradient(90deg, rgba(14, 4, 8, 0.9), rgba(14, 4, 8, 0.6) 60%, rgba(14, 4, 8, 0.2)); }
+  .ps-piste, .ps-voies { --c: 84px; }
+  .ps-bas { grid-template-columns: 1fr; }
+  .ps-points { display: none; }
+  .ps-tout { width: 100%; }
+}
+/* Téléphone couché : tout plus bas. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ps-ecran { gap: 6px; padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .ps-bandeau { min-height: 72px; }
+  .ps-bandeau-texte { grid-auto-flow: column; align-items: center; gap: 14px; max-width: 100%; padding: 8px 14px; }
+  .ps-palier b { font-size: 30px; }
+  .ps-piste, .ps-voies { --c: 58px; }
+  .ps-points, .ps-defis { display: none; }
+  .ps-bas { grid-template-columns: 1fr; justify-items: end; }
+  .ps-tout { min-height: 40px; }
+}

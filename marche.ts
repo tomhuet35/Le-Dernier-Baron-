@@ -27,11 +27,17 @@ export const NOMS_CADRES_MARCHE: Record<CadreMarche, [string, string]> = {
   neon: ['Néon doré', 'Golden neon'],
 };
 export const PRIX_CADRE = 40;
+/** Les cadres d'avatar des carnets du Baron (palier 15 de la voie Prestige, shared/passe.ts). */
+export const CADRES_PASSE: Record<string, [string, string]> = {
+  hiver: ['Hiver à Monte-Carlo', 'Monte-Carlo Winter'],
+  saison: ['Saison du Baron', 'Baron’s Season'],
+};
 /** Le nom d'un cadre spécial (gagné ou acheté). */
 export const NOMS_CADRES: Record<string, [string, string]> = {
   collectionneur: ['Collectionneur', 'Collector'],
   mecene: ['Mécène', 'Patron'],
   ...NOMS_CADRES_MARCHE,
+  ...CADRES_PASSE,
 };
 
 export type ArticleMarche = { type: 'cadre'; cadre: CadreMarche; prix: number } | { type: 'objet'; objet: IdObjet; prix: number } | { type: 'mallette'; dollars: number; prix: number };

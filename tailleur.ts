@@ -14,8 +14,9 @@ export interface Tenue {
   gamme: Gamme;
   prix: number;
   monnaie: 'dollars' | 'rubis';
-  /** Tenue de mission : introuvable en boutique, gagnée en faisant ×1 000 dans ce jeu (shared/missions.ts). */
-  mission?: 'express' | 'bal';
+  /** Tenue de mission : introuvable en boutique, gagnée en faisant ×1 000 dans ce jeu (shared/missions.ts), ou au
+   * palier 50 de la voie Prestige du Carnet du Baron (« carnet », shared/passe.ts). */
+  mission?: 'express' | 'bal' | 'carnet';
 }
 
 export const TENUES: Tenue[] = [
@@ -33,6 +34,7 @@ export const TENUES: Tenue[] = [
   { n: 20, nom: ['La Baronne', 'The Baroness'], gamme: 'prestige', prix: 300, monnaie: 'rubis' },
   { n: 23, nom: ['Le Mécanicien du Rapide', 'The Express Engineer'], gamme: 'mission', prix: 0, monnaie: 'rubis', mission: 'express' },
   { n: 22, nom: ['Le Masque de Minuit', 'The Midnight Mask'], gamme: 'mission', prix: 0, monnaie: 'rubis', mission: 'bal' },
+  { n: 24, nom: ['Le Réveillon', 'New Year’s Eve'], gamme: 'mission', prix: 0, monnaie: 'rubis', mission: 'carnet' },
 ];
 export const NOMS_GAMMES: Record<Gamme, [string, string]> = {
   ville: ['Tenues de ville', 'Day wear'],

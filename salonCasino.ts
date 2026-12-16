@@ -48,6 +48,7 @@ import {
   changerContrat,
   collerMorceau,
   dollarsDepannage,
+  hasardGraine,
   normaliserEtatSalon,
   noterEvenement,
   PRIX_CHANGER_CONTRAT,
@@ -61,7 +62,7 @@ import {
   type RecompensesContrats,
   type VueContrats,
 } from '../shared/contrats';
-import { semaineDe } from './classement';
+import { minuitParis, semaineDe } from './classement';
 import { creerVentes } from './ventesCasino';
 import { creerCercles, type ResultatCercle } from './cerclesCasino';
 import { creerBourse } from './bourseCasino';
@@ -125,6 +126,7 @@ const NIVEAUX_JEUX_KENO = NIVEAUX_JEUX.keno;
 import { creerContrebande } from './contrebandeCasino';
 import { creerGrandPrix } from './grandprixCasino';
 import { forcerDebutGP, noterDebutGP } from '../shared/grandprix';
+import { aReclamer, bonusDisponibles, deballer, noterContratsPasse, noterDefisPasse, noterMisePasse, palierAtteint, PALIERS_PASSE, PRIX_PRESTIGE, rafraichirPasse, recompensePalier, reclamer, reclamerTout, saisonPasse, tirerDefis, type ObjetPasse, type VuePasse, type Voie } from '../shared/passe';
 import { creerCourse } from './courseCasino';
 import { creerBaronWheel } from './baronWheelCasino';
 import { creerBalWheel } from './balWheelCasino';
@@ -166,7 +168,7 @@ const bonusOffertDispo = (deja: string[], jeu: 'cf' | 'wg', t: number) => {
   return o ? `${o.id}:${jeu}` : null;
 };
 
-type Reponse = { ok: true; [cle: string]: unknown } | { ok: false; erreur: string; casino?: VueCasino };
+type Reponse = { ok: true; [cle: string]: unknown } | { ok: false; erreur: string; casino?: VueCasino; passe?: VuePasse };
 type Rappel = (r: Reponse) => void;
 
 export interface OptionsCasino {
@@ -789,6 +791,8 @@ export function creerCasino(options: OptionsCasino) {
       }
       planifier(uid, p);
     }
+    // Le Carnet du Baron : nouvelle saison, nouveau jour (plafond des points de jeu), nouvelle semaine (défis).
+    if (rafraichirPasse(p.salonJ.passe, jourParis(t), semaine, () => tirerDefis(hasardGraine(`passe|${uid}|${semaine}`), niveauDe(p), (j) => ouvertPour(p, j)))) p.salonAEcrire = true;
     if (rafraichirContrats(p.salonJ, uid, jourParis(t), semaine, niveauDe(p), (j) => ouvertPour(p, j))) {
       p.salonAEcrire = true;
       planifier(uid, p);
@@ -800,6 +804,10 @@ export function creerCasino(options: OptionsCasino) {
     rafraichirSalon(uid, p);
     const r = noterEvenement(p.salonJ, ev, niveauDe(p));
     verserContrats(uid, p, r);
+    // Le Carnet du Baron : ses défis de la semaine avancent aussi.
+    const avant = palierAtteint(p.salonJ.passe.points);
+    const finis = noterDefisPasse(p.salonJ.passe, ev);
+    if (finis.length) notifier(uid, 'casino_passe_points', { defis: finis.map((d) => ({ id: d.id, cible: d.cible })), palier: palierAtteint(p.salonJ.passe.points), avant });
     // La progression a pu bouger sans récompense : elle part avec la prochaine écriture (regroupée).
     p.salonAEcrire = true;
     planifier(uid, p);
@@ -809,6 +817,8 @@ export function creerCasino(options: OptionsCasino) {
   function verserContrats(uid: string, p: Porte, r: RecompensesContrats) {
     if (!r.contrats.length && !r.morceaux.length && !r.paliers.length && !r.rubis && !r.dollars) return;
     const e = p.salonJ;
+    // Le Carnet du Baron : chaque contrat rempli (et les trois du jour) donne des points de prestige.
+    noterContratsPasse(e.passe, r);
     const rubisAvant = e.rubis;
     const annonce: AnnonceContrats = { contrats: r.contrats, tous: r.tous, rubis: 0, dollars: r.dollars, morceaux: [], paliers: r.paliers };
     e.rubis = Math.min(RUBIS_MAX, e.rubis + r.rubis);
@@ -860,7 +870,62 @@ export function creerCasino(options: OptionsCasino) {
       missions: e.missions,
       trophees: e.trophees,
       gagnes: e.gagnes,
+      passe: { palier: palierAtteint(e.passe.points), points: e.passe.points, aReclamer: aReclamer(e.passe), prestige: e.passe.prestige },
     };
+  }
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Le Carnet du Baron (shared/passe.ts)
+
+  /** Une mise : ses points de prestige (plafond du jour, double au jeu à l'affiche). */
+  function misePasse(uid: string, p: Porte, jeu: JeuCasino, montant: number) {
+    const e = p.salonJ.passe;
+    rafraichirSalon(uid, p);
+    const avant = palierAtteint(e.points);
+    if (!noterMisePasse(e, montant, miseMaxNiveau(niveauDe(p)), jeuALaffiche(horloge())?.jeu === jeu)) return;
+    p.salonAEcrire = true;
+    const apres = palierAtteint(e.points);
+    if (apres > avant) notifier(uid, 'casino_passe_points', { defis: [], palier: apres, avant });
+  }
+
+  function vuePasse(uid: string, p: Porte): VuePasse {
+    rafraichirSalon(uid, p);
+    const t = horloge();
+    const e = p.salonJ.passe;
+    const s = saisonPasse(jourParis(t));
+    const n = niveauDe(p);
+    const [an, mois, jour] = s.fin.split('-').map(Number);
+    return {
+      saison: s,
+      fin: minuitParis(an, mois, jour),
+      points: e.points,
+      palier: palierAtteint(e.points),
+      prestige: e.prestige,
+      libre: e.libre,
+      prestigeReclames: e.prestigeReclames,
+      bonus: e.bonus,
+      bonusDisponibles: bonusDisponibles(e.points),
+      jeuJour: e.jeuJour,
+      defis: e.defis,
+      aReclamer: aReclamer(e),
+      piste: Array.from({ length: PALIERS_PASSE }, (_, i) => ({ libre: recompensePalier(i + 1, 'libre', s, n), prestige: recompensePalier(i + 1, 'prestige', s, n) })),
+      rubis: p.salonJ.rubis,
+    };
+  }
+
+  /** Verse ce que le carnet donne (les coffres sont ouverts ici). */
+  function verserPasse(uid: string, p: Porte, objets: ObjetPasse[]) {
+    const e = p.salonJ;
+    const d = deballer(objets, niveauDe(p));
+    e.rubis = Math.min(RUBIS_MAX, e.rubis + d.rubis);
+    for (let i = 0; i < d.morceaux; i++) if (!collerMorceau(e, null, (n) => randomInt(Math.max(1, n)))) e.rubis = Math.min(RUBIS_MAX, e.rubis + 1);
+    if (d.boosts) e.boostMachine = Math.max(horloge(), e.boostMachine) + d.boosts * 60_000;
+    for (const c of d.cadres) if (!e.cadres.includes(c)) e.cadres = [...e.cadres, c];
+    for (const n of d.tenues) if (!e.tenues.includes(n)) e.tenues = [...e.tenues, n];
+    if (d.dollars > 0) mouvement(uid, p, d.dollars);
+    p.salonAEcrire = true;
+    planifier(uid, p);
+    return d;
   }
 
   /** Le Groom : parties restantes aujourd'hui, heure de la prochaine, pourboire d'une partie parfaite. */
@@ -980,6 +1045,7 @@ export function creerCasino(options: OptionsCasino) {
       }
       if (!banque.debiter(uid, montant)) return false;
       suivre(uid, jeu, montant, 0);
+      if (p) misePasse(uid, p, jeu, montant);
       return true;
     },
     crediter: (uid, montant) => {
@@ -2115,6 +2181,53 @@ export function creerCasino(options: OptionsCasino) {
       repondre(rappel, { ok: true, casino: vue(id.uid) });
     });
 
+    // Le Carnet du Baron : la vue, réclamer un palier (ou tout), acheter la voie Prestige.
+    socket.on('casino_passe', async (_d: unknown, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      repondre(rappel, { ok: true, passe: vuePasse(id.uid, p) });
+    });
+    socket.on('casino_passe_reclamer', async (data: { voie?: unknown; palier?: unknown; tout?: unknown } = {}, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      if (p.occupe) return repondre(rappel, { ok: false, erreur: L('Patiente une seconde.', 'Wait a second.') });
+      rafraichirSalon(id.uid, p);
+      const s = saisonPasse(jourParis(horloge()));
+      let objets: ObjetPasse[];
+      if (data?.tout === true) objets = reclamerTout(p.salonJ.passe, s, niveauDe(p));
+      else {
+        const voie: Voie = data?.voie === 'prestige' ? 'prestige' : 'libre';
+        const r = reclamer(p.salonJ.passe, voie, Number(data?.palier), s, niveauDe(p));
+        if (!r.ok) {
+          const msg: Record<typeof r.raison, [string, string]> = { 'pas-atteint': ['Ce palier n’est pas encore atteint.', 'This tier is not reached yet.'], deja: ['Déjà réclamé.', 'Already claimed.'], prestige: ['Il faut la voie Prestige.', 'You need the Prestige track.'] };
+          return repondre(rappel, { ok: false, erreur: L(...msg[r.raison]), passe: vuePasse(id.uid, p) });
+        }
+        objets = r.objets;
+      }
+      if (!objets.length) return repondre(rappel, { ok: false, erreur: L('Rien à réclamer pour le moment.', 'Nothing to claim yet.'), passe: vuePasse(id.uid, p) });
+      const verse = verserPasse(id.uid, p, objets);
+      repondre(rappel, { ok: true, objets, verse, passe: vuePasse(id.uid, p), casino: vue(id.uid) });
+    });
+    socket.on('casino_passe_prestige', async (_d: unknown, rappel?: Rappel) => {
+      const id = await acces(rappel);
+      if (!id) return;
+      const p = portes.get(id.uid);
+      if (!p || !dans) return repondre(rappel, INTROUVABLE);
+      rafraichirSalon(id.uid, p);
+      const e = p.salonJ;
+      if (e.passe.prestige) return repondre(rappel, { ok: false, erreur: L('Tu as déjà la voie Prestige.', 'You already have the Prestige track.'), passe: vuePasse(id.uid, p) });
+      if (e.rubis < PRIX_PRESTIGE) return repondre(rappel, { ok: false, erreur: L(`Il faut ${PRIX_PRESTIGE} rubis.`, `You need ${PRIX_PRESTIGE} rubies.`), passe: vuePasse(id.uid, p) });
+      e.rubis -= PRIX_PRESTIGE;
+      e.passe.prestige = true;
+      p.salonAEcrire = true;
+      planifier(id.uid, p);
+      repondre(rappel, { ok: true, passe: vuePasse(id.uid, p), casino: vue(id.uid) });
+    });
+
     // Le boost des machines à sous : 10, 30 ou 60 minutes contre des rubis (prolonge un boost en cours).
     socket.on('casino_boost_machine', async (data: { minutes?: unknown } = {}, rappel?: Rappel) => {
       const id = await acces(rappel);
@@ -2461,7 +2574,7 @@ export function creerCasino(options: OptionsCasino) {
       const t = tenueDe(Number(d?.n));
       const e = p.salonJ;
       if (!t) return repondre(rappel, { ok: false, erreur: L('Tenue introuvable.', 'Outfit not found.') });
-      if (t.mission && !e.tenues.includes(t.n)) return repondre(rappel, { ok: false, erreur: L('Cette tenue ne s’achète pas : elle se gagne en faisant ×1 000 dans son jeu.', 'This outfit can’t be bought: win it with a ×1,000 in its game.') });
+      if (t.mission && !e.tenues.includes(t.n)) return repondre(rappel, { ok: false, erreur: L('Cette tenue ne s’achète pas : elle se gagne.', 'This outfit can’t be bought: it must be won.') });
       if (e.tenues.includes(t.n)) return repondre(rappel, { ok: false, erreur: L('Cette tenue est déjà à toi.', 'You already own this outfit.') });
       if (t.monnaie === 'rubis') {
         if (e.rubis < t.prix) return repondre(rappel, { ok: false, erreur: L(`Il te faut ${t.prix} rubis.`, `You need ${t.prix} rubies.`) });
