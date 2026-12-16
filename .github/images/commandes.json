@@ -1,12 +1,101 @@
 [
  {
-  "nom": "barre-bas-poles2",
+  "nom": "passe-case-libre",
+  "taille": "1024x1536",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). A single empty reward tile from the 'GRATUIT' (free) row of the mockup: a tall rounded rectangle (proportions 5 wide by 6 tall) with a deep midnight-navy blue interior with a very subtle dark velvet texture and soft inner vignette, surrounded by a polished bright gold Art Deco frame: a thin double gold border with small stepped Art Deco ornaments at the four corners and a tiny gold fan ornament centered on the top and bottom edges. The interior is completely empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-case-prestige",
+  "taille": "1024x1536",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). A single empty reward tile from the 'PRESTIGE' row of the mockup: a tall rounded rectangle (proportions 5 wide by 6 tall) with a rich glowing crimson ruby-red interior, brighter in the center with soft radiant light rays and a warm inner glow, surrounded by a polished bright gold Art Deco frame: a thin double gold border with small stepped Art Deco ornaments at the four corners and a tiny gold fan ornament centered on the top and bottom edges, with a soft golden outer glow. The interior is completely empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-plaque-libre",
+  "taille": "1024x1536",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). A tall narrow vertical label plaque like the 'GRATUIT' plaque on the left of the mockup: a vertical rounded capsule about 1 wide by 5 tall, dark midnight-navy enamel interior, polished gold double border, with ornate gold Art Deco finials (small spires and fan ornaments) at the top and the bottom ends. Interior empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-plaque-prestige",
+  "taille": "1024x1536",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). A tall narrow vertical label plaque like the 'PRESTIGE' plaque on the left of the mockup: a vertical rounded capsule about 1 wide by 5 tall, glossy crimson ruby-red enamel interior, polished gold double border, with ornate gold Art Deco finials (small spires and fan ornaments) at the top and the bottom ends. Interior empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-bouton-prestige",
   "taille": "1536x1024",
   "transparent": true,
   "autres": [
-   "barre-haut-ref.webp",
-   "forme-barre.webp"
+   "passe-maquette.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality. A bottom menu bar for the same casino game as the second reference image, made of exactly the same deep bordeaux crimson velvet with the same polished gold rim and gold Art Deco fan ornaments. Its silhouette follows the red line drawn in the third reference image: a long low horizontal band across the middle, and at the far left and the far right ends the bar rises into two raised platforms, each about 1.8 times taller than the middle band and NARROW: each raised platform is only about 9% of the total width (barely wider than it is tall), so that the low middle band takes more than 75% of the width, joined to the lower middle band by smooth rounded Art Deco shoulders. The polished gold rim runs along the whole top edge, following the shape. The left, right and bottom outer edges are perfectly straight and square, cut flat, so that the bar sits flush against the bottom and the sides of a screen. A very small gold fan ornament crowns each raised platform. The velvet surface is empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a transparent background above the bar. No text, no letters, no numbers, no icons anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). The 'Voie Prestige' button of the mockup, without its text: on the left a large round gold laurel-wreath medallion holding a big faceted ruby, crowned by a small gold crown; it overlaps the left end of a wide horizontal glossy crimson-red enamel plaque with a polished gold border, whose right end is cut into an Art Deco pointed arrow tip. The plaque is about 3.5 times wider than tall. The red surface is empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-bouton-or",
+  "taille": "1536x1024",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). A big wide rounded rectangular game button, about 3.5 times wider than tall, made of polished warm gold metal with a beveled thick gold rim, a slightly darker brushed-gold center surface and a soft highlight on the top half, very premium and glossy. The surface is empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-laurier",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). A single small polished gold laurel branch curving upward, like the laurel ornaments that flank the titles in the mockup, shiny gold metal leaves. Seen perfectly straight from the front, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-numero",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). A round tier-number medallion like the numbered circles on the track of the mockup: a dark brown-black enamel disc with a polished thick gold ring border and a fine inner gold line. The center is empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-gros-cadeau",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). A luxurious open crimson-red gift box with a big shiny gold satin ribbon and bow, overflowing with sparkling faceted rubies and a few gold coins, like the gift box at the bottom right of the mockup, warm golden glow. Seen perfectly straight from the front, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-panneau",
+  "taille": "1536x1024",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). An empty information panel like the 'Défis de la semaine' panel of the mockup: a wide rounded rectangle, about 1.6 times wider than tall, with a very dark brown-black translucent-looking interior with subtle warm gradient, surrounded by a thin polished gold double border with small stepped Art Deco corner ornaments. The interior is completely empty. Seen perfectly straight from the front, perfectly symmetrical, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+ },
+ {
+  "nom": "passe-cadre-bandeau",
+  "taille": "1536x1024",
+  "transparent": true,
+  "autres": [
+   "passe-maquette.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a season pass screen mockup). Only the ornate gold frame of the large banner at the top of the mockup, with a completely transparent empty interior: a wide rounded rectangle frame about 1.5 times wider than tall, made of a polished gold double border with elaborate stepped Art Deco ornaments and small gold fans at the four corners and small ornaments in the middle of each side. The frame is thin compared with the size of the hole; inside the frame there is nothing at all, fully transparent. Seen perfectly straight from the front, perfectly symmetrical, isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
  }
 ]
