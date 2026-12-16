@@ -1,11 +1,14 @@
 [
  {
-  "nom": "barre-bas-socle",
-  "taille": "1536x1024",
+  "nom": "icone-pieces",
+  "taille": "1024x1024",
   "transparent": true,
-  "autres": [
-   "barre-haut-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality. A bottom menu bar for the same casino game as the second reference image, made of exactly the same deep bordeaux crimson velvet with the same polished gold rim and gold Art Deco fan ornaments. It is a very wide horizontal band about 6 times wider than tall, seen perfectly straight from the front. Its left, right and bottom edges are perfectly straight and square (cut flat, with no rim and no rounding, so that it sits flush against the bottom and the sides of a screen). Only its top edge has the polished gold rim, and the top edge is not straight: in the middle it rises in a wide raised arch with stepped Art Deco shoulders crowned by a gold fan ornament, and it is straight on the left and right parts. The velvet surface is empty. Isolated on a transparent background above the bar. No text, no letters, no numbers, no icons anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A generous heap of shiny gold coins engraved with a small top hat emblem, some coins stacked in little towers and a few tumbling, a crimson velvet pouch with gold drawstring half open behind them, warm golden glints and sparkles. Game menu icon, three-quarter view, the whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "icone-roue-jour",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A small luxurious fortune wheel of the day: a round wheel with alternating crimson and ivory segments outlined in gold, little gold bulbs around its rim, a gold Art Deco pointer at the top with a ruby, standing on an ornate gold and crimson stand, sparkles. Game menu icon, three-quarter view, the whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
