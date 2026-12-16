@@ -1,41 +1,11 @@
 [
  {
-  "nom": "ac-dock-fond",
+  "nom": "barre-bas-socle",
   "taille": "1536x1024",
   "transparent": true,
   "autres": [
-   "dock-ref.webp"
+   "barre-haut-ref.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A long horizontal bottom menu bar for a casino game lobby, seen perfectly straight from the front, very wide and low (about 7 times wider than tall), with the same kind of shape as the bar in the second reference image but in a luxurious Art Deco style: sculpted deep crimson lacquer with relief and polished gold mouldings, its top edge is NOT straight: it rises in a wide gentle raised arch in the middle, with stepped Art Deco shoulders, and two raised rounded pods at the far left and far right ends; a fine gold beading along the edges, soft highlights showing the relief. The surface is empty: no icons, no buttons, no text. Perfectly symmetrical, fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "icone-passe-med",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "icone-ref1.webp",
-   "icone-ref2.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A round game menu icon made exactly like the second and third reference images (same thick polished gold Art Deco ring with the sunburst crest on top and at the bottom, the small ruby diamonds on the sides, the little gold bulbs around, the deep crimson velvet inside), and in its center a closed luxurious notebook bound in crimson leather with gold Art Deco corners, a gold sunburst emblem on its cover and an ivory silk ribbon bookmark, with a small gold crown above it. The whole icon fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "icone-cercles-med",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "icone-ref1.webp",
-   "icone-ref2.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A round game menu icon made exactly like the second and third reference images (same thick polished gold Art Deco ring with the sunburst crest on top and at the bottom, the small ruby diamonds on the sides, the little gold bulbs around, the deep crimson velvet inside), and in its center a small gold heraldic shield with a crowned lion head, surrounded by a circle of tiny gold stars, symbol of a gentlemen's club. The whole icon fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "icone-bourse-med",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "icone-ref1.webp",
-   "icone-ref2.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A round game menu icon made exactly like the second and third reference images (same thick polished gold Art Deco ring with the sunburst crest on top and at the bottom, the small ruby diamonds on the sides, the little gold bulbs around, the deep crimson velvet inside), and in its center a 1929 brass stock ticker machine under a small glass dome, with a curling ivory ticker tape, and a small rising gold arrow behind it. The whole icon fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality. A bottom menu bar for the same casino game as the second reference image, made of exactly the same deep bordeaux crimson velvet with the same polished gold rim and gold Art Deco fan ornaments. It is a very wide horizontal band about 6 times wider than tall, seen perfectly straight from the front. Its left, right and bottom edges are perfectly straight and square (cut flat, with no rim and no rounding, so that it sits flush against the bottom and the sides of a screen). Only its top edge has the polished gold rim, and the top edge is not straight: in the middle it rises in a wide raised arch with stepped Art Deco shoulders crowned by a gold fan ornament, and it is straight on the left and right parts. The velvet surface is empty. Isolated on a transparent background above the bar. No text, no letters, no numbers, no icons anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
