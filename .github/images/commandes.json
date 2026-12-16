@@ -1,62 +1,41 @@
 [
  {
-  "nom": "passe-couverture",
+  "nom": "ac-dock-fond",
   "taille": "1536x1024",
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. The character is exactly the gentleman of the first reference image: same face, same curled mustache, same black top hat with a red band, same red waistcoat and bow tie, same white gloves. Winter in Monte-Carlo, 1929: the gentleman, wearing a long ivory evening overcoat with a white fur collar over his red waistcoat, raises a coupe of champagne and smiles, standing on the snowy terrace of the Monte-Carlo casino at night, the casino facade glowing with warm golden lights and Christmas garlands, a tall decorated Christmas tree with gold baubles, gentle falling snow, the harbor lights behind. He stands on the right third of the image; the left part is calmer for a title. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "passe-fond",
-  "taille": "1536x1024",
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. Background only, no character: an opulent Art Deco winter salon of a 1920s grand hotel at night, tall arched windows showing snowy Monte-Carlo and the lit casino outside, a great Christmas tree with gold and crimson baubles in a corner, garlands, a crackling marble fireplace, crimson velvet and gold everywhere. The center of the image is dark, calm and uncluttered. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "passe-fond-portrait",
-  "taille": "1024x1536",
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. Vertical background only, no character: an opulent Art Deco winter salon of a 1920s grand hotel at night, a tall arched window showing snowy Monte-Carlo and the lit casino, a Christmas tree with gold and crimson baubles, garlands, crimson velvet and gold. The center of the image is dark, calm and uncluttered. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "icone-passe",
-  "taille": "1024x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A luxurious closed notebook (a 1920s carnet) bound in deep crimson leather with polished gold Art Deco corners and a gold sunburst emblem in the middle of the cover, a silk ivory ribbon bookmark hanging out, a sprig of holly and a tiny gold star on top, slightly tilted three-quarter view, game icon. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "passe-coffre-bronze",
-  "taille": "1024x1024",
-  "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A small closed treasure chest in dark polished wood with bronze Art Deco bands, rivets and a bronze lock, a few gold coins peeking out, game reward icon, three-quarter view. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "passe-coffre-or",
-  "taille": "1024x1024",
-  "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A grand closed treasure chest in crimson lacquer with thick polished gold Art Deco bands and a gold lock set with a big ruby, glowing light escaping from the lid, sparkles, game reward icon, three-quarter view. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "passe-cadeau",
-  "taille": "1024x1024",
-  "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. An elegant Christmas gift box wrapped in crimson velvet paper with a big gold satin ribbon bow and a sprig of holly, small gold sparkles, game reward icon, three-quarter view. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "passe-sceau",
-  "taille": "1024x1024",
-  "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A Prestige emblem: a round crimson wax seal pressed with a gold crown, framed by a polished gold Art Deco sunburst medallion with laurel branches, two short crimson ribbons hanging below, game badge. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "passe-pion",
-  "taille": "1024x1024",
-  "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A round game token, a thick polished gold coin seen from the front with an embossed black top hat with a red band and a curled mustache under it in the center, a fine Art Deco border, glowing highlights. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "avatar-24",
-  "taille": "1024x1024",
   "autres": [
-   "avatar-ref.webp",
-   "avatar-ref2.webp"
+   "dock-ref.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A square character portrait in exactly the same style, framing and dark crimson background as the second and third reference images: an elegant 1920s gentleman of the Riviera, \"Le Réveillon\", in a white tuxedo jacket with a long ivory velvet overcoat with a white fur collar thrown over his shoulders, a red silk bow tie, slicked dark hair and a thin mustache, raising a crystal coupe of champagne with a confident smile, a few snowflakes and golden sparkles around him. Chest-up portrait, three-quarter view. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A long horizontal bottom menu bar for a casino game lobby, seen perfectly straight from the front, very wide and low (about 7 times wider than tall), with the same kind of shape as the bar in the second reference image but in a luxurious Art Deco style: sculpted deep crimson lacquer with relief and polished gold mouldings, its top edge is NOT straight: it rises in a wide gentle raised arch in the middle, with stepped Art Deco shoulders, and two raised rounded pods at the far left and far right ends; a fine gold beading along the edges, soft highlights showing the relief. The surface is empty: no icons, no buttons, no text. Perfectly symmetrical, fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "icone-passe-med",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "icone-ref1.webp",
+   "icone-ref2.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A round game menu icon made exactly like the second and third reference images (same thick polished gold Art Deco ring with the sunburst crest on top and at the bottom, the small ruby diamonds on the sides, the little gold bulbs around, the deep crimson velvet inside), and in its center a closed luxurious notebook bound in crimson leather with gold Art Deco corners, a gold sunburst emblem on its cover and an ivory silk ribbon bookmark, with a small gold crown above it. The whole icon fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "icone-cercles-med",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "icone-ref1.webp",
+   "icone-ref2.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A round game menu icon made exactly like the second and third reference images (same thick polished gold Art Deco ring with the sunburst crest on top and at the bottom, the small ruby diamonds on the sides, the little gold bulbs around, the deep crimson velvet inside), and in its center a small gold heraldic shield with a crowned lion head, surrounded by a circle of tiny gold stars, symbol of a gentlemen's club. The whole icon fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "icone-bourse-med",
+  "taille": "1024x1024",
+  "transparent": true,
+  "autres": [
+   "icone-ref1.webp",
+   "icone-ref2.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, ivory and polished gold. A round game menu icon made exactly like the second and third reference images (same thick polished gold Art Deco ring with the sunburst crest on top and at the bottom, the small ruby diamonds on the sides, the little gold bulbs around, the deep crimson velvet inside), and in its center a 1929 brass stock ticker machine under a small glass dome, with a curling ivory ticker tape, and a small rising gold arrow behind it. The whole icon fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
