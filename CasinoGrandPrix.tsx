@@ -1,6 +1,6 @@
 /**
  * Le Grand Prix de Monaco 1929 (shared/grandprix.ts) : la Riviera, la machine aux rouleaux variables (6 rouleaux de 2 à
- * 7 cases et la tribune, jusqu'à 117 649 façons de gagner), ses cascades, le Turbo, les Stands, le drapeau à damier
+ * 6 cases et la tribune, jusqu'à 46 656 façons de gagner), ses cascades, le Turbo, les Stands, le drapeau à damier
  * et sa Pole Position, la course sur le circuit (le multiplicateur qui ne redescend jamais, les repères, le podium) et
  * les jackpots. Le Baron, en pilote, veille sur la machine ; la radio commente.
  *
@@ -21,6 +21,7 @@ import {
   JACKPOTS_GP,
   JACKPOTS_LISTE_GP,
   MISES_GP,
+  MULTI_POLE_GP,
   nombreFaconsGP,
   PAYANTS_GP,
   PODIUM_GP,
@@ -112,7 +113,7 @@ try {
   /* navigation privée */
 }
 
-const HAUTEUR_ROULEAU = (r: number) => (r === 0 || r === ROULEAUX_GP - 1 ? 7 : 6);
+const HAUTEUR_ROULEAU = (r: number) => (r === 0 || r === ROULEAUX_GP - 1 ? 6 : 5);
 const ALEA: SymboleGP[] = [...PAYANTS_GP, ...PAYANTS_GP, 'feu', 'cle'];
 const ALEA_COURSE: SymboleGP[] = [...PAYANTS_GP, ...PAYANTS_GP, 'feu'];
 const ALEA_TRIBUNE: SymboleGP[] = [...PAYANTS_GP, 'wild'];
@@ -123,7 +124,7 @@ function grilleDepart(): GrilleGP {
     rouleaux: [
       ['a', 'pilote', 'dix', 'casque', 'r'],
       ['trophee', 'v', 'bolide', 'd'],
-      ['r', 'casque', 'feu', 'pilote', 'a', 'v'],
+      ['r', 'casque', 'feu', 'pilote', 'v'],
       ['bolide', 'dix', 'trophee'],
       ['d', 'a', 'cle', 'pilote', 'r'],
       ['v', 'trophee', 'r', 'bolide', 'casque', 'a'],
@@ -196,7 +197,7 @@ function useGrandEcran() {
   return grand;
 }
 
-/** La taille d'une case (--ch, --cw), d'après la place de la scène : la machine fait 6 rouleaux de large et 7 cases de haut. */
+/** La taille d'une case (--ch, --cw), d'après la place de la scène : la machine fait 6 rouleaux de large et 6 cases de haut. */
 function useMiseEnPage(ecran: RefObject<HTMLDivElement | null>, scene: RefObject<HTMLDivElement | null>, grand: boolean, course: boolean) {
   useEffect(() => {
     const placer = () => {
@@ -208,9 +209,9 @@ function useMiseEnPage(ecran: RefObject<HTMLDivElement | null>, scene: RefObject
       if (W > 0 && H > 0) {
         // Grand écran : le Baron (ou la carte de la course), la machine et les jackpots côte à côte.
         // Téléphone : les jackpots (ou la course), la légende et la machine les uns sous les autres.
-        const ch = Math.max(22, Math.floor(grand ? Math.min(H / 8.75, W / (course ? 15.2 : 13.6)) : Math.min(H / (course ? 11.2 : 9.9), W / 7.05)));
+        const ch = Math.max(22, Math.floor(grand ? Math.min(H / 7.95, W / (course ? 16.6 : 15.5)) : Math.min(H / (course ? 10.5 : 9.2), W / 8.3)));
         ec.style.setProperty('--ch', `${ch}px`);
-        ec.style.setProperty('--cw', `${Math.floor(ch * 1.02)}px`);
+        ec.style.setProperty('--cw', `${Math.floor(ch * 1.25)}px`);
       }
     };
     placer();
@@ -241,13 +242,11 @@ function Eclat({ className = '' }: { className?: string }) {
   );
 }
 
-/** Le décor : la Riviera, ses fanions qui battent, le scintillement de la mer. */
+/** Le décor : la terrasse de Monte-Carlo, entre ses rideaux de velours. */
 function Decor({ course }: { course: boolean }) {
-  const reflets = useMemo(() => Array.from({ length: 14 }, (_, i) => ({ x: (i * 41) % 100, y: 48 + ((i * 29) % 40), d: 3 + (i % 4), t: -((i * 1.3) % 5) })), []);
   return (
     <div className={`gp-decor ${course ? 'course' : ''}`} aria-hidden="true">
       <div className="gp-decor-boite" />
-      {!mouvementReduit() && reflets.map((g, i) => <i key={i} className="gp-reflet" style={{ left: `${g.x}%`, top: `${g.y}%`, animationDuration: `${g.d}s`, animationDelay: `${g.t}s` } as CSSProperties} />)}
     </div>
   );
 }
@@ -296,8 +295,8 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
         </div>
         <p>
           {tr(
-            `6 rouleaux de 2 à 7 cases, et la tribune (4 cases) au-dessus des rouleaux 2 à 5 : jusqu'à 117 649 façons de gagner. Un symbole paie s'il se trouve sur 3 rouleaux qui se suivent ou plus, depuis le rouleau de gauche, n'importe où sur chaque rouleau. Le gain est multiplié par le nombre de façons (le produit, rouleau par rouleau, des cases qui portent le symbole). Gains d'une façon pour ta mise de ${dollars(mise)} :`,
-            `6 reels of 2 to 7 cells, and the grandstand (4 cells) above reels 2 to 5: up to 117,649 ways to win. A symbol pays when it lands on 3 adjacent reels or more, from the leftmost reel, anywhere on each reel. The win is multiplied by the number of ways (the product, reel by reel, of the cells showing the symbol). Payout of one way for your ${dollars(mise)} bet:`,
+            `6 rouleaux de 2 à 6 cases (2 à 5 sous la tribune), et la tribune (4 cases) au-dessus des rouleaux 2 à 5 : jusqu'à 46 656 façons de gagner. Un symbole paie s'il se trouve sur 3 rouleaux qui se suivent ou plus, depuis le rouleau de gauche, n'importe où sur chaque rouleau. Le gain est multiplié par le nombre de façons (le produit, rouleau par rouleau, des cases qui portent le symbole). Gains d'une façon pour ta mise de ${dollars(mise)} :`,
+            `6 reels of 2 to 6 cells (2 to 5 under the grandstand), and the grandstand (4 cells) above reels 2 to 5: up to 46,656 ways to win. A symbol pays when it lands on 3 adjacent reels or more, from the leftmost reel, anywhere on each reel. The win is multiplied by the number of ways (the product, reel by reel, of the cells showing the symbol). Payout of one way for your ${dollars(mise)} bet:`,
           )}
         </p>
         <div className="gp-table-gains">
@@ -338,8 +337,8 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
           <img src={IMG('gp-drapeau')} alt="" />
           <p>
             {tr(
-              `LE DRAPEAU À DAMIER : à partir de la 3e cascade gagnante d’un tour, chaque cascade donne un drapeau. Ils sont gardés d’une visite à l’autre ; au ${DRAPEAUX_GP}e, un tour POLE POSITION : tous les rouleaux à 7 cases (117 649 façons), et un multiplicateur qui monte d’un cran à chaque cascade.`,
-              `THE CHEQUERED FLAG: from the 3rd winning cascade of a spin, every cascade earns a flag. They are kept from one visit to the next; at ${DRAPEAUX_GP}, a POLE POSITION spin: every reel at 7 cells (117,649 ways), and a multiplier that climbs at every cascade.`,
+              `LE DRAPEAU À DAMIER : à partir de la 3e cascade gagnante d’un tour, chaque cascade donne un drapeau. Ils sont gardés d’une visite à l’autre ; au ${DRAPEAUX_GP}e, un tour POLE POSITION : tous les rouleaux au plus haut (46 656 façons), et un multiplicateur qui part de ×2 et monte d’un cran à chaque cascade.`,
+              `THE CHEQUERED FLAG: from the 3rd winning cascade of a spin, every cascade earns a flag. They are kept from one visit to the next; at ${DRAPEAUX_GP}, a POLE POSITION spin: every reel at full height (46,656 ways), and a multiplier that starts at ×2 and climbs at every cascade.`,
             )}
           </p>
         </div>
@@ -368,8 +367,8 @@ function Regles({ mise, onFermer, onReglages, onHistorique }: { mise: number; on
         </p>
         <p className="gp-petit">
           {tr(
-            `Retour moyen au joueur : 96 % environ (vérifié sur 14 millions de tours simulés). Gain plafonné à ${GAIN_MAX_GP.toLocaleString('fr-FR')} fois la mise par tour. Tous les résultats, la course et le pneu des Stands compris, sont tirés par le serveur avant l'animation. Argent fictif : rien ne se gagne ni ne se perd pour de vrai.`,
-            `Return to player: about 96% (checked over 14 million simulated spins). Wins are capped at ${GAIN_MAX_GP.toLocaleString('en-US')} times the bet per spin. Every result, the race and the pit tyre included, is drawn by the server before the animation. Play money: nothing is won or lost for real.`,
+            `Retour moyen au joueur : 96 % environ (vérifié sur 10 millions de tours simulés). Gain plafonné à ${GAIN_MAX_GP.toLocaleString('fr-FR')} fois la mise par tour. Tous les résultats, la course et le pneu des Stands compris, sont tirés par le serveur avant l'animation. Argent fictif : rien ne se gagne ni ne se perd pour de vrai.`,
+            `Return to player: about 96% (checked over 10 million simulated spins). Wins are capped at ${GAIN_MAX_GP.toLocaleString('en-US')} times the bet per spin. Every result, the race and the pit tyre included, is drawn by the server before the animation. Play money: nothing is won or lost for real.`,
           )}
         </p>
       </div>
@@ -995,9 +994,9 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
       tours.arreter();
       setDrapeaux(DRAPEAUX_GP);
       commenter('pole');
-      await annoncer({ titre: 'POLE POSITION', sous: tr('117 649 façons · le multiplicateur monte à chaque cascade', '117,649 ways · the multiplier climbs at every cascade'), classe: 'pole', image: 'gp-drapeau' }, 2600);
+      await annoncer({ titre: 'POLE POSITION', sous: tr('46 656 façons · multiplicateur dès ×2, il monte à chaque cascade', '46,656 ways · multiplier from ×2, climbing at every cascade'), classe: 'pole', image: 'gp-drapeau' }, 2600);
       setDrapeaux(0);
-      setPole({ multi: 1, monte: 0 });
+      setPole({ multi: MULTI_POLE_GP, monte: 0 });
       await tourner(t.pole.depart, { pole: true });
       cumul = await jouerEtapes(t.pole, cumul, async (i) => {
         setPole((p) => (p ? { multi: (t.pole!.etapes[i]?.multi ?? 1) + 1, monte: p.monte + 1 } : p));
@@ -1089,7 +1088,7 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
     <div className="gp-hud">
       <span className="gp-hud-case">
         <small>POLE</small>
-        <b>117 649</b>
+        <b>{tr('46 656', '46,656')}</b>
       </span>
       <span key={pole.monte} className={`gp-hud-multi ${pole.monte ? 'monte' : ''}`}>
         ×{multiCourant}
@@ -1110,7 +1109,7 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
       </span>
       <span className="gp-facons" aria-label={tr(`${facons} façons de gagner`, `${facons} ways to win`)}>
         <b key={facons}>{facons.toLocaleString(tr('fr-FR', 'en-US'))}</b>
-        <small>{tr('FAÇONS', 'WAYS')}</small>
+        <small>{tr('FAÇONS DE GAGNER', 'WAYS TO WIN')}</small>
       </span>
       <span className={`gp-puce cle ${nCles >= 2 ? 'chaude' : ''} ${nCles >= 3 ? 'pleine' : ''}`}>
         <img src={IMG('gp-sym-cle')} alt="" />
@@ -1128,14 +1127,19 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
 
   const jaugeDrapeaux = (
     <div className={`gp-drapeaux ${drapeaux >= DRAPEAUX_GP ? 'pleine' : ''}`} aria-label={tr(`Drapeaux à damier : ${drapeaux} sur ${DRAPEAUX_GP}`, `Chequered flags: ${drapeaux} of ${DRAPEAUX_GP}`)}>
-      <img key={drapeauPose} className={drapeauPose ? 'pose' : ''} src={IMG('gp-drapeau')} alt="" draggable={false} />
-      <span className="gp-drapeaux-barre">
-        <i style={{ width: `${(Math.min(drapeaux, DRAPEAUX_GP) / DRAPEAUX_GP) * 100}%` }} />
+      <span className="gp-drapeaux-haut">
+        <img key={drapeauPose} className={drapeauPose ? 'pose' : ''} src={IMG('gp-drapeau')} alt="" draggable={false} />
+        <b>
+          {Math.min(drapeaux, DRAPEAUX_GP)}/{DRAPEAUX_GP}
+        </b>
+        <small>POLE</small>
       </span>
-      <b>
-        {Math.min(drapeaux, DRAPEAUX_GP)}/{DRAPEAUX_GP}
-      </b>
-      <small>POLE</small>
+      <span className="gp-drapeaux-pilules" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, i) => {
+          const n = Math.min(drapeaux, DRAPEAUX_GP) - (i * DRAPEAUX_GP) / 10;
+          return <i key={i} className={n >= DRAPEAUX_GP / 10 ? 'on' : n > 0 ? 'mi' : ''} />;
+        })}
+      </span>
     </div>
   );
 
@@ -1155,7 +1159,6 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
 
   const fenetre = (
     <div className="gp-fenetre">
-      <div className="gp-auvent" aria-hidden="true" />
       {grille.rouleaux.map((col, r) => {
         const bande = defile?.bandes[r];
         const tourne = !!bande && arretes <= r;

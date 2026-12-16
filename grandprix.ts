@@ -1,12 +1,13 @@
 /**
  * Le Grand Prix de Monaco 1929 (Salon privé) : une machine à rouleaux variables.
  *
- * - 6 rouleaux de 2 à 7 cases, et la tribune (4 cases) au-dessus des rouleaux 2 à 5 : jusqu'à 117 649 façons de gagner.
+ * - 6 rouleaux de 2 à 6 cases (2 à 5 sous la tribune), et la tribune (4 cases) au-dessus des rouleaux 2 à 5 : jusqu'à
+ *   46 656 façons de gagner.
  *   Un symbole paie s'il est sur 3 rouleaux qui se suivent ou plus, depuis la gauche (n'importe où sur chaque rouleau).
  *   Le Baron au volant (tribune seulement) remplace tous les symboles qui paient.
  * - Les cascades : les symboles gagnants disparaissent, ceux du dessus tombent, de nouveaux arrivent ; on recompte.
  * - Le Turbo (un bolide change un rouleau en symbole fort), les Stands (3 clés : le mini-jeu des pneus), le drapeau à
- *   damier (un par cascade gagnante ; à 10, un tour Pole Position, tous les rouleaux à 7 cases).
+ *   damier (un par cascade enchaînée ; à 40, un tour Pole Position, tous les rouleaux au plus haut).
  * - La course (4 feux de départ) : des tours gratuits avec un multiplicateur qui monte à chaque cascade gagnante et
  *   ne redescend jamais, et le bolide qui avance sur le circuit (Sainte-Dévote, le Casino, le Tunnel, la Chicane, le
  *   Port, l'Arrivée et sa Coupe du Prince), puis le podium.
@@ -87,7 +88,7 @@ const symboleTribune = (mode: ModeGP, h: HasardGP): SymboleGP => piocher(mode ==
 
 /** Les hauteurs des 6 rouleaux pour un tour (7 partout en Pole Position). */
 export function tirerHauteursGP(mode: ModeGP, h: HasardGP): number[] {
-  if (mode === 'pole') return [7, 6, 6, 6, 6, 7];
+  if (mode === 'pole') return [6, 5, 5, 5, 5, 6];
   const bords = mode === 'course' ? HAUTEURS_BORDS_COURSE_GP : HAUTEURS_BORDS_GP;
   const milieu = mode === 'course' ? HAUTEURS_MILIEU_COURSE_GP : HAUTEURS_MILIEU_GP;
   return Array.from({ length: ROULEAUX_GP }, (_, r) => piocher(r === 0 || r === ROULEAUX_GP - 1 ? bords : milieu, h));

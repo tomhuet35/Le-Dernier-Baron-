@@ -48,23 +48,24 @@ export const GAINS_GP: Record<PayantGP, [number, number, number, number]> = {
 };
 /**
  * Un réglage d'ensemble des gains (la simulation l'ajuste pour viser le retour moyen). Simulation (rtp-grandprix.ts,
- * 14 millions de tours) : retour moyen ≈ 96 % — jeu de base 50 %, course 26 % (1 tour sur 550, 143 fois la mise en
- * moyenne), Pole Position 11 % (1 sur 165), jackpots 6 %, Stands 3 % (1 sur 310). Le Turbo passe 1 tour sur 29.
+ * 10 millions de tours) : retour moyen ≈ 96 % — jeu de base 57 %, course 23 % (1 tour sur 565, 130 fois la mise en
+ * moyenne), Pole Position 6,5 % (1 sur 183, 12 fois la mise), jackpots 6 %, Stands 3 % (1 sur 292). Le Turbo passe
+ * 1 tour sur 29.
  */
-export const ECHELLE_GAINS_GP = 0.169;
+export const ECHELLE_GAINS_GP = 0.31;
 
 /**
- * La hauteur de chaque rouleau à chaque tour (avec ses poids) : de 2 à 7 cases pour les rouleaux 1 et 6, de 2 à 6 pour
- * les rouleaux 2 à 5 (la tribune en ajoute une : 3 à 7). Au plus 7 × 7 × 7 × 7 × 7 × 7 = 117 649 façons de gagner.
+ * La hauteur de chaque rouleau à chaque tour (avec ses poids) : de 2 à 6 cases pour les rouleaux 1 et 6, de 2 à 5 pour
+ * les rouleaux 2 à 5 (la tribune en ajoute une : 3 à 6). Au plus 6 × 6 × 6 × 6 × 6 × 6 = 46 656 façons de gagner.
  */
-export const HAUTEURS_BORDS_GP: [number, number][] = [[2, 10], [3, 22], [4, 26], [5, 21], [6, 13], [7, 8]];
-export const HAUTEURS_MILIEU_GP: [number, number][] = [[2, 12], [3, 24], [4, 28], [5, 22], [6, 14]];
+export const HAUTEURS_BORDS_GP: [number, number][] = [[2, 10], [3, 24], [4, 30], [5, 22], [6, 14]];
+export const HAUTEURS_MILIEU_GP: [number, number][] = [[2, 14], [3, 30], [4, 34], [5, 22]];
 /** Pendant la course : les mêmes hauteurs (le multiplicateur fait le spectacle). */
-export const HAUTEURS_BORDS_COURSE_GP: [number, number][] = [[2, 10], [3, 22], [4, 26], [5, 21], [6, 13], [7, 8]];
-export const HAUTEURS_MILIEU_COURSE_GP: [number, number][] = [[2, 12], [3, 24], [4, 28], [5, 22], [6, 14]];
+export const HAUTEURS_BORDS_COURSE_GP: [number, number][] = [[2, 10], [3, 24], [4, 30], [5, 22], [6, 14]];
+export const HAUTEURS_MILIEU_COURSE_GP: [number, number][] = [[2, 14], [3, 30], [4, 34], [5, 22]];
 
 /** Le poids de chaque symbole dans une case des rouleaux (jeu de base). */
-export const POIDS_BASE_GP: Record<PayantGP | 'feu' | 'cle', number> = { pilote: 4, bolide: 5, trophee: 6, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, feu: 1.75, cle: 0.9 };
+export const POIDS_BASE_GP: Record<PayantGP | 'feu' | 'cle', number> = { pilote: 4, bolide: 5, trophee: 6, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, feu: 2.0, cle: 1.05 };
 /** Pendant la course : les mêmes symboles, pas de clés. */
 export const POIDS_COURSE_GP: Record<PayantGP | 'feu' | 'cle', number> = { pilote: 4, bolide: 5, trophee: 6, casque: 7, a: 11, r: 11, d: 12, v: 12, dix: 12, feu: 1.6, cle: 0 };
 /** La tribune : le Baron au volant y tombe (jamais de feux ni de clés). */
@@ -88,9 +89,9 @@ export const STANDS_GP: Record<3 | 4 | 5, [number, number][]> = {
 };
 
 /** Le drapeau à damier : un par cascade enchaînée au jeu de base, à partir de la troisième cascade gagnante d'un tour ; à DRAPEAUX_GP, un tour « Pole Position » est offert. */
-export const DRAPEAUX_GP = 40;
-/** La Pole Position : tous les rouleaux à 7 cases (117 649 façons), et un multiplicateur qui part de ×1 et monte d'un cran à chaque cascade. */
-export const MULTI_POLE_GP = 1;
+export const DRAPEAUX_GP = 30;
+/** La Pole Position : tous les rouleaux au plus haut (46 656 façons), et un multiplicateur qui part de ×2 et monte d'un cran à chaque cascade. */
+export const MULTI_POLE_GP = 2;
 
 // ---------------------------------------------------------------------------------------------------------------
 // La course (les tours gratuits)
@@ -115,7 +116,7 @@ export const CIRCUIT_GP: (RepereGP | null)[] = [null, null, 'sainteDevote', null
 export const DEPASSEMENT_GP: [number, number][] = [[1, 30], [2, 28], [3, 22], [4, 13], [5, 7]];
 export const COUPE_GP: [number, number][] = [[10, 34], [15, 28], [20, 20], [30, 12], [50, 6]];
 /** Le podium à la fin de la course (multiples de la mise) : 1re place si la Coupe a été gagnée, 2e passé la Chicane, 3e sinon. */
-export const PODIUM_GP = { premier: 10, deuxieme: 5, troisieme: 2 };
+export const PODIUM_GP = { premier: 15, deuxieme: 8, troisieme: 3 };
 
 // ---------------------------------------------------------------------------------------------------------------
 // Les jackpots

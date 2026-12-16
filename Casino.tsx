@@ -1307,7 +1307,7 @@ const MACHINES: { id: 'machine' | 'wagon' | 'contrebande' | 'grandprix'; nom: [s
     id: 'grandprix',
     nom: ['Le Grand Prix de Monaco 1929', 'The 1929 Monaco Grand Prix'],
     image: '/cartes/casino-grandprix.webp',
-    texte: ['Jusqu’à 117 649 façons de gagner, cascades, Turbo, Stands, Pole Position, la course du Baron et 4 jackpots.', 'Up to 117,649 ways to win, cascades, Turbo, Pits, Pole Position, the Baron’s race and 4 jackpots.'],
+    texte: ['Jusqu’à 46 656 façons de gagner, cascades, Turbo, Stands, Pole Position, la course du Baron et 4 jackpots.', 'Up to 46,656 ways to win, cascades, Turbo, Pits, Pole Position, the Baron’s race and 4 jackpots.'],
   },
 ];
 
