@@ -100,7 +100,7 @@ const NOMS_REPERES: Record<RepereGP, [string, string]> = {
 export const IMAGES_GP = [
   'gp-fond-paysage', 'gp-fond-portrait', 'lg-gp', 'gp-baron', 'gp-baron-joie', 'gp-drapeau', 'gp-voiture-dessus', 'gp-carte-fond',
   ...Object.values(IMAGE_SYMBOLE),
-  'gp-pneu', 'gp-stand-fond', 'gp-podium', 'gp-coupe', 'gp-tsf',
+  'gp-tribune', 'gp-pneu', 'gp-stand-fond', 'gp-podium', 'gp-coupe', 'gp-tsf',
   'gp-jp-bronze', 'gp-jp-argent', 'gp-jp-or', 'gp-jp-grandPrix',
   'gp-rep-sainteDevote', 'gp-rep-casino', 'gp-rep-tunnel', 'gp-rep-chicane', 'gp-rep-port', 'gp-rep-arrivee',
 ];
@@ -113,7 +113,8 @@ try {
   /* navigation privée */
 }
 
-const HAUTEUR_ROULEAU = (r: number) => (r === 0 || r === ROULEAUX_GP - 1 ? 6 : 5);
+/** La hauteur d'un rouleau, en cases : les rouleaux 1 et 6 vont jusqu'en haut (à côté de la tribune, un peu plus haute). */
+const HAUTEUR_ROULEAU = (r: number) => (r === 0 || r === ROULEAUX_GP - 1 ? 6.25 : 5);
 const ALEA: SymboleGP[] = [...PAYANTS_GP, ...PAYANTS_GP, 'feu', 'cle'];
 const ALEA_COURSE: SymboleGP[] = [...PAYANTS_GP, ...PAYANTS_GP, 'feu'];
 const ALEA_TRIBUNE: SymboleGP[] = [...PAYANTS_GP, 'wild'];
@@ -209,7 +210,7 @@ function useMiseEnPage(ecran: RefObject<HTMLDivElement | null>, scene: RefObject
       if (W > 0 && H > 0) {
         // Grand écran : le Baron (ou la carte de la course), la machine et les jackpots côte à côte.
         // Téléphone : les jackpots (ou la course), la légende et la machine les uns sous les autres.
-        const ch = Math.max(22, Math.floor(grand ? Math.min(H / 7.95, W / (course ? 16.6 : 15.5)) : Math.min(H / (course ? 10.5 : 9.2), W / 8.3)));
+        const ch = Math.max(22, Math.floor(grand ? Math.min(H / 8.6, W / (course ? 16.6 : 15.5)) : Math.min(H / (course ? 11.15 : 9.85), W / 8.3)));
         ec.style.setProperty('--ch', `${ch}px`);
         ec.style.setProperty('--cw', `${Math.floor(ch * 1.25)}px`);
       }
@@ -1267,6 +1268,8 @@ export function JeuGrandPrix({ vue, appel, onVue, onRetour }: { vue: VueCasino; 
             {hud}
             <div className={`gp-cadre ${course ? 'course' : ''} ${pole ? 'pole' : ''} ${resultat && resultat.gain >= 10 * mise && gagnantes.size ? 'brille' : ''}`}>
               {fenetre}
+              {/* Le toit de la tribune, au-dessus des rouleaux 2 à 5. */}
+              <img className="gp-tribune-toit" src={IMG('gp-tribune')} alt="" draggable={false} />
               {modeTest && <span className="gp-ruban-test">{tr('MODE TEST · ni mise ni gain', 'TEST MODE · no bet, no win')}</span>}
               {resultat?.texte && (
                 <div className="gp-resultat" key={resultat.texte} aria-live="polite">
