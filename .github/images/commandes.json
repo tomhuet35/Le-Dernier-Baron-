@@ -1,62 +1,24 @@
 [
  {
-  "nom": "lg-gp2",
-  "taille": "1536x1024",
-  "transparent": true,
-  "autres": [
-   "gp-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. The second reference image is the exact mockup of the game screen to match. Reproduce exactly the title logo shown at the top center of the second reference image: the words \"GRAND PRIX\" in very big thick polished gold 3D Art Deco capital letters on a dark navy plaque with gold edges, a crimson ribbon banner below with \"MONACO 1929\" in ivory and gold capital letters, gold laurel branches on both sides, two crossed black and white checkered flags behind, gold Art Deco sunburst crest, and at the very top a small silver 1920s racing car on a gold pedestal. The only text is GRAND PRIX and MONACO 1929, spelled exactly. Centered, the whole logo fully visible, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "gp-fond-paysage2",
+  "nom": "gp-fond-paysage3",
   "taille": "1536x1024",
   "autres": [
-   "gp-maquette.webp"
+   "gp-fond-ref.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. The second reference image is the exact mockup of the game screen to match. Background only, matching exactly the background of the second reference image but with NO interface, NO slot machine, NO logo, NO character, NO jackpot plaques, NO buttons: an elegant Monte-Carlo terrace in golden late afternoon light, heavy crimson velvet theatre curtains with gold tassels on the far left and far right edges, the harbor of Monaco with white yachts and the mountains on the left, the ornate Monte-Carlo casino with green domes on the right, a marble balustrade terrace with flower urns and wrought iron street lanterns, polished marble floor at the bottom. The middle of the image is calm and slightly darker, uncluttered. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. Keep exactly the same scene, framing and composition as the second reference image (the crimson velvet curtains at the far left and right edges, the harbor of Monaco with yachts and mountains on the left, the Monte-Carlo casino on the right, the marble balustrade terrace with flower urns and lanterns, the marble floor), and add elegant 1929 motor race grandstands full of cheering spectators in 1920s clothes (boater hats, cloche hats, parasols), with navy and ivory striped awnings, gold Art Deco railings and black and white checkered bunting and flags along the harbor road behind the balustrade, on the left side and on the right side of the picture. Background only: no interface, no slot machine, no character in the foreground. The middle of the image stays calm and uncluttered. No text, no letters, no numbers, no logos anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-fond-portrait2",
+  "nom": "gp-fond-portrait3",
   "taille": "1024x1536",
   "autres": [
-   "gp-maquette.webp"
+   "gp-fond-ref-p.webp"
   ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. The second reference image is the exact mockup of the game screen to match. Vertical background only, in the same setting as the background of the second reference image but with NO interface, NO slot machine, NO logo, NO character: an elegant Monte-Carlo terrace in golden late afternoon light, crimson velvet theatre curtains with gold tassels at the top left and top right, the harbor of Monaco with yachts and mountains, the Monte-Carlo casino with green domes, a marble balustrade with flower urns and street lanterns, marble floor at the bottom. The middle of the image is calm and slightly darker, uncluttered. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. Keep exactly the same scene, framing and composition as the second reference image (crimson velvet curtains at the top corners, the harbor of Monaco, the Monte-Carlo casino, the marble balustrade terrace with flower urns and lanterns, the marble floor), and add elegant 1929 motor race grandstands full of cheering spectators in 1920s clothes (boater hats, cloche hats, parasols), with navy and ivory striped awnings, gold Art Deco railings and black and white checkered bunting and flags along the harbor road behind the balustrade, on both sides. Background only: no interface, no slot machine, no character in the foreground. The middle of the image stays calm and uncluttered. No text, no letters, no numbers, no logos anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-cadre",
-  "taille": "1024x1536",
-  "transparent": true,
-  "autres": [
-   "gp-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. The second reference image is the exact mockup of the game screen to match. Only the frame of the slot machine reels of the second reference image, seen perfectly straight from the front: a vertical rectangular thick polished gold Art Deco frame with stepped corners, fine engraved gold mouldings and small corner ornaments, about 6% of the width thick on every side, identical on all four sides. The whole inside of the frame is completely empty and transparent, and the outside is transparent too. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "gp-plaque-centre",
+  "nom": "gp-tribune",
   "taille": "1536x1024",
   "transparent": true,
-  "autres": [
-   "gp-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. The second reference image is the exact mockup of the game screen to match. Only the empty center plaque above the reels of the second reference image (the one behind the words 25 200 FAÇONS DE GAGNER), seen straight from the front: a wide horizontal rounded Art Deco plaque with a glossy black lacquer inside, a thick polished gold engraved border, and gold laurel branches curving along its left and right ends. Wide shape, about 3.6 times wider than tall. The plaque is empty, without any writing. Centered, fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "gp-plaque",
-  "taille": "1536x1024",
-  "transparent": true,
-  "autres": [
-   "gp-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. The second reference image is the exact mockup of the game screen to match. Only one empty side plaque above the reels of the second reference image (the one behind the word COURSE), seen straight from the front: a wide horizontal Art Deco plaque with angled stepped ends, a glossy black lacquer inside and a thick polished gold engraved border. Wide shape, about 3.4 times wider than tall. The plaque is empty, without any writing or icon. Centered, fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "casino-grandprix-affiche3",
-  "taille": "1024x1536",
-  "autres": [
-   "gp-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. The character is exactly the gentleman of the first reference image: same face, same curled mustache, same black top hat with a red band, same red waistcoat and bow tie. A vertical casino game poster. At the top, the title logo of the second reference image reproduced exactly (GRAND PRIX in gold on a navy plaque, the crimson MONACO 1929 ribbon, laurels, checkered flags, small silver race car on top), fully visible. Below the logo: the gentleman, dressed as a 1929 gentleman racing driver (white racing overall open over his red waistcoat, racing goggles strapped around his top hat, white silk scarf flying), drives a blue 1920s Grand Prix race car with a horseshoe radiator (no badge, no lettering on the car) at full speed toward the viewer along the harbor of Monaco, waving one gloved hand, the Monte-Carlo casino, palm trees, yachts and a cheering grandstand behind him, golden late afternoon light. The only text is GRAND PRIX and MONACO 1929 in the logo, spelled exactly. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. The roof of an elegant 1929 motor race grandstand seen straight from the front, as a very wide and low decorative piece about 6 times wider than tall: a navy and ivory striped canvas awning with a scalloped gold-trimmed lower edge, held by a polished gold Art Deco frame with a sunburst crest in the middle, and small black and white checkered pennants along the top. Perfectly symmetrical, centered, fully visible, isolated on a transparent background. No text, no letters, no numbers, no logos anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
