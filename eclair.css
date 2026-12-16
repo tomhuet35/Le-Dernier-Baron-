@@ -204,6 +204,25 @@
   .ec-v .ec-bilan { font-size: 15px; }
 }
 
+/* ---------- Téléphone en paysage (écran bas) : tout tient dans la hauteur, les jetons et les boutons restent visibles ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .cas-ecran.ec-ecran { height: calc(100dvh - 58px); min-height: 0; padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); gap: 4px 8px; }
+  .ec-ecran.ec-h { grid-template-rows: auto minmax(0, 0.8fr) minmax(0, 1.2fr) auto; }
+  .ec-logo { height: 34px; }
+  .ec-direct, .ec-solde { padding: 2px 9px 3px; }
+  .ec-direct b { font-size: 11px; }
+  .ec-direct small, .ec-solde small { font-size: 9.5px; }
+  .ec-solde b { font-size: 14px; }
+  .ec-commandes { padding: 3px 8px; gap: 3px 8px; }
+  .ec-commandes .bj-jeton { width: 36px; height: 36px; }
+  .ec-commandes .bj-jeton span { font-size: 9px; }
+  .ec-mise { font-size: 10px; }
+  .ec-mise strong { font-size: 13px; }
+  .ec-boutons { gap: 4px; }
+  .ec-boutons button { min-height: 30px; padding: 2px 8px; font-size: 11.5px; }
+  .ec-boutons button.ec-aide { width: 30px; }
+  .ec-boutons .ec-effacer { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ec-animateur > img, .ec-frappe, .ec-flash, .ec-plaques li, .rl-foudre-halo, .rl-cyl-foudre, .ec-direct i { animation: none !important; }
 }

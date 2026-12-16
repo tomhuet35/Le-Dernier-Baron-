@@ -215,6 +215,25 @@
   .dt-v .dt-boutons .dt-effacer { display: inline-block; }
   .dt-v .dt-tendances-grille i { font-size: 10px; }
 }
+/* ---------- Téléphone en paysage (écran bas) : tout tient dans la hauteur, les jetons et les boutons restent visibles ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .cas-ecran.dt-ecran { height: calc(100dvh - 58px); min-height: 0; padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); gap: 4px 8px; }
+  .dt-ecran.dt-h { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .dt-logo { height: 34px; }
+  .dt-direct, .dt-solde { padding: 2px 9px 3px; }
+  .dt-direct b { font-size: 11px; }
+  .dt-direct small, .dt-solde small { font-size: 9.5px; }
+  .dt-solde b { font-size: 14px; }
+  .dt-commandes { padding: 3px 8px; gap: 3px 8px; }
+  .dt-commandes .bj-jeton { width: 36px; height: 36px; }
+  .dt-commandes .bj-jeton span { font-size: 9px; }
+  .dt-mise { font-size: 10px; }
+  .dt-mise strong { font-size: 13px; }
+  .dt-boutons { gap: 4px; }
+  .dt-boutons button { min-height: 30px; padding: 2px 8px; font-size: 11.5px; }
+  .dt-boutons button.dt-aide { width: 30px; }
+  .dt-boutons .dt-effacer { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .dt-baron > img, .dt-carte3d, .dt-zone.gagne, .dt-direct i, .dt-embleme { animation: none !important; }
 }

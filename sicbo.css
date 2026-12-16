@@ -218,6 +218,25 @@
   .sb-v .sb-boutons button.sb-aide { width: 42px; }
   .sb-v .sb-bilan { font-size: 15px; }
 }
+/* ---------- Téléphone en paysage (écran bas) : tout tient dans la hauteur, les jetons et les boutons restent visibles ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .cas-ecran.sb-ecran { height: calc(100dvh - 58px); min-height: 0; padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); gap: 4px 8px; }
+  .sb-ecran.sb-h { grid-template-rows: auto minmax(0, 0.72fr) minmax(0, 1.28fr) auto; }
+  .sb-logo { height: 34px; }
+  .sb-direct, .sb-solde { padding: 2px 9px 3px; }
+  .sb-direct b { font-size: 11px; }
+  .sb-direct small, .sb-solde small { font-size: 9.5px; }
+  .sb-solde b { font-size: 14px; }
+  .sb-commandes { padding: 3px 8px; gap: 3px 8px; }
+  .sb-commandes .bj-jeton { width: 36px; height: 36px; }
+  .sb-commandes .bj-jeton span { font-size: 9px; }
+  .sb-mise { font-size: 10px; }
+  .sb-mise strong { font-size: 13px; }
+  .sb-boutons { gap: 4px; }
+  .sb-boutons button { min-height: 30px; padding: 2px 8px; font-size: 11.5px; }
+  .sb-boutons button.sb-aide { width: 30px; }
+  .sb-boutons .sb-effacer { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .sb-croupiere > img, .sb-de, .sb-cube, .sb-shaker, .sb-case.gagne, .sb-direct i { animation: none !important; }
 }
