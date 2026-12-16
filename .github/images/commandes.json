@@ -1,24 +1,62 @@
 [
  {
-  "nom": "gp-fond-paysage3",
+  "nom": "passe-couverture",
   "taille": "1536x1024",
-  "autres": [
-   "gp-fond-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. Keep exactly the same scene, framing and composition as the second reference image (the crimson velvet curtains at the far left and right edges, the harbor of Monaco with yachts and mountains on the left, the Monte-Carlo casino on the right, the marble balustrade terrace with flower urns and lanterns, the marble floor), and add elegant 1929 motor race grandstands full of cheering spectators in 1920s clothes (boater hats, cloche hats, parasols), with navy and ivory striped awnings, gold Art Deco railings and black and white checkered bunting and flags along the harbor road behind the balustrade, on the left side and on the right side of the picture. Background only: no interface, no slot machine, no character in the foreground. The middle of the image stays calm and uncluttered. No text, no letters, no numbers, no logos anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. The character is exactly the gentleman of the first reference image: same face, same curled mustache, same black top hat with a red band, same red waistcoat and bow tie, same white gloves. Winter in Monte-Carlo, 1929: the gentleman, wearing a long ivory evening overcoat with a white fur collar over his red waistcoat, raises a coupe of champagne and smiles, standing on the snowy terrace of the Monte-Carlo casino at night, the casino facade glowing with warm golden lights and Christmas garlands, a tall decorated Christmas tree with gold baubles, gentle falling snow, the harbor lights behind. He stands on the right third of the image; the left part is calmer for a title. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-fond-portrait3",
+  "nom": "passe-fond",
+  "taille": "1536x1024",
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. Background only, no character: an opulent Art Deco winter salon of a 1920s grand hotel at night, tall arched windows showing snowy Monte-Carlo and the lit casino outside, a great Christmas tree with gold and crimson baubles in a corner, garlands, a crackling marble fireplace, crimson velvet and gold everywhere. The center of the image is dark, calm and uncluttered. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "passe-fond-portrait",
   "taille": "1024x1536",
-  "autres": [
-   "gp-fond-ref-p.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. Keep exactly the same scene, framing and composition as the second reference image (crimson velvet curtains at the top corners, the harbor of Monaco, the Monte-Carlo casino, the marble balustrade terrace with flower urns and lanterns, the marble floor), and add elegant 1929 motor race grandstands full of cheering spectators in 1920s clothes (boater hats, cloche hats, parasols), with navy and ivory striped awnings, gold Art Deco railings and black and white checkered bunting and flags along the harbor road behind the balustrade, on both sides. Background only: no interface, no slot machine, no character in the foreground. The middle of the image stays calm and uncluttered. No text, no letters, no numbers, no logos anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. Vertical background only, no character: an opulent Art Deco winter salon of a 1920s grand hotel at night, a tall arched window showing snowy Monte-Carlo and the lit casino, a Christmas tree with gold and crimson baubles, garlands, crimson velvet and gold. The center of the image is dark, calm and uncluttered. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  },
  {
-  "nom": "gp-tribune",
-  "taille": "1536x1024",
+  "nom": "icone-passe",
+  "taille": "1024x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, sunny Riviera lighting, premium slot machine game-art quality, palette of azure blue, deep navy, ivory, racing blue, crimson and polished gold. The roof of an elegant 1929 motor race grandstand seen straight from the front, as a very wide and low decorative piece about 6 times wider than tall: a navy and ivory striped canvas awning with a scalloped gold-trimmed lower edge, held by a polished gold Art Deco frame with a sunburst crest in the middle, and small black and white checkered pennants along the top. Perfectly symmetrical, centered, fully visible, isolated on a transparent background. No text, no letters, no numbers, no logos anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A luxurious closed notebook (a 1920s carnet) bound in deep crimson leather with polished gold Art Deco corners and a gold sunburst emblem in the middle of the cover, a silk ivory ribbon bookmark hanging out, a sprig of holly and a tiny gold star on top, slightly tilted three-quarter view, game icon. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "passe-coffre-bronze",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A small closed treasure chest in dark polished wood with bronze Art Deco bands, rivets and a bronze lock, a few gold coins peeking out, game reward icon, three-quarter view. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "passe-coffre-or",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A grand closed treasure chest in crimson lacquer with thick polished gold Art Deco bands and a gold lock set with a big ruby, glowing light escaping from the lid, sparkles, game reward icon, three-quarter view. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "passe-cadeau",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. An elegant Christmas gift box wrapped in crimson velvet paper with a big gold satin ribbon bow and a sprig of holly, small gold sparkles, game reward icon, three-quarter view. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "passe-sceau",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A Prestige emblem: a round crimson wax seal pressed with a gold crown, framed by a polished gold Art Deco sunburst medallion with laurel branches, two short crimson ribbons hanging below, game badge. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "passe-pion",
+  "taille": "1024x1024",
+  "transparent": true,
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A round game token, a thick polished gold coin seen from the front with an embossed black top hat with a red band and a curled mustache under it in the center, a fine Art Deco border, glowing highlights. The whole object fully visible, centered, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+ },
+ {
+  "nom": "avatar-24",
+  "taille": "1024x1024",
+  "autres": [
+   "avatar-ref.webp",
+   "avatar-ref2.webp"
+  ],
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, palette of deep crimson, midnight navy, ivory, icy silver-blue and polished gold. A square character portrait in exactly the same style, framing and dark crimson background as the second and third reference images: an elegant 1920s gentleman of the Riviera, \"Le Réveillon\", in a white tuxedo jacket with a long ivory velvet overcoat with a white fur collar thrown over his shoulders, a red silk bow tie, slicked dark hair and a thin mustache, raising a crystal coupe of champagne with a confident smile, a few snowflakes and golden sparkles around him. Chest-up portrait, three-quarter view. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
  }
 ]
