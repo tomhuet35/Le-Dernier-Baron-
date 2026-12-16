@@ -1013,3 +1013,33 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-socle .pastille-nombre { transform: scale(0.8); right: 0; }
   .ac-pod-nom { font-size: 8px; }
 }
+
+/* ---------- Barre du bas plus haute ; le milieu (9 entrées) défile au doigt quand l'écran est trop étroit. ---------- */
+.ac { --bande: clamp(76px, 11dvh, 116px); }
+.ac-socle-boutons { grid-template-columns: calc(var(--pole-l) * 0.8) minmax(0, 1fr) calc(var(--pole-l) * 0.8); }
+.ac-socle-milieu { display: flex; align-items: end; justify-content: space-around; height: var(--bande); padding-top: 8px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.ac-socle-milieu::-webkit-scrollbar { display: none; }
+.ac-socle-milieu > .ac-dock-bouton { flex: 1 0 calc(var(--bande) * 0.9); max-width: 140px; scroll-snap-align: center; }
+.ac-socle .ac-dock-icone { width: calc(var(--bande) * 0.66); height: calc(var(--bande) * 0.66); }
+.ac-socle .ac-dock-nom { font-size: clamp(10px, calc(var(--bande) * 0.13), 15px); }
+.ac-socle .pastille-nombre { top: 0; right: calc(50% - var(--bande) * 0.4); transform: none; }
+@media (max-width: 600px) {
+  .ac { --bande: 72px; }
+  .ac-socle-milieu { justify-content: flex-start; }
+  .ac-socle-milieu > .ac-dock-bouton { flex: 0 0 60px; }
+  .ac-socle .ac-dock-icone { width: 46px; height: 46px; }
+  .ac-socle .ac-dock-nom { font-size: 9.5px; }
+  .ac-socle .ac-dock-info { display: none; }
+  .ac-pod-nom { font-size: 9px; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .ac { --bande: 60px; } }
+.ac-socle-pole { z-index: 1; }
+.ac-socle-milieu { position: relative; z-index: 0; margin: 0 calc(var(--pole-l) * 0.12); }
+.ac-pod { position: relative; z-index: 2; }
+.ac-socle-milieu > .ac-dock-bouton { flex-basis: calc(var(--bande) * 0.8); }
+@media (max-width: 600px) {
+  .ac-socle-milieu { margin: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 14px), transparent); }
+  .ac-socle-milieu > .ac-dock-bouton { flex: 0 0 54px; }
+  .ac-socle .ac-dock-icone { width: 44px; height: 44px; }
+}
+@media (max-width: 600px) { .ac-socle-milieu { padding-left: calc(var(--pole-l) * 0.2); padding-right: calc(var(--pole-l) * 0.2); scroll-padding: 0 calc(var(--pole-l) * 0.2); } }
