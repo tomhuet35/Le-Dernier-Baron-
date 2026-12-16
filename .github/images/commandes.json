@@ -1,72 +1,20 @@
 [
  {
-  "nom": "casino-duel-affiche",
-  "taille": "1024x1536",
-  "autres": [
-   "lg-dt-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, rich warm lighting, premium casino game-art quality, palette of black lacquer, deep crimson, royal blue and polished gold. Vertical casino game poster. At the top, taking the upper quarter of the poster, the game title logo exactly as in the second reference image (the words LE DUEL and DU BARON in gold on a black plaque between a golden dragon on a crimson shield and a golden tiger on a blue shield), spelled exactly. Below the logo, in a luxurious black and gold Art Deco card room: the gentleman of the first reference image (top hat, mustache, red waistcoat, white gloves) standing behind a card table, flicking two playing cards into the air; on the left a huge golden Art Deco dragon coiling out of crimson smoke, on the right a huge golden Art Deco tiger leaping out of royal blue smoke, facing each other; a giant King of spades and a giant Queen of hearts glowing on the table, gold chips flying. The bottom fifth of the poster is a simple dark gold Art Deco base with no text. The only text is LE DUEL and DU BARON in the logo. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "vignette-duel",
-  "taille": "1024x1536",
-  "autres": [
-   "vignette-course-ref.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference images, highly detailed, crisp sharp details, rich warm lighting, premium casino game-art quality, palette of black lacquer, deep crimson, royal blue and polished gold. A collectible album card in exactly the same format as the second reference image: an ornate gold Art Deco frame with a perforated postage-stamp edge and corner ornaments. Inside the frame: a golden Art Deco dragon and a golden Art Deco tiger facing each other over a black and gold card table, two playing cards face up between them, crimson on the left side and royal blue on the right side. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "dt-valet-rouge",
-  "taille": "1024x1024",
-  "prompt": "Elegant 1920s Art Deco playing-card court figure illustration, in the refined graphic style of a luxury Art Deco playing card: flat elegant shapes, fine gold linework, stylized geometric folds, symmetrical and frontal. Half-length figure seen from the waist up, facing the viewer, centered, the figure filling the square frame, cut straight at the waist at the bottom edge, on a plain warm ivory cream background. The Jack: a handsome young page with a short bob haircut under a feathered velvet cap, holding a tall gold halberd. Costume colors: deep crimson red and polished gold, with ivory accents. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "dt-valet-noir",
-  "taille": "1024x1024",
-  "prompt": "Elegant 1920s Art Deco playing-card court figure illustration, in the refined graphic style of a luxury Art Deco playing card: flat elegant shapes, fine gold linework, stylized geometric folds, symmetrical and frontal. Half-length figure seen from the waist up, facing the viewer, centered, the figure filling the square frame, cut straight at the waist at the bottom edge, on a plain warm ivory cream background. The Jack: a handsome young page with a short bob haircut under a feathered velvet cap, holding a tall gold halberd. Costume colors: black lacquer and polished gold, with ivory accents. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "dt-dame-rouge",
-  "taille": "1024x1024",
-  "prompt": "Elegant 1920s Art Deco playing-card court figure illustration, in the refined graphic style of a luxury Art Deco playing card: flat elegant shapes, fine gold linework, stylized geometric folds, symmetrical and frontal. Half-length figure seen from the waist up, facing the viewer, centered, the figure filling the square frame, cut straight at the waist at the bottom edge, on a plain warm ivory cream background. The Queen: an elegant queen with a finger-wave bob, a slender gold tiara and pearl necklace, holding a single rose. Costume colors: deep crimson red and polished gold, with ivory accents. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "dt-dame-noir",
-  "taille": "1024x1024",
-  "prompt": "Elegant 1920s Art Deco playing-card court figure illustration, in the refined graphic style of a luxury Art Deco playing card: flat elegant shapes, fine gold linework, stylized geometric folds, symmetrical and frontal. Half-length figure seen from the waist up, facing the viewer, centered, the figure filling the square frame, cut straight at the waist at the bottom edge, on a plain warm ivory cream background. The Queen: an elegant queen with a finger-wave bob, a slender gold tiara and pearl necklace, holding a single rose. Costume colors: black lacquer and polished gold, with ivory accents. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "dt-roi-rouge",
-  "taille": "1024x1024",
-  "prompt": "Elegant 1920s Art Deco playing-card court figure illustration, in the refined graphic style of a luxury Art Deco playing card: flat elegant shapes, fine gold linework, stylized geometric folds, symmetrical and frontal. Half-length figure seen from the waist up, facing the viewer, centered, the figure filling the square frame, cut straight at the waist at the bottom edge, on a plain warm ivory cream background. The King: a dignified bearded king with a tall Art Deco gold crown, holding a gold scepter with a sunburst top. Costume colors: deep crimson red and polished gold, with ivory accents. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "dt-roi-noir",
-  "taille": "1024x1024",
-  "prompt": "Elegant 1920s Art Deco playing-card court figure illustration, in the refined graphic style of a luxury Art Deco playing card: flat elegant shapes, fine gold linework, stylized geometric folds, symmetrical and frontal. Half-length figure seen from the waist up, facing the viewer, centered, the figure filling the square frame, cut straight at the waist at the bottom edge, on a plain warm ivory cream background. The King: a dignified bearded king with a tall Art Deco gold crown, holding a gold scepter with a sunburst top. Costume colors: black lacquer and polished gold, with ivory accents. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "dt-as-pique",
+  "nom": "dt-cadre",
   "taille": "1024x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, crisp sharp details, premium game-art quality. A single large ornate Art Deco spade playing-card suit symbol, perfectly symmetrical, in glossy black lacquer with fine polished gold filigree and a thin gold outline, with delicate gold sunburst rays fanning out behind it. Front view, centered, the whole symbol fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, crisp sharp details, premium casino game-art quality, polished gold. A thin elegant polished gold Art Deco frame, perfectly square, front view, flat: a double gold filet border (one thin line and one finer line inside it), perfectly straight and uniform along the four edges, with a small stepped Art Deco corner ornament with a tiny sunburst fan in each of the four corners. The frame is thin: the edges take about four percent of the width. The whole inside is completely empty and transparent. The whole frame fully visible, touching the edges of the image, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark. No text, no letters, no numbers anywhere."
  },
  {
-  "nom": "dt-as-coeur",
+  "nom": "dt-cadre-victoire",
   "taille": "1024x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, crisp sharp details, premium game-art quality. A single large ornate Art Deco heart playing-card suit symbol, perfectly symmetrical, in glossy deep crimson red lacquer with fine polished gold filigree and a thin gold outline, with delicate gold sunburst rays fanning out behind it. Front view, centered, the whole symbol fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, crisp sharp details, premium casino game-art quality, polished gold. The same kind of thin elegant gold Art Deco frame, perfectly square, front view, flat, but triumphant and glowing: a double bright gold filet border radiating warm golden light, perfectly straight and uniform along the four edges, with a larger ornate Art Deco sunburst fan with tiny diamonds in each of the four corners, sparkles of light along the edges. The frame is thin: the edges take about five percent of the width. The whole inside is completely empty and transparent. The whole frame fully visible, touching the edges of the image, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark. No text, no letters, no numbers anywhere."
  },
  {
-  "nom": "dt-as-carreau",
-  "taille": "1024x1024",
+  "nom": "dt-plaque-victoire",
+  "taille": "1536x1024",
   "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, crisp sharp details, premium game-art quality. A single large ornate Art Deco diamond (lozenge) playing-card suit symbol, perfectly symmetrical, in glossy deep crimson red lacquer with fine polished gold filigree and a thin gold outline, with delicate gold sunburst rays fanning out behind it. Front view, centered, the whole symbol fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
- },
- {
-  "nom": "dt-as-trefle",
-  "taille": "1024x1024",
-  "transparent": true,
-  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, crisp sharp details, premium game-art quality. A single large ornate Art Deco club (trefoil) playing-card suit symbol, perfectly symmetrical, in glossy black lacquer with fine polished gold filigree and a thin gold outline, with delicate gold sunburst rays fanning out behind it. Front view, centered, the whole symbol fully visible, isolated on a transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon. No watermark."
+  "prompt": "Digital painting in the same refined 1920s Art Deco illustration style as the reference image, crisp sharp details, premium casino game-art quality, polished gold. A wide horizontal Art Deco victory cartouche plaque: a long black lacquer banner with a thin polished gold double border, gold stepped ends with sunburst fans, a small gold crown at the top center and gold laurel sprigs on both sides, glowing softly. The center of the banner is plain empty black lacquer for text. Front view, centered, the whole plaque fully visible, isolated on a transparent background. NOT photorealistic, NOT anime, NOT cartoon. No watermark. No text, no letters, no numbers anywhere."
  }
 ]
