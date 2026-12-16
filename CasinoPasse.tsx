@@ -88,7 +88,7 @@ export function EcranPasse({ appel, onVue, onFermer }: { appel: Appel; onVue: (v
     void (async () => {
       const r = (await appel('casino_passe')) as { ok: boolean; passe?: VuePasse; erreur?: string };
       if (r.passe) setV(r.passe);
-      else setErreur(r.erreur ?? tr('Le carnet ne répond pas.', 'The notebook is not responding.'));
+      else setErreur(r.erreur ?? tr('Le Pass ne répond pas.', 'The Pass is not responding.'));
     })();
     const m = window.setInterval(() => setMaintenant(Date.now()), 30_000);
     return () => window.clearInterval(m);
@@ -121,14 +121,14 @@ export function EcranPasse({ appel, onVue, onFermer }: { appel: Appel; onVue: (v
   const defis = useMemo(() => v?.defis ?? [], [v]);
   if (!v)
     return (
-      <div className="ps-ecran" role="dialog" aria-label={tr('Le Carnet du Baron', 'The Baron’s Notebook')}>
+      <div className="ps-ecran" role="dialog" aria-label={tr('Le Pass du Baron', 'The Baron’s Pass')}>
         <div className="ps-fond" />
         <header className="ps-haut">
           <button type="button" className="ps-retour" onClick={onFermer} aria-label={tr('Retour', 'Back')}>
             ‹
           </button>
         </header>
-        <p className="ps-attente">{erreur ?? tr('Ouverture du carnet…', 'Opening the notebook…')}</p>
+        <p className="ps-attente">{erreur ?? tr('Ouverture du Pass…', 'Opening the Pass…')}</p>
       </div>
     );
 
@@ -144,14 +144,14 @@ export function EcranPasse({ appel, onVue, onFermer }: { appel: Appel; onVue: (v
   };
 
   return (
-    <div className="ps-ecran" role="dialog" aria-label={tr('Le Carnet du Baron', 'The Baron’s Notebook')}>
+    <div className="ps-ecran" role="dialog" aria-label={tr('Le Pass du Baron', 'The Baron’s Pass')}>
       <div className="ps-fond" />
       <header className="ps-haut">
         <button type="button" className="ps-retour" onClick={onFermer} aria-label={tr('Retour', 'Back')}>
           ‹
         </button>
         <div className="ps-titre">
-          <small>{tr('Le Carnet du Baron', 'The Baron’s Notebook')}</small>
+          <small>{tr('Le Pass du Baron', 'The Baron’s Pass')}</small>
           <strong>{tr(...v.saison.nom)}</strong>
         </div>
         <span className="ps-fin">
