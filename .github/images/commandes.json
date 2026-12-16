@@ -1,114 +1,6 @@
 [
  {
-  "nom": "dock-semaine",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a cream parchment envelope sealed with a red wax seal, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-contrats",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a rolled-up cream parchment contract scroll with a red wax seal, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-pass",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a closed red leather-bound book with gold corners and a gold crest on its cover, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-defis",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a shiny gold trophy cup, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-amis",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a small group of three gold statuette figures of elegant 1920s gentlemen standing together, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-album",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a red leather photo album with gold corners and a small gold-framed picture on its cover, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-cercles",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a gold heraldic shield crest with a lion head, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-bourse",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a miniature gold classical stock-exchange building with a rising red and gold bar chart, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-riches",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a neat stack of shiny gold bullion bars, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-ventes",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a polished auctioneer's gavel in red and gold, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-bureau",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. One single round menu icon exactly like the round icons of the bottom bar in the second reference image: a polished gold ring medallion with a small gold Art Deco fan ornament on top, a deep crimson-red enamel interior, and inside it a vintage 1920s black and gold typewriter, seen from the front, centered, filling the medallion. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-pieces",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "dock-maquette.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. Exactly like the bottom-left corner of the second reference image: a generous pile of shiny gold coins, several neat stacks of gold coins of different heights, with one large gold coin standing in front engraved with a crown, a bright golden sparkle on it. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
- },
- {
-  "nom": "dock-roue",
+  "nom": "dock-roue2",
   "taille": "1024x1536",
   "transparent": true,
   "autres": [
@@ -117,7 +9,7 @@
   "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the bottom menu bar in the second reference image. Exactly like the bottom-right corner of the second reference image: a large fortune wheel seen straight from the front, alternating crimson-red and cream segments, a thick polished gold rim studded with little glowing light bulbs, a gold hub with a small crown, a gold pointer with a fan ornament on top, standing on an ornate gold Art Deco base. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
  },
  {
-  "nom": "dock-bande",
+  "nom": "dock-bande2",
   "taille": "1536x1024",
   "transparent": true,
   "autres": [
