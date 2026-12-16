@@ -1223,7 +1223,7 @@ export function musiqueDuSalon(actif: boolean) {
 }
 
 /** Où l'on est dans le Salon privé : le salon lui-même, ou l'un de ses jeux. */
-export type LieuCasino = 'salon' | 'machine' | 'contrebande' | 'nuits' | 'blackjack' | 'poker' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'keno' | 'eclair' | 'sicbo' | 'duel' | 'express';
+export type LieuCasino = 'salon' | 'machine' | 'contrebande' | 'grandprix' | 'nuits' | 'blackjack' | 'poker' | 'roulette' | 'folleNuit' | 'coffres' | 'couronne' | 'chute' | 'course' | 'baronWheel' | 'tickets' | 'toits' | 'keno' | 'eclair' | 'sicbo' | 'duel' | 'express';
 
 /** Chaque jeu du salon a sa musique (boucle d'environ une minute), le salon garde son jazz de cabaret. */
 const MUSIQUES_CASINO: Record<LieuCasino, string> = {
@@ -1231,6 +1231,8 @@ const MUSIQUES_CASINO: Record<LieuCasino, string> = {
   machine: '/cartes/musique-bandit.mp3',
   // The Smuggler's Fortune : le jazz de nuit (celui des Nuits du Baron, machine retirée).
   contrebande: '/cartes/musique-nuits.mp3',
+  // Le Grand Prix de Monaco : la musique de course, entraînante.
+  grandprix: '/cartes/musique-course.mp3',
   nuits: '/cartes/musique-nuits.mp3',
   blackjack: '/cartes/musique-blackjack.mp3',
   // Le poker : le jazz feutré du blackjack, même étage.
@@ -1258,6 +1260,7 @@ const SONS_DES_JEUX: Record<LieuCasino, EffetSonore[]> = {
   salon: [],
   machine: ['bandit_gain', 'bandit_jackpot'],
   contrebande: ['machine_levier', 'machine_arret', 'machine_pieces', 'bandit_gain', 'bandit_jackpot', 'fc_ting', 'bw_poincon', 'suspense', 'casino_annonce', 'br_moteur', 'ex_freins', 'entree_portes', 'coffre_ouvre', 'bw_jackpot', 'jeton', 'bw_multi', 'cf_ouvre', 'cf_butin', 'bw_cloche', 'cf_perdu', 'bw_sirene', 'bw_evade', 'bw_menottes', 'cf_encaisse', 'lingots_pluie', 'tt_atterrit', 'ev_fracas', 'ev_moteur', 'ev_passage', 'bw_coffre', 'bw_cadran', 'br_meule', 'br_meule_long', 'br_percee', 'br_alarme', 'br_sifflet'],
+  grandprix: ['machine_levier', 'machine_arret', 'machine_pieces', 'bandit_gain', 'bandit_jackpot', 'fc_ting', 'bw_poincon', 'suspense', 'casino_annonce', 'jeton', 'bw_multi', 'bw_jackpot', 'cf_ouvre', 'ex_freins', 'ex_tunnel', 'ev_moteur', 'ev_passage', 'course_depart', 'course_foule', 'fn_fanfare', 'fci_bravo', 'lingots_pluie'],
   nuits: ['nuits_lancer', 'nuits_arret', 'nuits_gain', 'nuits_gros'],
   blackjack: ['bj_carte', 'bj_tour', 'bj_gain', 'bj_blackjack', 'bj_perdu'],
   poker: ['bj_carte', 'bj_tour', 'bj_gain', 'jeton'],

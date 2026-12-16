@@ -19,6 +19,7 @@ const NOM_DU_JEU: Record<JeuACharger, JeuCasino> = {
   nuits: 'nuits',
   wagon: 'machine',
   contrebande: 'machine',
+  grandprix: 'machine',
   folleNuit: 'folleNuit',
   festin: 'coffres',
   couronne: 'couronne',
@@ -41,6 +42,7 @@ const NOM_DU_JEU: Record<JeuACharger, JeuCasino> = {
 const LOGOS: Partial<Record<JeuACharger, [string, string]>> = {
   wagon: ['/cartes/wg-logo.webp', 'The Conductor’s Gold'],
   contrebande: ['/cartes/sf-logo.webp', 'The Smuggler’s Fortune'],
+  grandprix: ['/cartes/lg-gp.webp', 'Le Grand Prix de Monaco 1929'],
   folleNuit: ['/cartes/fn-logo.webp', 'La Folle Nuit'],
   baronWheel: ['/cartes/bw-logo.webp', 'Le Baron Express'],
   balWheel: ['/cartes/bal-logo.webp', 'Le Bal du Grand Hôtel'],
@@ -132,7 +134,7 @@ export function ChargementJeu({ jeu, children }: { jeu: JeuACharger; children: R
   if (pret) return <>{children}</>;
   const id = NOM_DU_JEU[jeu];
   // The Conductor's Gold a son propre décor et son nom (le jeu compte comme une machine à sous).
-  const decor = jeu === 'wagon' ? 'wg-fond-portrait' : jeu === 'contrebande' ? 'sf-fond-portrait' : null;
+  const decor = jeu === 'wagon' ? 'wg-fond-portrait' : jeu === 'contrebande' ? 'sf-fond-portrait' : jeu === 'grandprix' ? 'gp-fond-portrait' : null;
   const logo = LOGOS[jeu];
   const part = liste.length ? Math.round((faits / liste.length) * 100) : 100;
   return (

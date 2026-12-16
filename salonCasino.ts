@@ -123,6 +123,7 @@ import { JACKPOT_KENO_DEPART, partJackpotKeno } from '../shared/keno';
 import { NIVEAUX_JEUX } from '../shared/hotel';
 const NIVEAUX_JEUX_KENO = NIVEAUX_JEUX.keno;
 import { creerContrebande } from './contrebandeCasino';
+import { creerGrandPrix } from './grandprixCasino';
 import { creerCourse } from './courseCasino';
 import { creerBaronWheel } from './baronWheelCasino';
 import { creerBalWheel } from './balWheelCasino';
@@ -212,6 +213,8 @@ export interface OptionsCasino {
   codeTestCasino?: string | null;
   hasardContrebande?: () => number;
   entierContrebande?: (n: number) => number;
+  /** Le hasard du Grand Prix de Monaco 1929 (tests). */
+  hasardGrandPrix?: () => number;
   /** Le hasard des sauts de « Sur les toits » (tests, démonstration) ; au hasard sinon. */
   hasardToits?: (n: number) => number;
   /** Le hasard des tirages du Keno (tests) ; au hasard sinon. */
@@ -502,7 +505,7 @@ export function creerCasino(options: OptionsCasino) {
     for (const b of obtenus) if (b in d.cibles) d.cibles[b] = -1;
     p.salonAEcrire = true;
   };
-  const chanceMachine = (p: Porte, jeu: 'cf' | 'wg' | 'sf', t: number) => {
+  const chanceMachine = (p: Porte, jeu: 'cf' | 'wg' | 'sf' | 'gp', t: number) => {
     // Le boost payé en rubis : un tirage de plus (plus de combinaisons et de bonus), en plus de tout le reste.
     const boost = p.salonJ.boostMachine > t ? 1 : 0;
     const k = chanceNiveau(niveauDe(p));
@@ -893,6 +896,7 @@ export function creerCasino(options: OptionsCasino) {
       champagne: etageOuvert(niveau, 'penthouse') && p.salonJ.champagne !== jourParis(t) ? champagnePenthouse(niveau) : null,
       joues: (Object.keys(p.jeux) as JeuCasino[]).filter((j) => (p.jeux[j]?.mise ?? 0) > 0),
       sfJoue: p.salonJ.debutSF.tours > 0,
+      gpJoue: p.salonJ.grandPrix.tours > 0,
       ...(!p.salonJ.premiersPas && niveau < NIVEAU_MAX_PREMIERS_PAS ? { premiersPas: etapesPremiersPas(p) } : {}),
     };
   }
@@ -960,7 +964,7 @@ export function creerCasino(options: OptionsCasino) {
   /** Le porte-monnaie vu par un jeu : chaque mise, gain et remboursement y est suivi (XP, statistiques, défis). */
   /** Le jeu est-il ouvert pour ce joueur (son niveau, ou un jeu auquel il a déjà misé) ? */
   const ouvertPour = (p: Porte, jeu: JeuNiveau) =>
-    jeuOuvert(niveauDe(p), jeu, jeu === 'contrebande' ? p.salonJ.debutSF.tours > 0 : jeu !== 'bal' && jeu !== 'eclair' && (p.jeux[jeu]?.mise ?? 0) > 0);
+    jeuOuvert(niveauDe(p), jeu, jeu === 'contrebande' ? p.salonJ.debutSF.tours > 0 : jeu === 'grandprix' ? p.salonJ.grandPrix.tours > 0 : jeu !== 'bal' && jeu !== 'eclair' && (p.jeux[jeu]?.mise ?? 0) > 0);
   const banqueDe = (jeu: JeuCasino, acces: JeuNiveau = jeu): BanqueCasino => ({
     solde: banque.solde,
     joueur: banque.joueur,
@@ -1365,6 +1369,32 @@ export function creerCasino(options: OptionsCasino) {
     horloge,
   });
 
+  // Le Grand Prix de Monaco 1929 : une machine à sous du niveau 30 (elle compte comme les autres machines pour l'XP,
+  // les niveaux et les contrats). Les drapeaux à damier de chaque joueur sont gardés avec ses données du salon.
+  const grandPrix = creerGrandPrix({
+    banque: banqueDe('machine', 'grandprix'),
+    annoncer: (a) => annoncer(a),
+    vue: (uid) => vue(uid),
+    chance: (uid) => {
+      const p = portes.get(uid);
+      return p ? chanceMachine(p, 'gp', horloge()) : 1;
+    },
+    evenement: (uid, nom) => evenementContrat(uid, nom),
+    codeTest: options.codeTestCasino ?? null,
+    drapeaux: {
+      lire: (uid) => portes.get(uid)?.salonJ.grandPrix.drapeaux ?? 0,
+      ecrire: (uid, n) => {
+        const p = portes.get(uid);
+        if (!p) return;
+        p.salonJ.grandPrix.tours++;
+        p.salonJ.grandPrix.drapeaux = n;
+        p.salonAEcrire = true;
+      },
+    },
+    hasard: options.hasardGrandPrix,
+    horloge,
+  });
+
   function dansEvenementSF(): boolean {
     const t = horloge();
     return t >= EVENEMENT_SF.debut && t < EVENEMENT_SF.fin;
@@ -1606,6 +1636,7 @@ export function creerCasino(options: OptionsCasino) {
     toits.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     keno.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     contrebande.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
+    grandPrix.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     course.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     roueBW.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
     roueBal.brancher(socket, { acces, enSalon: (uid) => dans && portes.has(uid), L });
@@ -2569,7 +2600,7 @@ export function creerCasino(options: OptionsCasino) {
    * une mise dont le coup ne sera jamais joué.
    */
   async function vider() {
-    for (const jeu of [tables, roulettes, poker, show, couronne, course, roueBW, roueBal, eclair, sicbo, duel, coffres, toits, contrebande]) {
+    for (const jeu of [tables, roulettes, poker, show, couronne, course, roueBW, roueBal, eclair, sicbo, duel, coffres, toits, contrebande, grandPrix]) {
       try {
         jeu.rendreMisesEnCours();
       } catch (e) {
