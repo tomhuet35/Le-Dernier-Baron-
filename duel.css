@@ -72,7 +72,7 @@
 .dt-bulle { position: absolute; z-index: 4; top: 0; left: 50%; translate: -50% 0; width: max-content; max-width: min(320px, 150%); margin: 0; padding: 6px 12px 7px; border-radius: 14px; border: 1.5px solid var(--dt-or); background: linear-gradient(180deg, rgba(40, 30, 24, 0.97), rgba(10, 8, 8, 0.97)); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6); font-size: clamp(12.5px, 1.2vw, 15.5px); line-height: 1.3; text-align: center; color: #fff4dc; animation: dt-bulle 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
 @keyframes dt-bulle { from { opacity: 0; transform: translateY(-6px) scale(0.94); } }
 
-.dt-statut { grid-area: statut; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; min-height: 34px; }
+.dt-statut { grid-area: statut; position: relative; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; min-height: 34px; }
 .dt-statut strong { font-size: clamp(18px, 2.2vw, 28px); color: var(--dt-or-vif); text-shadow: 0 0 12px rgba(255, 210, 100, 0.45), 0 2px 4px #000; }
 .dt-statut strong.ferme { color: #ffb4a0; }
 .dt-issue { animation: dt-bulle 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
@@ -237,3 +237,32 @@
 @media (prefers-reduced-motion: reduce) {
   .dt-baron > img, .dt-carte3d, .dt-zone.gagne, .dt-direct i, .dt-embleme { animation: none !important; }
 }
+
+/* ---------- Les cadres or (images dt-cadre et dt-cadre-victoire, découpées en 9 : les coins ne se déforment pas) ----------
+   Chaque zone porte un cadre fin en or ; la zone, la carte et l'annonce gagnantes passent au cadre de victoire, qui
+   brille. Le vainqueur s'annonce sur la plaque noire et or couronnée. */
+.dt-direct, .dt-solde, .dt-table, .dt-tendances, .dt-joueurs, .dt-bilan { position: relative; }
+.dt-direct, .dt-solde, .dt-bulle, .dt-bilan, .dt-tendances, .dt-joueurs, .dt-commandes { border-color: transparent !important; }
+.dt-table { border: 0; box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7), 0 10px 24px rgba(0, 0, 0, 0.55); }
+.dt-zone { border: 0; }
+.dt-zone::after, .dt-table::after, .dt-direct::after, .dt-solde::after, .dt-bulle::after, .dt-bilan::after, .dt-tendances::after, .dt-joueurs::after, .dt-commandes::after, .dt-carte3d.vide::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-style: solid; border-color: transparent; border-radius: 0; border-image: url('/cartes/dt-cadre.webp') 42 / 11px stretch;
+}
+.dt-table::after { inset: -3px; border-image-width: 16px; }
+.dt-commandes::after { border-image-width: 14px; }
+.dt-zone::after { inset: 1px; border-image-width: 10px; opacity: 0.95; }
+.dt-zone.petite::after { border-image-width: 8px; }
+.dt-carte3d.vide { border: 0; }
+.dt-carte3d.vide::after { border-image-width: 12px; opacity: 0.7; }
+/* La victoire : le cadre aux éventails de diamants, qui brille. */
+.dt-zone.gagne::after, .dt-carte3d.gagne::after, .dt-bilan.gagne::after {
+  inset: -5px; border-image: url('/cartes/dt-cadre-victoire.webp') 78 / 20px stretch; filter: drop-shadow(0 0 6px rgba(255, 220, 120, 0.95)); animation: dt-cadre-brille 0.7s ease-in-out infinite alternate;
+}
+.dt-zone.petite.gagne::after { border-image-width: 14px; }
+.dt-bilan.gagne::after { inset: -4px; border-image-width: 13px; }
+.dt-carte3d.gagne::after { content: ''; position: absolute; z-index: 3; pointer-events: none; inset: -9px; border-style: solid; border-color: transparent; border-image-width: 24px; }
+@keyframes dt-cadre-brille { to { filter: drop-shadow(0 0 14px rgba(255, 230, 150, 1)) brightness(1.2); } }
+/* L'annonce du vainqueur, sur sa plaque. */
+.dt-statut strong.dt-issue { display: inline-block; min-width: 11em; padding: 0.62em 2.6em 0.95em; background: url('/cartes/dt-plaque-victoire.webp') center / 100% 100% no-repeat; text-align: center; font-size: clamp(16px, 1.9vw, 24px); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.dt-v .dt-statut strong.dt-issue { font-size: 14px; padding: 0.6em 2.2em 0.9em; }
+@media (prefers-reduced-motion: reduce) { .dt-zone.gagne::after, .dt-carte3d.gagne::after, .dt-bilan.gagne::after { animation: none; } }
