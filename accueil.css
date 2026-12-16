@@ -1114,3 +1114,7 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
   .ac-sans-etages .ac-page .ac-categorie-jeux > .ac-carte, .ac-sans-etages .ac-page .ac-une-carte { height: calc(100cqh - 2 * var(--ecart) + 4px) !important; }
   .ac-sans-etages .ac-page .ac-paire > .ac-carte.carre { height: calc((100cqh - 2 * var(--ecart) + 4px - clamp(8px, 1.6vh, 14px)) / 2) !important; }
 }
+/* Les colonnes de deux petites affiches : exactement la hauteur d'une grande affiche, calées sur elle. */
+@media (min-width: 601px) {
+  .ac-sans-etages .ac-paire { height: calc(100cqh - 2 * var(--ecart) + 4px) !important; gap: clamp(8px, 1.6vh, 14px) !important; justify-content: space-between; }
+}
