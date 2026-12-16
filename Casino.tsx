@@ -2573,29 +2573,27 @@ function Accueil({
 
       {/* La console du bas : les six rendez-vous du salon, sur son socle doré. */}
       <nav className="ac-socle" aria-label={tr('Le salon', 'The lounge')}>
-        <img className="ac-socle-pole gauche" src="/cartes/barre-bas-pole-g.webp" alt="" aria-hidden="true" draggable={false} />
-        <img className="ac-socle-pole droite" src="/cartes/barre-bas-pole-d.webp" alt="" aria-hidden="true" draggable={false} />
         <div className="ac-socle-boutons">
           <button type="button" className={`ac-pod gauche ${c?.pieces?.piles ? 'pret' : ''}`} onClick={() => void ramasser()} disabled={ramasse} aria-label={tr('Ramasser les pièces', 'Collect coins')}>
-            <img src="/cartes/icone-pieces.webp" alt="" draggable={false} />
+            <img src="/cartes/dock-pieces.webp" alt="" draggable={false} />
             {!!c?.pieces?.piles && <span className="pastille-nombre">{c.pieces.piles}</span>}
             <span className="ac-pod-nom">{c?.pieces?.piles ? tr('Pièces', 'Coins') : attentePieces ?? tr('Pièces', 'Coins')}</span>
           </button>
           <div className="ac-socle-milieu">
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-semaine.webp" alt="" />} nom={tr('Semaine', 'Week')} pastille={vue.hotel?.semaine.cadeau ? 1 : null} info={vue.hotel ? `${vue.hotel.semaine.pris.length}/7` : null} onClick={onSemaine} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-contrats.webp" alt="" />} nom={tr('Contrats', 'Contracts')} pastille={restants || null} onClick={onContrats} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-passe.webp" alt="" />} nom={tr('Pass', 'Pass')} pastille={c?.passe?.aReclamer || null} onClick={onPasse} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-defis.webp" alt="" />} nom={tr('Défis', 'Challenges')} onClick={onDefis} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-amis-dock.webp" alt="" />} nom={tr('Amis', 'Friends')} pastille={vue.profil?.demandes || null} onClick={onAmis} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-album.webp" alt="" />} nom={tr('Album', 'Album')} info={`${pieces}/${JEUX_CASINO.length * MORCEAUX_PAGE}`} onClick={onAlbum} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-cercles.webp" alt="" />} nom={tr('Cercles', 'Circles')} onClick={onCercles} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-bourse.webp" alt="" />} nom={tr('Bourse', 'Exchange')} onClick={onBourse} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-riches.webp" alt="" />} nom={tr('Riches', 'Richest')} onClick={() => setRiches(true)} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-ventes.webp" alt="" />} nom={tr('Ventes', 'Auctions')} onClick={onVentes} />
-          <BoutonDock rond={false} icone={<img src="/cartes/icone-bureau.webp" alt="" />} nom={tr('Bureau', 'Office')} onClick={onBureau} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-semaine.webp" alt="" />} nom={tr('Semaine', 'Week')} pastille={vue.hotel?.semaine.cadeau ? 1 : null} info={vue.hotel ? `${vue.hotel.semaine.pris.length}/7` : null} onClick={onSemaine} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-contrats.webp" alt="" />} nom={tr('Contrats', 'Contracts')} pastille={restants || null} onClick={onContrats} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-pass.webp" alt="" />} nom={tr('Pass', 'Pass')} pastille={c?.passe?.aReclamer || null} onClick={onPasse} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-defis.webp" alt="" />} nom={tr('Défis', 'Challenges')} onClick={onDefis} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-amis.webp" alt="" />} nom={tr('Amis', 'Friends')} pastille={vue.profil?.demandes || null} onClick={onAmis} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-album.webp" alt="" />} nom={tr('Album', 'Album')} info={`${pieces}/${JEUX_CASINO.length * MORCEAUX_PAGE}`} onClick={onAlbum} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-cercles.webp" alt="" />} nom={tr('Cercles', 'Circles')} onClick={onCercles} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-bourse.webp" alt="" />} nom={tr('Bourse', 'Exchange')} onClick={onBourse} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-riches.webp" alt="" />} nom={tr('Riches', 'Richest')} onClick={() => setRiches(true)} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-ventes.webp" alt="" />} nom={tr('Ventes', 'Auctions')} onClick={onVentes} />
+          <BoutonDock rond={false} icone={<img src="/cartes/dock-bureau.webp" alt="" />} nom={tr('Bureau', 'Office')} onClick={onBureau} />
           </div>
           <button type="button" className={`ac-pod droite ${attenteRoue ? '' : 'pret'}`} onClick={onRoue} aria-label={tr('La roue du jour', 'Daily wheel')}>
-            <img src="/cartes/icone-roue-jour.webp" alt="" draggable={false} />
+            <img src="/cartes/dock-roue.webp" alt="" draggable={false} />
             {!attenteRoue && <span className="pastille-nombre">1</span>}
             <span className="ac-pod-nom">{attenteRoue ?? tr('Roue du jour', 'Daily wheel')}</span>
           </button>
