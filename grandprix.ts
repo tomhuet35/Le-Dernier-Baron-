@@ -455,6 +455,44 @@ export function jouerGP(mise: number, drapeauxAvant: number, h: HasardGP, forcer
   return { base, drapeaux: { avant: drapeauxAvant, gagnes, apres: drapeaux }, ...(stands ? { stands } : {}), ...(course ? { course } : {}), ...(pole ? { pole } : {}), ...(podium ? { podium } : {}), gain: Math.min(gain, plafond), plafonne };
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Les premiers tours d'un joueur : tous les bonus
+
+/** Pendant ses 50 premiers tours au Grand Prix, un joueur voit chaque bonus au moins une fois. */
+export const TOURS_DEBUT_GP = 50;
+export const BONUS_DEBUT_GP = ['turbo', 'stands', 'course', 'pole'] as const;
+export type BonusDebutGP = (typeof BONUS_DEBUT_GP)[number];
+/** Pour chaque bonus : le tour où il est offert (0 : pas encore tiré ; -1 : déjà eu). */
+export type DebutGP = Record<BonusDebutGP, number>;
+export const debutVideGP = (): DebutGP => ({ turbo: 0, stands: 0, course: 0, pole: 0 });
+
+/**
+ * Le bonus offert au prochain tour d'un joueur qui a déjà joué `tours` tours. Au premier passage, chaque bonus reçoit
+ * son tour, tiré au hasard parmi les tours qui restent jusqu'au 50e (différents tant que possible) ; le dernier tour
+ * rattrape un bonus pas encore venu. `entier(n)` : un entier au hasard de 0 à n − 1. `d` est mis à jour.
+ */
+export function forcerDebutGP(tours: number, d: DebutGP, entier: (n: number) => number): ForcerGP {
+  if (tours >= TOURS_DEBUT_GP) return {};
+  if (BONUS_DEBUT_GP.every((b) => d[b] === 0)) {
+    const libres = Array.from({ length: TOURS_DEBUT_GP - Math.max(2, tours + 1) + 1 }, (_, i) => Math.max(2, tours + 1) + i);
+    for (const b of BONUS_DEBUT_GP) {
+      const k = entier(libres.length);
+      d[b] = libres[k];
+      if (libres.length > 1) libres.splice(k, 1);
+    }
+  }
+  const n = tours + 1;
+  const du = (b: BonusDebutGP) => d[b] > 0 && (d[b] <= n || n >= TOURS_DEBUT_GP);
+  return { ...(du('turbo') ? { turbo: true } : {}), ...(du('stands') ? { stands: 3 as const } : {}), ...(du('course') ? { course: 4 as const } : {}), ...(du('pole') ? { pole: true } : {}) };
+}
+/** Ce que le tour a donné (offert ou venu de lui-même) : ces bonus-là ne seront plus offerts. */
+export function noterDebutGP(d: DebutGP, r: TourGP) {
+  if (r.base.turbo) d.turbo = -1;
+  if (r.stands) d.stands = -1;
+  if (r.course) d.course = -1;
+  if (r.pole) d.pole = -1;
+}
+
 export interface HistoriqueGP {
   id: string;
   t: number;

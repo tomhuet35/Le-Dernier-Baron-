@@ -6,6 +6,8 @@
  *   unique) ; le téléphone le rejoue sans rien y changer. Le pneu des Stands est tiré avec le tour : le joueur choisit
  *   où le découvrir, pas ce qu'il contient.
  * - Les drapeaux à damier sont gardés pour chaque joueur (avec ses données du salon) : ils passent d'une visite à l'autre.
+ * - Les 50 premiers tours de chaque joueur lui offrent tous les bonus (Turbo, Stands, course, Pole Position), chacun à
+ *   un tour tiré au hasard (option `debutant`, gardée par le salon).
  * - L'historique des derniers tours de chaque joueur (identifiant, heure, mise, gain, bonus) est gardé en mémoire.
  * - L'interface de test (résultats imposés) n'est ouverte qu'avec le code secret réglé sur le serveur (variable
  *   CODE_TEST_CASINO, jamais dans le code). Un tour de test ne débite ni ne verse rien, ne compte nulle part et ne
@@ -31,6 +33,8 @@ export interface OptionsGrandPrix {
   evenement?: (uid: string, nom: 'bonusMachine' | 'jackpot') => void;
   /** Les drapeaux à damier du joueur (gardés avec ses données), et ce qu'un tour (pas de test) en a fait. */
   drapeaux: { lire: (uid: string) => number; ecrire: (uid: string, n: number) => void };
+  /** Les premiers tours d'un joueur : les bonus offerts à ce tour (`avant`), et ce que le tour a donné (`apres`). */
+  debutant?: { avant: (uid: string) => ForcerGP; apres: (uid: string, r: TourGP) => void };
   hasard?: () => number;
   codeTest?: string | null;
   horloge?: () => number;
@@ -132,7 +136,8 @@ export function creerGrandPrix(options: OptionsGrandPrix) {
       derniers.set(uid, t);
       try {
         if (!test && !banque.debiter(uid, mise)) return erreur(rappel, 'Solde insuffisant, ou mise pas encore débloquée.', 'Not enough money, or bet not unlocked yet.', uid);
-        const forcer = test ? lireForcer(data.test?.forcer) : {};
+        // Les 50 premiers tours : chaque bonus tombe à son tour (jamais en mode test).
+        const forcer = test ? lireForcer(data.test?.forcer) : (options.debutant?.avant(uid) ?? {});
         const avant = drapeauxDe(uid);
         // La chance des nouveaux joueurs : quelques tirages, le premier qui gagne quelque chose est gardé.
         const essais = test ? 1 : Math.max(1, options.chance?.(uid) ?? 1);
@@ -143,6 +148,7 @@ export function creerGrandPrix(options: OptionsGrandPrix) {
         );
         const tourId = randomUUID();
         if (!test) {
+          options.debutant?.apres(uid, r);
           options.drapeaux.ecrire(uid, r.drapeaux.apres);
           if (r.gain > 0) banque.crediter(uid, r.gain);
           if (r.stands || r.course || r.pole) options.evenement?.(uid, 'bonusMachine');
