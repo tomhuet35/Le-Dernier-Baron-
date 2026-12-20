@@ -2022,7 +2022,7 @@ function Plinko({ vue, appel, onVue, onFermer }: { vue: VueCasino; appel: Appel;
             const x = xBille(k, RANGEES_PLINKO);
             const gagnante = resultat?.caseFinale === k;
             return (
-              <g key={`${resultat?.id ?? 0}-${k}`} className={`pk-case m${m >= 100 ? 'max' : m >= 8 ? 'haut' : m >= 2 ? 'moyen' : 'bas'} ${gagnante ? 'gagnante' : ''}`}>
+              <g key={`${resultat?.id ?? 0}-${k}`} className={`pk-case m${m} ${gagnante ? 'gagnante' : ''}`}>
                 <image href="/cartes/pk-case.webp" x={x - 34} y={PL.cases + 6} width="68" height="86" preserveAspectRatio="none" />
                 <text x={x} y={PL.cases + 58}>{m >= 1000 ? '1K' : m}</text>
                 <text className="pk-x" x={x} y={PL.cases + 80}>×</text>
