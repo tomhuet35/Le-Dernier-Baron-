@@ -1,4 +1,4 @@
-chg-rideau-simple : 401 {
+cadre-une-v2 : 401 {
   "error": {
     "message": "Your API key has expired. Create a new API key to continue.",
     "type": "invalid_request_error",
