@@ -206,3 +206,43 @@ export interface VueCercles {
   /** Les cercles du salon, triés par mises de la semaine (le classement). */
   classement: ResumeCercle[];
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les cercles d'ambiance : des clans du salon, sur invitation seulement. On peut demander à y entrer ; la demande
+// reste en attente (comme une demande d'ami à un joueur d'ambiance). Leurs mises de la semaine montent avec la semaine.
+
+export const PREFIXE_FICTIF = 'cercle-fictif-';
+export const estCercleFictif = (id: unknown) => typeof id === 'string' && id.startsWith(PREFIXE_FICTIF);
+/** Nom, blason, membres, mises d'une semaine entière (en dollars). */
+export const CERCLES_FICTIFS: { nom: string; blason: Blason; membres: number; mise: number }[] = [
+  { nom: 'Les Lions de Monaco', blason: 'lion', membres: 19, mise: 1_840e9 },
+  { nom: 'La Rose Noire', blason: 'rose', membres: 17, mise: 1_210e9 },
+  { nom: 'Le Cercle de l’Aigle', blason: 'aigle', membres: 20, mise: 960e9 },
+  { nom: 'Les Hiboux de Minuit', blason: 'hibou', membres: 14, mise: 640e9 },
+  { nom: 'As de Pique', blason: 'pique', membres: 16, mise: 420e9 },
+  { nom: 'Les Loups du Casino', blason: 'loup', membres: 12, mise: 260e9 },
+  { nom: 'L’Écurie Royale', blason: 'cheval', membres: 11, mise: 150e9 },
+  { nom: 'Le Serpent d’Or', blason: 'serpent', membres: 9, mise: 85e9 },
+  { nom: 'Club Belle Époque', blason: 'rose', membres: 8, mise: 40e9 },
+  { nom: 'Les Gentlemen', blason: 'lion', membres: 6, mise: 12e9 },
+];
+/** Petit hachage stable (variations d'une semaine à l'autre). */
+function hache(texte: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < texte.length; i++) h = Math.imul(h ^ texte.charCodeAt(i), 16777619);
+  return (h >>> 0) / 4294967296;
+}
+/**
+ * Les cercles d'ambiance à l'instant t de la semaine `semaine` (clé « 2026-S51 ») qui finit à `fin` : les mises
+ * montent au fil de la semaine (un peu plus vite le soir que la nuit, jamais en arrière), avec une part propre à la semaine.
+ */
+export function cerclesFictifs(t: number, semaine: string, fin: number): ResumeCercle[] {
+  const debut = fin - 7 * 86_400_000;
+  const avance = Math.min(1, Math.max(0, (t - debut) / (fin - debut)));
+  return CERCLES_FICTIFS.map((c, i) => {
+    const forme = 0.7 + 0.6 * hache(`${semaine}:${i}`);
+    const courbe = avance ** 0.9;
+    const mise = Math.round((c.mise * forme * courbe) / 1e6) * 1e6;
+    return { id: `${PREFIXE_FICTIF}${i}`, nom: c.nom, blason: c.blason, ouvert: false, membres: c.membres, mise, cagnotte: Math.floor(mise * PART_CAGNOTTE) };
+  });
+}
