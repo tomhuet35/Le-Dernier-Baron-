@@ -2098,7 +2098,6 @@ function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; mu
           <span className="bq-blason" aria-hidden="true">
             <img src="/cartes/logo-casino.webp" alt="" />
           </span>
-          <img className="bq-chapeau" src="/cartes/ui-haut-de-forme.webp" alt="" aria-hidden="true" />
           <h2>{tr('La Boutique', 'The Shop')}</h2>
           <button type="button" className="fermer" onClick={props.onFermer} aria-label={tr('Fermer', 'Close')}>
             ✕
