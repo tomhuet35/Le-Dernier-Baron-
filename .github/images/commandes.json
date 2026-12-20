@@ -1,11 +1,9 @@
 [
  {
-  "nom": "bureau-carte",
-  "taille": "1024x1024",
-  "transparent": true,
-  "autres": [
-   "maq-bureau.webp"
-  ],
-  "prompt": "Digital painting in the same refined 1920s Art Deco casino game-UI style as the reference images, highly detailed, crisp sharp details, premium casino game-art quality, matching exactly the look of the second reference image (a screen mockup). Only one empty object display card of the mockup: a square card with rounded corners, a dark warm black-brown interior with a soft golden spotlight glow in its center, surrounded by a polished gold double border. The interior is completely empty. Isolated on a fully transparent background. No text, no letters, no numbers anywhere. NOT photorealistic, NOT anime, NOT cartoon."
+  "nom": "chg-rideau-simple",
+  "taille": "1024x1536",
+  "transparent": false,
+  "autres": [],
+  "prompt": "Digital painting in the same refined 1920s Art Deco casino game style as the reference image, but very simple and clean. One single closed theatre curtain panel seen straight from the front, filling the whole image from top to bottom and edge to edge: rich deep crimson red velvet with regular soft vertical folds, evenly lit with soft warm light, subtly darker at the very top and bottom, a thin plain gold fringe along the bottom edge. Nothing else: no tassels, no ropes, no rod, no pattern, no ornaments, no background, no stage, no people. Simple, calm and elegant. No text, no letters, no numbers. NOT photorealistic, NOT anime, NOT cartoon."
  }
 ]
