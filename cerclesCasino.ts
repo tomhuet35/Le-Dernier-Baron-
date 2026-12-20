@@ -5,7 +5,11 @@
  */
 import { randomInt, randomUUID } from 'node:crypto';
 import {
+  CERCLES_FICTIFS,
+  cerclesFictifs,
   DEMANDES_MAX,
+  estCercleFictif,
+  PREFIXE_FICTIF,
   estBlason,
   MEMBRES_MAX,
   MESSAGES_MAX,
@@ -84,7 +88,9 @@ export function creerCercles(o: OptionsCercles) {
     const id = parJoueur.get(uid);
     return id ? (cercles.find((c) => c.id === id) ?? null) : null;
   };
-  const demandeDe = (uid: string) => cercles.find((c) => c.demandes.some((d) => d.uid === uid))?.id ?? null;
+  /** Les demandes d'entrée dans un cercle d'ambiance (gardées en mémoire, jamais acceptées). */
+  const demandesFictives = new Map<string, string>();
+  const demandeDe = (uid: string) => cercles.find((c) => c.demandes.some((d) => d.uid === uid))?.id ?? demandesFictives.get(uid) ?? null;
 
   /** Nouvelle semaine : chaque cercle tire sa cagnotte. */
   function verifierSemaine() {
@@ -113,7 +119,8 @@ export function creerCercles(o: OptionsCercles) {
     return {
       mien: c ? { id: c.id, nom: c.nom, blason: c.blason, ouvert: c.ouvert, creeLe: c.creeLe, membres: c.membres, demandes: peutGerer(c, uid) ? c.demandes : [], cagnotte: Math.floor(c.cagnotte), messages: c.messages, dernierTirage: c.dernierTirage, moi: roleDe(c, uid)!, finSemaine: o.semaine(t).fin } : null,
       demande: c ? null : demandeDe(uid),
-      classement: [...cercles].sort((a, b) => b.membres.reduce((s, m) => s + m.mise, 0) - a.membres.reduce((s, m) => s + m.mise, 0) || b.membres.length - a.membres.length).slice(0, 30).map(resumeCercle),
+      // Les vrais cercles et ceux d'ambiance, classés ensemble par mises de la semaine.
+      classement: [...cercles.map(resumeCercle), ...cerclesFictifs(t, o.semaine(t).cle, o.semaine(t).fin)].sort((a, b) => b.mise - a.mise || b.membres - a.membres).slice(0, 30),
     };
   }
   /** Chaque membre reçoit la nouvelle vue de son cercle. */
@@ -155,7 +162,8 @@ export function creerCercles(o: OptionsCercles) {
       if (cercleDe(qui.uid)) return 'deja_membre';
       const nom = nomCercleValide(nomBrut);
       if (!nom || !estBlason(blason)) return 'nom';
-      if (cercles.some((c) => c.nom.toLocaleLowerCase('fr') === nom.toLocaleLowerCase('fr'))) return 'nom_pris';
+      if ([...cercles, ...CERCLES_FICTIFS].some((c) => c.nom.toLocaleLowerCase('fr') === nom.toLocaleLowerCase('fr'))) return 'nom_pris';
+      demandesFictives.delete(qui.uid);
       if (!o.payerRubis(qui.uid, PRIX_FONDER)) return 'rubis';
       for (const c of cercles) c.demandes = c.demandes.filter((d) => d.uid !== qui.uid);
       const c = nouveauCercle(randomUUID(), nom, blason, ouvert !== false, qui, o.horloge(), o.semaine(o.horloge()).cle);
@@ -166,6 +174,13 @@ export function creerCercles(o: OptionsCercles) {
     },
     rejoindre(qui: { uid: string; nom: string; avatar: number }, id: unknown): ResultatCercle {
       if (cercleDe(qui.uid)) return 'deja_membre';
+      // Un cercle d'ambiance est sur invitation : la demande part et reste en attente.
+      if (estCercleFictif(id) && CERCLES_FICTIFS[Number(String(id).slice(PREFIXE_FICTIF.length))]) {
+        if (demandesFictives.get(qui.uid) === id) return 'demande_envoyee';
+        for (const x of cercles) x.demandes = x.demandes.filter((d) => d.uid !== qui.uid);
+        demandesFictives.set(qui.uid, String(id));
+        return 'demande_envoyee';
+      }
       const c = cercles.find((x) => x.id === id);
       if (!c) return 'introuvable';
       if (c.membres.length >= MEMBRES_MAX) return 'complet';
@@ -173,17 +188,20 @@ export function creerCercles(o: OptionsCercles) {
         if (c.demandes.some((d) => d.uid === qui.uid)) return 'demande_envoyee';
         if (c.demandes.length >= DEMANDES_MAX) return 'trop_de_demandes';
         for (const x of cercles) x.demandes = x.demandes.filter((d) => d.uid !== qui.uid);
+        demandesFictives.delete(qui.uid);
         c.demandes.push({ ...qui, t: o.horloge() });
         modifie(c);
         return 'demande_envoyee';
       }
       for (const x of cercles) x.demandes = x.demandes.filter((d) => d.uid !== qui.uid);
+      demandesFictives.delete(qui.uid);
       c.membres.push({ ...qui, role: 'membre', depuis: o.horloge(), mise: 0 });
       parJoueur.set(qui.uid, c.id);
       modifie(c);
       return 'ok';
     },
     annulerDemande(uid: string) {
+      demandesFictives.delete(uid);
       for (const c of cercles)
         if (c.demandes.some((d) => d.uid === uid)) {
           c.demandes = c.demandes.filter((d) => d.uid !== uid);

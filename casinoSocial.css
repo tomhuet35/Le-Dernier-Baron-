@@ -320,3 +320,13 @@ button.cas-tresor:active { transform: scale(0.99); }
   .cs-lancer-deco { width: 110px; opacity: 0.5; }
   .cs-page-defis .cs-lancer .cs-defier { width: calc(100% - 60px); }
 }
+
+/* Mes amis : mon code d'ami (à donner) et l'ajout d'un ami par son code. */
+.cs-code-ami { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: center; gap: 12px 20px; border-color: #c9902a; background: linear-gradient(180deg, rgba(74, 10, 18, 0.95), rgba(30, 5, 9, 0.96)); }
+.cs-code-mien { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.cs-code-mien small { width: 100%; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--creme-doux); }
+.cs-code-mien b { font: 400 clamp(24px, 4vw, 32px) / 1 'Limelight', var(--titre), serif; letter-spacing: 0.12em; color: #ffe08a; text-shadow: 0 2px 0 #2a0606; user-select: all; }
+.cs-code-ajout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; }
+.cs-code-ajout label { grid-column: 1 / -1; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--creme-doux); }
+.cs-code-ajout input { min-height: 42px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid #c9902a; background: rgba(10, 2, 4, 0.7); color: #fff3d0; font: 400 18px / 1 'Limelight', var(--titre), serif; letter-spacing: 0.12em; text-transform: uppercase; }
+.cs-code-ajout button { min-height: 42px; }

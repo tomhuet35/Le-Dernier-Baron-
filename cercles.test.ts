@@ -99,7 +99,15 @@ describe('Cercles : le serveur', () => {
     expect(c.vue('a').mien!.messages[0].texte).toBe('bonsoir');
     c.noterMise('c', 10_000_000);
     expect(c.vue('a').mien!.cagnotte).toBe(100_000);
-    expect(c.vue('a').classement[0].mise).toBe(10_000_000);
+    expect(c.vue('a').classement.find((x) => x.id === id)!.mise).toBe(10_000_000);
+    // Les cercles d'ambiance sont dans le classement, sur invitation ; une demande reste en attente.
+    const fictif = c.vue('a').classement.find((x) => x.id.startsWith('cercle-fictif-'))!;
+    expect(fictif.ouvert).toBe(false);
+    expect(c.rejoindre({ uid: 'z', nom: 'Zoé', avatar: 1 }, fictif.id)).toBe('demande_envoyee');
+    expect(c.vue('z').demande).toBe(fictif.id);
+    c.annulerDemande('z');
+    expect(c.vue('z').demande).toBe(null);
+    expect(c.fonder({ uid: 'z', nom: 'Zoé', avatar: 1 }, 'La Rose Noire', 'rose', true)).toBe('nom_pris');
     semaine = '2026-S48';
     c.noterMise('a', 1);
     expect(verses).toEqual([['c', 100_000]]);

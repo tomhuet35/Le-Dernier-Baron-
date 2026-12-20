@@ -194,6 +194,8 @@ export interface VueAmisCasino {
   autres: JoueurCasino[];
   /** Ce qu'il reste à envoyer aujourd'hui. */
   envoisRestants: number;
+  /** Mon code d'ami, à donner pour qu'on m'ajoute. */
+  monCode?: string;
 }
 
 export const AMIS_MAX_CASINO = 50;

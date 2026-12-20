@@ -599,8 +599,29 @@ export function EcranAmis({
       socket.off('casino_amis_maj', maj);
     };
   }, [charger]);
+  const [code, setCode] = useState('');
+  const [copie, setCopie] = useState(false);
+  const parCode = async () => {
+    const c = code.trim();
+    if (!c) return;
+    const r = (await appel('casino_ami_code', { code: c })) as Rep<{ resultat: string; amis: VueAmisCasino }>;
+    if (r.ok) setCode('');
+    traiter(r);
+  };
+  const copier = async () => {
+    if (!amis?.monCode) return;
+    try {
+      await navigator.clipboard.writeText(amis.monCode);
+      setCopie(true);
+      window.setTimeout(() => setCopie(false), 1800);
+    } catch {
+      /* le presse-papiers peut être refusé : le code reste affiché */
+    }
+  };
   const lien = async (uid: string, action: 'demander' | 'accepter' | 'refuser' | 'retirer') => {
-    const r = (await appel('casino_ami', { uid, action })) as Rep<{ resultat: string; amis: VueAmisCasino }>;
+    traiter((await appel('casino_ami', { uid, action })) as Rep<{ resultat: string; amis: VueAmisCasino }>);
+  };
+  const traiter = (r: Rep<{ resultat: string; amis: VueAmisCasino }>) => {
     if (r.casino) onVue(r.casino);
     if (r.amis) setAmis(r.amis);
     if (!r.ok) return setMessage(r.erreur ?? tr('Demande impossible.', 'Request failed.'));
@@ -626,6 +647,32 @@ export function EcranAmis({
       </header>
       <p className="discret cs-centre">{tr('Tes amis du casino, à part de ceux du jeu de cartes.', 'Your casino friends, separate from your card-game friends.')}</p>
       {message && <p className="cs-ok cs-centre">{message}</p>}
+      {amis && (
+        <section className="cs-bloc cs-code-ami">
+          <div className="cs-code-mien">
+            <small>{tr('Mon code d’ami', 'My friend code')}</small>
+            <b>{amis.monCode || '—'}</b>
+            {amis.monCode && (
+              <button type="button" className="petit" onClick={() => void copier()}>
+                {copie ? tr('Copié !', 'Copied!') : tr('Copier', 'Copy')}
+              </button>
+            )}
+          </div>
+          <form
+            className="cs-code-ajout"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void parCode();
+            }}
+          >
+            <label htmlFor="code-ami">{tr('Ajouter un ami avec son code', 'Add a friend with their code')}</label>
+            <input id="code-ami" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 12))} placeholder="ABC123" autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+            <button type="submit" className="principal" disabled={!code.trim()}>
+              {tr('Ajouter', 'Add')}
+            </button>
+          </form>
+        </section>
+      )}
       {!amis ? (
         <p className="discret cs-centre">{tr('Chargement…', 'Loading…')}</p>
       ) : (

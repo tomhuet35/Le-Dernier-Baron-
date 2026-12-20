@@ -2854,6 +2854,7 @@ export function creerCasino(options: OptionsCasino) {
       envoyees: liste([...p.envoyees, ...(demandesFigurants.get(uid) ?? [])]),
       autres: liste(autres).sort(parNiveau).slice(0, 40),
       envoisRestants: Math.max(0, ENVOI_MAX_JOUR - envoisDuJour(p)),
+      monCode: (await comptes.lire(uid).catch(() => null))?.codeAmi ?? '',
     };
   }
 
@@ -2927,10 +2928,28 @@ export function creerCasino(options: OptionsCasino) {
     socket.on('casino_ami', async (data: { uid?: unknown; action?: unknown } = {}, rappel?: Rappel) => {
       const m = await auSalon(rappel);
       if (!m) return;
-      const { id, p } = m;
       const autre = data?.uid;
       const action = data?.action;
       if (typeof autre !== 'string' || !autre || (action !== 'demander' && action !== 'accepter' && action !== 'refuser' && action !== 'retirer')) return erreur(rappel, 'Demande impossible.', 'Invalid request.');
+      await lienAmi(m, autre, action, rappel);
+    });
+
+    // Ajouter un ami avec son code (le même code d'ami que dans le reste du jeu).
+    socket.on('casino_ami_code', async (data: { code?: unknown } = {}, rappel?: Rappel) => {
+      const m = await auSalon(rappel);
+      if (!m) return;
+      const code = typeof data?.code === 'string' ? data.code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+      if (code.length < 4 || code.length > 12) return erreur(rappel, 'Code invalide.', 'Invalid code.');
+      const autre = await comptes.chercherCode(code).catch(() => null);
+      if (!autre) return erreur(rappel, 'Aucun joueur avec ce code.', 'No player with this code.');
+      if (autre === m.id.uid) return erreur(rappel, 'C’est ton propre code !', 'That’s your own code!');
+      if (m.p.amis.includes(autre)) return erreur(rappel, 'Vous êtes déjà amis.', 'You are already friends.');
+      // Si l'autre m'avait déjà demandé, son code vaut acceptation.
+      await lienAmi(m, autre, m.p.recues.includes(autre) ? 'accepter' : 'demander', rappel);
+    });
+
+    async function lienAmi(m: { id: Identite; p: Porte }, autre: string, action: 'demander' | 'accepter' | 'refuser' | 'retirer', rappel?: Rappel) {
+      const { id, p } = m;
       // Un joueur d'ambiance n'accepte jamais : la demande reste en attente (on peut l'annuler).
       if (estFigurant(autre)) {
         if (!FIGURANTS_ACTIFS || !FIGURANTS.some((f) => f.uid === autre)) return erreur(rappel, 'Joueur introuvable.', 'Player not found.');
@@ -2959,7 +2978,7 @@ export function creerCasino(options: OptionsCasino) {
         console.error('Casino : amis indisponibles :', e);
         erreur(rappel, 'Les amis sont indisponibles pour le moment, réessaie plus tard.', 'Friends are unavailable right now, try again later.');
       }
-    });
+    }
 
     // Envoyer de l'argent à un ami du casino (sommes fixes, plafond par jour).
     socket.on('casino_envoyer', async (data: { uid?: unknown; montant?: unknown } = {}, rappel?: Rappel) => {
