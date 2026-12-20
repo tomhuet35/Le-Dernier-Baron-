@@ -209,15 +209,15 @@
 /* Plaque « Ton bureau » calée sur son image (bureau-ruban, 1000 × 210) : le titre dans l'onglet du haut (0 → 32 %),
    le portrait centré dans la bande (38 → 95 %), la valeur centrée et en grand dans le reste de la bande. */
 .bv-entete .bv-entete-qui { display: block; padding: 0; container-type: inline-size; }
-.bv-entete-qui > span { display: contents; }
+.bv-entete-qui > span:last-child { display: contents; }
 .bv-entete .bv-entete-qui > :first-child { position: absolute; left: 3.5%; top: 66.5%; margin: 0; transform: none; translate: 0 -50%; scale: 0.86; transform-origin: left center; }
 .bv-entete-qui strong { position: absolute; left: 0; right: 0; top: 0; height: 32%; margin: 0; display: grid; place-items: center; font-size: clamp(14px, 4.3cqw, 28px); line-height: 1; white-space: nowrap; }
-.bv-entete-qui > span > small:first-of-type { position: absolute; left: 17%; right: 11%; top: 38%; bottom: 5%; display: flex; align-items: center; justify-content: center; gap: 0.35em; margin: 0; font-size: clamp(11px, 3.6cqw, 23px); line-height: 1.15; white-space: nowrap; }
+.bv-entete-qui > span:last-child > small:first-of-type { position: absolute; left: 17%; right: 11%; top: 38%; bottom: 5%; display: flex; align-items: center; justify-content: center; gap: 0.35em; margin: 0; font-size: clamp(11px, 3.6cqw, 23px); line-height: 1.15; white-space: nowrap; }
 .bv-entete-qui b { font: 400 1.15em / 1 'Limelight', var(--titre), serif; }
 .bv-entete-qui .bv-cadre-nom { display: none; }
 @media (max-width: 600px) {
   .bv-entete .bv-entete-qui > :first-child { scale: 0.62; left: 3%; }
-  .bv-entete-qui > span > small:first-of-type { left: 16%; }
+  .bv-entete-qui > span:last-child > small:first-of-type { left: 16%; }
 }
 
 /* Le Bureau et la Salle des ventes prennent toute la largeur de l'écran (et plus la colonne étroite du site). */
@@ -228,3 +228,9 @@
   .bv-bureau .bv-entete-qui { width: min(70%, 720px); }
   .bv-vitrines { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* Le bandeau de la Salle des ventes : le filet d'or du cadre tombe pile sur le bord de l'image (en haut aussi). */
+.bv-scene::after { inset: -24px -8px -9px; }
+/* Titres sur plaque : centrage vrai même si la police est plus large que prévu (flex centre aussi ce qui déborde). */
+.bv-bureau .mi-trophees h2 { display: flex; align-items: center; justify-content: center; font-size: calc(min(100cqw, 460px) * 0.043); white-space: nowrap; overflow: visible; }
+.bv-entete-qui strong { display: flex; align-items: center; justify-content: center; font-size: clamp(13px, 3.7cqw, 25px); }
