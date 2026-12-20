@@ -1118,3 +1118,11 @@ body > .voile:has(.ac-boutique-fenetre), .voile:has(.ac-boutique-fenetre) { z-in
 @media (min-width: 601px) {
   .ac-sans-etages .ac-paire { height: calc(100cqh - 2 * var(--ecart) + 4px) !important; gap: clamp(8px, 1.6vh, 14px) !important; justify-content: space-between; }
 }
+
+/* L'affiche des événements : le cadre d'or de l'interface (ui-cadre : éventails, filet simple) à la place du cadre à couronne. */
+@media (min-width: 601px) {
+  .ac-page .ac-une-carte::after { background: none; border: 46px solid transparent; border-image: url('/cartes/ui-cadre.webp') 95 / 46px / 0 stretch; filter: drop-shadow(0 0 14px rgba(255, 200, 90, 0.5)); }
+  .ac-page .ac-une-carte .ac-une { left: 14px; right: 14px; top: 34px; bottom: 14px; }
+  .ac-une-carte .ac-une-contenu.illustre { border-radius: 10px; }
+  .ac-une-carte .ac-une-logo { top: 7%; }
+}
