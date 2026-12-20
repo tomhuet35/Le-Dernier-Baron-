@@ -305,3 +305,7 @@
 .bq-tete { container-type: inline-size; }
 .bq-tete h2 { width: min(66cqw, 460px); padding: 0 17%; text-align: center; font-size: calc(min(66cqw, 460px) * 0.056); overflow: hidden; }
 .fenetre-luxe button.rs-tourner, .fenetre-luxe button.rs-tourner:hover:not(:disabled) { aspect-ratio: 600 / 140; min-height: 0; padding: 0 20px; border: 0; border-radius: 0; background: url('/cartes/ui-bouton-rouge.webp') center / 100% 100% no-repeat; font: 400 clamp(17px, 2.2vw, 24px) / 1 'Limelight', var(--titre), serif; color: #fff3d0; text-shadow: 0 2px 0 #4a0608; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
+/* En haut à gauche de la Boutique : le logo du jeu (plus le blason « B »). */
+.bq-blason { width: clamp(70px, 10vw, 118px); }
+.bq-blason img { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); }
+@media (max-width: 600px) { .bq-blason { width: 56px; } }

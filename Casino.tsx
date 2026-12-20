@@ -2096,8 +2096,7 @@ function FenetreBoutique(props: { rayon?: string; attenteRoue: string | null; mu
       <div className="bq" onClick={(e) => e.stopPropagation()}>
         <header className="bq-tete">
           <span className="bq-blason" aria-hidden="true">
-            <img src="/cartes/ui-blason.webp" alt="" />
-            <b>B</b>
+            <img src="/cartes/logo-casino.webp" alt="" />
           </span>
           <img className="bq-chapeau" src="/cartes/ui-haut-de-forme.webp" alt="" aria-hidden="true" />
           <h2>{tr('La Boutique', 'The Shop')}</h2>
