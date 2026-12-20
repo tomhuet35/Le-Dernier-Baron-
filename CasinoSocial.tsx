@@ -178,6 +178,11 @@ const PICTOS_PROFIL: Record<string, string> = {
   pique: 'M12 3c3 4 7 6 7 10a3.5 3.5 0 0 1-6 2.4L14 20h-4l1-4.6A3.5 3.5 0 0 1 5 13c0-4 4-6 7-10z',
   barres: 'M4 20h16M6 20v-6h3v6M10.5 20V9h3v11M15 20V5h3v15',
   cible: 'M12 3a9 9 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 11a1 1 0 1 0 .01 0M15 9l5-5M17 4h3v3',
+  sablier: 'M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9',
+  epees: 'M4 4l10 10M20 4L10 14M14 14l3 3M10 14l-3 3M16 19l3-3 1 1-3 3zM8 19l-3-3-1 1 3 3z',
+  des: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8M8 9.5h.1M16 9.5h.1M12 7h.1',
+  info: 'M12 3a9 9 0 1 0 .01 0M12 11v6M12 7.5h.1',
+  personne: 'M12 4a4 4 0 1 0 .01 0M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7',
 };
 function SvgProfil({ nom }: { nom: string }) {
   return (
@@ -821,7 +826,7 @@ export function EcranDefis({
   const finis = defis.filter((d) => d.etat !== 'attente' && d.etat !== 'enCours');
   const ami = amis?.find((a) => a.uid === choix.uid);
   return (
-    <div className="cas-ecran cs-ecran">
+    <div className="cas-ecran cs-ecran cs-profil cs-page-defis">
       <header className="cas-barre">
         <button type="button" className="cas-retour" onClick={onRetour}>
           ‹ {tr('Salon', 'Lounge')}
@@ -859,14 +864,19 @@ export function EcranDefis({
       )}
 
       <section className="cs-bloc cs-lancer">
-        <h3>{tr('Lancer un défi', 'Start a challenge')}</h3>
+        <img className="cs-lancer-deco" src="/cartes/bj-sabot.webp" alt="" aria-hidden="true" />
+        <h3>
+          <SvgProfil nom="des" /> {tr('Lancer un défi', 'Start a challenge')}
+        </h3>
         {amis === null ? (
           <p className="discret">{tr('Chargement…', 'Loading…')}</p>
         ) : !amis.length ? (
           <p className="discret">{tr('Ajoute d’abord des amis au casino pour les défier.', 'Add casino friends first to challenge them.')}</p>
         ) : (
           <>
-            <small className="cs-etiquette">{tr('Contre', 'Against')}</small>
+            <small className="cs-etiquette">
+              <SvgProfil nom="personne" /> {tr('Contre', 'Against')}
+            </small>
             <div className="cs-choix cs-choix-amis">
               {amis.map((a) => (
                 <button key={a.uid} type="button" className={a.uid === choix.uid ? 'choisi' : ''} onClick={() => setChoix((c) => ({ ...c, uid: a.uid }))}>
@@ -876,7 +886,9 @@ export function EcranDefis({
                 </button>
               ))}
             </div>
-            <small className="cs-etiquette">{tr('Jeu', 'Game')}</small>
+            <small className="cs-etiquette">
+              <SvgProfil nom="pique" /> {tr('Jeu', 'Game')}
+            </small>
             <div className="cs-choix">
               {(['tous', ...JEUX_CASINO] as JeuDefi[]).map((j) => (
                 <button key={j} type="button" className={j === choix.jeu ? 'choisi' : ''} onClick={() => setChoix((c) => ({ ...c, jeu: j }))}>
@@ -884,19 +896,23 @@ export function EcranDefis({
                 </button>
               ))}
             </div>
-            <small className="cs-etiquette">{tr('Durée', 'Duration')}</small>
+            <small className="cs-etiquette">
+              <SvgProfil nom="sablier" /> {tr('Durée', 'Duration')}
+            </small>
             <div className="cs-choix">
               {DUREES_DEFI.map((d) => (
                 <button key={d} type="button" className={d === choix.duree ? 'choisi' : ''} onClick={() => setChoix((c) => ({ ...c, duree: d }))}>
-                  {d / 60_000} min
+                  <SvgProfil nom="sablier" /> {d / 60_000} min
                 </button>
               ))}
             </div>
-            <small className="cs-etiquette">{tr('Mise de chacun', 'Stake each')}</small>
+            <small className="cs-etiquette">
+              <SvgProfil nom="pieces" /> {tr('Mise de chacun', 'Stake each')}
+            </small>
             <div className="cs-choix">
               {MISES_DEFI.map((m) => (
                 <button key={m} type="button" className={m === choix.mise ? 'choisi' : ''} disabled={m > vue.solde} onClick={() => setChoix((c) => ({ ...c, mise: m }))}>
-                  {m ? court(m).replace('+', '') : tr('Pour l’honneur', 'For honour')}
+                  <SvgProfil nom={m ? 'pieces' : 'laurier'} /> {m ? court(m).replace('+', '') : tr('Pour l’honneur', 'For honour')}
                 </button>
               ))}
             </div>
@@ -908,11 +924,14 @@ export function EcranDefis({
                 void agir('casino_defi_lancer', { uid: choix.uid, jeu: choix.jeu, duree: choix.duree, mise: choix.mise }, tr(`Défi envoyé à ${ami?.nom ?? ''} !`, `Challenge sent to ${ami?.nom ?? ''}!`))
               }
             >
+              <SvgProfil nom="epees" />
               <span>{ami ? tr(`Défier ${ami.nom}`, `Challenge ${ami.nom}`) : tr('Choisis un ami', 'Pick a friend')}</span>
+              <SvgProfil nom="epees" />
             </button>
           </>
         )}
-        <p className="cas-mention">
+        <p className="cas-mention cs-info">
+          <SvgProfil nom="info" />
           {tr(
             'Pendant le défi, chacun joue de son côté au jeu choisi. Le meilleur bilan (gains − mises) remporte les deux mises ; égalité : chacun récupère la sienne. Une invitation reste ouverte 10 minutes ; sans réponse, ta mise revient.',
             'During the challenge, each player plays on their own at the chosen game. The best net result (wins − bets) takes both stakes; a tie gives each stake back. An invitation stays open 10 minutes; without an answer, your stake comes back.',
