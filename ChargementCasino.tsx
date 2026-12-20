@@ -1,10 +1,10 @@
 /**
- * Page de chargement du Salon privé (« Baron's Fortune ») : le rideau de velours rouge fermé sur tout l'écran, un projecteur sur le logo, une jauge en laiton gravé. Pendant ce temps, on charge le code du casino, les images
+ * Page de chargement du Salon privé (« Baron's Fortune ») : un simple rideau de velours rouge fermé sur tout l'écran (dessiné en CSS), le logo et une jauge en laiton gravé. Pendant ce temps, on charge le code du casino, les images
  * du salon et l'entrée au salon (le serveur) ; quand tout est prêt, le rideau s'ouvre sur le salon. Ensuite, les images des jeux se chargent en arrière-plan.
  *
  * Ce fichier fait partie de l'application principale (pas du casino) : il s'affiche avant que le casino soit chargé.
  */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IMAGES_JEUX, IMAGES_SALON } from './ressourcesCasino';
 import { tr } from './traduction';
 import { jouerEffet } from './ui';
@@ -114,17 +114,8 @@ export function EntreeCasino({ module, enfants }: { module: () => Promise<unknow
       {enfants(pretRef.current)}
       {etat !== 'fini' && (
         <div className={`chg ${etat === 'ouverture' ? 'ouvre' : ''}`} role="progressbar" aria-label={tr('Ouverture du casino', 'Opening the casino')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progression}>
-          <div className="chg-pan gauche" aria-hidden="true">
-            <img src="/cartes/chg-rideau.webp" alt="" draggable={false} />
-          </div>
-          <div className="chg-pan droite" aria-hidden="true">
-            <img src="/cartes/chg-rideau.webp" alt="" draggable={false} />
-          </div>
-          <div className="chg-projecteur" aria-hidden="true">
-            {Array.from({ length: 14 }, (_, k) => (
-              <i key={k} className="chg-poussiere" style={{ '--x': `${35 + ((k * 37) % 30)}%`, '--y': `${25 + ((k * 53) % 55)}%`, '--d': `${-((k * 0.83) % 6)}s` } as CSSProperties} />
-            ))}
-          </div>
+          <div className="chg-pan gauche" aria-hidden="true" />
+          <div className="chg-pan droite" aria-hidden="true" />
           <div className="chg-scene">
             <div className="chg-logo">
               <img src="/cartes/logo-casino.webp" alt="Baron's Fortune" draggable={false} />
