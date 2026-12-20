@@ -191,3 +191,17 @@
 }
 .bv-entete-qui strong { margin-top: -8%; margin-bottom: 1.5%; font-size: clamp(15px, 2.2vw, 26px); }
 @media (max-width: 600px) { .bv-entete-qui strong { margin-top: -6%; font-size: 15px; } }
+
+/* ---------- Corrections (retours du 20 décembre) ---------- */
+.bv-bureau .mi-trophees { container-type: inline-size; }
+.bv-bureau .mi-trophees h2 { width: min(100cqw, 460px); padding: 0 17%; text-align: center; font-size: calc(min(100cqw, 460px) * 0.052); overflow: hidden; }
+/* Lots : quand la place manque, le bouton passe sous le lot au lieu d'écraser le texte. */
+.bv-lots { container-type: inline-size; }
+.bv-infos { min-width: 0; }
+.bv-depart, .bv-meilleure, .bv-nb { flex-wrap: wrap; word-break: normal; overflow-wrap: normal; }
+.bv-nom { font-size: clamp(17px, 2.6cqw, 28px); overflow-wrap: break-word; }
+.bv-action { min-width: clamp(170px, 26cqw, 300px); }
+@container (max-width: 860px) {
+  .bv-lot { grid-template-columns: clamp(86px, 20cqw, 140px) minmax(0, 1fr); }
+  .bv-action { grid-column: 1 / -1; justify-self: center; width: min(100%, 340px); min-width: 0; margin-top: 2px; }
+}
