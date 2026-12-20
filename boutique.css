@@ -309,3 +309,7 @@
 .bq-blason { width: clamp(70px, 10vw, 118px); }
 .bq-blason img { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); }
 @media (max-width: 600px) { .bq-blason { width: 56px; } }
+
+/* Titres sur plaque : centrage vrai même si la police est plus large que prévu. */
+.fenetre-luxe .fenetre-tete h2 { display: flex; align-items: center; justify-content: center; font-size: calc(min(100cqw, 440px) * 0.045); white-space: nowrap; overflow: visible; }
+.bq-tete h2 { display: flex; align-items: center; justify-content: center; font-size: calc(min(66cqw, 460px) * 0.047); white-space: nowrap; overflow: visible; }

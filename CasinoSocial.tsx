@@ -169,6 +169,24 @@ function ligneJournal(e: EntreeJournalCasino): { texte: string; montant: number 
   }
 }
 
+/** Petits pictos dorés du profil (24 × 24, traits). */
+const PICTOS_PROFIL: Record<string, string> = {
+  calendrier: 'M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 16.5h2M11 16.5h2',
+  pieces: 'M12 7.5a7 2.5 0 1 0 .01 0M5 7.5v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 11.5v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4',
+  laurier: 'M12 20V9M12 20c-4-1-7-5-7-10M12 20c4-1 7-5 7-10M5.5 12.5l2 1M5 9l2.3.4M18.5 12.5l-2 1M19 9l-2.3.4M9 4l3 3 3-3',
+  jeton: 'M12 3a9 9 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 3v4M12 17v4M3 12h4M17 12h4',
+  pique: 'M12 3c3 4 7 6 7 10a3.5 3.5 0 0 1-6 2.4L14 20h-4l1-4.6A3.5 3.5 0 0 1 5 13c0-4 4-6 7-10z',
+  barres: 'M4 20h16M6 20v-6h3v6M10.5 20V9h3v11M15 20V5h3v15',
+  cible: 'M12 3a9 9 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 11a1 1 0 1 0 .01 0M15 9l5-5M17 4h3v3',
+};
+function SvgProfil({ nom }: { nom: string }) {
+  return (
+    <svg className="cs-picto" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PICTOS_PROFIL[nom]} />
+    </svg>
+  );
+}
+
 export function EcranProfil({
   uid,
   compte,
@@ -247,7 +265,7 @@ export function EcranProfil({
   const prochainCadre = p ? CADRES_CASINO.find((c) => c.niveau > p.niveau) : undefined;
   const bilan = p ? p.gagne - p.mise : 0;
   return (
-    <div className="cas-ecran cs-ecran">
+    <div className="cas-ecran cs-ecran cs-profil">
       <header className="cas-barre">
         <button type="button" className="cas-retour" onClick={onRetour}>
           ‹ {tr('Retour', 'Back')}
@@ -261,11 +279,15 @@ export function EcranProfil({
         <>
           <section className={`cs-carte-profil cadre-fond-${cadreCasino(p.niveau)}`}>
             <CadreAvatar avatar={p.avatar} niveau={p.niveau} taille={108} />
+            <img className="cs-carte-deco" src="/cartes/menu-v-profil.webp" alt="" aria-hidden="true" />
             <div className="cs-identite">
               <h2>{p.nom || tr('Créateur', 'Creator')}</h2>
               <p className="cs-titre-casino">{titre(p.niveau)}</p>
               <Statut j={p} />
-              <p className="discret">{tr(`Au salon depuis le ${new Date(p.depuis).toLocaleDateString('fr-FR')}`, `In the lounge since ${new Date(p.depuis).toLocaleDateString('en-GB')}`)}</p>
+              <p className="discret cs-depuis">
+                <SvgProfil nom="calendrier" />
+                {tr(`Au salon depuis le ${new Date(p.depuis).toLocaleDateString('fr-FR')}`, `In the lounge since ${new Date(p.depuis).toLocaleDateString('en-GB')}`)}
+              </p>
             </div>
           </section>
 
@@ -334,8 +356,12 @@ export function EcranProfil({
           )}
 
           <section className="cs-progression">
+            <div className="cs-niveau-laurier">
+              <small>{tr('Niveau', 'Level')}</small>
+              <b>{p.niveau}</b>
+            </div>
+            <div className="cs-progression-milieu">
             <div className="cs-progression-tete">
-              <strong>{tr(`Niveau ${p.niveau}`, `Level ${p.niveau}`)}</strong>
               <span>{p.xpSuivant === null ? tr('Niveau maximum !', 'Top level!') : `${p.xp.toLocaleString(tr('fr-FR', 'en-US'))} / ${p.xpSuivant.toLocaleString(tr('fr-FR', 'en-US'))} XP`}</span>
             </div>
             <BarreXp xp={p.xp} xpNiveau={p.xpNiveau} xpSuivant={p.xpSuivant} />
@@ -349,8 +375,10 @@ export function EcranProfil({
               </p>
             )}
             <p className="discret">{tr('1 XP pour 1 000 $ misés, dans tous les jeux du salon.', '1 XP per $1,000 bet, in every lounge game.')}</p>
+            </div>
           </section>
 
+          <div className="cs-liens">
           {onBureau && (
             <button type="button" className="ct-bouton cs-bouton-bureau" onClick={() => onBureau(p.uid)}>
               <img src="/cartes/objet-globe.webp" alt="" />
@@ -363,13 +391,14 @@ export function EcranProfil({
 
           {moi && onMesDefis && (
             <button type="button" className="ct-bouton cs-bouton-bureau" onClick={onMesDefis}>
-              <img src="/cartes/icone-defis.webp" alt="" />
+              <img src="/cartes/dock-defis.webp" alt="" />
               <span>
                 <strong>{tr('Mes défis', 'My challenges')}</strong>
                 <small>{tr('Défier un ami, répondre aux défis reçus', 'Challenge a friend, answer received challenges')}</small>
               </span>
             </button>
           )}
+          </div>
 
           {!moi && (
             <section className="cs-actions">
@@ -417,26 +446,32 @@ export function EcranProfil({
 
           <section className="cs-stats">
             <div>
+              <SvgProfil nom="pieces" />
               <small>{tr('Solde', 'Balance')}</small>
               <strong>{dollars(p.solde)}</strong>
             </div>
             <div>
+              <SvgProfil nom="laurier" />
               <small>{tr('Plus gros gain', 'Biggest win')}</small>
               <strong>{dollars(p.plusGrosGain)}</strong>
             </div>
             <div>
+              <SvgProfil nom="jeton" />
               <small>{tr('Total misé', 'Total bet')}</small>
               <strong>{dollars(p.mise)}</strong>
             </div>
             <div>
+              <SvgProfil nom="pique" />
               <small>{tr('Total gagné', 'Total won')}</small>
               <strong>{dollars(p.gagne)}</strong>
             </div>
             <div>
+              <SvgProfil nom="barres" />
               <small>{tr('Bilan', 'Net')}</small>
               <strong className={bilan >= 0 ? 'positif' : 'negatif'}>{court(bilan)}</strong>
             </div>
             <div>
+              <SvgProfil nom="cible" />
               <small>{tr('Défis', 'Challenges')}</small>
               <strong>
                 {p.defis.gagnes} – {p.defis.perdus}

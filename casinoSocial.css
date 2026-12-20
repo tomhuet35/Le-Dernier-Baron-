@@ -215,3 +215,78 @@ button.cas-tresor:active { transform: scale(0.99); }
 .cs-garde-robe li button.portee img { border-color: #ffd774; }
 .cs-garde-robe-tailleur { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
 .cs-garde-robe-tailleur img { width: 26px; height: 26px; }
+
+/* =========================================================================================================
+   Mon profil, d'après la maquette : plaque de titre, cartes bordeaux cerclées d'or, garde-robe devant l'atelier du
+   Tailleur, niveau entre lauriers, liens Bureau / Défis côte à côte, statistiques à pictos dorés. Pleine largeur.
+   ========================================================================================================= */
+#racine:has(.cs-profil) { max-width: none; }
+.cas-ecran.cs-profil { width: min(100%, 1040px); gap: 12px; }
+.cs-profil .cas-barre h1 { display: flex; align-items: center; justify-content: center; width: min(100%, 420px); aspect-ratio: 800 / 212; margin: 0 auto; padding: 0 17%; background: url('/cartes/ui-plaque-titre.webp') center / 100% 100% no-repeat; font: 400 clamp(20px, 3vw, 32px) / 1 'Limelight', var(--titre), serif; color: #ffe08a; text-shadow: 0 2px 0 #3a0608; white-space: nowrap; }
+.cs-profil .cs-carte-profil, .cs-profil .cs-bloc, .cs-profil .cs-progression, .cs-profil .cs-liens > button, .cs-profil .cs-stats > div {
+  border: 2px solid #c9902a; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(74, 10, 18, 0.95), rgba(30, 5, 9, 0.96));
+  box-shadow: inset 0 0 0 1px rgba(255, 224, 138, 0.25), inset 0 0 24px rgba(0, 0, 0, 0.5), 0 8px 18px rgba(0, 0, 0, 0.55);
+}
+/* La carte d'identité : portrait couronné, nom en grand, décor de lettre cachetée à droite. */
+.cs-profil .cs-carte-profil { position: relative; overflow: hidden; gap: clamp(14px, 3vw, 30px); padding: clamp(14px, 2.4vw, 22px) clamp(16px, 3vw, 34px); background: radial-gradient(90% 140% at 85% 50%, rgba(140, 20, 30, 0.6), transparent 60%), linear-gradient(180deg, rgba(74, 10, 18, 0.95), rgba(30, 5, 9, 0.96)); }
+.cs-carte-deco { position: absolute; right: 2%; top: 50%; translate: 0 -50%; height: 92%; width: auto; max-width: 40%; object-fit: contain; opacity: 0.55; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
+.cs-profil .cs-identite { position: relative; z-index: 1; gap: 6px; }
+.cs-profil .cs-identite h2 { font: 400 clamp(26px, 4.4vw, 44px) / 1.05 'Limelight', var(--titre), serif; color: #ffe08a; text-shadow: 0 2px 0 #2a0606; }
+.cs-profil .cs-titre-casino { font: 400 clamp(16px, 2.1vw, 22px) / 1.1 'Limelight', var(--titre), serif; color: #f0c45a; }
+.cs-profil .cs-statut { font-size: clamp(13px, 1.5vw, 16px); color: #fff3d0; }
+.cs-depuis { display: flex; align-items: center; gap: 8px; font-size: clamp(13px, 1.5vw, 16px); color: #fff3d0 !important; opacity: 1 !important; }
+.cs-picto { width: 1.4em; height: 1.4em; flex: none; fill: none; stroke: #f0c45a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #000); }
+/* La garde-robe, devant l'atelier du Tailleur. */
+.cs-profil .cs-garde-robe { position: relative; overflow: hidden; padding: 14px clamp(14px, 2.4vw, 24px); background: linear-gradient(90deg, rgba(40, 6, 10, 0.97) 40%, rgba(40, 6, 10, 0.75) 60%, rgba(40, 6, 10, 0.1)), url('/cartes/tailleur-fond.webp') right 0 top 22% / 46% auto no-repeat, #28060a; }
+.cs-profil .cs-garde-robe h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 18px; font: 400 clamp(19px, 2.4vw, 26px) / 1.1 'Limelight', var(--titre), serif; color: #ffe08a; }
+.cs-profil .cs-garde-robe h3 small { font: 400 clamp(12px, 1.4vw, 15px) var(--texte, system-ui), sans-serif; color: #fff3d0; }
+.cs-profil .cs-garde-robe ul { max-width: 62%; }
+.cs-profil .cs-garde-robe li button { border: 2px solid rgba(201, 144, 42, 0.7); border-radius: 12px; background: linear-gradient(180deg, rgba(30, 8, 12, 0.95), rgba(14, 4, 6, 0.95)); }
+.cs-profil .cs-garde-robe li button.portee { border-color: #ffe08a; background: linear-gradient(180deg, rgba(120, 80, 20, 0.55), rgba(40, 20, 6, 0.9)); box-shadow: 0 0 14px rgba(255, 214, 110, 0.6); }
+.cs-profil .cs-garde-robe li button span { background: linear-gradient(180deg, #ffe9a8, #c9902a); color: #2a0a0a; }
+@media (max-width: 640px) { .cs-profil .cs-garde-robe { background: linear-gradient(180deg, rgba(40, 6, 10, 0.97), rgba(40, 6, 10, 0.9)); } .cs-profil .cs-garde-robe ul { max-width: none; } }
+/* Le niveau entre deux lauriers, la jauge d'or au milieu. */
+.cs-profil .cs-progression { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(14px, 3vw, 34px); padding: 12px clamp(16px, 3vw, 30px); }
+.cs-niveau-laurier { position: relative; display: grid; justify-items: center; padding: 0 clamp(26px, 3vw, 36px); }
+.cs-niveau-laurier::before, .cs-niveau-laurier::after { content: ''; position: absolute; top: 50%; translate: 0 -50%; width: clamp(22px, 2.6vw, 30px); height: 110%; background: url('/cartes/passe-laurier.webp') center / contain no-repeat; }
+.cs-niveau-laurier::before { left: 0; }
+.cs-niveau-laurier::after { right: 0; scale: -1 1; }
+.cs-niveau-laurier small { font: 400 clamp(15px, 1.8vw, 20px) / 1 'Limelight', var(--titre), serif; color: #ffe08a; }
+.cs-niveau-laurier b { font: 400 clamp(28px, 3.6vw, 40px) / 1 'Limelight', var(--titre), serif; color: #ffe08a; text-shadow: 0 2px 0 #2a0606, 0 0 10px rgba(255, 210, 110, 0.5); }
+.cs-progression-milieu { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 18px; }
+.cs-progression-milieu .cs-barre-xp { grid-column: 1; grid-row: 1; height: clamp(14px, 1.6vw, 18px); background: #0c0406; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 0 1.5px rgba(201, 144, 42, 0.6); }
+.cs-progression-milieu .cs-progression-tete { grid-column: 2; grid-row: 1; }
+.cs-progression-milieu .cs-progression-tete span { display: inline-block; padding: 4px 14px; border-radius: 99px; border: 1.5px solid rgba(201, 144, 42, 0.8); background: rgba(10, 2, 4, 0.6); color: #fff3d0; font-size: clamp(12px, 1.4vw, 15px); white-space: nowrap; }
+.cs-progression-milieu p { grid-column: 1 / -1; color: #fff3d0; opacity: 0.85; }
+/* Bureau et Défis, côte à côte. */
+.cs-liens { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.cs-profil .cs-liens > button.cs-bouton-bureau { position: relative; min-height: clamp(64px, 8vw, 84px); padding: 8px 44px 8px 16px; text-align: left; color: #fff3d0; }
+.cs-profil .cs-liens > button.cs-bouton-bureau::after { content: '›'; position: absolute; right: 16px; top: 50%; translate: 0 -54%; font: 700 34px / 1 var(--texte, system-ui), sans-serif; color: #ffe08a; }
+.cs-profil .cs-liens > button img { width: clamp(46px, 5.6vw, 62px); height: clamp(46px, 5.6vw, 62px); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+.cs-profil .cs-liens > button strong { font: 400 clamp(17px, 2.1vw, 23px) / 1.1 'Limelight', var(--titre), serif; color: #ffe08a; }
+.cs-profil .cs-liens > button small { font-size: clamp(12px, 1.35vw, 15px); color: #fff3d0; }
+/* Les statistiques : trois cartes, puis un bandeau de trois. */
+.cs-profil .cs-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cs-profil .cs-stats > div { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 12px; padding: 10px 14px; text-align: center; }
+.cs-profil .cs-stats > div > .cs-picto { grid-row: 1 / 3; width: clamp(28px, 3.4vw, 40px); height: clamp(28px, 3.4vw, 40px); }
+.cs-profil .cs-stats small { font-size: clamp(10.5px, 1.2vw, 13px); color: #fff3d0; }
+.cs-profil .cs-stats strong { font: 400 clamp(15px, 1.9vw, 21px) / 1.15 'Limelight', var(--titre), serif; color: #ffe08a; }
+.cs-profil .cs-stats > div:nth-child(n + 4) { border-radius: 0; box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5); }
+.cs-profil .cs-stats > div:nth-child(4) { border-radius: 14px 0 0 14px; border-right-width: 0; }
+.cs-profil .cs-stats > div:nth-child(5) { border-left: 1px solid rgba(201, 144, 42, 0.5); border-right: 1px solid rgba(201, 144, 42, 0.5); }
+.cs-profil .cs-stats > div:nth-child(6) { border-radius: 0 14px 14px 0; border-left-width: 0; }
+.cs-profil .cs-stats:has(> div:nth-child(4)) { row-gap: 10px; column-gap: 10px; }
+.cs-profil .cs-stats > div:nth-child(n + 4) { margin: 0 -5px; }
+.cs-profil .cs-stats > div:nth-child(4) { margin-left: 0; }
+.cs-profil .cs-stats > div:nth-child(6) { margin-right: 0; }
+.cs-profil .cs-bloc h3 { font: 400 clamp(18px, 2.2vw, 24px) / 1.1 'Limelight', var(--titre), serif; color: #ffe08a; }
+@media (max-width: 600px) {
+  .cs-profil .cs-progression { grid-template-columns: 1fr; justify-items: stretch; }
+  .cs-niveau-laurier { justify-self: center; }
+  .cs-profil .cs-stats > div { grid-template-columns: 1fr; }
+  .cs-profil .cs-stats > div > .cs-picto { grid-row: auto; justify-self: center; width: 26px; height: 26px; }
+  .cs-carte-deco { display: none; }
+}
+.cs-profil .cas-barre h1 { width: clamp(230px, 34vw, 420px); min-width: 0; font-size: calc(clamp(230px, 34vw, 420px) * 0.058); white-space: nowrap; }
+@media (max-width: 420px) { .cs-profil .cas-barre h1 { width: 200px; font-size: 13px; } }
